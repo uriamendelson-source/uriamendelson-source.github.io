@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://itunes.apple.com https://*.itunes.apple.com https://*.mzstatic.com; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://itunes.apple.com https://*.itunes.apple.com https://*.mzstatic.com https://script.google.com https://script.googleusercontent.com; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#1B1C1E">
 <title>סאונדצ'ק: אוזן</title>
@@ -268,6 +268,7 @@ select,textarea{border-radius:var(--r-sm)}
 
 <script src="icons.js"></script>
 <script src="modes.js"></script>
+<script src="sync.js"></script>
 <script>
 "use strict";
 /* =====================================================================
@@ -364,13 +365,14 @@ function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} 
 function dayStr(d){ return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate(); }
 function rollDay(){ const t=dayStr(new Date()); if(S.lastDay===t) return; const y=new Date(); y.setDate(y.getDate()-1);
   if(S.lastDay && S.lastDay!==dayStr(y)) S.streak=0; S.todayXp=0; }
-/* 4.12 (Uria: "חשוב לשמור את נתוני המשחק שלי ולנתח"): every answer is one row. On this phone only, nothing is sent.
+/* 4.12 (Uria: "חשוב לשמור את נתוני המשחק שלי ולנתח"): every answer is one row, kept on this phone. Sent to Uria's sheet only if the player joined (sync.js).
    {ts, k:"a", lv: level id, g: skill group, a: right answer, p: what you picked, ok: 1/0, rt: ms to answer, rp: replays, r: lowest note, sid: song} */
 const LOG_KEY="ear.log", LOG_MAX=3000;
 let LOG=(()=>{ try{ const a=JSON.parse(localStorage.getItem(LOG_KEY)||"[]"); if(!Array.isArray(a)) return [];
   return a.slice(-LOG_MAX).filter(e=>e&&typeof e==="object"&&e.k==="a"&&Number.isFinite(e.ts)).map(e=>{ const c={};
     for(const [k,v] of Object.entries(e)) if(/^[a-z]{1,4}$/.test(k) && ((typeof v==="number"&&Number.isFinite(v)) || (typeof v==="string"&&v.length<=12))) c[k]=v; return c; }); }catch(e){ return []; } })();
-function logAns(e){ LOG.push({ts:Date.now(), k:"a", ...e}); if(LOG.length>LOG_MAX) LOG.splice(0, LOG.length-LOG_MAX); try{ localStorage.setItem(LOG_KEY, JSON.stringify(LOG)); }catch(err){} }
+function logAns(e){ const l=LOG[LOG.length-1]; LOG.push({ts:Math.max(Date.now(), l? l.ts+1 : 0), k:"a", ...e}); /* unique, rising ts: sync.js sends by it */ if(LOG.length>LOG_MAX) LOG.splice(0, LOG.length-LOG_MAX); try{ localStorage.setItem(LOG_KEY, JSON.stringify(LOG)); }catch(err){} }
+SCSync.init("ear", ()=>LOG);
 function addXp(n){ rollDay(); const t=dayStr(new Date()); if(S.lastDay!==t){ S.streak++; S.lastDay=t; } S.xp+=n; S.todayXp+=n; save(); }
 
 /* ---------- 4. SOUND ---------- */
@@ -635,7 +637,7 @@ function renderStats(){
   const b=$("stBody"), rk=rankOf(S.xp), n=LOG.length, ok=LOG.reduce((s,e)=>s+e.ok,0);
   const wk=Date.now()-7*864e5, rec=LOG.filter(e=>e.ts>=wk), old=LOG.filter(e=>e.ts<wk);
   let h=`<p class="rankline">${rk.name}, <span class="num" dir="ltr">${rk.to? `${S.xp} / ${rk.to} XP` : `${S.xp} XP`}</span></p><div class="xpline"><i style="width:${rk.to? (S.xp-rk.from)/(rk.to-rk.from)*100 : 100}%"></i></div>`;
-  if(!n){ b.innerHTML=h+`<p class="stline">עוד אין נתונים. מהשאלה הבאה כל תשובה נשמרת כאן, רק בטלפון הזה, ואחרי כמה סיבובים תראה איפה אתה חזק, איפה חלש, ומה מתבלבל במה.</p>`; return; }
+  if(!n){ b.innerHTML=h+`<p class="stline">עוד אין נתונים. מהשאלה הבאה כל תשובה נשמרת כאן בטלפון, ואחרי כמה סיבובים תראה איפה אתה חזק, איפה חלש, ומה מתבלבל במה.</p><div id="stSync"></div>`; SCSync.mount($("stSync")); return; }
   h+=`<p class="stline">${n} תשובות, ${pct(ok,n)}% נכון.${rec.length&&old.length? ` השבוע ${pct(rec.reduce((s,e)=>s+e.ok,0),rec.length)}%, לפני כן ${pct(old.reduce((s,e)=>s+e.ok,0),old.length)}%.` : ""}</p>`;
   const sk=tally(LOG).filter(x=>x.n>=4).sort((a,b)=>pct(a.ok,a.n)-pct(b.ok,b.n));
   h+=`<h3 class="sth">מהחלש לחזק</h3>`;
@@ -648,7 +650,7 @@ function renderStats(){
      `<p class="stline">אלה רמזים מהנתונים שלך בלבד, לא אבחנה. כדי לדעת בוודאות שמשהו לא עובד במשחק עצמו צריך להשוות לאנשים נוספים.</p>`;
   const weak=weakSkills();
   h+=`<div class="stbtns"><button class="btn primary" id="stWeak" ${weak.length?"":"disabled"}>תרגול חולשות<small style="display:block;font-size:12px">${weak.length? weak.slice(0,3).map(x=>skillName(x.g,x.a)).join(", ") : "עוד אין חולשה ברורה"}</small></button><button class="btn" id="stCopy">העתק כטקסט</button></div>`;
-  b.innerHTML=h;
+  h+=`<div id="stSync"></div>`; b.innerHTML=h; SCSync.mount($("stSync"));
   $("stWeak").onclick=startWeak;
   $("stCopy").onclick=async()=>{ const z=n=>String(n).padStart(2,"0");
     const txt="אוזן: יומן תשובות\n"+LOG.map(e=>{ const d=new Date(e.ts); return `${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())} ${z(d.getHours())}:${z(d.getMinutes())}\t`+Object.entries(e).filter(([k])=>k!=="ts"&&k!=="k").map(([k,v])=>`${k}=${v}`).join(" "); }).join("\n");
@@ -751,7 +753,7 @@ function answer(key,btn){
     const nx=document.createElement("button"); nx.className="btn primary"; nx.innerHTML="הבא"+icon("next"); nx.onclick=nextQ; box.appendChild(nx);
   }
 }
-function finish(){
+function finish(){ SCSync.flush();
   const L=G.L, mix=L.mode==="mix", acc=G.correct/L.q, stars= acc>=.9?3: acc>=.75?2: acc>=.6?1:0, prev= mix? 3 : S.stars[L.id]||0;
   if(!mix && stars>prev) S.stars[L.id]=stars;
   const xp=Math.round(acc*80)+stars*15+(stars>prev?(stars-prev)*25:0); addXp(xp);

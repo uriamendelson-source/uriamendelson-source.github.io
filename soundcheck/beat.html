@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://script.google.com https://script.googleusercontent.com; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#1F1917">
 <title>סאונדצ'ק: ביט</title>
@@ -378,6 +378,7 @@ select,textarea{background:var(--ink-1)}
 
 <script src="icons.js"></script>
 <script src="modes.js"></script>
+<script src="sync.js"></script>
 <script>
 "use strict";
 /* =====================================================================
@@ -564,7 +565,8 @@ function cleanLog(a){
 }
 function saveLog(){ try{ localStorage.setItem(LOG_KEY, JSON.stringify(LOG)); }catch(e){} }
 function setSnap(){ return {tap:S.tapSnd? S.tapStyle : "off", snd:S.sound, cue:S.cue, hap:S.haptics, strict:S.strict, lat:Math.round(S.latency*1000), vol:Math.round(S.vol*100)}; }
-function logEv(e){ LOG.push({ts:Date.now(), ...e}); if(LOG.length>LOG_MAX) LOG.splice(0, LOG.length-LOG_MAX); saveLog(); }
+function logEv(e){ const l=LOG[LOG.length-1]; LOG.push({ts:Math.max(Date.now(), l? l.ts+1 : 0), ...e}); /* unique, rising ts: sync.js sends by it */ if(LOG.length>LOG_MAX) LOG.splice(0, LOG.length-LOG_MAX); saveLog(); }
+SCSync.init("beat", ()=>LOG);
 
 /* ---------- 3. AUDIO & CLOCK ---------- */
 let ctx=null, master=null, noiseBuf=null;
@@ -1215,11 +1217,13 @@ function openLog(){
   const avg = (a,f)=> a.length? Math.round(a.reduce((x,e)=>x+f(e),0)/a.length) : null;
   const cmp = ["off","on"].map(t=>{ const g=grp(t); return `<div class="rst"><i>${icon(t==="off"?"mute":"sound")}</i><span>צליל בהקשה ${t==="off"?"כבוי":"דלוק"}, ${g.length} משחקים</span><b class="num">${g.length? `${avg(g,e=>e.acc)}%, ±${avg(g,e=>e.sd)}ms` : "–"}</b></div>`; }).join("");
   openSheet(`<h3><span class="tile">${icon("list")}</span>יומן משחקים</h3>
-    <p class="muted">נשמר רק בטלפון הזה ונכנס לקוד הגיבוי. ${LOG.length} רשומות (עד ${LOG_MAX}).</p>
+    <p class="muted">נשמר בטלפון הזה ונכנס לקוד הגיבוי. ${LOG.length} רשומות (עד ${LOG_MAX}).</p>
     <p><b>השוואה:</b> דיוק ממוצע ופיזור, לפי צליל בהקשה. פיזור קטן = הקשות עקביות.</p>
     <div class="resstats">${cmp}</div>
     <div class="loglist" id="logList"></div>
+    <div id="logSync"></div>
     <div class="row"><button class="btn" id="logCopy">${icon("copy")}<span>העתק כטקסט</span></button><button class="btn primary" data-act="close">סגור</button></div>`);
+  SCSync.mount($("logSync"));
   const box = $("logList");
   if(!LOG.length){ box.textContent = "עוד אין רשומות. היומן מתחיל מהמשחק הבא."; }
   for(const e of LOG.slice(-60).reverse()){ const d=document.createElement("div"); d.className="logrow";
@@ -1257,7 +1261,7 @@ $("sheet").addEventListener("click", e=>{
   else if(act==="home"){ hideSheet(); show("home"); }
 });
 
-function showResults(level, acc, info){
+function showResults(level, acc, info){ SCSync.flush();
   const stars = acc>=.92?3: acc>=.80?2: acc>=.60?1:0;
   const prevStars = level.free? 0 : (S.stars[level.id]||0);
   let xp;

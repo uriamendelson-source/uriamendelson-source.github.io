@@ -1,6 +1,6 @@
 // Service worker: makes סאונדצ'ק (ביט + אוזן) work offline. Bump VERSION on every deploy so phones pick up the new files.
-const VERSION = "soundcheck-v8";
-const FILES = ["./", "index.html", "beat.html", "ear.html", "modes.js", "icons.js", "ui.css", "manifest.webmanifest", "icon.svg", "icon-192.png", "icon-512.png", "../design.css", "../fonts/arimo.woff"];
+const VERSION = "soundcheck-v9";
+const FILES = ["./", "index.html", "beat.html", "ear.html", "modes.js", "sync.js", "icons.js", "ui.css", "manifest.webmanifest", "icon.svg", "icon-192.png", "icon-512.png", "../design.css", "../fonts/arimo.woff"];
 
 self.addEventListener("install", e => {
   // cache:"reload" skips the browser's HTTP cache, so a fresh install never stores a stale copy of a shared file (design.css)
