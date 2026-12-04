@@ -1,5 +1,5 @@
 // Service worker: makes במה work offline. Bump VERSION on every deploy so phones pick up the new files.
-const VERSION = "stage-v18";
+const VERSION = "stage-v19";
 const FILES = ["./", "index.html", "../design.css", "../fonts/arimo.woff", "manifest.webmanifest", "icon.svg", "icon-192.png", "icon-512.png", "vendor/hydra-synth-1.4.0.js", "rig3d.js", "vendor/three-0.187.0/three.module.js", "vendor/three-0.187.0/three.core.js", "vendor/three-0.187.0/OrbitControls.js"];
 
 const mine = () => caches.open(VERSION);

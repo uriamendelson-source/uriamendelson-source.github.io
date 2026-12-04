@@ -186,6 +186,13 @@ details.unit .lv .n{font-size:15px}
 .vt button.on{background:var(--fg);color:var(--bg)}
 .prow .lbl .vt{margin-inline-start:auto}
 .prow.wrong .lbl .vt{margin-inline-start:8px}
+/* stage-v19: console term in English on top, Hebrew small under it (labels and some chips) */
+.term{display:flex;flex-direction:column;align-items:flex-start;gap:1px}
+.term bdi{font-weight:700;font-size:15px;color:var(--fg)}
+.term small{font-size:12px;color:var(--muted)}
+.prow.wrong .lbl .term bdi{color:var(--bad)}
+.chip.two{display:inline-flex;flex-direction:column;align-items:center;gap:1px;padding:6px 10px;line-height:1.15}
+.chip.two small{font-size:10.5px;font-weight:400;opacity:.75}
 .locked{font-size:13px;color:var(--muted);margin-top:12px}
 .actions{display:flex;gap:8px;padding-block:10px;flex:none;border-top:1px solid var(--line)}
 .actions .btn{padding:13px 8px}
@@ -371,6 +378,24 @@ html[data-app="stage"] .badge.target{background:var(--sf2);border-color:var(--sf
 .mutebtn.on{background:var(--tx);color:var(--bg)}
 #home .mutebtn{background:var(--acc-deep);color:var(--on-acc)}
 #play .top,#all .top{padding-left:max(60px,calc(env(safe-area-inset-left,0px) + 52px))}
+/* stage-v19: exercise header by the design brief (copied from soundcheck/ui.css, not shared, so soundcheck stays untouched) */
+#play .ptop{display:flex;flex-direction:column;gap:6px;padding:8px 16px 10px max(60px,calc(env(safe-area-inset-left,0px) + 52px))}
+#play .chd{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px}
+#play .chap{display:flex;align-items:center;gap:8px;color:var(--t2);font-size:13px}
+#play .pips{display:flex;gap:5px;align-items:center}
+#play .pips i{width:8px;height:8px;border-radius:50%;background:var(--t2);box-sizing:border-box}
+#play .pips i.cur{background:transparent;box-shadow:0 0 0 2px var(--tx);width:7px;height:7px}
+#play .pips i.next{background:transparent;border:1.5px dashed var(--t2)}
+#play .tbtns{display:flex;gap:2px}
+#play .lvname{font-size:28px;line-height:1.08;margin:0;text-wrap:balance;color:var(--tx);font-weight:700}
+#play .statrow{display:flex;align-items:center;gap:14px;font-variant-numeric:tabular-nums}
+#play .metro{display:flex;align-items:center;gap:5px;font-size:14px;font-weight:700;color:var(--tx)}
+#play .metro svg{width:22px;height:24px;fill:none;stroke:var(--tx);stroke-width:1.8;overflow:visible}
+#play .metro .pend{transform-origin:11px 20px;transition:transform var(--swing,500ms) ease-in-out}
+#play .lvstars{display:flex;gap:3px;margin-inline-start:auto}
+#play .lvstars svg{width:16px;height:16px;fill:var(--star);stroke:none}
+#play .lvstars svg.no{fill:none;stroke:var(--t2);stroke-width:1.3;stroke-dasharray:2 2}
+#play.free .metro,#play.free .lvstars{display:none}
 </style>
 </head>
 <body>
@@ -400,12 +425,15 @@ html[data-app="stage"] .badge.target{background:var(--sf2);border-color:var(--sf
 
 <!-- ================= PLAY ================= -->
 <section id="play" class="screen" hidden>
-  <div class="top pad">
-    <button class="iconbtn" id="btnBack" aria-label="חזרה" data-ic="back"></button>
-    <h2 id="lvTitle"></h2>
-    <span class="num muted" id="bpmLine" dir="ltr"></span>
-    <button class="iconbtn" id="btnSound" aria-label="סאונד" data-ic="note"></button>
-    <button class="iconbtn" id="btnHelp" aria-label="הסבר" data-ic="help"></button>
+  <!-- stage-v19: the header from the design brief (as in ביט): chapter + dots, one big name, and a status row -->
+  <div class="ptop">
+    <div class="chd"><div class="chap" id="lvChap"></div>
+      <div class="tbtns"><button class="iconbtn" id="btnSound" aria-label="סאונד" data-ic="note"></button><button class="iconbtn" id="btnHelp" aria-label="הסבר" data-ic="help"></button><button class="iconbtn" id="btnBack" aria-label="יציאה" data-ic="x"></button></div></div>
+    <h2 class="lvname" id="lvTitle"></h2>
+    <div class="statrow" id="lvStat">
+      <div class="metro" title="קצב"><svg viewBox="0 0 22 24" aria-hidden="true"><path d="M6 23h10l-3-21H9z"/><g class="pend" id="lvPend"><path d="M11 20V5"/><rect x="9" y="8" width="4" height="3" style="fill:var(--tx)"/></g></svg><span id="bpmLine"></span></div>
+      <div class="lvstars" id="lvStars" aria-label="הכוכבים הכי טובים בשלב"></div>
+    </div>
   </div>
   <div class="stage" id="stage">
     <canvas id="wall"></canvas>
@@ -502,41 +530,50 @@ const PAL = [
   {v:"green",n:"ירוק",c:"#3ddc6a",rgb:[0,255,0]},{v:"cyan",n:"ציאן",c:"#2fe0ff",rgb:[0,255,255]},{v:"blue",n:"כחול",c:"#2f5bff",rgb:[0,0,255]},
   {v:"congo",n:"קונגו",c:"#7a3dff",rgb:[80,0,255]},{v:"magenta",n:"מג'נטה",c:"#ff3bd4",rgb:[255,0,255]},{v:"white",n:"לבן",c:"#fff6ea",rgb:[255,255,255]}];
 const COLOR = Object.fromEntries(PAL.map(p=>[p.v,p]));
+// stage-v19: console terms in English, as on a grandMA3 (Uria's track), with a small Hebrew line under each.
+// en = the main label, he = the small line. Option chips: n = what the chip says, h = small Hebrew under it.
+// The dictionary with sources (MA3, MagicQ, Hydra): "מילון מונחים - במה.md" in the project folder.
 const PARAMS = {
-  color:  {label:"פלטת צבע (Palette)", type:"swatch", opts:PAL},
-  pattern:{label:"תבנית", opts:[{v:"run",n:"ריצה"},{v:"bounce",n:"פינג-פונג"},{v:"alt",n:"זוגי/אי-זוגי"},{v:"center",n:"מהמרכז"},{v:"flash",n:"הכול יחד"},{v:"on",n:"דולק קבוע"}]},
-  speed:  {label:"מהירות: ביטים לכל צעד (Step)", opts:[{v:2,n:"2"},{v:1,n:"1"},{v:.5,n:"½"},{v:.25,n:"¼"}]},
-  dir:    {label:"כיוון", opts:[{v:1,n:"→"},{v:-1,n:"←"}]},
-  width:  {label:"רוחב: כמה פנסים בכל צעד", opts:[{v:1,n:"1"},{v:2,n:"2"},{v:3,n:"3"}]},
-  colorB: {label:"צבע שני (לפנסים הכבויים)", type:"swatch", opts:[{v:"none",n:"בלי"},...PAL]},
-  type:   {label:"סוג פנס", opts:[{v:"par",n:"PAR"},{v:"spot",n:"ראש נע ספוט"},{v:"beam",n:"בים"}]},
-  pos:    {label:"מיקום (Position) של הראשים הנעים", opts:[{v:"down",n:"ישר למטה"},{v:"fan",n:"מניפה"},{v:"cross",n:"מצלב"},{v:"sweep",n:"סוויפ"}]},
-  strobe: {label:"סטרובו: ביטים לכל הבזק", opts:[{v:0,n:"בלי"},{v:1,n:"1"},{v:.5,n:"½"},{v:.25,n:"¼"}]},
-  freq:   {label:"osc: כמה פסים (מספר ראשון)", opts:[{v:3,n:"3"},{v:12,n:"12"},{v:40,n:"40"}]},
-  sync:   {label:"osc: מהירות (מספר שני)", opts:[{v:0,n:"0"},{v:.1,n:"0.1"},{v:.4,n:"0.4"}]},
-  offset: {label:"osc: הפרש צבע (מספר שלישי)", opts:[{v:0,n:"0"},{v:.8,n:"0.8"},{v:2,n:"2"}]},
-  kal:    {label:"kaleid: צלעות", opts:[{v:0,n:"בלי"},{v:3,n:"3"},{v:6,n:"6"}]},
+  color:  {en:"Color", he:"צבע (Preset)", type:"swatch", opts:PAL},
+  pattern:{en:"Pattern", he:"מי נדלק בכל צעד", opts:[{v:"run",n:"Run",h:"ריצה"},{v:"bounce",n:"Bounce",h:"הלוך ושוב"},{v:"alt",n:"Odd/Even",h:"זוגי/אי-זוגי"},{v:"center",n:"Center",h:"מהמרכז"},{v:"flash",n:"All",h:"הכול יחד"},{v:"on",n:"Static",h:"דולק קבוע"}]},
+  speed:  {en:"Speed", he:"ביטים לכל צעד (Step)", opts:[{v:2,n:"2"},{v:1,n:"1"},{v:.5,n:"½"},{v:.25,n:"¼"}]},
+  dir:    {en:"Direction", he:"כיוון", opts:[{v:1,n:"→",h:"Forward"},{v:-1,n:"←",h:"Backward"}]},
+  width:  {en:"Width", he:"כמה פנסים דולקים יחד", opts:[{v:1,n:"1"},{v:2,n:"2"},{v:3,n:"3"}]},
+  colorB: {en:"Color 2", he:"צבע שני, לפנסים הכבויים", type:"swatch", opts:[{v:"none",n:"בלי"},...PAL]},
+  type:   {en:"Fixture Type", he:"סוג פנס", opts:[{v:"par",n:"PAR",h:"שטיפה"},{v:"spot",n:"Spot",h:"ראש נע"},{v:"beam",n:"Beam",h:"ראש נע, קרן"}]},
+  pos:    {en:"Position", he:"לאן הראשים מכוונים (Pan, Tilt)", opts:[{v:"down",n:"Down",h:"ישר למטה"},{v:"fan",n:"Fan",h:"מניפה"},{v:"cross",n:"Cross",h:"מצלב"},{v:"sweep",n:"Sweep",h:"סוויפ"}]},
+  strobe: {en:"Strobe", he:"ביטים לכל הבזק (חלק מ-Shutter)", opts:[{v:0,n:"Off",h:"בלי"},{v:1,n:"1"},{v:.5,n:"½"},{v:.25,n:"¼"}]},
+  freq:   {en:"osc · frequency", he:"כמה פסים (מספר ראשון)", opts:[{v:3,n:"3"},{v:12,n:"12"},{v:40,n:"40"}]},
+  sync:   {en:"osc · sync", he:"מהירות (מספר שני)", opts:[{v:0,n:"0"},{v:.1,n:"0.1"},{v:.4,n:"0.4"}]},
+  offset: {en:"osc · offset", he:"הפרש צבע (מספר שלישי)", opts:[{v:0,n:"0"},{v:.8,n:"0.8"},{v:2,n:"2"}]},
+  kal:    {en:"kaleid · nSides", he:"צלעות הקלידוסקופ", opts:[{v:0,n:"Off",h:"בלי"},{v:3,n:"3"},{v:6,n:"6"}]},
   // stage-v7: more Hydra functions for the wall
-  src:    {label:"מקור: הפונקציה הראשונה", opts:[{v:"osc",n:"osc"},{v:"shape",n:"shape"},{v:"noise",n:"noise"}]},
-  sides:  {label:"shape: צלעות", opts:[{v:3,n:"3"},{v:4,n:"4"},{v:6,n:"6"}]},
-  scale:  {label:"noise: גודל (מספר קטן = כתמים גדולים)", opts:[{v:3,n:"3"},{v:6,n:"6"},{v:10,n:"10"}]}, // not 1: with kaleid, noise(1) is almost all black
-  rot:    {label:"rotate: מהירות סיבוב", opts:[{v:0,n:"בלי"},{v:.1,n:"0.1"},{v:.5,n:"0.5"}]},
-  tint:   {label:"color: גוון", type:"swatch", opts:[{v:"none",n:"בלי"},...["red","amber","cyan","congo","magenta"].map(v=>PAL.find(p=>p.v===v))]},
-  mod:    {label:"modulate: עיוות לפי noise", opts:[{v:0,n:"בלי"},{v:.1,n:"0.1"},{v:.5,n:"0.5"}]},
+  src:    {en:"Source", he:"הפונקציה הראשונה", opts:[{v:"osc",n:"osc"},{v:"shape",n:"shape"},{v:"noise",n:"noise"}]},
+  sides:  {en:"shape · sides", he:"צלעות", opts:[{v:3,n:"3"},{v:4,n:"4"},{v:6,n:"6"}]},
+  scale:  {en:"noise · scale", he:"גודל (מספר קטן = כתמים גדולים)", opts:[{v:3,n:"3"},{v:6,n:"6"},{v:10,n:"10"}]}, // not 1: with kaleid, noise(1) is almost all black
+  rot:    {en:"rotate · speed", he:"מהירות סיבוב", opts:[{v:0,n:"Off",h:"בלי"},{v:.1,n:"0.1"},{v:.5,n:"0.5"}]},
+  tint:   {en:"color", he:"גוון", type:"swatch", opts:[{v:"none",n:"בלי"},...["red","amber","cyan","congo","magenta"].map(v=>PAL.find(p=>p.v===v))]},
+  mod:    {en:"modulate · amount", he:"עיוות לפי noise", opts:[{v:0,n:"Off",h:"בלי"},{v:.1,n:"0.1"},{v:.5,n:"0.5"}]},
 };
+// The row label: English term on top, Hebrew small under it. extra = added to the Hebrew line (units in "Values" mode).
+const term=(en,he,extra="")=>`<span class="term"><bdi>${en}</bdi><small>${he}${extra}</small></span>`;
+Object.values(PARAMS).forEach(P=>{ P.label=term(P.en,P.he); });
 const CHASE_KEYS = ["type","pos","color","pattern","speed","dir","width","colorB","strobe"];
 const WALL_KEYS = ["src","freq","sync","offset","sides","scale","rot","kal","tint","mod"];
 const CHASE_DEF = {type:"par",pos:"down",color:"amber",pattern:"run",speed:1,dir:1,width:1,colorB:"none",strobe:0};
 // What each fixture is. Shown on the intro card the first time a level uses it.
 const FIXTURE_INFO = {
-  par:"<b>PAR</b>: פנס שטיפה (Wash) קבוע. אלומה רחבה ורכה שצובעת שטח. לא זז, ולכן אין לו מיקום.",
-  spot:"<b>ראש נע ספוט</b> (Moving Head Spot): פנס על מנוע שמסתובב לצדדים (Pan) ומתרומם (Tilt). אלומה בינונית עם קצה חד, ואפשר לכוון אותה לכל מקום.",
-  beam:"<b>בים</b> (Beam): ראש נע עם אלומה צרה מאוד וחזקה. עם עשן רואים את הקרן באוויר יותר מאשר את הכתם על הרצפה.",
-  strobe:"<b>סטרובו</b> (Strobe): הבזקים קצרים של אור לבן. כאן ההבזק מעומעם בכוונה, כדי שלא יסנוור בטלפון.",
+  par:"<b>PAR</b>: פנס שטיפה (Wash) קבוע. אלומה רחבה ורכה שצובעת שטח. לא זז, ולכן אין לו Position.",
+  spot:"<b>Spot</b> (ראש נע ספוט, Moving Head): פנס על מנוע שמסתובב לצדדים (Pan) ומתרומם (Tilt). אלומה בינונית עם קצה חד, ואפשר לכוון אותה לכל מקום.",
+  beam:"<b>Beam</b> (ראש נע בים): ראש נע עם אלומה צרה מאוד וחזקה. עם עשן רואים את הקרן באוויר יותר מאשר את הכתם על הרצפה.",
+  strobe:"<b>Strobe</b> (סטרובו. ב-grandMA3 הוא חלק מ-Shutter, בקבוצת Beam): הבזקים קצרים של אור לבן. כאן ההבזק מעומעם בכוונה, כדי שלא יסנוור בטלפון.",
 };
 const WALL_DEF = {src:"osc",freq:12,sync:.1,offset:.8,sides:4,scale:6,rot:0,kal:0,tint:"none",mod:0};
+const NOISE_NO_MOD=true;
+const useMod=p=> !!p.mod && !(NOISE_NO_MOD && p.src==="noise");
 // A wall parameter only counts when its function is in the chain (freq means nothing for shape).
 function wallRelevant(k,p){ if(k==="freq"||k==="sync"||k==="offset") return p.src==="osc"; if(k==="sides") return p.src==="shape"; if(k==="scale") return p.src==="noise";
+  if(k==="mod") return !(NOISE_NO_MOD && p.src==="noise"); // the 4.12 rule: no modulate on a noise source
   if(k==="kal") return p.src!=="shape"; // Hydra's kaleid leaves the picture around the corner, so a centered shape turns black
   return true; }
 const TINT={red:[1,.15,.2],amber:[1,.6,.1],cyan:[.1,.9,1],congo:[.5,.25,1],magenta:[1,.2,.9]};
@@ -558,41 +595,41 @@ function wallFns(p, open=[]){ const f=[];
 
 /* ---------- 2. CURRICULUM (draft, for ישראל to review) ---------- */
 const UNITS = [
-  {n:"צבע ותבנית", sub:"מה נדלק ובאיזה צבע"},
-  {n:"סוגי פנסים", sub:"PAR, ספוט, בים, סטרובו"},
-  {n:"מהירות על הקצב", sub:"צ'ייס שנעול על הביט"},
-  {n:"רוחב ושני צבעים", sub:"צ'ייס מלא"},
+  {n:"צבע ותבנית", sub:"Color ו-Pattern: מה נדלק ובאיזה צבע"},
+  {n:"סוגי פנסים", sub:"Fixture Type: PAR, Spot, Beam, Strobe"},
+  {n:"מהירות על הקצב", sub:"Speed: Chase שנעול על הביט"},
+  {n:"רוחב ושני צבעים", sub:"Width ו-Color 2: Chase מלא"},
   {n:"קיר הווידאו", sub:"Hydra: osc, shape, noise ועוד"},
 ];
 const LEVELS = [
   {u:0,bpm:120,open:["color"],t:{pattern:"run",color:"red"},
-   tip:"<b>צ'ייס (Chase)</b> = רצף צעדים שרץ בלולאה, וכל צעד מדליק חלק מהפנסים. <b>פלטה (Palette)</b> = צבע שמור שמפעילים בלחיצה. כאן בוחרים רק את הצבע."},
+   tip:"<b>Chase</b> (צ'ייס) = רצף צעדים (Steps) שרץ בלולאה, וכל צעד מדליק חלק מהפנסים. <b>Preset</b> = ערך שמור שמפעילים בלחיצה, כאן Preset של <b>Color</b>. (ב-MagicQ קוראים לזה Palette.) כאן בוחרים רק את הצבע."},
   {u:0,bpm:120,open:["pattern"],t:{pattern:"alt",color:"blue"},
-   tip:"<b>תבנית</b> = אילו פנסים נדלקים בכל צעד. זוגי/אי-זוגי מחליף בין שתי קבוצות, ריצה מעבירה נקודה לאורך הטראס."},
+   tip:"<b>Pattern</b> (תבנית) = אילו פנסים נדלקים בכל צעד. <b>Odd/Even</b> מחליף בין הזוגיים לאי-זוגיים, <b>Run</b> מעביר נקודה לאורך הטראס."},
   {u:0,bpm:120,open:["color","pattern"],t:{pattern:"center",color:"amber"},
-   tip:"<b>מהמרכז</b>: הזוג האמצעי, ואז זוגות שהולכים ומתרחקים. שני פרמטרים פתוחים: הסתכל קודם על הצבע, ואז על הצורה."},
+   tip:"<b>Center</b> (מהמרכז): הזוג האמצעי, ואז זוגות שהולכים ומתרחקים. שני פרמטרים פתוחים: הסתכל קודם על הצבע, ואז על הצורה."},
   {u:0,bpm:120,open:["color","pattern"],t:{pattern:"flash",color:"congo"},
-   tip:"<b>הכול יחד</b>: כל הפנסים נדלקים ונכבים יחד. הכי חזק שיש, ולכן שומרים אותו לרגעים גדולים."},
+   tip:"<b>All</b> (הכול יחד): כל הפנסים נדלקים ונכבים יחד. הכי חזק שיש, ולכן שומרים אותו לרגעים גדולים."},
   {u:1,bpm:122,open:["type"],t:{type:"beam",pattern:"run",color:"cyan"},key:"f1",
-   tip:"שלושה סוגי פנסים נראים אחרת לגמרי באותו צ'ייס. הסתכל על <b>רוחב האלומה</b> ועל <b>הכתם על הרצפה</b>."},
+   tip:"שלושה סוגי פנסים (<b>Fixture Type</b>) נראים אחרת לגמרי באותו Chase. הסתכל על <b>רוחב האלומה</b> ועל <b>הכתם על הרצפה</b>."},
   {u:1,bpm:122,open:["type","pos"],t:{type:"spot",pos:"fan",pattern:"alt",color:"magenta"},key:"f2",
-   tip:"<b>מיקום (Position)</b> = לאן הראשים הנעים מכוונים. <b>מניפה</b> פותחת אותם החוצה, <b>מצלב</b> מצליב אותם לאמצע. ל-PAR אין מיקום."},
+   tip:"<b>Position</b> (מיקום) = לאן הראשים הנעים מכוונים, בעזרת <b>Pan</b> (סיבוב לצדדים) ו-<b>Tilt</b> (הרמה). <b>Fan</b> פותח אותם כמו מניפה, <b>Cross</b> מצליב אותם לאמצע. ל-PAR אין Position."},
   {u:1,bpm:122,open:["pos"],t:{type:"beam",pos:"sweep",pattern:"center",color:"blue",speed:.5},key:"f3",
-   tip:"<b>סוויפ</b> = הראשים זזים מצד לצד יחד, תנועה אחת כל שתי תיבות. זה אפקט תנועה, לא צ'ייס של עוצמה."},
+   tip:"<b>Sweep</b> (סוויפ) = הראשים זזים מצד לצד יחד, תנועה אחת כל שתי תיבות. זה אפקט של Position, לא Chase של Dimmer (עוצמה)."},
   {u:1,bpm:122,open:["pos","strobe"],t:{type:"spot",pos:"cross",pattern:"run",color:"amber",strobe:.5},key:"f4",
-   tip:"<b>סטרובו</b> מוסיף הבזק לבן בקצב קבוע מעל הצ'ייס. ½ = שני הבזקים בכל ביט. (ההבזק מעומעם בכוונה.)"},
+   tip:"<b>Strobe</b> מוסיף הבזק לבן בקצב קבוע מעל ה-Chase. ½ = שני הבזקים בכל ביט. (ההבזק מעומעם בכוונה.)"},
   {u:2,bpm:124,open:["speed"],t:{pattern:"run",color:"cyan",speed:.5},
-   tip:"<b>מהירות</b> כאן נמדדת בביטים לכל צעד. ½ = שני צעדים בכל ביט, כמו שמיניות. ספור עם הנקודות שלמטה."},
+   tip:"<b>Speed</b> כאן נמדדת בביטים לכל צעד (Step). ½ = שני צעדים בכל ביט, כמו שמיניות. ספור עם הנקודות שלמטה."},
   {u:2,bpm:124,open:["speed","pattern"],t:{pattern:"bounce",color:"magenta",speed:.25},
-   tip:"<b>פינג-פונג</b> הולך ובא. ¼ = ארבעה צעדים בביט, כמו שש-עשריות."},
+   tip:"<b>Bounce</b> הולך ובא. ¼ = ארבעה צעדים בביט, כמו שש-עשריות."},
   {u:2,bpm:124,open:["speed","dir"],t:{pattern:"run",color:"green",speed:2,dir:-1},
-   tip:"<b>כיוון</b>: לאן הצ'ייס רץ. ב-2 ביטים לצעד הוא איטי: חכה לפחות שני צעדים לפני שאתה מחליט."},
+   tip:"<b>Direction</b> (כיוון): לאן ה-Chase רץ. ב-2 ביטים לצעד הוא איטי: חכה לפחות שני צעדים לפני שאתה מחליט."},
   {u:2,bpm:128,open:["color","pattern","speed","dir"],t:{pattern:"center",color:"white",speed:.5,dir:-1},
-   tip:"מהמרכז בכיוון הפוך = מהקצוות פנימה. ארבעה פרמטרים פתוחים: אחד אחד."},
+   tip:"<b>Center</b> ב-Direction הפוך = מהקצוות פנימה. ארבעה פרמטרים פתוחים: אחד אחד."},
   {u:3,bpm:126,open:["width"],t:{pattern:"run",color:"red",speed:.5,width:3},
-   tip:"<b>רוחב</b> = כמה פנסים דולקים בכל צעד. רוחב גדול נראה כמו גל, רוחב 1 כמו נקודה."},
+   tip:"<b>Width</b> (רוחב) = כמה פנסים דולקים יחד בכל צעד. Width גדול נראה כמו גל, 1 כמו נקודה."},
   {u:3,bpm:126,open:["colorB"],t:{pattern:"alt",color:"amber",colorB:"blue",speed:1},
-   tip:"<b>צבע שני</b>: הפנסים שהיו כבויים מקבלים צבע משלהם. ככה בונים צ'ייס של שני צבעים."},
+   tip:"<b>Color 2</b> (צבע שני): הפנסים שהיו כבויים מקבלים צבע משלהם. ככה בונים Chase של שני צבעים."},
   {u:3,bpm:126,open:["width","colorB","dir"],t:{pattern:"run",color:"cyan",width:2,colorB:"magenta",speed:.25,dir:-1},
    tip:"מהיר וצבעוני. אם קשה לראות, לחץ \"הצג מטרה\" והסתכל רק על הכיוון."},
   {u:3,bpm:126,open:["color","pattern","speed","dir","width","colorB"],t:{pattern:"bounce",color:"yellow",colorB:"congo",width:2,speed:.5},
@@ -645,8 +682,8 @@ Object.entries(GEN).forEach(([u,g])=>{ u=+u;
 });
 LEVELS.sort((a,b)=>a.u-b.u); // stable: the hand-written levels stay first in their unit
 { const cnt={}; LEVELS.forEach((l,i)=>{ l.id=i; cnt[l.u]=(cnt[l.u]||0)+1; l.name=`${l.u+1}.${cnt[l.u]}`; }); }
-const SHORT={freq:"פסים",sync:"מהירות",offset:"הפרש צבע",kal:"kaleid",src:"מקור",sides:"צלעות",scale:"גודל",rot:"rotate",tint:"color",mod:"modulate"};
-const shortName=k=>SHORT[k]||PARAMS[k].label.split(":")[0].split(" (")[0];
+const SHORT={freq:"osc frequency",sync:"osc sync",offset:"osc offset",kal:"kaleid",sides:"shape sides",scale:"noise scale",rot:"rotate",tint:"color",mod:"modulate"};
+const shortName=k=>SHORT[k]||PARAMS[k].en;
 // The target of a practice level, made the first time it is played. Every open parameter must change what you see.
 function genTarget(L){
   if(L.t) return L.t;
@@ -655,6 +692,7 @@ function genTarget(L){
     const w={...WALL_DEF, src:pick(["osc","osc","shape","noise"])};
     ["freq","sync","offset","sides","scale","kal"].forEach(k=>{ w[k]=pick(PARAMS[k].opts).v; });
     w.rot= r()<.4? pick([.1,.5]) : 0; w.tint= r()<.4? pick(Object.keys(TINT)) : "none"; w.mod= r()<.35? pick([.1,.5]) : 0;
+    if(NOISE_NO_MOD && w.src==="noise") w.mod=0; // the 4.12 rule (after all the picks, so other levels keep their targets)
     if(w.src==="shape") w.kal=0; // kaleid on a centered shape can look like a different shape: too unfair
     const cand=WALL_KEYS.filter(k=> wallRelevant(k,w) && !(k==="kal"&&w.src==="shape")).sort(()=>r()-.5);
     L.open=cand.slice(0, Math.min(cand.length, 1+Math.round(L.tier*3))).sort((a,b)=>WALL_KEYS.indexOf(a)-WALL_KEYS.indexOf(b));
@@ -860,7 +898,12 @@ function wallAmbient(){ // in chase levels: a dim wall that breathes on the beat
 }
 const wallSrc = p=> p.src==="shape"? `shape(${p.sides}, 0.4, 0.01)` : p.src==="noise"? `noise(${p.scale}, 0.1)` : `osc(${p.freq}, ${p.sync}, ${p.offset})`;
 const wallCode = p=> wallSrc(p) + (p.rot?`.rotate(0, ${p.rot})`:"") + (p.kal&&p.src!=="shape"?`.kaleid(${p.kal})`:"")
-  + (p.tint&&p.tint!=="none"?`.color(${TINT[p.tint].join(", ")})`:"") + (p.mod?`.modulate(noise(3), ${p.mod})`:"") + ".out()";
+  + (p.tint&&p.tint!=="none"?`.color(${TINT[p.tint].join(", ")})`:"") + (useMod(p)?`.modulate(noise(3), ${p.mod})`:"") + ".out()";
+// RULE (4.12, after the Pixel run of ?test=1): noise is never modulated by noise. Every wall that froze the Pixel (PowerVR)
+// drew noise twice, as the source and inside modulate; osc and shape with modulate(noise) always passed. So when the source
+// is noise, modulate is off: not drawn, not in the code on screen, not a parameter (wallRelevant), not in a target (genTarget).
+// The same on every device, so a level is the same level everywhere. The log: "לוג החלטות.md", 4.12.
+// (NOISE_NO_MOD and useMod are defined at the top, next to wallRelevant, because the levels use them at load.)
 // v16 candidate fix: the Pixel froze on a few walls with noise drawn twice (source + modulate). SAFE_NOISE swaps Hydra's
 // 3D simplex noise for a light value noise with the same arguments (the code on screen still says noise). Off by default
 // until the phone test says it helps: ?safenoise=1 turns it on, and the self-test tries it on every wall that froze.
@@ -883,7 +926,7 @@ function wallShow(p, hide){
   if(p.rot) c=c.rotate(0,p.rot);
   if(p.kal && p.src!=="shape") c=c.kaleid(p.kal);
   if(p.tint && TINT[p.tint]) c=c.color(...TINT[p.tint]);
-  if(p.mod) c=c.modulate(N(3),p.mod);
+  if(useMod(p)) c=c.modulate(N(3),p.mod);
   c.out();
   $("codeTxt").textContent= hide? "קוד המטרה מוסתר" : wallCode(p); // the target's code stays hidden
   $("codeInfo").hidden= !!hide; // the ! explains your code, so only after the demo
@@ -898,7 +941,7 @@ function codeParts(p){
   if(p.rot) F.push([`.rotate(0, ${p.rot})`,"מסובב את כל התמונה.",[["0","זווית התחלה",null],[p.rot,"מהירות סיבוב","rot"]],"rot"]);
   if(p.kal&&p.src!=="shape") F.push([`.kaleid(${p.kal})`,"מקפל את התמונה כמו קלידוסקופ.",[[p.kal,"כמה צלעות","kal"]],"kal"]);
   if(p.tint&&TINT[p.tint]) F.push([`.color(${TINT[p.tint].join(", ")})`,"צובע את התמונה.",[[TINT[p.tint].join(", "),"אדום, ירוק, כחול. כל אחד בין 0 ל-1","tint"]],"tint"]);
-  if(p.mod) F.push([`.modulate(noise(3), ${p.mod})`,"מעוות את התמונה לפי תמונה אחרת.",[["noise(3)","התמונה שלפיה מעוותים: רעש",null],[p.mod,"כמה עיוות","mod"]],"mod"]);
+  if(useMod(p)) F.push([`.modulate(noise(3), ${p.mod})`,"מעוות את התמונה לפי תמונה אחרת.",[["noise(3)","התמונה שלפיה מעוותים: רעש",null],[p.mod,"כמה עיוות","mod"]],"mod"]);
   F.push([".out()","מציג את התמונה על הקיר. מופיע בסוף כל קוד.",[],null]);
   return F;
 }
@@ -1070,12 +1113,13 @@ function fillChip(b, k, o, sel){ // a chip for one option of parameter k
   b.className="chip"+(sw&&!val?" sw":"")+(val?" val":"")+(sw&&!val&&o.v==="none"?" none":"")+(sel?" sel":"");
   if(val){ b.textContent=colorText(k,o.v); b.setAttribute("aria-label",o.n); }
   else if(sw){ if(o.c) b.style.setProperty("--c",o.c); b.setAttribute("aria-label",o.n); b.title=o.n; }
+  else if(o.h){ b.innerHTML=`<bdi>${o.n}</bdi><small>${o.h}</small>`; b.classList.add("two"); }
   else b.textContent=o.n;
 }
 function colorLabel(k, label){ // the row label, plus the switch, for color rows
-  if(!(PARAMS[k] && PARAMS[k].type==="swatch")) return `<span>${label}</span>`;
+  if(!(PARAMS[k] && PARAMS[k].type==="swatch")) return label;
   const unit= S.colorView!=="val"? "" : k==="tint"? ", R, G, B (0–1)" : ", R G B (0–255)";
-  return `<span>${label}${unit}</span><span class="vt"><button data-cv="pal" class="${S.colorView!=="val"?"on":""}">פלטה</button><button data-cv="val" class="${S.colorView==="val"?"on":""}">ערכים</button></span>`;
+  return `${term(PARAMS[k].en, PARAMS[k].he, unit)}<span class="vt"><button data-cv="pal" class="${S.colorView!=="val"?"on":""}">Preset</button><button data-cv="val" class="${S.colorView==="val"?"on":""}">Values</button></span>`;
 }
 document.addEventListener("click", ev=>{ const b=ev.target.closest(".vt button"); if(!b) return;
   if(S.colorView===b.dataset.cv) return; S.colorView=b.dataset.cv; save(); buzz(6); if(G) renderControls(); });
@@ -1092,16 +1136,16 @@ function renderFreeControls(){
   chipRow(box,"עמודי תאורה בצדדים", [{v:0,n:"בלי"},{v:2,n:"2"},{v:4,n:"4"}], r.towers, v=>struct("towers",v));
   chipRow(box,"מסך וידאו", [{v:true,n:"יש"},{v:false,n:"אין"}], r.screen, v=>struct("screen",v));
 
-  sec(box,"קבוצת פנסים","לכל קבוצה צ'ייס משלה","u1");
+  sec(box,"Group","קבוצת פנסים. לכל קבוצה Chase משלה","u1");
   const names=r.groups.slice(0,r.trusses).map((g,k)=>({v:k,n: r.trusses===1? "טראס" : k===0? "טראס 1 (קדמי)" : k===r.trusses-1? `טראס ${k+1} (אחורי)` : `טראס ${k+1}`}));
   if(r.towers) names.push({v:r.trusses,n:"עמודים"});
-  chipRow(box,"קבוצה", names, rigSel, v=>{ rigSel=v; });
+  chipRow(box,term("Group","איזו קבוצה עורכים"), names, rigSel, v=>{ rigSel=v; });
   const isTower = r.towers && rigSel===r.trusses, g = isTower? r.tower : r.groups[rigSel];
   const set=(k,v)=>{ g[k]=v; };
-  chipRow(box,"סוג פנס", PARAMS.type.opts, g.type, v=>set("type",v));
+  chipRow(box,PARAMS.type.label, PARAMS.type.opts, g.type, v=>set("type",v));
   chipRow(box, isTower? "פנסים בכל עמוד" : "כמה פנסים", (isTower? [1,2,3,4] : [4,6,8,10,12]).map(v=>({v,n:String(v)})), g.count, v=>{ set("count",v); rebuildRig(); });
   ["color","pattern","speed","dir","width","colorB"].forEach(k=> chipRow(box, PARAMS[k].label, PARAMS[k].opts, g[k], v=>set(k,v), k));
-  if(g.type!=="par") chipRow(box, "מיקום (Position)", PARAMS.pos.opts, g.pos, v=>set("pos",v));
+  if(g.type!=="par") chipRow(box, PARAMS.pos.label, PARAMS.pos.opts, g.pos, v=>set("pos",v));
   chipRow(box, PARAMS.strobe.label, PARAMS.strobe.opts, g.strobe, v=>set("strobe",v));
 
   if(r.screen){
@@ -1112,8 +1156,12 @@ function renderFreeControls(){
 function openPlay(){
   $("home").hidden=true; $("play").hidden=false; $("sheet").hidden=true;
   const free=G.mode==="free", wall=!!G.L.wall;
-  $("bpmLine").textContent= free? "" : G.L.bpm+" BPM";
-  $("lvTitle").textContent= free? "במה חופשית" : `שלב ${G.L.name}`;
+  $("play").classList.toggle("free", free);
+  $("bpmLine").textContent= free? "" : G.L.bpm;
+  $("lvPend").style.setProperty("--swing", free? "500ms" : Math.round(60000/G.L.bpm*.9)+"ms");
+  $("lvTitle").textContent= free? "במה חופשית" : levelName(G.L);
+  $("lvChap").innerHTML= free? "" : chapHTML(G.L);
+  renderLvStars();
   $("tip").innerHTML= free? "בחר תבנית במה וכוונן אותה. לכל טראס צ'ייס משלו. סובב באצבע, צבוט לזום, או בחר מבט למטה בבמה. שיר משלך: \"שיר מהטלפון\" ואז TAP על כל ביט." : G.L.tip;
   $("stage").classList.toggle("wallmode", wall);
   $("stage").classList.remove("three"); $("views").hidden=true;
@@ -1171,8 +1219,8 @@ function renderControls(){
   if(G.mode==="level"){
     const t=G.target, skip=k=> G.L.wall? (!wallRelevant(k,t) || (["rot","kal","mod"].includes(k)&&!t[k]) || (k==="tint"&&t.tint==="none")) : (k==="pos"&&t.type==="par") || (k==="strobe"&&!t.strobe) || (k==="colorB"&&t.colorB==="none") || ((k==="dir"||k==="width")&&(t.pattern==="alt"||t.pattern==="flash"));
     const fixed=(G.L.wall?WALL_KEYS:CHASE_KEYS).filter(k=>!keys.includes(k)&&!skip(k)).map(k=>{ const o=PARAMS[k].opts.find(x=>x.v===G.target[k]);
-      const txt= o && PARAMS[k].type==="swatch" && S.colorView==="val"? colorText(k,o.v) : o? o.n : ""; return `${shortName(k)}: ${txt}`; });
-    if(fixed.length){ const d=document.createElement("div"); d.className="locked"; d.textContent="קבוע בשלב הזה: "+fixed.join(", "); box.appendChild(d); }
+      const txt= o && PARAMS[k].type==="swatch" && S.colorView==="val"? colorText(k,o.v) : o? o.n : ""; return `<bdi dir="ltr">${shortName(k)}: ${txt}</bdi>`; });
+    if(fixed.length){ const d=document.createElement("div"); d.className="locked"; d.innerHTML="קבוע בשלב הזה: "+fixed.join(" · "); box.appendChild(d); }
   }
 }
 // One hit of a sound (or one bar of the style), for when no loop is playing: on the home screen, or while paused.
@@ -1261,7 +1309,7 @@ $("btnGo").onclick=()=>{
 $("btnPeek").onclick=()=>{ if(G.phase!=="mine") return; G.peeks++; $("msg").textContent=""; beginWatch(); };
 function finish(){
   const stars = (G.tries===1&&G.peeks===0)?3 : (G.tries<=2&&G.peeks<=1)?2 : 1;
-  const prev=S.stars[G.L.key]||0; S.stars[G.L.key]=Math.max(prev,stars);
+  const prev=S.stars[G.L.key]||0; S.stars[G.L.key]=Math.max(prev,stars); renderLvStars();
   S.prevKey=G.L.key; S.curKey=(LEVELS[G.i+1]||G.L).key; // home: this one becomes "previous", the next one "current"
   const xp=10+10*stars; S.xp+=xp; save();
   $("resTitle").textContent= stars===3? "בול!" : stars===2? "יפה" : "עברת";
@@ -1270,7 +1318,7 @@ function finish(){
   $("resConsole").dir= G.L.wall? "ltr" : "rtl"; $("resConsole").classList.toggle("num", !!G.L.wall); // code reads left to right
   if(G.L.wall){ $("resConsole").textContent=wallCode(G.target); }
   else { const t=G.target, spm=Math.round(G.L.bpm/t.speed);
-    $("resConsole").textContent=`בקונסולה: Chase של ${CYCLE[t.pattern]} צעדים, Palette ${COLOR[t.color].n}${t.colorB!=="none"?" ו"+COLOR[t.colorB].n:""}, ${spm} צעדים לדקה (שיר ב-${G.L.bpm} BPM)`; }
+    $("resConsole").textContent=`בקונסולה: Chase של ${CYCLE[t.pattern]} צעדים (Steps), Color ${COLOR[t.color].n}${t.colorB!=="none"?" ו-Color 2 "+COLOR[t.colorB].n:""}, ${spm} צעדים לדקה (שיר ב-${G.L.bpm} BPM)`; }
   $("btnNext").hidden = G.i>=LEVELS.length-1;
   $("sheet").hidden=false;
 }
@@ -1304,6 +1352,17 @@ $("veil").onclick=()=>{ buzz(8); setPause(false); };
 
 /* ---------- 11. RENDER LOOP: lights follow the heard beat ---------- */
 let lastT=0;
+/* stage-v19 header: the level's name says what you change (the open parameters, by their console term), the chapter
+   shows dots for the block of 8 levels you are in (filled = has stars, ring = now, dashed = not yet), no "2.4" number. */
+function levelName(L){ const t=L.open.map(shortName); if(!t.length) return "שלב "+L.name;
+  return t.length<=3? t.join(" + ") : t.slice(0,3).join(" + ")+` ועוד ${t.length-3}`; }
+function chapHTML(L){ const unit=LEVELS.filter(l=>l.u===L.u), i=unit.indexOf(L), from=Math.floor(i/8)*8;
+  const pips=unit.slice(from,from+8).map(l=>`<i class="${l===L?"cur":S.stars[l.key]>0?"":"next"}"></i>`).join("");
+  return `<span>פרק ${L.u+1}</span><span class="pips" aria-label="שלב ${i+1} מתוך ${unit.length}">${pips}</span>`; }
+const STAR_SVG=`<path d="M10 1.8l2.5 5.3 5.8.7-4.3 4 1.1 5.7L10 14.7l-5.1 2.8 1.1-5.7-4.3-4 5.8-.7z"/>`;
+function renderLvStars(){ if(!G||G.mode==="free") return; const n=S.stars[G.L.key]||0;
+  $("lvStars").innerHTML=[0,1,2].map(i=>`<svg viewBox="0 0 20 20" class="${i<n?"":"no"}" aria-hidden="true">${STAR_SVG}</svg>`).join(""); }
+let pendSide=0;
 function frame(now){
   requestAnimationFrame(frame);
   const dt = lastT? Math.min(100, now-lastT) : 16; lastT=now;
@@ -1311,6 +1370,7 @@ function frame(now){
   if(paused){ if(G.mode==="free" && RIG) RIG.update(G.pausedBp||0); return; } // frozen lights, but the 3D view still turns
   if(hydra){ try{ hydra.tick(dt); }catch(e){} }
   const bp=beatPos();
+  { const side= bp>0? (Math.floor(bp)%2? 1 : -1) : 0; if(side!==pendSide){ pendSide=side; $("lvPend").style.transform=`rotate(${side*18}deg)`; } } // the metronome swings on the beat
   pulse = bp>0? Math.exp(-5*(bp-Math.floor(bp))) : 0;
   if(G.phase==="watch" && bp>=G.watchUntil) endWatch();
   const watching = G.phase==="watch", waiting = watching && bp<G.watchFrom;
@@ -1471,9 +1531,9 @@ async function selfTest(){
   put(`<h3 style="margin:10px 0 4px;direction:rtl;text-align:right">ב · כל הצירופים (השעון מתאפס בכל צירוף)</h3>`);
   const SRC=[{src:"osc",freq:12,sync:.1,offset:.8},{src:"osc",freq:3,sync:0,offset:0},{src:"osc",freq:40,sync:.4,offset:2},
     {src:"shape",sides:3},{src:"shape",sides:4},{src:"shape",sides:6},{src:"noise",scale:3},{src:"noise",scale:6},{src:"noise",scale:10}];
-  const cases=[];
-  SRC.forEach(s=>[0,.1,.5].forEach(mod=>(s.src==="shape"?[0]:[0,3,6]).forEach(kal=>[0,.5].forEach(rot=>["none","red"].forEach(tint=>
-    cases.push({...WALL_DEF,...s,mod,kal,rot,tint}))))));
+  const cases=[]; let ruledOut=0; // 4.12 rule: noise with modulate is never drawn in the game, so the test does not draw it either
+  SRC.forEach(s=>[0,.1,.5].forEach(mod=>(s.src==="shape"?[0]:[0,3,6]).forEach(kal=>[0,.5].forEach(rot=>["none","red"].forEach(tint=>{
+    const c={...WALL_DEF,...s,mod,kal,rot,tint}; if(mod && !useMod(c)) ruledOut++; else cases.push(c); })))));
   const res=[];
   // v16: a wall that freezes the phone stops the whole page, so remember the case before drawing it. After a freeze the
   // user reopens ?test=1: that case is marked "froze", skipped, and tried again with SAFE_NOISE (phase C). ?test=1&reset=1 forgets.
@@ -1510,7 +1570,7 @@ async function selfTest(){
   const bad=res.filter(r=>r.v);
   const timeBad=timeRes.filter(t=>t.row.some(r=>r.v)).map(t=>t.T);
   $("stProg").innerHTML=`<b style="font-size:15px;color:${bad.length||timeBad.length||lostLog.length?"var(--bad)":"var(--good)"}">${res.length} צירופים · ${bad.length? bad.length+" בעייתיים" : "הכול מצויר"}</b>`
-    +`<br>שעון: ${timeBad.length? "נשבר ב-t="+timeBad.join(", ") : "תקין בכל הזמנים"} · context lost: ${lostLog.length? lostLog.length+" פעמים" : "אף פעם"} · shaders בסוף: ${hydra? hydra.regl.stats.shaderCount : "?"} · ניקוי shaders: ${wallResets} פעמים (כל ${WALL_CAP})`
+    +`<br>לפי הכלל (noise בלי modulate) לא מצוירים: ${ruledOut}<br>שעון: ${timeBad.length? "נשבר ב-t="+timeBad.join(", ") : "תקין בכל הזמנים"} · context lost: ${lostLog.length? lostLog.length+" פעמים" : "אף פעם"} · shaders בסוף: ${hydra? hydra.regl.stats.shaderCount : "?"} · ניקוי shaders: ${wallResets} פעמים (כל ${WALL_CAP})`
     +(run.froze.length? `<div style="color:var(--bad)">תקעו את המכשיר: ${run.froze.filter(k=>!k.startsWith("safe:")).length} · עם noise קל: ${safeRes.filter(r=>r.v==="ok").length} עברו, ${safeRes.filter(r=>r.v!=="ok").length} לא</div>`+safeRes.map(r=>`<div>${r.v==="ok"?"✓":"✗ "+r.v} · קל · ${r.code}</div>`).join("") : "")
     +lostLog.map(l=>`<div style="color:var(--bad)">נפל ב${l.where} · ${l.shaders} shaders חיים</div>`).join("");
   const row=r=>`<div style="padding:3px 0;border-bottom:1px solid var(--line)${r.v?";color:var(--bad)":""}">${r.v?"✗ "+r.v+" · ":""}${r.code}<br><span class="muted">bright ${r.a.mean}/${r.b.mean} · spread ${r.a.sd}/${r.b.sd} · lit ${r.a.lit}%/${r.b.lit}%</span></div>`;
