@@ -77,6 +77,29 @@
     for(let i = 0; i < 3; i++) s += icon("star", i < n ? "on" : "off");
     return s + "</span>";
   };
+  // 4.12 ערב (אוריה: "רצף של ימים צריך לקבל סימון חזותי"): להבה ומספר הימים
+  window.setStreak = function(el, n){
+    if(!n){ el.innerHTML = ""; el.removeAttribute("aria-label"); return; }
+    el.innerHTML = icon("flame") + '<b class="num">' + n + "</b>";
+    el.setAttribute("role", "img"); el.setAttribute("aria-label", n === 1 ? "יום ראשון ברצף" : "רצף של " + n + " ימים");
+  };
+  // 4.12 ערב (אוריה): כותרת פרק במסך השלבים: "פרק 1" קטן, השם במילים, וכמה עברת
+  window.unitHead = function(n, name, done, total){
+    const hd = document.createElement("div"); hd.className = "unit-h";
+    hd.innerHTML = '<div class="uh"><small>פרק ' + n + '</small><h2></h2></div><span class="ucount num" aria-label="עברת ' + done + " מתוך " + total + '">' + done + "/" + total + "</span>";
+    hd.querySelector("h2").textContent = name;
+    return hd;
+  };
+  /* 4.12 ערב (אוריה: "כפתור פיזי של לצאת ליד להישאר"). Chrome lets a page close itself only when its history has one entry,
+     and the back-gesture guard adds one. So: try to close; in a tab that came from another page, go back to it;
+     if still here, onFail() tells the player that one more back gesture closes the app. */
+  window.scLeave = function(onFail){
+    let gone = false; addEventListener("pagehide", () => { gone = true; }, {once:true});
+    try{ window.close(); }catch(e){}
+    setTimeout(() => { if(gone) return; try{ history.back(); }catch(e){}
+      setTimeout(() => { if(!gone && document.visibilityState === "visible") onFail(); }, 500); }, 200);
+  };
+  window.EXIT_FAIL = '<h3>לצאת מסאונדצ\'ק?</h3><p>הטלפון לא נותן לאפליקציה לסגור את עצמה מכפתור. החלקה אחורה עוד פעם תסגור אותה.</p><div class="row"><button class="btn primary" data-act="close">להישאר</button></div>';
   function fill(){ document.querySelectorAll("[data-icon]").forEach(el => { el.innerHTML = icon(el.dataset.icon); }); }
   if(document.readyState === "loading") document.addEventListener("DOMContentLoaded", fill); else fill();
 
