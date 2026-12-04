@@ -1,0 +1,745 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://i.scdn.co https://*.spotifycdn.com; connect-src 'self' https://api.github.com; media-src https://p.scdn.co; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#1E221E">
+<title>Make My Play</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+  /* Arimo (OFL 1.1, Steve Matteson): fonts/arimo/OFL.txt */
+  @font-face{font-family:"Arimo";src:url("fonts/arimo.woff") format("woff");font-weight:400 700;font-display:swap}
+  /* תדריך העיצוב (3.12): בסיס "אולפן אנלוגי" כמו בסאונדצ'ק ובבמה. רק צבע המבטא משתנה, לפי הקאבר.
+     פינות 4px (G1), בלי צל, בלי זוהר, בלי גרעין, בלי מסגרת. אייקונים: קו 2px, קצוות ישרים, בלי מילוי.
+     מקווקו = מה שעוד לא אפשרי או לא נשמע (כפתור ▶ בלי קטע, "הבא" לפני שנבחרה תגית, תגית חדשה). */
+  :root{--bg:#1E221E;--tile:#2B302B;--ink:#E6DFCC;--ink2:#B9B3A2;--acc:#335FA3;--onacc:#E6DFCC;--c1:#335FA3;--c2:#26395A;--c3:#2B302B;--r:4px}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:"Arimo",Arial,sans-serif}
+  body{display:flex;flex-direction:column;max-width:520px;margin:0 auto;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);overflow:hidden}
+  svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:butt;stroke-linejoin:miter;flex:none}
+  svg.i *{vector-effect:non-scaling-stroke}
+  .dash{outline:2px dashed color-mix(in srgb,var(--ink) 45%,transparent);outline-offset:-2px}
+  /* מיני-נגן (ניקוד כיוון ב, נבחר 3.12): ▶ מנגן 30 שניות, גל קול = כמה תויגו, אקולייזר = רצף ימים (פס לכל יום, עד 7) */
+  header{padding:6px 12px 0}
+  header .bar{display:flex;align-items:center;gap:4px;padding:0 2px}
+  /* התקדמות התיוג: שורה שקטה למעלה, רחוק מהנגן, כדי שלא תיראה כמו התקדמות של שיר */
+  header .progt{display:flex;align-items:center;gap:7px;font-size:14px;color:var(--ink2);padding:6px 2px;font-variant-numeric:tabular-nums}
+  header .progt b{color:var(--ink);font-weight:700}
+  header .progt svg{width:18px;height:18px;color:var(--ink)}
+  header .sp{flex:1}
+  .player{display:flex;align-items:center;gap:12px;margin-top:4px;padding:8px 12px 8px 8px;border-radius:var(--r);background:var(--tile)}
+  .play{position:relative;overflow:hidden;width:52px;height:52px;padding:0;border:0;border-radius:var(--r);display:grid;place-items:center;background:var(--acc);color:var(--onacc);flex:none;cursor:pointer;transition:transform .08s}
+  .play:active{transform:scale(.95)}
+  .play .ic{grid-area:1/1;width:24px;height:24px}
+  .play .pa,.play.on .pl{display:none}
+  .play.on .pa{display:block}
+  /* פס בתחתית הכפתור: כמה מתוך 30 השניות נוגנו. מתמלא מימין, כמו הגל */
+  .play .prog{position:absolute;left:0;right:0;bottom:0;height:4px;background:var(--onacc);transform-origin:right;transform:scaleX(0);transition:transform .3s linear}
+  .play[aria-disabled=true]{background:transparent;color:var(--ink2)}
+  .mid{flex:1;min-width:0}
+  /* גל קול = ההתקדמות של הקטע שמתנגן (30 שניות). מתמלא מימין לשמאל */
+  .wave{display:flex;align-items:center;gap:2px;height:28px}
+  .wave i{flex:1;min-width:2px;background:color-mix(in srgb,var(--ink) 18%,transparent)}
+  .wave i.on{background:var(--acc)}
+  .wave i.head{background:var(--ink);flex:none;width:3px;height:100% !important}
+  .nums{display:flex;justify-content:space-between;margin-top:5px;font-size:13px;color:var(--ink2);font-variant-numeric:tabular-nums}
+  .nums b{font-weight:700;color:var(--ink)}
+  .iconbtn{background:none;border:0;color:var(--ink);padding:9px;border-radius:var(--r);cursor:pointer;display:grid;place-items:center}
+  .iconbtn:active{background:var(--tile)}
+  main{flex:1;position:relative;margin:8px 12px 12px;min-height:0}
+  /* הקלף: הקאבר הוא העיצוב, והחלק התחתון נמזג לתוכו */
+  .card{position:absolute;inset:0;border-radius:var(--r);overflow:hidden;background:var(--tile);touch-action:pan-y;transition:transform .25s,opacity .25s}
+  .card.drag{transition:none}
+  .cover{position:absolute;inset:0 0 22% 0;background-size:cover;background-position:center}
+  .glass{position:absolute;left:-4px;right:-4px;bottom:0;height:64%;
+     background:linear-gradient(to bottom,transparent 0%,color-mix(in srgb,var(--bg) 55%,transparent) 20%,color-mix(in srgb,var(--bg) 92%,transparent) 46%);
+     backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+     -webkit-mask-image:linear-gradient(to bottom,transparent,#000 22%);mask-image:linear-gradient(to bottom,transparent,#000 22%)}
+  .ui{position:absolute;left:0;right:0;bottom:0;height:64%;padding:14px 12px 12px;display:flex;flex-direction:column}
+  .title{font-size:30px;font-weight:700;line-height:1.1;margin-top:28px;text-shadow:0 1px 12px #0006}
+  .artist{font-size:15px;color:var(--ink2);margin:4px 0 4px}
+  .hint{font-size:13px;color:var(--ink2);min-height:16px;margin-bottom:8px}
+  /* תגיות: קוביות. נבחרה = מלאה במבטא, וזהו (בלי ✓ ובלי קו: סימן אחד מספיק). ניחוש = נבחרה מראש, ושורת הרמז אומרת למה */
+  .tags{display:flex;flex-wrap:wrap;gap:8px;align-content:flex-start}
+  .tag{display:inline-flex;align-items:center;gap:6px;font-size:15px;line-height:1;padding:10px 13px;border-radius:var(--r);border:0;
+     background:color-mix(in srgb,var(--tile) 85%,transparent);color:var(--ink);cursor:pointer;user-select:none;transition:transform .08s,background .15s}
+  .tag:active{transform:scale(.95)}
+  .tag svg{width:16px;height:16px;display:none}
+  .tag.on{background:var(--acc);color:var(--onacc);font-weight:700}
+  /* "+ תגית חדשה": מקווקו, כי היא עוד לא קיימת. נפתח לשדה בתוך השורה */
+  .tag.add{background:transparent;font-weight:700;padding-inline-start:10px}
+  .tag.add svg{display:block}
+  .tag.addinp{outline:2px solid var(--ink);outline-offset:-2px;color:var(--ink);font:inherit;font-size:15px;width:9.5em;padding:9px 13px;background:var(--tile)}
+  .addbox{display:flex;gap:8px}
+  .tag.addok{font:inherit;padding:0;width:40px;justify-content:center;background:var(--acc);color:var(--onacc)}
+  .tag.addok svg{display:block;width:18px;height:18px}
+  .tag.addx{background:var(--tile);color:var(--ink)}
+  /* פקדים: בלוק רחב אחד שהוא הפעולה (הבא / נכון), ושתי קוביות לצדדים. דלג מימין, כמו החלקה ימינה */
+  .actions{display:grid;grid-template-columns:1fr 1.6fr 1fr;gap:8px;margin-top:auto;padding-top:12px}
+  .act{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;height:58px;padding:0;border:0;border-radius:var(--r);
+     background:var(--tile);color:var(--ink);font:inherit;cursor:pointer;transition:transform .08s,background .2s,color .2s}
+  .act:active{transform:scale(.97)}
+  .act svg{width:22px;height:22px}
+  .act small{font-size:12.5px;color:var(--ink2);white-space:nowrap}
+  .act.main{flex-direction:row;gap:10px;background:var(--acc);color:var(--onacc)}
+  /* 3.12 (אוריה, אחרי play-v5): הבלוק צר יותר, ✓ גדול יותר, הכיתוב קטן יותר */
+  .act.main{gap:8px}
+  .act.main svg{width:32px;height:32px}
+  .act.main small{font-size:16px;font-weight:700;color:inherit}
+  .act.main .ok,.act.main.sure .heart,.act.main.empty .heart{display:none}
+  .act.main.sure .ok{display:block}
+  .act.main.empty{background:transparent;color:var(--ink2)}
+  .act.main.empty small{font-size:16px;font-weight:400}
+  /* חותמת בזמן החלקה: מראה מה יקרה כשמשחררים */
+  .stamp{position:absolute;top:22px;z-index:3;padding:8px 16px;border-radius:var(--r);font-size:24px;font-weight:700;opacity:0;pointer-events:none}
+  .stamp.go{right:18px;left:auto;background:var(--acc);color:var(--onacc);transform:rotate(8deg)}
+  .stamp.skip{left:18px;right:auto;background:var(--tile);color:var(--ink);transform:rotate(-8deg)}
+  .toast{position:fixed;z-index:30;top:16%;left:50%;transform:translate(-50%,0) scale(.95);background:var(--tile);color:var(--ink);padding:10px 18px;border-radius:var(--r);font-weight:700;opacity:0;pointer-events:none;transition:all .2s}
+  .toast.show{opacity:1;transform:translate(-50%,-10px) scale(1)}
+  .done{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:30px}
+  /* מסכים: אותה שפה כמו מסך התיוג. כותרת עם קובייה במבטא, קוביות במקום שורות, מדים במקום מספרים יבשים */
+  .sheet{position:fixed;inset:0;z-index:20;background:var(--bg);display:none;flex-direction:column;max-width:520px;margin:0 auto;overflow:auto;padding:14px 12px 24px}
+  .sheet.open{display:flex}
+  .shead{display:flex;align-items:center;gap:12px;margin:2px 0 12px}
+  .shead .badge{display:grid;place-items:center;width:44px;height:44px;border-radius:var(--r);background:var(--acc);color:var(--onacc);flex:none}
+  .shead h2{flex:1;margin:0;font-size:24px;font-weight:700}
+  .sub{display:flex;align-items:center;gap:8px;margin:26px 0 8px;font-size:18px;font-weight:700}
+  .sub svg{width:20px;height:20px}
+  #pick{margin:12px 0 14px}
+  #pick .tag{background:var(--tile)}
+  #pick .tag.on{background:var(--acc)}
+  .psum{display:flex;align-items:center;gap:10px;padding:14px;margin-bottom:8px;border-radius:var(--r);background:var(--acc);color:var(--onacc);font-size:15px}
+  .psum b{font-size:24px}
+  .song{display:flex;align-items:center;gap:12px;padding:6px 0}
+  .song .th{width:48px;height:48px;border-radius:var(--r);background-size:cover;background-position:center;flex:none}
+  .song .tx{min-width:0;flex:1}
+  .song .tx div{font-size:15px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .song .tx small{display:block;font-size:13px;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .empty-note{display:flex;align-items:center;gap:12px;padding:14px;border-radius:var(--r);background:var(--tile);font-size:15px;color:var(--ink2)}
+  .empty-note svg{color:var(--ink);width:28px;height:28px}
+  /* כמה תייגת: מד אופקי לכל תגית, כמו פסי ערוץ במיקסר */
+  .meter{display:grid;grid-template-columns:minmax(0,1fr) 46% 2.2em;align-items:center;gap:10px;padding:7px 0;font-size:15px}
+  .meter .bar{height:10px;background:var(--tile);overflow:hidden}
+  .meter .bar i{display:block;height:100%;min-width:0;background:var(--acc)}
+  .meter b{text-align:left;font-variant-numeric:tabular-nums}
+  .foot{margin-top:12px;font-size:13px;color:var(--ink2)}
+  /* הגדרות: שתי קוביות עם אייקון גדול, ומחיקה בשורה נפרדת למטה */
+  .tiles{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .btn{display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;gap:14px;min-height:168px;width:100%;padding:14px;border:0;border-radius:var(--r);
+     background:var(--tile);color:var(--ink);font-family:inherit;font-size:18px;font-weight:700;text-align:start;cursor:pointer;transition:transform .08s}
+  .btn:active{transform:scale(.98)}
+  .btn svg{width:64px;height:64px}
+  .btn small{display:block;font-size:13px;font-weight:400;color:var(--ink2);margin-top:4px;line-height:1.35}
+  .btn.danger{flex-direction:row;align-items:center;justify-content:flex-start;gap:12px;min-height:0;margin-top:8px;font-size:15px}
+  .btn.danger svg{width:24px;height:24px}
+  .btn.danger.armed{background:#B5301F;color:#E6DFCC}
+  .btn.row{flex-direction:row;align-items:center;justify-content:flex-start;gap:12px;min-height:0;margin-top:8px;font-size:15px}
+  .btn.row svg{width:24px;height:24px}
+  .btn.row .st{margin-inline-start:auto;font-size:14px;font-weight:700;padding:5px 10px;border-radius:var(--r);background:var(--bg);color:var(--ink2)}
+  .btn.row .st.on{background:var(--acc);color:var(--onacc)}
+  .tips{margin-top:auto;padding-top:24px;display:grid;gap:10px;font-size:13px;color:var(--ink2)}
+  .tips div{display:flex;align-items:center;gap:10px}
+  .tips svg{width:18px;height:18px}
+  .muted{color:var(--ink2);font-size:14px;line-height:1.5}
+  /* סנכרון: שדות וכפתורים קטנים בתוך ההגדרות */
+  .syncform{padding:2px 0 4px}
+  .field{display:block;width:100%;margin-top:8px;padding:12px;border:0;border-radius:var(--r);background:var(--tile);color:var(--ink);font:inherit;font-size:15px;outline:2px solid transparent;outline-offset:-2px}
+  .field:focus{outline-color:var(--ink)}
+  .srow{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+  .srow .tag{background:var(--tile);font:inherit;font-size:15px}
+  .srow .tag.on{background:var(--acc);color:var(--onacc)}
+  .srow [hidden]{display:none}
+</style>
+</head>
+<body>
+<header>
+  <!-- אייקונים: ציור משלנו, SVG בתוך הקובץ -->
+  <div class="bar">
+    <span class="progt" id="info"><svg class="i" viewBox="0 0 24 24"><path d="M4 12.5l4.5 4.5L18 7.5"/></svg><span><b id="done">0</b> מתוך <b id="total">0</b> תויגו</span></span>
+    <span class="sp"></span>
+    <button class="iconbtn" id="openStats" aria-label="פלייליסטים"><svg class="i" viewBox="0 0 24 24"><path d="M3 6h11M3 11h11M3 16h7"/><path d="M17 17.5V5l4 1.5"/><circle cx="15" cy="17.5" r="2.5"/></svg></button>
+    <button class="iconbtn" id="openMenu" aria-label="הגדרות"><svg class="i" viewBox="0 0 24 24"><path d="M12 4v3M12 10.5v3M12 17v3"/></svg></button>
+  </div>
+  <div class="player">
+    <button class="play" id="play" aria-label="נגן 30 שניות">
+      <svg class="i ic pl" viewBox="0 0 24 24"><path d="M7 4.5v15l12-7.5z"/></svg>
+      <svg class="i ic pa" viewBox="0 0 24 24"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg>
+      <span class="prog" id="ring"></span>
+    </button>
+    <div class="mid">
+      <div class="wave" id="wave"></div>
+      <div class="nums"><span id="tnow">0:00</span><span id="tlen">0:30</span></div>
+    </div>
+  </div>
+</header>
+<main id="main"></main>
+<div class="toast" id="toast"></div>
+
+<section class="sheet" id="stats">
+  <div class="shead"><span class="badge"><svg class="i" viewBox="0 0 24 24"><path d="M3 6h11M3 11h11M3 16h7"/><path d="M17 17.5V5l4 1.5"/><circle cx="15" cy="17.5" r="2.5"/></svg></span><h2>הפלייליסטים שלך</h2><button class="iconbtn" data-close aria-label="סגור"><svg class="i" viewBox="0 0 24 24"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button></div>
+  <div class="muted">בוחרים תגיות, והפלייליסט הוא השירים שתויגו בכולן.</div>
+  <div class="tags" id="pick"></div>
+  <div id="result"></div>
+  <div class="sub"><svg class="i" viewBox="0 0 24 24"><path d="M4 20V10M9 20V4M14 20v-7M19 20V8"/></svg>כמה תייגת</div>
+  <div id="counts"></div>
+</section>
+
+<section class="sheet" id="menu">
+  <div class="shead"><span class="badge"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2.2"/><circle cx="10" cy="17" r="2.2"/></svg></span><h2>הגדרות</h2><button class="iconbtn" data-close aria-label="סגור"><svg class="i" viewBox="0 0 24 24"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button></div>
+  <div class="tiles">
+  <button class="btn" id="exportBtn"><svg class="i" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 15v5h16v-5"/></svg><span>שמור גיבוי<small>קובץ תיוגים, לדרייב או לכל מקום</small></span></button>
+  <button class="btn" id="importBtn"><svg class="i" viewBox="0 0 24 24"><path d="M12 15V3M7 8l5-5 5 5"/><path d="M4 15v5h16v-5"/></svg><span>טען גיבוי או רשימה<small>רשימה מתווספת, גיבוי מחליף הכול</small></span></button>
+  </div>
+  <input type="file" id="importFile" accept="application/json" hidden>
+  <button class="btn row" id="autoBtn"><svg class="i" viewBox="0 0 24 24"><path d="M5 5v14l9-7zM15 5v14l4-7z"/></svg><span>ניגון אוטומטי<small>כל שיר מתחיל לנגן כשהוא מופיע</small></span><span class="st" id="autoSt"></span></button>
+  <button class="btn row" id="syncBtn"><svg class="i" viewBox="0 0 24 24"><path d="M19.5 10A8 8 0 0 0 5.6 7M4.5 14a8 8 0 0 0 13.9 3"/><path d="M5 3v4.5h4.5M19 21v-4.5h-4.5"/></svg><span>סנכרון לריפו פרטי<small id="syncLine"></small></span><span class="st" id="syncSt"></span></button>
+  <div class="syncform" id="syncForm" hidden>
+    <p class="muted">ריפו פרטי בגיטהאב, ומפתח שפותח רק אותו (Contents: קריאה וכתיבה). שניהם נשמרים רק במכשיר הזה.</p>
+    <input class="field" id="syncRepo" dir="ltr" autocomplete="off" spellcheck="false" placeholder="בעלים/play-data" aria-label="הריפו">
+    <input class="field" id="syncTok" type="password" dir="ltr" autocomplete="off" spellcheck="false" aria-label="המפתח">
+    <div class="srow"><button class="tag on" id="syncSave">בדוק ושמור</button><button class="tag" id="syncNowBtn">סנכרן עכשיו</button><button class="tag" id="syncOff">ניתוק</button></div>
+  </div>
+  <p class="muted" id="menuMsg" role="status"></p>
+  <button class="btn danger" id="resetBtn"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h16M9.5 7V4h5v3M6.5 7l1 13h9l1-13M10.5 11v5M13.5 11v5"/></svg><span id="resetLbl">מחק את כל התיוגים</span></button>
+  <div class="tips">
+    <div><svg class="i" viewBox="0 0 24 24"><path d="M7 3h10v18H7zM11 18h2"/></svg><span id="saveTip">התיוגים נשמרים רק בטלפון הזה. כדאי לשמור גיבוי מדי פעם.</span></div>
+    <div><svg class="i" viewBox="0 0 24 24"><path d="M14 6l-6 6 6 6"/></svg>החלקה שמאלה: הבא. ימינה: דלג.</div>
+    <div><svg class="i" viewBox="0 0 24 24"><path d="M8 5.5v13l10-6.5z"/></svg>הנגן למעלה מנגן 30 שניות מכל שיר, ועוצר כשעוברים שיר. מקווקו: לשיר אין קטע.</div>
+  </div>
+</section>
+
+<script>
+const KEY = 'mmp-v1';
+const DEFAULT_TAGS = ['שירים לישיבות','נהיגה רגועה','נסיעה בחורף','הרפיות','לפני השינה','התבוננות','געגוע','שירים של הגירושים','לצרוח באוטו'];
+// תגיות שאוחדו (2.12): "להירגע ולחשוב" ו"התבוננות פנימית" הן עכשיו "התבוננות". חל גם על תיוגים קיימים ועל גיבוי שנטען.
+const RENAMED = {'להירגע ולחשוב':'התבוננות','התבוננות פנימית':'התבוננות'};
+function migrate(s){
+  const fix = a => [...new Set((a||[]).map(t => RENAMED[t] || t))];
+  s.tags = fix(s.tags);
+  Object.values(s.labels||{}).forEach(l => { l.tags = fix(l.tags); if(l.guess) l.guess = fix(l.guess); });
+  return s;
+}
+// צבע המבטא נבחר לפי הצבע השולט בקאבר, מתוך 9 גוונים בטון של "אולפן אנלוגי" (תדריך העיצוב, 3.12).
+// הרקע והטקסט קבועים (ב-:root). h = מרכז הגוון. on = צבע הטקסט על המבטא. c1-c3 = רק לקאבר מומצא של שירים לדוגמה.
+const PALETTES = {
+  red:    {h:5,   acc:'#B5301F', c2:'#5E2219'},
+  rust:   {h:24,  acc:'#B0562A', c2:'#5C3019'},
+  mustard:{h:44,  acc:'#E5A93C', c2:'#6B5426'},
+  green:  {h:110, acc:'#4E7A3E', c2:'#2D4529'},
+  teal:   {h:170, acc:'#2E7468', c2:'#1F3F3A'},
+  blue:   {h:212, acc:'#335FA3', c2:'#26395A'},
+  violet: {h:268, acc:'#6A4F96', c2:'#3A2F52'},
+  rose:   {h:330, acc:'#A8466A', c2:'#55283A'},
+  cream:  {h:null,acc:'#E6DFCC', c2:'#5A5A50'},
+};
+const PKEYS = Object.keys(PALETTES);
+// רשימה לדוגמה עד החיבור לספוטיפיי
+const DEMO = [
+  ['Hallelujah','Jeff Buckley'],['Wish You Were Here','Pink Floyd'],['Comfortably Numb','Pink Floyd'],
+  ['Bohemian Rhapsody','Queen'],["Don't Stop Me Now",'Queen'],['Mr. Brightside','The Killers'],
+  ['Creep','Radiohead'],['No Surprises','Radiohead'],['Fix You','Coldplay'],['The Scientist','Coldplay'],
+  ['Hotel California','Eagles'],['Africa','Toto'],['Hurt','Johnny Cash'],['Riptide','Vance Joy'],
+  ['Skinny Love','Bon Iver'],['Holocene','Bon Iver'],['Someone Like You','Adele'],['Rolling in the Deep','Adele'],
+  ['Smells Like Teen Spirit','Nirvana'],['Come As You Are','Nirvana'],['Teardrop','Massive Attack'],
+  ['Everlong','Foo Fighters'],['The Night We Met','Lord Huron'],['Mad World','Gary Jules'],
+].map(([title,artist],i)=>({id:'demo'+i,title,artist,img:null}));
+
+let S = load();
+function load(){
+  try{ const s = JSON.parse(localStorage.getItem(KEY)); if(s && s.songs) return migrate(s); }catch(e){}
+  return {tags:DEFAULT_TAGS.slice(), songs:DEMO, labels:{}, skipped:{}, xp:0, streak:0, lastDay:null};
+}
+function store(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){ toast('לא נשמר בטלפון'); } }
+// כל שמירה גם מתזמנת סנכרון (אם מחובר). store() = רק בטלפון, בשביל הסנכרון עצמו
+var syncReady = false; // markDirty מוגדר למטה, עם הסנכרון
+function save(){ store(); markDirty(); }
+
+const $ = id => document.getElementById(id);
+let cur = null, sel = new Set(), guessed = new Set();
+
+function queue(){ return S.songs.filter(s => !S.labels[s.id] && !S.skipped[s.id]); }
+function pickNext(){
+  const q = queue();
+  if(!q.length) return null;
+  // קודם שירים שיש להם ניחוש (אמן שכבר תויג), כדי שהלולאה תרגיש חכמה מוקדם
+  const withGuess = q.filter(s => guessFor(s).size);
+  const pool = withGuess.length && Math.random() < .5 ? withGuess : q;
+  return pool[Math.floor(Math.random()*pool.length)];
+}
+// ניחוש: תגיות שהופיעו ברוב השירים המתויגים של אותו אמן
+// האמן הראשי: הראשון ברשימה ("HELEM TARBUT, CHEN PORATI" → "HELEM TARBUT")
+function mainArtist(s){ return String(s.artist).split(', ')[0]; }
+function guessFor(song){
+  const a = mainArtist(song);
+  const same = S.songs.filter(s => mainArtist(s) === a && S.labels[s.id]);
+  const out = new Set();
+  if(!same.length) return out;
+  const cnt = {};
+  same.forEach(s => S.labels[s.id].tags.forEach(t => cnt[t] = (cnt[t]||0)+1));
+  Object.entries(cnt).forEach(([t,n]) => { if(n/same.length >= .5) out.add(t); });
+  return out;
+}
+
+// --- צבע לפי הקאבר ---
+function hash(str){ let h=0; for(const c of str) h=(h*31+c.charCodeAt(0))>>>0; return h; }
+// הגוון השולט: לא ממוצע (שיוצא בוצי), אלא היסטוגרמה של גוונים, שבה פיקסל צבעוני ובהיר שוקל יותר.
+// קאבר כמעט בלי צבע (שחור, לבן, אפור) מקבל שמנת.
+function nearestPalette(h){
+  let best = 'cream', bd = 1e9;
+  Object.entries(PALETTES).forEach(([k,p]) => { if(p.h===null) return; const d = Math.min(Math.abs(h-p.h), 360-Math.abs(h-p.h)); if(d < bd){ bd = d; best = k; } });
+  return best;
+}
+function paletteFromPixels(d){
+  const bins = new Array(36).fill(0); let colorful = 0, n = 0;
+  for(let i=0;i<d.length;i+=4){
+    const r=d[i]/255, g=d[i+1]/255, b=d[i+2]/255, mx=Math.max(r,g,b), mn=Math.min(r,g,b), c=mx-mn; n++;
+    if(mx < .16 || c < .12) continue;           // כהה מדי או אפור: לא נספר
+    const sat = c/mx;
+    if(sat < .22) continue;
+    let h = mx===r ? ((g-b)/c)%6 : mx===g ? (b-r)/c+2 : (r-g)/c+4; h = (h*60+360)%360;
+    const w = c*(.4+mx);                          // צבע חזק ובהיר שוקל יותר
+    bins[Math.floor(h/10)%36] += w; colorful++;
+  }
+  if(colorful/n < .06) return 'cream';
+  let bi = 0, bv = -1;
+  for(let i=0;i<36;i++){ const v = bins[(i+35)%36]*.5 + bins[i] + bins[(i+1)%36]*.5; if(v > bv){ bv = v; bi = i; } }
+  return nearestPalette(bi*10+5);
+}
+function paletteFromImage(url){
+  return new Promise(res => {
+    const im = new Image(); im.crossOrigin = 'anonymous';
+    im.onload = () => { try{
+      const c = document.createElement('canvas'); c.width = c.height = 32;
+      const x = c.getContext('2d', {willReadFrequently:true}); x.drawImage(im,0,0,32,32);
+      res(paletteFromPixels(x.getImageData(0,0,32,32).data)); }catch(e){ res(null); } };
+    im.onerror = () => res(null);
+    im.src = url;
+  });
+}
+// טקסט על המבטא: כהה על מבטא בהיר (חרדל, שמנת), בהיר על השאר
+function lum(hex){ const v = [1,3,5].map(i => parseInt(hex.substr(i,2),16)/255).map(c => c<=.04045 ? c/12.92 : ((c+.055)/1.055)**2.4); return .2126*v[0]+.7152*v[1]+.0722*v[2]; }
+function applyPalette(k){
+  const p = PALETTES[k] || PALETTES.blue, st = document.documentElement.style;
+  st.setProperty('--acc', p.acc); st.setProperty('--c1', p.acc); st.setProperty('--c2', p.c2);
+  st.setProperty('--onacc', lum(p.acc) > .35 ? '#1E221E' : '#E6DFCC');
+  }
+// קאבר מומצא לשירים לדוגמה: עיגולים בצבעי הפלטה
+function fakeCover(song){
+  const h = hash(song.title), x1=40+h%45, y1=15+(h>>3)%35, x2=10+(h>>6)%40, y2=45+(h>>9)%35;
+  return `radial-gradient(circle at ${x1}% ${y1}%,var(--c1) 0 22%,transparent 23%),radial-gradient(circle at ${x2}% ${y2}%,var(--c2) 0 30%,transparent 31%),linear-gradient(160deg,var(--c3),var(--c2))`;
+}
+
+function esc(s){ return String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+function buzz(ms){ if(navigator.vibrate) navigator.vibrate(ms); }
+function toast(txt){ const t=$('toast'); t.textContent=txt; t.classList.add('show'); clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove('show'),900); }
+
+// גל קול קבוע (אותו ציור בכל פתיחה): גבהים מחולל פשוט עם זרע קבוע
+const WAVE = (() => { let x = 7; const r = () => (x = (x*1103515245+12345) % 2147483648) / 2147483648;
+  return Array.from({length:44}, (_,i) => Math.round(22 + 70*Math.abs(Math.sin(i*.42))*(.55+.45*r()))); })();
+$('wave').innerHTML = WAVE.map(h => `<i style="height:${h}%"></i>`).join('') + '<i class="head"></i>';
+const BARS = [...$('wave').children].slice(0, WAVE.length), HEAD = $('wave').lastChild;
+const mmss = t => `${Math.floor(t/60)}:${String(Math.floor(t%60)).padStart(2,'0')}`;
+// הגל מראה את הקטע שמתנגן: כמה מתוך 30 השניות נוגנו
+function drawWave(f){
+  const k = Math.round(f*WAVE.length);
+  BARS.forEach((b,i) => b.classList.toggle('on', i < k));
+  HEAD.style.display = f > 0 && f < 1 ? '' : 'none';
+  $('wave').insertBefore(HEAD, BARS[k] || null);
+}
+function renderHead(){
+  const total = S.songs.length, done = Object.keys(S.labels).length;
+  $('done').textContent = done; $('total').textContent = total;
+  $('info').setAttribute('aria-label', `תויגו ${done} מתוך ${total} שירים`);
+}
+// ▶ מנגן את 30 השניות של השיר בתוך האפליקציה (הקטע נשמר בקובץ השירים), ועוצר כשעוברים שיר.
+// ניגון אוטומטי (ברירת מחדל: דלוק, בבקשת אוריה 3.12): כל שיר מתחיל כשהוא מופיע. הדפדפן מרשה צליל רק אחרי נגיעה ראשונה בדף,
+// ולכן בשיר הראשון הנגיעה הראשונה (בכל מקום חוץ מ-▶) מתחילה אותו.
+const AU = new Audio(); AU.preload = 'auto';
+function playUI(){
+  const on = !AU.paused && !!AU.src, f = AU.duration ? AU.currentTime/AU.duration : 0;
+  $('play').classList.toggle('on', on);
+  $('play').setAttribute('aria-label', on ? 'עצור' : 'נגן 30 שניות');
+  $('ring').style.transform = `scaleX(${f})`;
+  drawWave(f);
+  $('tnow').textContent = mmss(AU.src ? AU.currentTime : 0);
+  $('tlen').textContent = mmss(AU.duration || 30);
+}
+['play','pause','timeupdate','ended','emptied','loadedmetadata'].forEach(ev => AU.addEventListener(ev, playUI));
+function stopAudio(){ AU.pause(); if(AU.src){ AU.removeAttribute('src'); AU.load(); } playUI(); }
+function startAudio(quiet){
+  if(!cur || !cur.preview) return;
+  if(AU.src !== cur.preview) AU.src = cur.preview;
+  AU.play().catch(() => { if(!quiet) toast('לא מצליח לנגן כרגע'); });
+}
+function setPlay(){
+  stopAudio();
+  const p = $('play'), ok = !!(cur && cur.preview);
+  if(ok) p.removeAttribute('aria-disabled'); else p.setAttribute('aria-disabled','true');
+  p.classList.toggle('dash', !ok);
+  if(ok && S.autoplay !== false) startAudio(true);
+}
+$('play').onclick = () => {
+  if(!cur) return;
+  if(!cur.preview) return toast(S.songs.some(s => s.preview) ? 'לשיר הזה אין קטע' : 'אין קטעים. בהגדרות: טען שוב את רשימת השירים');
+  if(!AU.paused) return AU.pause();
+  startAudio(false);
+};
+let kicked = false;
+document.addEventListener('pointerdown', e => {
+  if(kicked) return; kicked = true;
+  if(e.target.closest('#play') || S.autoplay === false) return;
+  if(cur && cur.preview && AU.paused) startAudio(true);
+}, true);
+function render(){
+  renderHead(); setPlay();
+  const m = $('main');
+  if(!cur){ stopAudio(); m.innerHTML = `<div class="done"><span class="shead"><span class="badge">${ICON_NOTE}</span></span><h2>תייגת הכל</h2><p class="muted">הפלייליסטים מחכים בכפתור הרשימה למעלה.</p></div>`; return; }
+  const bg = cur.img ? `background-image:url("${encodeURI(cur.img)}")` : `background:${fakeCover(cur)}`;
+  m.innerHTML = `<div class="card" id="card">
+    <div class="cover" style='${bg}'></div><div class="glass"></div><div class="stamp" id="stamp"></div>
+    <div class="ui">
+      <div class="title">${esc(cur.title)}</div><div class="artist">${esc(cur.artist)}</div>
+      <div class="hint">${guessed.size?'סימנתי לפי השירים האחרים של האמן':''}</div>
+      <div class="tags" id="tags"></div>
+      <div class="actions">
+        <button class="act skip" id="skip" aria-label="דלג"><svg class="i" viewBox="0 0 24 24"><path d="M5 5v14l10-7zM18.5 5v14"/></svg><small>דלג</small></button>
+        <button class="act main" id="next"><svg class="i heart" viewBox="0 0 24 24"><path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.2a4.3 4.3 0 0 1 7.5 2.6C19.5 15.4 12 20 12 20z"/></svg><svg class="i ok" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><small id="nextLbl">הבא</small></button>
+        <button class="act nope" id="nope" aria-label="אין לי קשר לשיר"><svg class="i" viewBox="0 0 24 24"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg><small>אין לי קשר</small></button>
+      </div>
+    </div></div>`;
+  drawTags();
+  // ♥ שומר את התגיות שנבחרו. בלי תגית: רמז, ולא שומר בטעות. ✕ = אין לי קשר (שומר בלי תגיות)
+  $('next').onclick = () => { if(sel.size) return commit(); buzz(40); toast('בחר תגית, או ✕ אין לי קשר'); };
+  $('nope').onclick = () => { sel.clear(); commit(); };
+  $('skip').onclick = skip;
+  swipe($('card'));
+}
+function drawTags(){
+  const box = $('tags'); box.innerHTML = '';
+  S.tags.forEach(t => box.appendChild(makeTag(t)));
+  box.appendChild(makeAdd());
+  paintTags();
+}
+const ICON_CHECK = '<svg class="i" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+const ICON_NOTE = '<svg class="i" viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/></svg>';
+const ICON_X = '<svg class="i" viewBox="0 0 24 24"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg>';
+const ICON_PLUS = '<svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>';
+// לחיצה על תגית רק מחליפה סימון ולא בונה מחדש, כדי שלחיצה לא תלך לאיבוד כשהשדה של תגית חדשה נסגר
+function makeTag(t){
+  const b = document.createElement('div'); b.className = 'tag'; b.dataset.t = t;
+  b.innerHTML = ICON_CHECK; b.append(Object.assign(document.createElement('span'), {textContent:t}));
+  b.onclick = () => { sel.has(t) ? sel.delete(t) : sel.add(t); buzz(12); paintTags(); };
+  return b;
+}
+function paintTags(){
+  document.querySelectorAll('#tags .tag[data-t]').forEach(b => { const t = b.dataset.t;
+    b.classList.toggle('on', sel.has(t)); });
+  const onlyGuess = guessed.size && sel.size===guessed.size && [...sel].every(t=>guessed.has(t));
+  const n = $('next'); n.classList.toggle('empty', !sel.size); n.classList.toggle('dash', !sel.size); n.classList.toggle('sure', !!onlyGuess);
+  $('nextLbl').textContent = !sel.size ? 'בחר תגית' : onlyGuess ? 'נכון' : 'הבא';
+}
+function makeAdd(){
+  const a = document.createElement('div'); a.className = 'tag add dash'; a.innerHTML = ICON_PLUS + '<span>תגית חדשה</span>';
+  a.onclick = () => { const w = makeAddBox(); a.replaceWith(w); $('newtag').focus(); };
+  return a;
+}
+// שדה בתוך הקלף ולא prompt(): חלון prompt חסום בחלק מהמקומות (למשל בארטיפקט), ונראה זר באפליקציה.
+// ✓ או Enter מוסיפים ומשאירים שדה ריק לתגית נוספת. לחיצה מחוץ לשדה סוגרת (ומוסיפה מה שהוקלד).
+function makeAddBox(){
+  const wrap = document.createElement('div'); wrap.className = 'addbox';
+  const inp = document.createElement('input');
+  inp.id = 'newtag'; inp.className = 'tag addinp'; inp.maxLength = 30; inp.enterKeyHint = 'enter'; inp.placeholder = 'תגית חדשה';
+  const ok = document.createElement('button');
+  ok.className = 'tag addok'; ok.innerHTML = ICON_CHECK; ok.setAttribute('aria-label','הוסף תגית');
+  // ✕ סוגר את השדה בלי להוסיף את מה שהוקלד
+  const x = document.createElement('button');
+  x.className = 'tag addok addx'; x.innerHTML = ICON_X; x.setAttribute('aria-label','סגור בלי להוסיף');
+  let closed = false;
+  const addOne = () => { const n = inp.value.trim(); inp.value = ''; if(!n) return;
+    if(!S.tags.includes(n)){ S.tags.push(n); save(); wrap.before(makeTag(n)); }
+    sel.add(n); buzz(12); paintTags(); inp.placeholder = 'עוד תגית?'; };
+  const close = () => { if(closed) return; closed = true; addOne(); wrap.replaceWith(makeAdd()); };
+  wrap._close = close;
+  ok.onpointerdown = e => e.preventDefault(); // שהשדה לא יאבד פוקוס והמקלדת תישאר
+  ok.onclick = () => { addOne(); inp.focus(); };
+  x.onpointerdown = e => e.preventDefault();
+  x.onclick = () => { inp.value = ''; close(); };
+  inp.onkeydown = e => { if(e.key==='Enter'){ e.preventDefault(); addOne(); } else if(e.key==='Escape'){ inp.value = ''; close(); } };
+  inp.onblur = close;
+  wrap.append(inp, ok, x);
+  return wrap;
+}
+// גיבוי לסגירה: לחיצה בכל מקום מחוץ לשדה (גם כשהשדה לא קיבל פוקוס אמיתי)
+document.addEventListener('pointerdown', e => { const w = document.querySelector('.addbox'); if(w && !w.contains(e.target)) w._close(); });
+// החלקה: שמאלה = הבא, ימינה = דלג
+function swipe(card){
+  let x0=null, dx=0;
+  card.addEventListener('pointerdown', e => { if(e.target.closest('.tag,button')) return; x0=e.clientX; dx=0; card.classList.add('drag'); card.setPointerCapture(e.pointerId); });
+  const st = $('stamp');
+  card.addEventListener('pointermove', e => { if(x0===null) return; dx=e.clientX-x0; card.style.transform=`translateX(${dx}px) rotate(${dx/40}deg)`;
+    // שמאלה = הבא / נכון (בלי תגית: אין לי קשר), ימינה = דלג
+    st.className = 'stamp ' + (dx < 0 ? 'go' : 'skip');
+    st.textContent = dx < 0 ? (sel.size ? $('nextLbl').textContent : 'אין לי קשר') : 'דלג';
+    st.style.opacity = Math.min(1, Math.abs(dx)/90); });
+  const end = () => { if(x0===null) return; x0=null; card.classList.remove('drag');
+    if(dx < -90) commit(); else if(dx > 90) skip(); else { card.style.transform=''; st.style.opacity=0; } };
+  card.addEventListener('pointerup', end); card.addEventListener('pointercancel', end);
+}
+
+async function load_next(){
+  cur = pickNext(); sel = new Set(); guessed = new Set();
+  if(cur){
+    guessed = guessFor(cur); sel = new Set(guessed);
+    let k = cur.img ? await paletteFromImage(cur.img) : null;
+    applyPalette(k || PKEYS[hash(cur.artist) % (PKEYS.length-1)]);
+  }
+  render();
+}
+function bumpDay(){
+  const today = new Date().toISOString().slice(0,10);
+  if(S.lastDay === today) return;
+  const y = new Date(Date.now()-864e5).toISOString().slice(0,10);
+  S.streak = S.lastDay === y ? S.streak+1 : 1;
+  S.lastDay = today;
+}
+function fly(dir, then){ const c=$('card'); if(!c) return then(); c.style.transform=`translateX(${dir*120}%) rotate(${dir*8}deg)`; c.style.opacity='0'; setTimeout(then,200); }
+function commit(){
+  if(!cur) return;
+  const g = [...guessed], t = [...sel];
+  S.labels[cur.id] = {tags:t, at:new Date().toISOString(), guess:g};
+  const gain = 10 + (g.length && g.every(x=>sel.has(x)) ? 5 : 0);
+  S.xp += gain; bumpDay(); save(); buzz(25); // הניקוד נשמר בשקט: זה ממשק נוח, לא משחק שצריך לדחוף
+  fly(-1, load_next);
+}
+function skip(){ if(!cur) return; S.skipped[cur.id]=new Date().toISOString(); save(); fly(1, load_next); }
+
+// פלייליסטים: חיתוך של תגיות
+let picks = new Set();
+function thumb(s){ return s.img ? `background-image:url("${encodeURI(s.img)}")` : `background:${fakeCover(s)}`; }
+function renderStats(){
+  const pk = $('pick'); pk.innerHTML='';
+  S.tags.forEach(t => { const c = document.createElement('div'); c.className = 'tag'+(picks.has(t)?' on':'');
+    c.innerHTML = ICON_CHECK; c.append(Object.assign(document.createElement('span'), {textContent:t}));
+    c.onclick = () => { picks.has(t) ? picks.delete(t) : picks.add(t); buzz(12); renderStats(); }; pk.appendChild(c); });
+  const songs = S.songs.filter(s => S.labels[s.id] && picks.size && [...picks].every(t => S.labels[s.id].tags.includes(t)));
+  const note = (txt) => `<div class="empty-note">${ICON_NOTE}<span>${txt}</span></div>`;
+  $('result').innerHTML = !picks.size ? note('בחר תגית כדי לראות את הפלייליסט.')
+    : songs.length ? `<div class="psum">${ICON_NOTE}<span><b>${songs.length}</b> שירים בפלייליסט</span></div>`
+      + songs.map(s => `<div class="song"><span class="th" style='${thumb(s)}'></span><span class="tx"><div>${esc(s.title)}</div><small>${esc(s.artist)}</small></span></div>`).join('')
+    : note('עוד אין שיר שתויג בכל התגיות האלה.');
+  const cnt={}; Object.values(S.labels).forEach(l=>l.tags.forEach(t=>cnt[t]=(cnt[t]||0)+1));
+  const mx = Math.max(1, ...Object.values(cnt));
+  $('counts').innerHTML = S.tags.map(t => `<div class="meter"><span>${esc(t)}</span><span class="bar"><i style="width:${(cnt[t]||0)/mx*100}%"></i></span><b>${cnt[t]||0}</b></div>`).join('')
+    + `<div class="foot">תויגו ${Object.keys(S.labels).length} מתוך ${S.songs.length} ודילגת על ${Object.keys(S.skipped).length}</div>`;
+}
+$('openStats').onclick = () => { renderStats(); $('stats').classList.add('open'); };
+function drawAuto(){ const on = S.autoplay !== false; $('autoSt').textContent = on ? 'דלוק' : 'כבוי'; $('autoSt').classList.toggle('on', on); }
+$('openMenu').onclick = () => { drawAuto(); $('menu').classList.add('open'); };
+$('autoBtn').onclick = () => { S.autoplay = S.autoplay === false; save(); drawAuto(); if(S.autoplay === false) AU.pause(); };
+document.querySelectorAll('[data-close]').forEach(b => b.onclick = () => b.closest('.sheet').classList.remove('open'));
+
+// גיבוי
+$('exportBtn').onclick = async () => {
+  const blob = new Blob([JSON.stringify(S,null,1)], {type:'application/json'});
+  const name = `make-my-play-${new Date().toISOString().slice(0,10)}.json`;
+  const file = new File([blob], name, {type:'application/json'});
+  if(navigator.canShare && navigator.canShare({files:[file]})){ try{ await navigator.share({files:[file], title:name}); return; }catch(e){ if(e.name==='AbortError') return; } }
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=name; a.click();
+};
+$('importBtn').onclick = () => { $('menuMsg').textContent = ''; $('importFile').click(); };
+$('importFile').onchange = async e => {
+  const f = e.target.files[0]; if(!f) return;
+  e.target.value = '';
+  try{ const d = JSON.parse(await f.text());
+    // רשימת שירים (מערך): מתווספת לשירים הקיימים
+    if(Array.isArray(d)){ const n = mergeSongs(d); if(!n && !d.length) throw 0; $('menu').classList.remove('open'); load_next(); toast(`נוספו ${n} שירים, ${S.songs.filter(s=>s.preview).length} עם 30 שניות`); return; }
+    // גיבוי מלא: מחליף את הכל
+    if(!Array.isArray(d.songs)||typeof d.labels!=='object'||!Array.isArray(d.tags)) throw 0;
+    d.songs = d.songs.map(cleanSong).filter(Boolean);
+    S=migrate(d); save(); $('menu').classList.remove('open'); load_next(); toast('נטען'); }
+  catch(err){ $('menuMsg').textContent = 'הקובץ לא נראה כמו גיבוי או רשימת שירים של Make My Play.'; }
+};
+// בלי confirm(): לחיצה ראשונה מבקשת אישור על הכפתור עצמו, שנייה (תוך 4 שניות) מוחקת
+$('resetBtn').onclick = () => { const b = $('resetBtn'), l = $('resetLbl');
+  if(!b._armed){ b._armed = true; b.classList.add('armed'); l.textContent = 'ללחוץ שוב כדי למחוק הכל';
+    clearTimeout(b._h); b._h = setTimeout(()=>{ b._armed=false; b.classList.remove('armed'); l.textContent='מחק את כל התיוגים'; }, 4000); return; }
+  clearTimeout(b._h); b._armed=false; b.classList.remove('armed'); l.textContent='מחק את כל התיוגים';
+  // resetAt: כדי שגם במכשיר השני התיוגים שלפני המחיקה יימחקו, ולא יחזרו מהריפו
+  S.labels={}; S.skipped={}; S.xp=0; S.streak=0; S.resetAt=new Date().toISOString(); save(); load_next(); };
+
+// רשימת שירים זמנית מהפלייליסטים של אוריה (data/songs.json), עד החיבור ל-Liked Songs.
+// מחליפה את השירים לדוגמה, ומוסיפה שירים חדשים בלי לגעת בתיוגים קיימים.
+// תמונה מותרת רק מספוטיפיי או מהתיקייה המקומית, כדי שקובץ שנטען לא יכניס כתובת זרה לדף
+function cleanImg(u){ return typeof u==='string' && /^(https:\/\/(i\.scdn\.co|[a-z0-9-]+\.spotifycdn\.com)\/|data\/covers\/)[\w\/.-]+$/.test(u) ? u : null; }
+// קטע של 30 שניות: רק מהשרת של הקטעים של ספוטיפיי
+function cleanPreview(u){ return typeof u==='string' && /^https:\/\/p\.scdn\.co\/mp3-preview\/[0-9a-f]+$/.test(u) ? u : null; }
+function cleanSong(s){ if(!(s && typeof s.id==='string' && typeof s.title==='string' && typeof s.artist==='string')) return null;
+  const o = {id:s.id.slice(0,64), title:s.title.slice(0,200), artist:s.artist.slice(0,200), img:cleanImg(s.img)};
+  const p = cleanPreview(s.preview); if(p) o.preview = p; return o; }
+// מוסיף שירים בלי לגעת בתיוגים קיימים, ומוריד את השירים לדוגמה. לשיר שכבר קיים: משלים קאבר וקטע שחסרים. מחזיר כמה נוספו.
+function mergeSongs(list){
+  const real = S.songs.filter(s => !String(s.id).startsWith('demo'));
+  const have = new Map(real.map(s => [s.id, s])); let n = 0;
+  list.map(cleanSong).forEach(s => { if(!s) return; const old = have.get(s.id);
+    if(old){ if(!old.preview && s.preview) old.preview = s.preview; if(!old.img && s.img) old.img = s.img; return; }
+    real.push(s); have.set(s.id, s); n++; });
+  if(!real.length) return 0;
+  Object.keys(S.labels).forEach(id => { if(id.startsWith('demo')) delete S.labels[id]; });
+  Object.keys(S.skipped).forEach(id => { if(id.startsWith('demo')) delete S.skipped[id]; });
+  S.songs = real; save(); return n;
+}
+async function initSongs(){
+  try{
+    const r = await fetch('data/songs.json', {cache:'no-cache'}); if(!r.ok) return; // no-cache: רשימה מעודכנת (למשל עם קטעים) נטענת גם אם יש עותק ישן
+    const list = await r.json(); if(Array.isArray(list) && list.length) mergeSongs(list);
+  }catch(e){}
+}
+
+// ---- סנכרון לריפו פרטי בגיטהאב (play-data) ----
+// state.json = תגיות, תיוגים, דילוגים, ניקוד והגדרות. songs.json = רשימת השירים, שהקוד דוחף מהמחשב.
+// הריפו והמפתח נשמרים רק במכשיר הזה (localStorage), אף פעם לא בקוד ולא באתר. במפתחות משלהם, לא של Taste.
+// מיזוג: תיוג לפי מזהה שיר, והחדש לפי at גובר. כך הטלפון והמחשב לא דורסים זה את זה.
+const SK = {cfg:'mmp-sync', st:'mmp-sync-status', dirty:'mmp-sync-dirty', songsSha:'mmp-sync-songs-sha'};
+const rdj = (k,d) => { try{ return JSON.parse(localStorage.getItem(k)) ?? d; }catch(e){ return d; } };
+const wrj = (k,v) => localStorage.setItem(k, JSON.stringify(v));
+const syncCfg = () => rdj(SK.cfg, null);
+function setSyncCfg(repo, token){
+  repo = (repo||'').trim().replace(/^https:\/\/github\.com\//,'').replace(/\.git$/,'').replace(/\/$/,'');
+  if(!/^[\w.-]+\/[\w.-]+$/.test(repo)) throw new Error('שם הריפו צריך להיות בצורה בעלים/שם');
+  token = (token||'').trim();
+  if(token.length < 20) throw new Error('המפתח קצר מדי');
+  wrj(SK.cfg, {repo, token});
+}
+function ghErr(st){ return st===401 ? 'המפתח לא תקין או פג תוקף' : st===404 ? 'הריפו לא נמצא, או שהמפתח לא פותח אותו' : st===403 ? 'אין הרשאה, או יותר מדי בקשות' : 'GitHub ' + st; }
+async function gh(path, {method='GET', body}={}){
+  const c = syncCfg(); if(!c) throw new Error('לא מחובר');
+  return fetch(`https://api.github.com/repos/${c.repo}${path}`, {method, cache:'no-store',
+    headers:{Authorization:`Bearer ${c.token}`, Accept:'application/vnd.github+json', 'X-GitHub-Api-Version':'2022-11-28', ...(body?{'Content-Type':'application/json'}:{})},
+    body: body ? JSON.stringify(body) : undefined});
+}
+function b64enc(str){ const u = new TextEncoder().encode(str); let s=''; for(let i=0;i<u.length;i+=0x8000) s += String.fromCharCode.apply(null, u.subarray(i,i+0x8000)); return btoa(s); }
+function b64dec(b){ const bin = atob(String(b).replace(/\s/g,'')), u = new Uint8Array(bin.length); for(let i=0;i<bin.length;i++) u[i]=bin.charCodeAt(i); return new TextDecoder().decode(u); }
+// קובץ מהריפו: {sha, data} או null אם עוד לא קיים
+async function getFile(path){
+  const r = await gh(`/contents/${path}`);
+  if(r.status === 404) return null;
+  if(!r.ok) throw new Error(ghErr(r.status));
+  const j = await r.json(); let data = null;
+  try{ data = JSON.parse(b64dec(j.content)); }catch(e){}
+  return {sha:j.sha, data};
+}
+async function testSync(){
+  const r = await gh('');
+  if(!r.ok) throw new Error(ghErr(r.status));
+  const j = await r.json();
+  if(!j.private) throw new Error('הריפו ציבורי. חייב להיות פרטי');
+  if(j.permissions && !j.permissions.push) throw new Error('למפתח אין הרשאת כתיבה (Contents: Read and write)');
+  return j.full_name;
+}
+// מה שנשמר בריפו (בלי השירים, שיש להם קובץ משלהם)
+function pack(o){ return {v:1, tags:o.tags, labels:o.labels, skipped:o.skipped, resetAt:o.resetAt||null, xp:o.xp||0, streak:o.streak||0, lastDay:o.lastDay||null, autoplay:o.autoplay!==false}; }
+// השוואה יציבה: אותו תוכן = אותה מחרוזת, בלי קשר לסדר המפתחות
+function canon(v){ return Array.isArray(v) ? '['+v.map(canon).join(',')+']' : v && typeof v==='object' ? '{'+Object.keys(v).sort().map(k=>JSON.stringify(k)+':'+canon(v[k])).join(',')+'}' : JSON.stringify(v); }
+const ts = v => typeof v==='string' ? v : '';
+const strs = a => Array.isArray(a) ? a.filter(t => typeof t==='string' && t.length && t.length<=60) : [];
+function mergeState(L, R){
+  R = R && typeof R==='object' ? R : {};
+  const resetAt = [L.resetAt, R.resetAt].filter(x => typeof x==='string').sort().pop() || null;
+  const alive = at => !resetAt || ts(at) > resetAt;
+  const labels = {}, skipped = {};
+  for(const src of [R.labels, L.labels]) for(const [id,l] of Object.entries(src && typeof src==='object' ? src : {})){
+    if(!l || !Array.isArray(l.tags) || !alive(l.at)) continue;
+    const clean = {tags:strs(l.tags), at:ts(l.at), guess:strs(l.guess)};
+    if(!labels[id] || clean.at > labels[id].at) labels[id] = clean;
+  }
+  for(const src of [R.skipped, L.skipped]) for(const [id,at] of Object.entries(src && typeof src==='object' ? src : {})){
+    if(alive(at) && (!skipped[id] || ts(at) > ts(skipped[id]))) skipped[id] = at;
+  }
+  const tags = [...new Set([...strs(L.tags), ...strs(R.tags)])];
+  // ניקוד: אחרי מחיקה במכשיר אחד, הניקוד של הצד שמחק. אחרת הגבוה
+  const xp = (L.resetAt||null) !== (R.resetAt||null) ? ((ts(L.resetAt) > ts(R.resetAt) ? L.xp : R.xp) || 0) : Math.max(L.xp||0, +R.xp||0);
+  const day = ts(R.lastDay) > ts(L.lastDay) ? R : L;
+  return {tags, labels, skipped, resetAt, xp, streak:+day.streak||0, lastDay:day.lastDay||null, autoplay:L.autoplay};
+}
+let syncing = null, syncAgain = false, syncTimer = null, quiet = false;
+function markDirty(){ if(!syncReady || quiet || !syncCfg()) return; wrj(SK.dirty, true); if(syncing) syncAgain = true; else scheduleSync(); }
+function scheduleSync(ms=3000){ if(!syncCfg()) return; clearTimeout(syncTimer); syncTimer = setTimeout(() => syncNow().catch(()=>{}), ms); }
+function syncNow({songs=false}={}){
+  if(!syncCfg()) return Promise.reject(new Error('לא מחובר'));
+  if(syncing){ syncAgain = true; return syncing; }
+  clearTimeout(syncTimer);
+  syncing = (async () => {
+    const before = canon(pack(S)), nSongs = S.songs.length;
+    try{
+      if(songs){
+        const f = await getFile('songs.json');
+        if(f && f.sha !== rdj(SK.songsSha, null) && Array.isArray(f.data)){ quiet = true; try{ mergeSongs(f.data); store(); }finally{ quiet = false; } wrj(SK.songsSha, f.sha); }
+      }
+      for(let attempt = 0; ; attempt++){
+        const f = await getFile('state.json');
+        Object.assign(S, mergeState(pack(S), f && f.data)); migrate(S); store();
+        const out = pack(S);
+        if(f && f.data && canon(pack(f.data)) === canon(out)) break; // הריפו כבר מעודכן
+        const r = await gh('/contents/state.json', {method:'PUT', body:{message:'state ' + new Date().toISOString().slice(0,16), content:b64enc(JSON.stringify(out, null, 1)), ...(f ? {sha:f.sha} : {})}});
+        if(r.ok) break;
+        if((r.status===409 || r.status===422) && attempt < 2) continue; // מכשיר אחר כתב באמצע: מושכים, ממזגים ומנסים שוב
+        throw new Error(ghErr(r.status));
+      }
+      if(!syncAgain) wrj(SK.dirty, false);
+      wrj(SK.st, {ok:true, at:Date.now()});
+    }catch(e){ wrj(SK.st, {ok:false, at:Date.now(), msg:e.message}); throw e; }
+    finally{
+      syncing = null; drawSync();
+      if(canon(pack(S)) !== before || S.songs.length !== nSongs){ renderHead(); if(!cur || S.labels[cur.id] || S.skipped[cur.id]) load_next(); }
+      if(syncAgain){ syncAgain = false; scheduleSync(500); }
+    }
+  })();
+  return syncing;
+}
+function drawSync(){
+  const c = syncCfg(), s = rdj(SK.st, null), dirty = rdj(SK.dirty, false);
+  $('syncSt').textContent = c ? 'מחובר' : 'כבוי'; $('syncSt').classList.toggle('on', !!c);
+  const time = s ? new Date(s.at).toLocaleTimeString('he-IL', {hour:'2-digit', minute:'2-digit'}) : '';
+  $('syncLine').textContent = !c ? 'לא מחובר. התיוגים נשמרים רק בטלפון.'
+    : syncing ? 'מסנכרן...'
+    : s && !s.ok ? `שגיאה: ${s.msg}`
+    : dirty ? 'ממתין לסנכרון'
+    : s ? `הכול מסונכרן · ${time}` : 'עוד לא סונכרן';
+  $('saveTip').textContent = c ? 'התיוגים מסתנכרנים לריפו הפרטי. "שמור גיבוי" נשאר לביטחון.' : 'התיוגים נשמרים רק בטלפון הזה. כדאי לשמור גיבוי מדי פעם.';
+  $('syncNowBtn').hidden = $('syncOff').hidden = !c;
+  $('syncTok').placeholder = c ? 'מפתח חדש (ריק = להשאיר)' : 'המפתח (github_pat_...)';
+}
+$('syncBtn').onclick = () => { const f = $('syncForm'); f.hidden = !f.hidden; if(!f.hidden && !$('syncRepo').value) $('syncRepo').value = (syncCfg()||{}).repo || ''; drawSync(); };
+$('syncSave').onclick = async () => {
+  const b = $('syncSave'), old = syncCfg(); b.disabled = true;
+  try{
+    setSyncCfg($('syncRepo').value, $('syncTok').value || (old ? old.token : ''));
+    const name = await testSync();
+    $('syncTok').value = ''; $('syncForm').hidden = true; toast('מחובר: ' + name);
+    wrj(SK.dirty, true); drawSync();
+    syncNow({songs:true}).catch(e => toast('שגיאה: ' + e.message));
+  }catch(e){
+    if(old) wrj(SK.cfg, old); else localStorage.removeItem(SK.cfg); // מפתח שלא עבד לא נשמר
+    $('menuMsg').textContent = 'לא התחבר: ' + e.message;
+  }
+  b.disabled = false; drawSync();
+};
+$('syncNowBtn').onclick = () => { drawSync(); syncNow({songs:true}).then(() => toast('מסונכרן')).catch(e => toast('שגיאה: ' + e.message)); setTimeout(drawSync, 50); };
+$('syncOff').onclick = () => { Object.values(SK).forEach(k => localStorage.removeItem(k)); $('syncRepo').value = ''; $('syncForm').hidden = true; toast('נותק. התיוגים נשארו בטלפון'); drawSync(); };
+// חוזרים לאפליקציה: מושכים מה שהשתנה במכשיר אחר. יוצאים: שולחים מה שממתין
+document.addEventListener('visibilitychange', () => {
+  if(!syncCfg()) return;
+  if(document.visibilityState === 'visible'){ const s = rdj(SK.st, null); if(!s || Date.now() - s.at > 30000) syncNow({songs:true}).catch(()=>{}); }
+  else if(rdj(SK.dirty, false)) syncNow().catch(()=>{});
+});
+drawSync(); syncReady = true;
+
+initSongs().then(load_next).then(() => { if(syncCfg()) syncNow({songs:true}).catch(()=>{}); });
+</script>
+<script>if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');</script>
+</body>
+</html>
