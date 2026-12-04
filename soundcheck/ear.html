@@ -216,7 +216,6 @@ select,textarea{border-radius:var(--r-sm)}
     <button class="tl wide" id="btnSongs"><span data-t="songs"></span><span><b>שירים אמיתיים</b><small>שמח או עצוב בשיר</small><small id="tlSongs">28 קטעים</small></span></button>
     <button class="tl" id="btnLevels"><span data-t="levels"></span><span><b>שלבים</b><small id="tlStars"></small></span></button>
     <button class="tl" id="btnStats"><span data-t="journal"></span><span><b>הנתונים שלי</b><small id="tlData"></small></span></button>
-    <button class="tl" id="btnToBeat"><span data-t="beat"></span><span><b>ביט</b><small>חוש קצב</small></span></button>
   </div>
 </section>
 
@@ -698,7 +697,7 @@ let G=null; // current game
 function startLevel(i){ const L=LEVELS[i]; S.lastUnit=unitOf(L).id; save(); startGame(L, i); }
 function startGame(L, i){
   ensureAudio(); $("sheet").hidden=true;
-  G={i, L, n:0, correct:0, q:null, locked:false, misses:{}};
+  G={i, L, n:0, correct:0, q:null, locked:false, misses:{}, chance:0};
   $("plTitle").textContent=L.name; setChap($("plChap"), L); setCombo(0); G.run=0; show("play"); nextQ();
 }
 async function nextQ(){
@@ -715,6 +714,7 @@ async function nextQ(){
     const w=pick(G.L.picks), force=Math.random()<.5; let q; for(let t=0;t<30;t++){ q=makeQuestion(w.L); if(!force || q.answer===w.a) break; }
     G.q=q; G.src=w.L;
   } else G.q=makeQuestion(G.L);
+  G.chance+=1/G.q.options.length; // guessing odds, for the star line (4.12)
   G.rp=0; G.t0=performance.now(); G.locked=false; $("plPrompt").textContent=G.q.prompt||"הקשב, ובחר תשובה";
   const box=$("answers");
   // no orphans (3.12): 2 or 3 per row, and an odd last one takes the whole row
@@ -753,8 +753,13 @@ function answer(key,btn){
     const nx=document.createElement("button"); nx.className="btn primary"; nx.innerHTML="הבא"+icon("next"); nx.onclick=nextQ; box.appendChild(nx);
   }
 }
+/* 4.12 (review with Gemini): stars measure hearing above guessing. With two answers a guess is right half the time,
+   so a flat 60% let a pure guesser pass about one round in three. Now each star needs part of the way from chance to 100%
+   (40%, 60%, 80% of it), and never less than the old 60/75/90. Two answers: 70/80/90% (8 questions: 6, 7, 8; 10: 7, 8, 9),
+   and a guesser passes about one round in seven. Many answers: unchanged. */
+function starNeed(chance){ const c=Math.min(Math.max(chance||0,0),.9); return [[.4,.6],[.6,.75],[.8,.9]].map(([k,old])=>Math.max(old, c+(1-c)*k)-1e-9); }
 function finish(){ SCSync.flush();
-  const L=G.L, mix=L.mode==="mix", acc=G.correct/L.q, stars= acc>=.9?3: acc>=.75?2: acc>=.6?1:0, prev= mix? 3 : S.stars[L.id]||0;
+  const L=G.L, mix=L.mode==="mix", acc=G.correct/L.q, need=starNeed(G.chance/L.q), stars= acc>=need[2]?3: acc>=need[1]?2: acc>=need[0]?1:0, prev= mix? 3 : S.stars[L.id]||0;
   if(!mix && stars>prev) S.stars[L.id]=stars;
   const xp=Math.round(acc*80)+stars*15+(stars>prev?(stars-prev)*25:0); addXp(xp);
   show("results");
@@ -765,7 +770,7 @@ function finish(){ SCSync.flush();
   const worst=Object.entries(G.misses).sort((a,b)=>b[1]-a[1])[0];
   $("rsLine").innerHTML=`<b>⁦+${xp} XP⁩</b>`; let tip = "";
   if(worst){ const [g,a]=worst[0].split("|"); tip+=`הכי הרבה התבלבלת ב: ${skillName(g,a)}. `; }
-  tip += stars===0? "60% פותח את השלב הבא. נסה לשיר את הצלילים בשקט לפני שאתה עונה." : stars<3? "עוד סיבוב לשלושה כוכבים?" : "מושלם. האוזן נפתחת.";
+  tip += stars===0? `${Math.ceil(need[0]*L.q-1e-9)} מתוך ${L.q} פותחים את השלב הבא.`+" נסה לשיר את הצלילים בשקט לפני שאתה עונה." : stars<3? "עוד סיבוב לשלושה כוכבים?" : "מושלם. האוזן נפתחת.";
   $("rsTip").textContent=tip;
   const noNext = mix || G.i>=LEVELS.length-1 || !unlocked(G.i+1);
   $("rsNext").hidden = noNext; $("rsAgain").className = noNext? "key" : "key2";
@@ -777,7 +782,7 @@ $("btnQuit").onclick=()=>{ G=null; show("home"); };
 $("rsHome").onclick=()=>{ G=null; show("home"); };
 $("btnLevels").onclick=()=>show("levels"); $("btnStats").onclick=()=>show("stats"); $("lvBack").onclick=()=>show("home"); $("stBack").onclick=()=>show("home");
 $("btnSongs").onclick=()=>{ const i=LEVELS.findIndex(l=>l.mode==="song"); unlocked(i)? startLevel(i) : show("levels"); };
-$("btnToBeat").onclick=()=>{ if(window.scGo) scGo("beat"); else location.replace("beat.html"); };
+
 document.querySelectorAll("[data-t]").forEach(el=>{ if(window.ticon) el.outerHTML = ticon(el.dataset.t); });
 buildKeyboard(); show("home");
 // 3.12: an update arrives as new HTML with the old service worker's cached files (design.css, icons.js), which breaks the first open.

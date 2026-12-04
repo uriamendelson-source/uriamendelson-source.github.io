@@ -309,7 +309,7 @@ select,textarea{background:var(--ink-1)}
 <section class="screen" id="home">
   <div class="truss" id="homeTruss"></div>
   <div class="hblock" id="btnContinue" role="button" tabindex="0">
-    <div class="hb-top"><div class="brand">ביט</div><span class="hb-streak" id="stStreak"></span></div>
+    <div class="hb-top"><div class="brand">ביט</div><span class="hb-streak" id="stStreak"></span><button class="hb-gear" id="btnSettings" aria-label="הגדרות: צליל, כיול" data-icon="gear"></button></div>
     <div><div class="hb-num" id="hbNum">1-1</div><div class="hb-name" id="hbName"></div><div class="hb-art" id="hbArt" aria-hidden="true"></div></div>
     <div class="hb-bot"><span id="hbGo">נוגעים כדי להתחיל</span><span id="hbMeta"></span></div>
   </div>
@@ -317,7 +317,6 @@ select,textarea{background:var(--ink-1)}
     <button class="tl wide" id="btnFree"><span data-t="free"></span><span><b>אימון חופשי</b><small>תבנית וטמפו לבחירתך</small><small>בלי כוכבים</small></span></button>
     <button class="tl" id="btnLevels"><span data-t="levels"></span><span><b>שלבים</b><small id="tlStars"></small></span></button>
     <button class="tl" id="btnLogTile"><span data-t="journal"></span><span><b>יומן</b><small id="tlToday"></small></span></button>
-    <button class="tl" id="btnSettings"><span data-t="gear"></span><span><b>הגדרות</b><small>צליל, כיול</small></span></button>
   </div>
 </section>
 
@@ -1359,7 +1358,7 @@ buildTruss($("homeTruss")); buildTruss($("playTruss")); buildTruss($("resTruss")
 $("pad").addEventListener("pointerdown", e=>{ if(cal) calTap(e); else onTap(e); });
 document.addEventListener("keydown", e=>{ if(e.code==="Space" && !$("play").hidden && !$("pad").hidden){ if(cal) calTap(e); else onTap(e); } });
 $("btnQuit").onclick = ()=>quitRun();
-$("btnSettings").onclick = openSettings;
+$("btnSettings").onclick = e=>{ e.stopPropagation(); openSettings(); };
 $("rsHome").onclick = ()=>show("home");
 $("rsAgain").onclick = ()=>startLevel(lastLevel || LEVELS[currentIndex]);
 $("btnFree").onclick = openFree;
