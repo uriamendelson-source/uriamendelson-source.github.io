@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- סאונדצ'ק: טבעת סגולה (אוזן) ודופק אדום (ביט) על גרפיט. מקור ה-PNG-ים -->
+  <rect width="512" height="512" rx="112" fill="#0e0f11"/>
+  <circle cx="256" cy="256" r="150" fill="none" stroke="#8b5cff" stroke-width="22"/>
+  <polyline points="96,256 186,256 216,176 256,336 296,216 320,256 416,256" fill="none" stroke="#ff3b2f" stroke-width="26" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

@@ -1,0 +1,440 @@
+<!doctype html>
+<html lang="he" dir="rtl" data-app="ear">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#0e0f11">
+<title>אוזן</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png" type="image/png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Varela+Round&family=Assistant:wght@400;600;700&family=JetBrains+Mono:wght@500;700&display=swap">
+<style>
+/* Layout: one-screen app. Same stage family as ביט, but the gel here is congo blue (listening) with amber for answers. */
+:root{
+  --bg:#0d0f1c; --surface:#171a2e; --surface2:#21253d; --line:#2c3150;
+  --fg:#eef0fb; --muted:#9097b5;
+  --congo:#7f8cff; --amber:#ffb24a; --good:#5fd38d; --bad:#ff5f6d;
+  --f-display:"Karantina","Assistant",system-ui,sans-serif;
+  --f-body:"Assistant",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-data:"JetBrains Mono",ui-monospace,monospace;
+  color-scheme:dark;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:16px;overflow:hidden;user-select:none;-webkit-user-select:none}
+[hidden]{display:none!important}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+button:focus-visible{outline:2px solid var(--congo);outline-offset:2px}
+.screen{position:absolute;inset:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px) 0;display:flex;flex-direction:column;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.scroll{overflow-y:auto;flex:1;padding-block:8px 24px}
+h1,h2,h3{font-family:var(--f-display);font-weight:700;margin:0;line-height:1;text-wrap:balance}
+.num{font-family:var(--f-data);font-variant-numeric:tabular-nums}
+.muted{color:var(--muted)}
+.topbar{display:flex;align-items:center;gap:12px;padding-block:14px 4px}
+.brand{font-family:var(--f-display);font-size:48px;color:var(--congo)}
+.rankbox{flex:1;min-width:0}
+.rank{font-weight:700;font-size:15px}
+.xpbar{height:6px;border-radius:3px;background:var(--surface2);margin-top:4px;overflow:hidden}
+.xpbar i{display:block;height:100%;background:var(--congo);width:0}
+.stats{display:flex;gap:8px;margin-block:10px}
+.stat{flex:1;background:var(--surface);border-radius:12px;padding:10px 12px;min-width:0}
+.stat b{display:block;font-family:var(--f-data);font-size:22px}
+.stat span{font-size:13px;color:var(--muted)}
+.cta{width:100%;padding:18px;border-radius:16px;background:var(--congo);color:#0b0d1a;font-weight:700;font-size:20px;margin-block:6px 18px}
+.cta small{display:block;font-weight:600;font-size:14px;opacity:.75}
+.unit{margin-bottom:22px}
+.unit h2{font-size:30px}
+.unit p{margin:4px 0 10px;color:var(--muted);font-size:14px;line-height:1.45}
+.theory{font-size:13px;color:var(--congo);text-decoration:underline;margin-bottom:8px}
+.levels{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.lv{text-align:right;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 12px;min-width:0}
+.lv .t{font-weight:700;font-size:15px;display:block}
+.lv .s{font-size:14px;letter-spacing:2px;color:var(--amber);margin-top:4px;display:block}
+.lv.locked{opacity:.38}
+.lv.next{border-color:var(--congo)}
+.iconbtn{width:40px;height:40px;border-radius:12px;background:var(--surface);display:grid;place-items:center;font-size:20px}
+.sheet{position:absolute;inset:0;background:rgba(6,7,14,.78);display:flex;align-items:flex-end;z-index:20}
+.sheet .card{width:100%;background:var(--surface);border-radius:20px 20px 0 0;padding:20px max(16px,env(safe-area-inset-right,0px)) calc(20px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));max-height:88%;overflow-y:auto}
+.card h3{font-size:34px;color:var(--congo)}
+.card p{line-height:1.55;font-size:15px}
+.row{display:flex;gap:8px;margin-top:14px}
+.btn{flex:1;padding:14px;border-radius:12px;background:var(--surface2);font-weight:700}
+.btn.primary{background:var(--congo);color:#0b0d1a}
+.playhead{display:flex;align-items:center;gap:10px;padding-block:12px 0}
+.playhead h2{font-size:28px;flex:1;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.prompt{text-align:center;font-size:18px;margin-top:12px;min-height:26px}
+.listen{display:grid;place-items:center;margin-top:14px}
+.listen button{width:120px;height:120px;border-radius:50%;background:radial-gradient(circle at 50% 40%, #3a4170, var(--surface));border:2px solid var(--congo);font-family:var(--f-display);font-size:30px}
+.listen button.playing{box-shadow:0 0 0 10px rgba(127,140,255,.18),0 0 40px rgba(127,140,255,.45)}
+.kb{direction:ltr;position:relative;height:96px;margin-top:16px;display:flex}
+/* the key look comes from design.css (.ds-keys, .ds-key-w, .ds-key-b); here only layout */
+.kb .w{position:relative}
+.kb .lbl{position:absolute;bottom:11px;left:0;right:0;text-align:center;font-size:10px;color:#6a6e76}
+.kb .on .lbl{color:#fff}
+.feedback{text-align:center;min-height:64px;margin-top:10px}
+.feedback b{font-family:var(--f-display);font-size:40px;display:block;line-height:1}
+.feedback span{font-size:14px;color:var(--muted)}
+.ok{color:var(--good)} .no{color:var(--bad)}
+.answers{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:auto;padding-bottom:14px}
+.ans{padding:16px 8px;border-radius:14px;background:var(--surface);border:2px solid var(--line);font-weight:700;font-size:17px}
+.ans.right{border-color:var(--good);background:#16301f} .ans.wrong{border-color:var(--bad);background:#341820}
+.ans small{display:block;font-weight:600;font-size:12px;color:var(--muted)}
+.res{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;padding-top:20px}
+.stars{font-size:56px;letter-spacing:8px;color:var(--amber);line-height:1}
+.stars .off{color:var(--surface2)}
+.big{font-family:var(--f-display);font-size:72px;line-height:1}
+.tip{background:var(--surface);border-radius:12px;padding:12px;text-align:right;line-height:1.5;width:100%;font-size:15px}
+</style>
+<!-- מערכת העיצוב המשותפת (סאונדצ'ק, 2.12): הצבעים והפונט מגיעים משם, ומתחת ההתאמה של הרכיבים של אוזן -->
+<link rel="stylesheet" href="../design.css">
+<style>
+h1,h2,h3,.brand,.big,.feedback b{font-weight:400}
+.brand{color:var(--paper)}
+.rank,.lv .t{font-weight:400}
+/* כפתור ראשי: תיבה כהה עם קו תחתון זוהר */
+.cta{text-align:start;padding:16px 18px;border-radius:var(--r-lg);color:var(--paper);font-weight:400;background:linear-gradient(180deg,var(--ink-3),var(--ink-2));
+  box-shadow:inset 0 -3px 0 var(--accent),var(--lift),0 6px 14px -6px var(--accent)}
+.cta:active{transform:translateY(2px)}
+.cta small{color:var(--paper-dim);opacity:1;font-weight:400}
+/* כפתורים */
+.btn{border-radius:var(--r-md);background:linear-gradient(180deg,rgba(255,255,255,.10),rgba(255,255,255,.05));box-shadow:var(--lift-sm);font-weight:400}
+.btn:active{transform:translateY(2px);box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}
+.btn.primary{background:linear-gradient(180deg,rgba(255,255,255,.10),rgba(255,255,255,.05));color:var(--paper);box-shadow:inset 0 -3px 0 var(--accent),var(--lift-sm),0 6px 14px -6px var(--accent)}
+.iconbtn{background:linear-gradient(180deg,rgba(255,255,255,.10),rgba(255,255,255,.05));box-shadow:var(--lift-sm);border-radius:var(--r-md)}
+/* משטחים */
+.stat,.tip{background:var(--ink-2);box-shadow:inset 0 1px 0 rgba(255,255,255,.06);border-radius:var(--r-md)}
+.lv{border:0;background:var(--ink-2);box-shadow:var(--lift-sm);border-radius:var(--r-md)}
+.lv.next{box-shadow:inset 0 -3px 0 var(--accent),var(--lift-sm)}
+.lv .s,.stars{color:var(--accent-text)} .stars .off{color:var(--ink-3)}
+.xpbar{background:rgba(0,0,0,.35);box-shadow:var(--well)} .xpbar i{background:var(--accent)}
+.sheet{background:rgba(6,7,8,.78)}
+.sheet .card{background:var(--ink-2);box-shadow:inset 0 1px 0 rgba(255,255,255,.07)}
+.card h3{color:var(--paper)}
+.theory{color:var(--accent-text)}
+/* "שוב": עיגול כהה מורם עם טבעת סגולה, כמו "הקש" בביט */
+.listen button{border:0;color:var(--paper);background:radial-gradient(circle at 50% 30%,var(--ink-3),var(--ink-2) 60%,var(--ink-1));
+  box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--accent) 55%,transparent),inset 0 2px 0 rgba(255,255,255,.1),0 5px 0 var(--ink-0),0 10px 22px rgba(0,0,0,.55)}
+.listen button:active{transform:translateY(3px)}
+.listen button.playing{box-shadow:inset 0 0 0 2px var(--accent),0 5px 0 var(--ink-0),0 0 0 8px color-mix(in srgb,var(--accent) 16%,transparent),0 0 34px color-mix(in srgb,var(--accent) 45%,transparent)}
+/* מקלדת: גובה מעט גדול יותר לרצועת הלבד */
+.kb{height:104px;margin-top:18px}
+/* תשובות: תיבה מורמת, נכון = קו ירוק, טעות = קו אדום */
+.ans{border:0;border-radius:var(--r-md);font-weight:400;background:linear-gradient(180deg,rgba(255,255,255,.10),rgba(255,255,255,.05));box-shadow:var(--lift-sm)}
+.ans:active{transform:translateY(2px)}
+.ans.right{background:linear-gradient(180deg,rgba(255,255,255,.10),rgba(255,255,255,.05));box-shadow:inset 0 -3px 0 var(--good),var(--lift-sm),0 6px 14px -6px var(--good)}
+.ans.wrong{background:linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,.03));box-shadow:inset 0 -3px 0 var(--bad),var(--lift-sm)}
+.ans.next{box-shadow:inset 0 -3px 0 var(--accent),var(--lift-sm)}
+.ans small{font-weight:400;color:var(--paper-dim)}
+.ok{color:var(--good);text-shadow:0 2px 0 rgba(0,0,0,.5),0 0 18px color-mix(in srgb,var(--good) 40%,transparent)} .no{color:var(--bad)}
+</style>
+</head>
+<body>
+
+<section class="screen" id="home">
+  <div class="topbar">
+    <div class="brand">אוזן</div>
+    <div class="rankbox">
+      <div class="rank" id="rankName"></div>
+      <div class="xpbar"><i id="xpFill"></i></div>
+      <div class="muted num" style="font-size:12px;direction:ltr;text-align:right" id="xpText"></div>
+    </div>
+  </div>
+  <div class="stats">
+    <div class="stat"><b id="stStreak">0</b><span>ימים ברצף</span></div>
+    <div class="stat"><b id="stToday">0</b><span>XP היום</span></div>
+    <div class="stat"><b id="stStars">0</b><span>כוכבים</span></div>
+  </div>
+  <div class="scroll">
+    <button class="cta" id="btnContinue">המשך<small id="ctaSub"></small></button>
+    <div id="path"></div>
+  </div>
+</section>
+
+<section class="screen" id="play" hidden>
+  <div class="playhead">
+    <button class="iconbtn" id="btnQuit" aria-label="יציאה">✕</button>
+    <h2 id="plTitle"></h2>
+    <div class="num muted" id="plProg"></div>
+  </div>
+  <div class="prompt" id="plPrompt"></div>
+  <div class="listen"><button id="btnListen">שוב</button></div>
+  <div class="kb" id="kb"></div>
+  <div class="feedback" id="fb"><b></b><span></span></div>
+  <div class="answers" id="answers"></div>
+</section>
+
+<section class="screen" id="results" hidden>
+  <div class="scroll"><div class="res">
+    <h2 id="rsTitle" style="font-size:30px"></h2>
+    <div class="stars" id="rsStars"></div>
+    <div class="big num" id="rsAcc"></div><div class="muted">נכונות</div>
+    <div class="tip" id="rsTip"></div>
+    <div class="row" style="width:100%">
+      <button class="btn" id="rsHome">לבית</button><button class="btn" id="rsAgain">שוב</button><button class="btn primary" id="rsNext">הבא</button>
+    </div>
+  </div></div>
+</section>
+
+<div class="sheet" id="sheet" hidden><div class="card" id="sheetCard"></div></div>
+
+<script>
+"use strict";
+/* =====================================================================
+   אוזן · Ear trainer. Single file, no dependencies, no network calls.
+   Sections: 1 Theory data  2 Curriculum  3 Storage  4 Sound  5 Questions  6 Screens
+   ===================================================================== */
+
+/* ---------- 1. THEORY DATA ---------- */
+// Notes are MIDI numbers (60 = middle C, "דו" in the Israeli solfège names).
+const NAMES = ["דו","דו#","רה","רה#","מי","פה","פה#","סול","סול#","לה","לה#","סי"];
+const LETTERS = ["C","C#","D","D#","E","F","F#","G","G#","A","A#","B"];
+const IV = { // semitones → name, short explanation
+  1:["סקונדה קטנה","חצי טון. צורם, כמו מוזיקת מתח"],
+  2:["סקונדה גדולה","טון שלם. שני הצלילים הראשונים של סולם"],
+  3:["טרצה קטנה","3 חצאי טונים. הבסיס של מינור"],
+  4:["טרצה גדולה","4 חצאי טונים. הבסיס של מז'ור"],
+  5:["קוורטה","5 חצאי טונים. פתוח, כמו פתיחה של המנון"],
+  7:["קווינטה","7 חצאי טונים. יציב וחזק, כמו פאוור-קורד ברוק"],
+  12:["אוקטבה","12 חצאי טונים. אותו צליל, כפול בתדר"]
+};
+const CHORD = {maj:[0,4,7], min:[0,3,7]};
+const SCALE = {maj:[0,2,4,5,7,9,11,12], min:[0,2,3,5,7,8,10,12]};
+const QUALITY = {maj:["מז'ור","שמח ובהיר"], min:["מינור","עצוב או כהה"]};
+
+/* ---------- 2. CURRICULUM ---------- */
+const UNITS = [
+ {id:"u1", name:"גובה צליל", sub:"לשמוע מי גבוה ומי נמוך. הבסיס של הכול.",
+  theory:`<p>כל צליל הוא רטט בתדר מסוים. תדר גבוה = צליל <b>גבוה</b>. לה שמכוונים לפיו כלים = 440 רטטים בשנייה (440Hz).</p>
+  <p>הצלילים בשמות: <b>דו, רה, מי, פה, סול, לה, סי</b>, ואז שוב דו, גבוה יותר. באנגלית: C D E F G A B.</p>
+  <p><b>אוקטבה</b> = אותו צליל, בתדר כפול. דו נמוך ודו גבוה נשמעים כמו "אותו צליל", רק בגובה אחר.</p>
+  <p>בין כל שני קלידים צמודים בפסנתר (כולל השחורים) יש <b>חצי טון</b>. זו יחידת המרחק במוזיקה.</p>`,
+  levels:[
+   {id:"1-1", name:"גבוה או נמוך", mode:"hilo", gap:[5,12], q:8},
+   {id:"1-2", name:"מרחק קטן", mode:"hilo", gap:[1,3], q:8},
+   {id:"1-3", name:"אוקטבה או קווינטה", mode:"interval", ivals:[12,7], q:8}
+  ]},
+ {id:"u2", name:"מז'ור ומינור", sub:"שמח או עצוב: ההבדל הכי חשוב בשמיעה.",
+  theory:`<p><b>אקורד</b> = שלושה צלילים או יותר שמתנגנים יחד.</p>
+  <p><b>מז'ור</b>: טרצה גדולה (4 חצאי טונים) ואז קטנה (3). נשמע שמח ובהיר.</p>
+  <p><b>מינור</b>: ההפך. טרצה קטנה (3) ואז גדולה (4). נשמע עצוב, כהה או רציני.</p>
+  <p>ההבדל הוא צליל אחד בלבד, האמצעי, שזז בחצי טון. וזה משנה את כל הרגש.</p>
+  <p><b>סולם</b> = שבעה צלילים בסדר עולה. סולם מז'ור הולך בצעדים: טון, טון, חצי, טון, טון, טון, חצי.</p>`,
+  levels:[
+   {id:"2-1", name:"אקורד: מז'ור או מינור", mode:"chord", arp:false, q:8},
+   {id:"2-2", name:"אקורד מפורק", mode:"chord", arp:true, q:8},
+   {id:"2-3", name:"סולם: מז'ור או מינור", mode:"scale", q:6}
+  ]},
+ {id:"u3", name:"מרווחים", sub:"המרחק בין שני צלילים. כל מנגינה בנויה מהם.",
+  theory:`<p><b>מרווח</b> = המרחק בין שני צלילים, בחצאי טונים. לכל מרווח יש "צבע" משלו.</p>
+  <p>הטריק: לזכור כל מרווח לפי תחושה. קווינטה יציבה וחזקה, טרצה גדולה שמחה, טרצה קטנה עצובה, סקונדה קטנה צורמת.</p>
+  <p>אחרי כל טעות לחץ <b>"השווה"</b>: תשמע את מה שבחרת, ואת ההבדל מהתשובה הנכונה.</p>`,
+  levels:[
+   {id:"3-1", name:"טרצה, קווינטה, אוקטבה", mode:"interval", ivals:[4,7,12], q:9},
+   {id:"3-2", name:"גדולה או קטנה", mode:"interval", ivals:[3,4], q:8},
+   {id:"3-3", name:"קוורטה או קווינטה", mode:"interval", ivals:[5,7], q:8},
+   {id:"3-4", name:"שישה מרווחים", mode:"interval", ivals:[2,3,4,5,7,12], q:10},
+   {id:"3-5", name:"מרווחים יורדים", mode:"interval", ivals:[3,4,5,7,12], down:true, q:10},
+   {id:"3-6", name:"חצי טון ואחרים", mode:"interval", ivals:[1,2,3,4,5,7,12], q:12}
+  ]}
+];
+const LEVELS = UNITS.flatMap(u=>u.levels);
+const RANKS = [[0,"מאזין מתחיל"],[400,"מאזין"],[1200,"אוזן חדה"],[3000,"מכוון"],[6000,"נגן"],[10000,"מוזיקאי"]];
+
+/* ---------- 3. STORAGE (device only) ---------- */
+const KEY="ear.v1", DEF={xp:0, stars:{}, streak:0, lastDay:"", todayXp:0};
+let S = load();
+function load(){ try{ const o=JSON.parse(localStorage.getItem(KEY)||"null"); if(o&&typeof o==="object"){ const s={...DEF};
+  for(const k of ["xp","streak","todayXp"]) if(Number.isFinite(o[k])) s[k]=o[k];
+  if(typeof o.lastDay==="string"&&o.lastDay.length<20) s.lastDay=o.lastDay;
+  if(o.stars&&typeof o.stars==="object") for(const [k,v] of Object.entries(o.stars)) if(/^\d-\d$/.test(k)&&Number.isFinite(v)) s.stars[k]=v;
+  return s; } }catch(e){} return {...DEF, stars:{}}; }
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
+function dayStr(d){ return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate(); }
+function rollDay(){ const t=dayStr(new Date()); if(S.lastDay===t) return; const y=new Date(); y.setDate(y.getDate()-1);
+  if(S.lastDay && S.lastDay!==dayStr(y)) S.streak=0; S.todayXp=0; }
+function addXp(n){ rollDay(); const t=dayStr(new Date()); if(S.lastDay!==t){ S.streak++; S.lastDay=t; } S.xp+=n; S.todayXp+=n; save(); }
+
+/* ---------- 4. SOUND ---------- */
+let ctx=null, master=null;
+function ensureAudio(){
+  if(!ctx){ ctx=new (window.AudioContext||window.webkitAudioContext)(); master=ctx.createGain(); master.gain.value=.8;
+    const comp=ctx.createDynamicsCompressor(); master.connect(comp).connect(ctx.destination); }
+  if(ctx.state!=="running") ctx.resume();
+}
+const hz = m => 440*Math.pow(2,(m-69)/12);
+// A soft piano-like tone: a few harmonics, fast attack, long decay.
+function tone(m, t, dur=1.1, gain=.22){
+  [1,2,3,4,5].forEach((h,i)=>{
+    const o=ctx.createOscillator(), g=ctx.createGain(); o.type="sine"; o.frequency.value=hz(m)*h;
+    const a=gain*[1,.45,.22,.12,.06][i];
+    g.gain.setValueAtTime(.0001,t); g.gain.exponentialRampToValueAtTime(a,t+.008); g.gain.exponentialRampToValueAtTime(.0001,t+dur*(1-i*.12));
+    o.connect(g).connect(master); o.start(t); o.stop(t+dur+.05);
+  });
+}
+// seq: array of steps; each step = array of notes played together. Returns total seconds.
+function playSeq(seq, step=.6){
+  ensureAudio(); const t0=ctx.currentTime+.08;
+  seq.forEach((notes,i)=>notes.forEach(n=>tone(n, t0+i*step, step*1.8)));
+  const btn=$("btnListen"); btn.classList.add("playing"); clearTimeout(playSeq._t);
+  playSeq._t=setTimeout(()=>btn.classList.remove("playing"), (seq.length*step+.4)*1000);
+  // no lightKeys([]) here: "השווה" used to wipe the answer off the keyboard. nextQ clears it for a new question.
+}
+
+/* ---------- 5. QUESTIONS ---------- */
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+// Each question: {seq, step, answer, options:[{key,label,sub}], notes, explain, choiceSeq(key)}
+function makeQuestion(L){
+  if(L.mode==="hilo"){
+    // pick the step first, then a start note that keeps both notes on the keyboard (55-79). Before 2.12 the
+    // second note could fall off it (e.g. 70 + 12 = 82), and then nothing lit up.
+    const d=rnd(L.gap[0],L.gap[1])*(Math.random()<.5?-1:1), a=rnd(Math.max(KB_LO,KB_LO-d), Math.min(KB_HI,KB_HI-d)), b=a+d;
+    return {seq:[[a],[b]], step:.75, answer: d>0?"up":"down",
+      options:[{key:"up",label:"השני גבוה יותר"},{key:"down",label:"השני נמוך יותר"}],
+      notes:[a,b], explain:`${noteName(a)} → ${noteName(b)}: ${Math.abs(d)} חצאי טונים ${d>0?"למעלה":"למטה"}`};
+  }
+  if(L.mode==="interval"){
+    const iv=pick(L.ivals), root = L.down? rnd(67,79) : rnd(55,67), other = L.down? root-iv : root+iv;
+    const mk=k=>[[root],[L.down? root-k : root+k]];
+    return {seq:mk(iv), step:.8, answer:String(iv),
+      options:L.ivals.map(k=>({key:String(k), label:IV[k][0], sub:k+" חצאי טונים"})),
+      notes:[root,other], explain:`${IV[iv][0]}: ${IV[iv][1]}`, choiceSeq:k=>mk(+k)};
+  }
+  if(L.mode==="chord"){
+    const q=pick(["maj","min"]), root=rnd(55,67);
+    const mk=k=>{ const ns=CHORD[k].map(x=>root+x); return L.arp? [[ns[0]],[ns[1]],[ns[2]],ns] : [ns]; };
+    return {seq:mk(q), step:L.arp?.5:1.2, answer:q,
+      options:[{key:"maj",label:"מז'ור",sub:"שמח ובהיר"},{key:"min",label:"מינור",sub:"עצוב או כהה"}],
+      notes:CHORD[q].map(x=>root+x), explain:`${QUALITY[q][0]}: ${q==="maj"?"טרצה גדולה ואז קטנה":"טרצה קטנה ואז גדולה"}. האמצעי (${noteName(root+CHORD[q][1])}) קובע.`, choiceSeq:mk};
+  }
+  if(L.mode==="scale"){
+    const q=pick(["maj","min"]), root=rnd(55,67);
+    const mk=k=>SCALE[k].map(x=>[root+x]);
+    return {seq:mk(q), step:.38, answer:q,
+      options:[{key:"maj",label:"סולם מז'ור"},{key:"min",label:"סולם מינור"}],
+      notes:SCALE[q].map(x=>root+x), explain:`${QUALITY[q][0]}: הצליל השלישי ${q==="maj"?"גבוה (טרצה גדולה)":"נמוך בחצי טון (טרצה קטנה)"}.`, choiceSeq:mk};
+  }
+}
+function noteName(m){ return NAMES[m%12]; }
+function buzz(p){ if(navigator.vibrate){ try{ navigator.vibrate(p); }catch(e){} } } // short = right, double = wrong
+
+/* ---------- 6. SCREENS ---------- */
+function $(id){ return document.getElementById(id); }
+function show(id){ for(const s of ["home","play","results"]) $(s).hidden = s!==id; if(id==="home") renderHome(); }
+function rankOf(xp){ let r=RANKS[0],n=null; RANKS.forEach((x,i)=>{ if(xp>=x[0]){ r=x; n=RANKS[i+1]||null; } }); return {name:r[1],from:r[0],to:n?n[0]:null}; }
+const unlocked=i=> i===0 || (S.stars[LEVELS[i-1].id]||0)>=1;
+function nextIndex(){ for(let i=0;i<LEVELS.length;i++) if(unlocked(i) && !(S.stars[LEVELS[i].id]>=1)) return i; return 0; }
+
+function renderHome(){
+  rollDay(); save();
+  const rk=rankOf(S.xp); $("rankName").textContent=rk.name;
+  $("xpText").textContent = rk.to? `${S.xp} / ${rk.to} XP` : `${S.xp} XP`;
+  $("xpFill").style.width = rk.to? ((S.xp-rk.from)/(rk.to-rk.from)*100)+"%" : "100%";
+  $("stStreak").textContent=S.streak; $("stToday").textContent=S.todayXp;
+  $("stStars").textContent=Object.values(S.stars).reduce((a,b)=>a+b,0)+"/"+LEVELS.length*3;
+  const ni=nextIndex(); $("ctaSub").textContent=`${LEVELS[ni].id} · ${LEVELS[ni].name}`; $("btnContinue").onclick=()=>startLevel(ni);
+  const path=$("path"); path.innerHTML="";
+  UNITS.forEach(u=>{
+    const sec=document.createElement("div"); sec.className="unit";
+    const h=document.createElement("h2"); h.textContent=u.name; const p=document.createElement("p"); p.textContent=u.sub;
+    const th=document.createElement("button"); th.className="theory"; th.textContent="מה זה? (תיאוריה קצרה)";
+    th.onclick=()=>openSheet(`<h3>${u.name}</h3>${u.theory}<div class="row"><button class="btn primary" data-act="close">הבנתי</button></div>`);
+    const g=document.createElement("div"); g.className="levels";
+    u.levels.forEach(l=>{ const i=LEVELS.indexOf(l), st=S.stars[l.id]||0, un=unlocked(i);
+      const b=document.createElement("button"); b.className="lv"+(un?"":" locked")+(i===ni?" next":"");
+      b.innerHTML=`<span class="t"></span><span class="s"></span>`; b.querySelector(".t").textContent=`${l.id} ${l.name}`;
+      b.querySelector(".s").textContent= un? "★".repeat(st)+"☆".repeat(3-st) : "נעול"; b.onclick=()=>un&&startLevel(i); g.appendChild(b); });
+    sec.append(h,p,th,g); path.appendChild(sec);
+  });
+}
+function openSheet(html){ $("sheetCard").innerHTML=html; $("sheet").hidden=false; }
+function hideSheet(){ $("sheet").hidden=true; if(exitAsk){ exitAsk=false; armBack(); } }
+$("sheet").addEventListener("click", e=>{ if(e.target===$("sheet")||e.target.closest("[data-act=close]")) hideSheet(); });
+/* Back gesture (Android): one guard entry sits in history. Back closes a window, leaves a level or the results,
+   and on the home screen asks first: a second back really leaves. */
+let exitAsk=false;
+function armBack(){ try{ history.pushState({guard:1}, ""); }catch(e){} }
+try{ history.replaceState({root:1}, ""); }catch(e){}
+armBack();
+window.addEventListener("popstate", ()=>{
+  if(exitAsk) return;
+  if(!$("sheet").hidden){ hideSheet(); armBack(); return; }
+  if(!$("play").hidden || !$("results").hidden){ G=null; show("home"); armBack(); return; }
+  exitAsk=true;
+  openSheet(`<h3>לצאת מאוזן?</h3><p>החלק אחורה עוד פעם כדי לצאת.</p><div class="row"><button class="btn primary" data-act="close">להישאר</button></div>`);
+});
+
+// Keyboard G3 (55) to G5 (79)
+const KB_LO=55, KB_HI=79, BLACK=new Set([1,3,6,8,10]);
+function buildKeyboard(){
+  const kb=$("kb"); kb.innerHTML=""; kb.classList.add("ds-keys"); const whites=[]; for(let m=KB_LO;m<=KB_HI;m++) if(!BLACK.has(m%12)) whites.push(m);
+  const W=100/whites.length;
+  whites.forEach(m=>{ const d=document.createElement("div"); d.className="w ds-key-w"; d.dataset.m=m; const l=document.createElement("div"); l.className="lbl"; l.textContent=NAMES[m%12]; d.appendChild(l); kb.appendChild(d); });
+  for(let m=KB_LO;m<=KB_HI;m++){ if(!BLACK.has(m%12)) continue; const wi=whites.indexOf(m-1); const d=document.createElement("div"); d.className="b ds-key-b"; d.dataset.m=m;
+    d.style.left=`calc(${(wi+1)*W}% - ${W*0.32}%)`; d.style.width=`${W*0.64}%`; kb.appendChild(d); }
+}
+function lightKeys(ms){ $("kb").querySelectorAll("[data-m]").forEach(k=>k.classList.toggle("on", ms.includes(+k.dataset.m))); }
+
+let G=null; // current game
+function startLevel(i){
+  ensureAudio(); $("sheet").hidden=true;
+  const L=LEVELS[i]; G={i, L, n:0, correct:0, q:null, locked:false, misses:{}};
+  $("plTitle").textContent=`${L.id} · ${L.name}`; show("play"); nextQ();
+}
+function nextQ(){
+  if(!G) return;
+  if(G.n>=G.L.q) return finish();
+  G.n++; G.locked=false; G.q=makeQuestion(G.L);
+  $("plProg").textContent=`${G.n}/${G.L.q}`; $("plPrompt").textContent="הקשב, ובחר תשובה";
+  setFb("","",""); lightKeys([]);
+  const box=$("answers"); box.innerHTML="";
+  G.q.options.forEach(o=>{ const b=document.createElement("button"); b.className="ans"; b.dataset.key=o.key;
+    b.textContent=o.label; if(o.sub){ const s=document.createElement("small"); s.textContent=o.sub; b.appendChild(s); }
+    b.onclick=()=>answer(o.key,b); box.appendChild(b); });
+  setTimeout(()=>G&&playSeq(G.q.seq,G.q.step), 350);
+}
+function setFb(t,s,c){ const f=$("fb"); f.firstElementChild.textContent=t; f.firstElementChild.className=c; f.lastElementChild.textContent=s; }
+function answer(key,btn){
+  if(!G||G.locked) return; G.locked=true;
+  const q=G.q, ok = key===q.answer;
+  lightKeys(q.notes);
+  if(ok){ G.correct++; buzz(15); btn.classList.add("right"); setFb("נכון", q.explain, "ok"); setTimeout(nextQ, 1500); } // 1.5s to read the keys (Uria, 2.12)
+  else {
+    buzz([30,60,30]); btn.classList.add("wrong"); $("answers").querySelector(`[data-key="${q.answer}"]`)?.classList.add("right");
+    setFb("לא הפעם", q.explain, "no"); G.misses[q.answer]=(G.misses[q.answer]||0)+1;
+    const box=$("answers");
+    if(q.choiceSeq){ const cmp=document.createElement("button"); cmp.className="ans"; cmp.textContent="השווה";
+      const s=document.createElement("small"); s.textContent="מה שבחרת, ואז הנכון"; cmp.appendChild(s);
+      cmp.onclick=()=>{ const a=q.choiceSeq(key), b=q.choiceSeq(q.answer); playSeq([...a,[],...b], q.step); }; box.appendChild(cmp); }
+    const nx=document.createElement("button"); nx.className="ans next"; nx.textContent="הבא"; nx.onclick=nextQ; box.appendChild(nx);
+  }
+}
+function finish(){
+  const L=G.L, acc=G.correct/L.q, stars= acc>=.9?3: acc>=.75?2: acc>=.6?1:0, prev=S.stars[L.id]||0;
+  if(stars>prev) S.stars[L.id]=stars;
+  const xp=Math.round(acc*80)+stars*15+(stars>prev?(stars-prev)*25:0); addXp(xp);
+  show("results");
+  $("rsTitle").textContent=`${L.id} · ${L.name}`;
+  $("rsStars").innerHTML=[0,1,2].map(i=>`<span class="${i<stars?"":"off"}">★</span>`).join("");
+  $("rsAcc").textContent=`${G.correct}/${L.q}`;
+  const worst=Object.entries(G.misses).sort((a,b)=>b[1]-a[1])[0];
+  let tip = `+${xp} XP. `;
+  if(worst){ const k=worst[0]; const name = IV[k]? IV[k][0] : QUALITY[k]? QUALITY[k][0] : (k==="up"?"צליל עולה":"צליל יורד"); tip+=`הכי הרבה התבלבלת ב: ${name}. `; }
+  tip += stars===0? "60% פותח את השלב הבא. נסה לשיר את הצלילים בשקט לפני שאתה עונה." : stars<3? "עוד סיבוב לשלושה כוכבים?" : "מושלם. האוזן נפתחת.";
+  $("rsTip").textContent=tip;
+  $("rsNext").hidden = G.i>=LEVELS.length-1 || !unlocked(G.i+1);
+  $("rsAgain").onclick=()=>startLevel(G.i); $("rsNext").onclick=()=>startLevel(G.i+1);
+}
+$("btnListen").onclick=()=>{ if(G&&G.q) playSeq(G.q.seq,G.q.step); };
+$("btnQuit").onclick=()=>{ G=null; show("home"); };
+$("rsHome").onclick=()=>{ G=null; show("home"); };
+buildKeyboard(); show("home");
+if("serviceWorker" in navigator && location.protocol==="https:") navigator.serviceWorker.register("sw.js").catch(()=>{});
+</script>
+</body>
+</html>

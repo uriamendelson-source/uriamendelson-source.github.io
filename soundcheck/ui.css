@@ -1,0 +1,137 @@
+/* סאונדצ'ק: שפת הממשק של ביט ואוזן. מייקאובר 3.12.2026 (יוגב), לפי "תדריך עיצוב - סאונדצ'ק ובמה.md".
+   נטען אחרון (אחרי design.css ואחרי ההתאמות בכל דף), ולכן גובר עליהם.
+   הצבעים רק מהמשתנים של הפלטה ב-design.css (--bg --sf --sf2 --tx --t2 --acc --on-acc --acc-deep --acc-edge --dock --star).
+   פינות 4px. בלי צללים, בלי זוהר, בלי גרדיאנטים, בלי כרטיסים צפים. אייקונים: שרטוט טכני, קו 2, קצוות ישרים. */
+
+/* ---------- בסיס ---------- */
+body{background:var(--bg);color:var(--tx)}
+button:focus-visible,[role=button]:focus-visible{outline:2px solid var(--tx);outline-offset:2px}
+h1,h2,h3{font-family:var(--f-display);font-weight:700}
+.muted{color:var(--t2)}
+.truss{display:none!important} /* הטראס עם הפנסים הוחלף בעיגולי התבנית ובמטרונום (מסך התרגיל, 3.12) */
+.sr{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.ic{width:1em;height:1em;display:block;flex:none}
+svg.ic{stroke-linecap:butt;stroke-linejoin:miter}
+[data-icon]{display:inline-grid;place-items:center}
+
+#home{padding:0}
+/* הבלוק והקוביות של מסך הבית נמצאים ב-design.css (משותפים גם לבמה) */
+
+/* ---------- מסך השלבים ---------- */
+.lvtop{display:flex;align-items:center;gap:12px;padding-block:14px 6px}
+.lvtop h2{font-size:30px;flex:1}
+.rankline{font-size:14px;color:var(--t2);margin:0 0 6px}
+.xpline{height:4px;background:var(--sf);margin-bottom:14px}
+.xpline i{display:block;height:100%;background:var(--tx);width:0}
+.unit{margin:18px 0 0}
+.unit-h{display:flex;align-items:center;gap:8px}
+.unit h2{font-size:24px;color:var(--tx)}
+.unit p{margin:4px 0 10px;color:var(--t2);font-size:14px;line-height:1.45}
+.theory{width:40px;height:40px;margin:0;display:grid;place-items:center;color:var(--t2);background:none;text-decoration:none}
+.theory .ic{width:20px;height:20px}
+.levels{display:flex;flex-direction:column;gap:4px;background:none;box-shadow:none;border-radius:0;overflow:visible}
+.lv{display:flex;align-items:center;gap:12px;width:100%;padding:12px 14px;background:var(--sf);border:0;border-radius:var(--r-sm);box-shadow:none;text-align:start;color:var(--tx)}
+.lv + .lv{border-top:0}
+.lv .tile{width:auto;height:auto;padding:0;background:none;color:var(--t2);display:grid;place-items:center;flex:none}
+.lv .tile .ic{width:22px;height:22px}
+.lv .mid{flex:1;min-width:0}
+.lv .t{font-size:17px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+.lv .id{font-size:13px;color:var(--t2);display:block;margin-top:2px}
+.lv.locked{opacity:1;color:var(--t2)}
+.lv.locked .t{font-weight:400}
+.lv.next{background:var(--acc);color:var(--on-acc);box-shadow:none}
+.lv.next .tile,.lv.next .id,.lv.next .end .ic{color:var(--on-acc)}
+.lv .end .ic{width:20px;height:20px;color:var(--t2)}
+.stars3{display:inline-flex;gap:2px;direction:ltr}
+.stars3 .ic{width:15px;height:15px}
+.stars3 .on{color:var(--star);fill:var(--star)}
+.stars3 .off{color:var(--t2);fill:none;stroke-dasharray:2.5 2.5}
+.lv.next .stars3 .off{color:var(--on-acc)}
+
+/* ---------- כפתורים, חלונות ---------- */
+.iconbtn{width:44px;height:44px;border-radius:var(--r-sm);background:none;box-shadow:none;display:grid;place-items:center;color:var(--tx)}
+.iconbtn .ic{width:22px;height:22px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;flex:1;padding:14px;border-radius:var(--r-sm);background:var(--sf2);color:var(--tx);box-shadow:none;font-weight:700}
+.btn:active{transform:none;background:var(--line)}
+.btn .ic{width:18px;height:18px}
+.btn small{display:block;font-size:12px;color:var(--t2);font-weight:400}
+.btn.primary{background:var(--acc);color:var(--on-acc);box-shadow:none}
+.btn.primary:active{background:var(--acc-deep)}
+.btn.primary small{color:var(--on-acc)}
+.btn.danger{background:var(--sf2);color:var(--t2)}
+.sheet{background:color-mix(in srgb,var(--bg) 82%,transparent)}
+.sheet .card{background:var(--sf);box-shadow:none;border-radius:var(--r-sm) var(--r-sm) 0 0}
+.card h3{font-size:28px;color:var(--tx);display:flex;align-items:center;gap:10px}
+.card h3 .tile{display:grid;place-items:center;width:auto;height:auto;padding:0;background:none;color:var(--tx);flex:none}
+.card h3 .tile .ic{width:28px;height:28px}
+.card p{line-height:1.55;font-size:15px}
+.patinfo,.how{background:var(--sf2);border-radius:var(--r-sm)}
+.how b{color:var(--tx)}
+.field{border-bottom:1px solid var(--line)}
+select,textarea{background:var(--bg);color:var(--tx);border:1px solid var(--line);border-radius:var(--r-sm)}
+input[type=range],input[type=checkbox]{accent-color:var(--acc)}
+[data-app="beat"] input[type=range],[data-app="beat"] input[type=checkbox]{accent-color:#B3A391}
+.freebtn{display:flex;align-items:center;gap:12px;width:100%;padding:12px 14px;text-align:start;background:var(--sf2);border:0;border-radius:var(--r-sm);box-shadow:none}
+.freebtn .tile{width:auto;height:auto;padding:0;background:none;color:var(--tx)}
+.freebtn .tile .ic{width:22px;height:22px}
+.freebtn .mid{flex:1;min-width:0} .freebtn b{display:block;font-size:16px;font-weight:700} .freebtn small{font-size:12px;color:var(--t2)}
+.freebtn .end{color:var(--t2)} .freebtn .end .ic{width:18px;height:18px}
+.tip{background:none;box-shadow:none;border-radius:0;padding:0}
+
+/* ---------- מסך התרגיל: כותרת, שורת מצב ---------- */
+#play,#results{padding-left:0;padding-right:0}
+.ptop{flex:1;min-height:0;display:flex;flex-direction:column;gap:10px;padding:14px max(18px,env(safe-area-inset-right,0px)) 10px max(18px,env(safe-area-inset-left,0px))}
+.chd{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:30px}
+.chap{display:flex;align-items:center;gap:8px;color:var(--t2);font-size:13px}
+.pips{display:flex;gap:5px;align-items:center}
+.pips i{width:8px;height:8px;border-radius:50%;background:var(--t2);box-sizing:border-box}
+.pips i.cur{background:transparent;box-shadow:0 0 0 2px var(--tx);width:7px;height:7px}
+.pips i.next{background:transparent;border:1.5px dashed var(--t2)}
+.chd .iconbtn{width:36px;height:36px;margin-inline-end:-8px}
+.lvname{font-size:31px;line-height:1.05;letter-spacing:-.5px;margin:0;text-wrap:balance;white-space:normal;overflow:visible}
+.statrow{display:flex;align-items:center;gap:14px;font-variant-numeric:tabular-nums}
+.metro{display:flex;align-items:center;gap:5px;font-size:14px;font-weight:700}
+.metro svg{width:22px;height:24px;fill:none;stroke:var(--tx);stroke-width:1.8;overflow:visible}
+.metro .pend{transform-origin:11px 20px;transition:transform var(--swing,600ms) ease-in-out}
+.segs{flex:1;display:flex;gap:4px;align-items:center;min-width:0;direction:rtl}
+.segs i{flex:1;height:5px;border-radius:1px;background:var(--tx)}
+.segs i.cur{background:var(--t2)}
+.segs i.next{background:transparent;border-top:2px dashed var(--line);height:0}
+.combo{display:flex;align-items:center;gap:4px;font-size:15px;font-weight:700;color:var(--star);min-width:42px;justify-content:flex-end}
+.combo svg{width:20px;height:20px;fill:var(--star);stroke:none}
+.combo.zero{color:var(--t2);opacity:.55}
+.combo.zero svg{fill:none;stroke:var(--t2);stroke-width:1.5}
+.phase{font-size:14px;color:var(--t2);text-align:start;min-height:20px;margin:0}
+.phase.you,.phase.listen{color:var(--tx)}
+
+/* ---------- הכפתור: קליד בפאנל כהה, שוקע 3px בהקשה (כפתור ג) ---------- */
+.dock{flex:none;background:var(--dock);border-top:1px solid var(--line);padding:8px max(8px,env(safe-area-inset-right,0px)) calc(10px + env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-left,0px));display:flex;gap:8px}
+.key{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;text-align:start;gap:4px;padding:18px;border-radius:var(--r-key);
+  background:var(--acc);color:var(--on-acc);cursor:pointer;
+  box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--on-acc) 20%,transparent),inset 0 2px 0 color-mix(in srgb,var(--on-acc) 16%,transparent),0 3px 0 var(--acc-edge);
+  transition:transform .06s,box-shadow .06s,background-color .09s}
+.key b{font-size:20px;font-weight:700}
+.key span,.key small{font-size:14px}
+.key.down,.key:active{transform:translateY(3px);background:var(--acc-deep);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--on-acc) 16%,transparent),0 0 0 var(--acc-edge)}
+.key .ic{width:22px;height:22px}
+/* מקש משני באותו פאנל: שוב, לבית */
+.key2{flex:none;width:76px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;border-radius:var(--r-key);background:var(--sf);color:var(--tx);font-size:14px;font-weight:700;
+  box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--tx) 10%,transparent),0 3px 0 #000;transition:transform .06s}
+.key2:active{transform:translateY(3px);box-shadow:0 0 0 #000}
+.key2 .ic{width:24px;height:24px}
+
+/* ---------- סוף שלב ---------- */
+.rtop{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:14px;padding:14px max(18px,env(safe-area-inset-right,0px)) 16px max(18px,env(safe-area-inset-left,0px))}
+.rstars{display:flex;gap:10px;direction:ltr;justify-content:flex-end;margin-top:6px}
+.rstars .ic{width:48px;height:48px}
+.rstars .on{color:var(--star);fill:var(--star);stroke:none}
+.rstars .off{color:var(--t2);fill:none;stroke-width:1.5;stroke-dasharray:3 3}
+.rbig{display:flex;align-items:baseline;gap:12px;margin-top:auto}
+.rbig .num{font-size:clamp(96px,32vw,130px);font-weight:700;line-height:.82;letter-spacing:-4px;direction:ltr}
+.rbig small{font-size:16px;color:var(--t2)}
+.rline{margin:0;font-size:15px;color:var(--t2);line-height:1.5}
+.rline b{color:var(--tx);font-weight:700}
+.rtip{margin:0;font-size:16px;line-height:1.5;color:var(--tx);max-width:34em}
+#results .dock{min-height:150px}
+#results .key{min-height:120px}
+.xpgain{display:none}

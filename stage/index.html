@@ -1,0 +1,1531 @@
+<!doctype html>
+<html lang="he" dir="rtl" data-app="stage">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<!-- unsafe-eval: needed by regl inside Hydra (it builds functions at runtime). No outside text ever reaches it. See vendor/README.md -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#1E221E">
+<title>במה: אימון תאורה</title>
+<link rel="manifest" href="manifest.webmanifest">
+<script type="importmap">{"imports":{"three":"./vendor/three-0.187.0/three.module.js"}}</script>
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="../design.css">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:16px;overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+[hidden]{display:none!important}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+.screen{position:absolute;inset:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px) 0;display:flex;flex-direction:column}
+.pad{padding-inline:max(16px,env(safe-area-inset-left,0px))}
+.scroll{overflow-y:auto;flex:1;-webkit-overflow-scrolling:touch}
+h1,h2,h3{font-family:var(--f-display);font-weight:700;margin:0;line-height:1}
+.num{font-family:var(--f-data);font-variant-numeric:tabular-nums}
+.muted{color:var(--muted)}
+.btn{display:block;width:100%;padding:14px;border-radius:var(--radius);background:var(--surface2);font-weight:700;font-size:18px}
+.btn.primary{background:var(--amber);color:#1b1208}
+.btn.ghost{background:transparent;border:1px solid var(--line)}
+.btn:disabled{opacity:.4}
+
+/* ---------- Home ---------- */
+#home header{display:flex;justify-content:space-between;align-items:baseline;padding-block:18px 6px}
+#home h1{font-size:48px;color:var(--amber)}
+.cta{margin:10px 0 18px;padding:18px;border-radius:18px;background:var(--amber);color:#1b1208;text-align:right;width:100%}
+.cta b{display:block;font-family:var(--f-display);font-size:36px;line-height:1}
+.cta span{font-size:15px;font-weight:600}
+.unit{margin-bottom:18px}
+.unit h2{font-size:26px;margin-bottom:8px}
+.unit h2 small{font-family:var(--f-body);font-size:13px;color:var(--muted);font-weight:400;margin-inline-start:6px}
+.lvls{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.lv{background:var(--surface);border-radius:12px;padding:10px 4px;text-align:center;border:1px solid var(--line)}
+.lv .n{font-family:var(--f-data);font-size:18px;font-weight:700}
+.lv .st{font-size:12px;letter-spacing:1px;color:var(--amber);min-height:14px}
+.lv.locked{opacity:.35}
+.lv.next{border-color:var(--amber)}
+.row2{display:flex;gap:8px;margin-bottom:10px}
+.cta small{display:block;font-size:13px;font-weight:700;opacity:.65;margin-bottom:2px}
+.prev{display:flex;align-items:center;gap:10px;width:100%;padding:12px 14px;margin:-8px 0 14px;border-radius:14px;background:var(--surface);border:1px solid var(--line);text-align:right}
+.prev .l{flex:1}
+.prev small{display:block;color:var(--muted);font-size:13px}
+.prev b{font-size:17px}
+.prev .st{color:var(--amber);letter-spacing:2px;font-size:14px}
+.prev .again{font-weight:700;color:var(--amber);font-size:15px}
+#all .top{display:flex;align-items:center;gap:10px;padding-block:8px 12px}
+#all h2{font-size:32px}
+details.unit{margin-bottom:10px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:0 12px}
+details.unit summary{list-style:none;display:flex;align-items:baseline;gap:8px;padding:12px 0;cursor:pointer}
+details.unit summary::-webkit-details-marker{display:none}
+details.unit summary h3{font-family:var(--f-display);font-size:24px;flex:1;margin:0}
+details.unit summary h3 small{font-family:var(--f-body);font-size:13px;color:var(--muted);font-weight:400;margin-inline-start:6px}
+details.unit summary .num{color:var(--muted);font-size:13px}
+details.unit[open] summary{border-bottom:1px solid var(--line);margin-bottom:10px}
+details.unit .lvls{grid-template-columns:repeat(5,1fr);gap:6px;padding-bottom:12px}
+details.unit .lv{background:var(--surface2)}
+details.unit .lv .n{font-size:15px}
+
+/* ---------- Stage ---------- */
+#play .top{display:flex;align-items:center;gap:10px;padding-block:8px}
+#play .top h2{font-size:26px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.iconbtn{width:40px;height:40px;border-radius:12px;background:var(--surface);font-size:20px;flex:none}
+.stage{position:relative;flex:none;height:min(42vh,340px);background:#07060c;overflow:hidden;direction:ltr}
+#wall{position:absolute;left:0;top:0;width:100%;height:100%;opacity:.3;transition:opacity .4s}
+.stage.wallmode #wall{opacity:1}
+/* 3D free stage: the 2D truss is hidden, the Hydra canvas keeps running hidden and feeds the 3D screen */
+#three{position:absolute;inset:0;display:none;touch-action:none}
+.stage.three{height:min(52vh,440px)}
+.stage.three #three{display:block}
+.stage.three .truss,.stage.three .fxs,.stage.three #strobe,.stage.three .beats,.stage.three .badge{display:none}
+.stage.three #wall{visibility:hidden}
+.views{position:absolute;bottom:8px;left:8px;display:flex;gap:5px;direction:rtl}
+.views button{background:rgba(0,0,0,.62);border:1px solid var(--line);border-radius:9px;padding:6px 9px;font-size:13px;font-weight:600}
+.sec{font-family:var(--f-display);font-size:26px;margin:20px 0 0;color:var(--fg);font-weight:700}
+.sec small{font-family:var(--f-body);font-size:13px;color:var(--muted);font-weight:400;margin-inline-start:6px}
+.truss{position:absolute;top:14px;left:3%;right:3%;height:12px;border-top:2px solid #4a4266;border-bottom:2px solid #4a4266;
+  background:repeating-linear-gradient(60deg,transparent 0 9px,#4a4266 9px 11px)}
+.fxs{position:absolute;inset:0;display:flex;justify-content:space-around;padding:0 3%}
+.fx{position:relative;flex:1;--i:0;--c:#ffb24a}
+.fx .lens{position:absolute;top:26px;left:50%;width:20px;height:20px;margin-left:-10px;border-radius:50%;background:#1c1828;border:2px solid #3a3352}
+.fx .lens::after{content:"";position:absolute;inset:1px;border-radius:50%;background:var(--c);opacity:var(--i);box-shadow:0 0 14px 5px var(--c)}
+.fx .beam{position:absolute;top:36px;bottom:14%;left:50%;width:150%;transform:translateX(-50%) rotate(var(--a,0deg)) scaleX(var(--sx,1));transform-origin:50% 0;pointer-events:none;
+  background:linear-gradient(var(--c),transparent 95%);clip-path:polygon(44% 0,56% 0,100% 100%,0 100%);opacity:calc(var(--i) * .5);mix-blend-mode:screen}
+.fx .pool{position:absolute;bottom:9%;left:50%;width:140%;height:12%;transform:translateX(calc(-50% + var(--px,0px))) scaleX(var(--sx,1));border-radius:50%;
+  background:radial-gradient(var(--c),transparent 70%);opacity:calc(var(--i) * .6);mix-blend-mode:screen}
+.stage.wallmode .fx{--i:0!important}
+/* fixture types: PAR = wide soft wash; spot = moving head, medium hard-edged beam; beam = very narrow, strong shaft */
+.t-par .fx{--sx:1}
+.t-spot .fx{--sx:.42}
+.t-spot .fx .lens{border-radius:6px;width:22px;margin-left:-11px}
+.t-spot .fx .beam{opacity:calc(var(--i) * .62)}
+.t-spot .fx .pool{background:radial-gradient(var(--c) 35%,transparent 70%);opacity:calc(var(--i) * .8)}
+.t-beam .fx{--sx:.1}
+.t-beam .fx .lens{width:14px;height:14px;margin-left:-7px;top:29px}
+.t-beam .fx .beam{opacity:calc(var(--i) * .95);background:linear-gradient(var(--c),var(--c) 60%,transparent)}
+.t-beam .fx .pool{opacity:calc(var(--i) * .35)}
+#strobe{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;mix-blend-mode:screen}
+.pausebtn{position:absolute;left:8px;bottom:8px;width:38px;height:38px;border-radius:10px;background:rgba(0,0,0,.62);border:1px solid var(--line);font-size:15px;z-index:2}
+.veil{position:absolute;inset:0;width:100%;background:rgba(7,6,12,.74);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:18px;direction:rtl;z-index:1}
+/* 3D free stage: the views sit bottom-left and the code bottom-right, so pause goes top-left. No veil: you can still turn the camera while paused. */
+.stage.three .pausebtn{top:8px;bottom:auto}
+.stage.three .code{top:8px;bottom:auto;z-index:2;max-width:calc(100% - 64px)}
+.stage.three .veil{display:none}
+.hint{margin:10px 0 0;padding:9px 12px;border-radius:12px;background:var(--surface);font-size:15px;font-weight:600;line-height:1.4}
+.hint.watch{background:var(--congo);color:#fff}
+#intro .card{padding-top:16px}
+#inHead{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:8px}
+#inHead small{color:var(--muted);font-size:14px}
+#inHead b{font-family:var(--f-data);font-size:14px;color:var(--muted)}
+#inTrack{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;gap:12px;direction:rtl}
+#inTrack::-webkit-scrollbar{display:none}
+.icard{flex:0 0 100%;scroll-snap-align:start;scroll-snap-stop:always;background:var(--surface2);border-radius:16px;padding:14px 16px 16px;min-height:236px;box-sizing:border-box}
+.icard svg{display:block;width:100%;height:96px;margin-bottom:10px}
+.icard h3{margin:0 0 6px;font-family:var(--f-display);font-size:26px}
+.icard h3 em{font-style:normal;color:var(--amber);font-size:14px;font-family:var(--f-body);margin-inline-start:6px}
+.icard p{margin:0;font-size:16px;line-height:1.5;text-align:right}
+.icard p b{color:var(--amber)}
+#inDots{display:flex;justify-content:center;gap:7px;margin:12px 0}
+#inDots i{width:7px;height:7px;border-radius:50%;background:var(--line)}
+#inDots i.on{background:var(--amber);width:18px;border-radius:4px}
+#inBtns{display:flex;gap:8px}
+#inBtns .btn{flex:1;margin:0}
+#inBtns .btn[hidden]{display:none}
+#sound .card{max-height:80vh;overflow-y:auto;padding-top:14px}
+#sndHead{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+#sndHead h3{margin:0;font-family:var(--f-display);font-size:28px}
+#sndBody .prow{margin-bottom:14px}
+#sndBody .chip.mute{margin-inline-start:auto;color:var(--muted)}
+#sndBody .chip.mute.sel{background:var(--bad);border-color:var(--bad);color:#fff}
+.walldown{position:absolute;left:12px;right:12px;top:50%;transform:translateY(-50%);z-index:3;padding:10px 14px;border-radius:var(--r-md,14px);
+  background:rgba(0,0,0,.75);border:1px solid var(--line);font-size:14px;line-height:1.5;text-align:center;direction:rtl}
+.walldown[hidden]{display:none}
+.badge{position:absolute;top:44px;right:10px;left:auto;padding:5px 10px;border-radius:99px;font-weight:700;font-size:14px;direction:rtl;
+  background:rgba(0,0,0,.6);border:1px solid var(--line)}
+.badge.target{background:var(--congo);border-color:var(--congo);color:#fff}
+.beats{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);display:flex;gap:7px}
+.beats i{width:9px;height:9px;border-radius:50%;background:#2f2944}
+.beats i.on{background:var(--amber);box-shadow:0 0 8px var(--amber)}
+.code{position:absolute;bottom:8px;right:10px;max-width:calc(100% - 66px);font-family:var(--f-data);font-size:12px;line-height:1.35;background:rgba(0,0,0,.6);padding:3px 7px;border-radius:6px;direction:ltr;text-align:left;overflow-wrap:anywhere}
+.code{display:flex;align-items:center;gap:7px}
+.cinfo{flex:none;width:26px;height:26px;margin:-2px -4px -2px 0;border-radius:50%;background:var(--amber);color:#1b1208;font:800 15px/1 var(--f-body)}
+#codeSheet .card{max-height:82vh;overflow-y:auto;padding-top:14px}
+#cxHead{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}
+#cxHead h3{margin:0;font-family:var(--f-display);font-size:28px}
+#codeSheet p{text-align:right}
+.cx-sum{font-size:15px;line-height:1.5;margin:0 0 12px}
+.cx-fn{background:var(--surface2);border-radius:14px;padding:10px 12px;margin-bottom:8px}
+.cx-fn.play{box-shadow:inset 0 0 0 2px var(--amber)}
+.cx-fn code{display:block;font-family:var(--f-data);font-size:14px;direction:ltr;text-align:left;margin-bottom:4px;overflow-wrap:anywhere}
+.cx-fn p{margin:0 0 6px;font-size:14px;line-height:1.45}
+.cx-arg{display:flex;gap:8px;align-items:baseline;font-size:14px;line-height:1.4;padding:3px 0}
+.cx-arg .v{font-family:var(--f-data);font-weight:700;min-width:44px;direction:ltr;text-align:left}
+.cx-arg .t{flex:1}
+.cx-arg .k{font-size:12px;font-weight:700;color:var(--muted);flex:none}
+.cx-arg.play .k{color:var(--amber)}
+.tip{margin:10px 0 4px;font-size:15px;line-height:1.45;color:var(--muted)}
+.tip b{color:var(--fg)}
+.ctl{padding-block:4px 12px}
+.prow{margin-top:12px}
+.prow .lbl{font-size:14px;color:var(--muted);margin-bottom:6px;display:flex;justify-content:space-between}
+.prow.wrong .lbl{color:var(--bad)}
+.prow.wrong .lbl::after{content:"לא תואם";font-weight:700}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{min-width:44px;padding:9px 12px;border-radius:11px;background:var(--surface);border:1px solid var(--line);font-weight:600;font-size:15px}
+.chip.sel{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.chip.sw{width:40px;height:40px;min-width:0;padding:0;border-radius:50%;background:var(--c);border:3px solid transparent}
+.chip.sw.sel{border-color:var(--fg);box-shadow:0 0 0 2px var(--bg) inset}
+.chip.sw.none{background:repeating-linear-gradient(45deg,#2a2440 0 5px,#1a1628 5px 10px)}
+/* Color as numbers ("ערכים"): the same chips, but only the values, so you learn to read them */
+.chip.val{min-width:0;padding:9px 9px;font-family:var(--f-data);font-size:13px;font-weight:700;direction:ltr}
+.vt{display:inline-flex;border:1px solid var(--line);border-radius:99px;overflow:hidden;flex:none}
+.vt button{padding:3px 10px;font-size:12px;font-weight:700;color:var(--muted)}
+.vt button.on{background:var(--fg);color:var(--bg)}
+.prow .lbl .vt{margin-inline-start:auto}
+.prow.wrong .lbl .vt{margin-inline-start:8px}
+.locked{font-size:13px;color:var(--muted);margin-top:12px}
+.actions{display:flex;gap:8px;padding-block:10px;flex:none;border-top:1px solid var(--line)}
+.actions .btn{padding:13px 8px}
+.actions .peek{flex:0 0 38%}
+.msg{text-align:center;font-weight:700;min-height:22px;font-size:15px}
+.msg.bad{color:var(--bad)} .msg.good{color:var(--good)}
+
+/* ---------- Sheet (result) ---------- */
+.sheet{position:fixed;inset:0;background:rgba(5,4,10,.72);display:flex;align-items:flex-end;z-index:5}
+.sheet .card{width:100%;background:var(--surface);border-radius:22px 22px 0 0;padding:22px max(18px,env(safe-area-inset-left,0px)) calc(18px + env(safe-area-inset-bottom,0px))}
+.sheet h2{font-size:40px;text-align:center}
+.stars{text-align:center;font-size:40px;letter-spacing:6px;color:var(--amber);margin:6px 0}
+.stars .off{color:#3a3352}
+.sheet p{line-height:1.5;margin:8px 0 14px;text-align:center}
+.sheet .btn+.btn{margin-top:8px}
+.console{font-size:13px;color:var(--muted);text-align:center;margin-bottom:14px}
+
+/* ---------- Free mode music bar ---------- */
+.music{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:12px}
+.tap{background:var(--congo);color:#fff;font-weight:700;padding:9px 16px;border-radius:11px}
+#fileIn{display:none}
+
+/* ---------- DESIGN (3.12, step 4): the shared system ../design.css (Arimo, the G1 radius scale, depth), with במה's own palette:
+   coolors 250902 · 38040e · 640d14 · 800e13 · ad2831 (אוריה's pick). Only the interface: the stage itself (truss, fixtures, wall) keeps its colors.
+   Every box takes its corner from the scale in design.css (--r-*), never a number of its own. ---------- */
+html[data-app="stage"]{
+  /* מייקאובר 3.12: הפלטה מגיעה מ-design.css (חרדל-כתום #D98D30 על האולפן האנלוגי). כאן רק השמות של במה */
+  --accent-2:var(--acc-deep); --accent-text:var(--tx);
+  --target:var(--sf2); --target-hi:var(--tx); --gold:var(--star);
+  --surface2:var(--sf2);
+}
+html[data-app="stage"] body{background:var(--bg)}
+html[data-app="stage"] h1,html[data-app="stage"] h2,html[data-app="stage"] h3{font-weight:var(--w-display);letter-spacing:-.01em}
+.ic{display:inline-block;width:1.15em;height:1.15em;vertical-align:-.2em;flex:none}
+.ic svg{display:block;width:100%;height:100%}
+
+/* buttons */
+html[data-app="stage"] .btn{border:0;border-radius:var(--r-md);background:linear-gradient(180deg,rgba(255,235,230,.10),rgba(255,235,230,.04));box-shadow:var(--lift-sm);font-size:17px;display:flex;align-items:center;justify-content:center;gap:8px}
+html[data-app="stage"] .btn.ghost{background:transparent;box-shadow:inset 0 0 0 1px var(--ink-line)}
+html[data-app="stage"] .btn.primary{background:linear-gradient(180deg,var(--accent),var(--accent-2));color:#fff;border-radius:var(--r-lg);box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 3px 0 #4a060b,0 10px 22px -8px var(--accent)}
+html[data-app="stage"] .btn.primary:disabled{opacity:.4;box-shadow:none}
+html[data-app="stage"] .btn:active,html[data-app="stage"] .tile:active,html[data-app="stage"] .cta:active{transform:translateY(2px)}
+html[data-app="stage"] .iconbtn{border-radius:var(--r-md);background:rgba(255,235,230,.07);display:grid;place-items:center;font-size:18px;color:var(--paper)}
+html[data-app="stage"] .iconbtn .ic{width:22px;height:22px}
+
+/* home: an open stats line (icon + number, no boxes), a CTA that looks like a lit rig, tiles with icons */
+html[data-app="stage"] #home header{align-items:center;gap:10px;padding-block:16px 4px}
+html[data-app="stage"] #home h1{font-size:38px;color:var(--paper);flex:1}
+.stats{display:flex;gap:14px;align-items:center;font-family:var(--f-data);font-size:14px;font-weight:700;color:var(--paper);direction:ltr}
+.stats span{display:flex;align-items:center;gap:5px}
+.stats .ic{width:17px;height:17px}
+.stats .star{color:var(--gold)} .stats .bolt{color:var(--accent-text)}
+html[data-app="stage"] .cta{position:relative;overflow:hidden;display:flex;align-items:center;gap:14px;min-height:118px;padding:18px 18px 18px 14px;margin:12px 0 14px;border-radius:var(--r-xl);color:#fff;
+  background:linear-gradient(115deg,var(--accent) 0%,var(--accent-2) 55%,#4a060b 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 4px 0 #3a0409,0 16px 30px -12px var(--accent)}
+.cta-txt{flex:1;position:relative;z-index:1}
+html[data-app="stage"] .cta small{opacity:.8;font-size:13px}
+html[data-app="stage"] .cta b{font-size:30px;margin:2px 0 4px;color:#fff}
+html[data-app="stage"] .cta span{font-size:14px}
+.cta-play{position:relative;z-index:1;width:54px;height:54px;border-radius:var(--r-round);background:#fff;color:var(--accent-2);display:grid;place-items:center;box-shadow:0 4px 14px rgba(0,0,0,.35)}
+.cta-play .ic{width:24px;height:24px;margin-inline-start:-3px}
+.cta-art{position:absolute;inset:0 auto 0 0;width:58%;opacity:.55;pointer-events:none}
+.cta-art svg{width:100%;height:100%}
+@keyframes chase{0%,100%{opacity:.15}12%,30%{opacity:1}}
+.cta-art .lamp{animation:chase 2.4s infinite}
+html[data-app="stage"] .prev{border:0;border-radius:var(--r-lg);background:rgba(255,235,230,.05);box-shadow:inset 0 0 0 1px var(--ink-line);margin:0 0 18px;padding:10px 12px 10px 10px}
+html[data-app="stage"] .prev b{font-size:16px}
+html[data-app="stage"] .prev .st{color:var(--gold)}
+html[data-app="stage"] .prev .again{width:44px;height:44px;border-radius:var(--r-round);display:grid;place-items:center;background:rgba(255,235,230,.09);color:var(--paper);box-shadow:var(--lift-sm)}
+html[data-app="stage"] .prev .again .ic{width:22px;height:22px}
+.tiles{display:grid;grid-template-columns:1.35fr 1fr;gap:10px;margin-bottom:10px}
+.tile{display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:14px;border-radius:var(--r-xl);text-align:right;min-height:112px;
+  background:linear-gradient(180deg,rgba(255,235,230,.09),rgba(255,235,230,.03));box-shadow:var(--lift-sm)}
+.tile .ic{width:30px;height:30px;color:var(--accent-text);margin-bottom:auto}
+.tile b{font-size:17px}
+.tile small{font-size:13px;color:var(--muted);line-height:1.35}
+.tile.big{background:radial-gradient(120% 90% at 85% 0%,rgba(173,40,49,.55),transparent 60%),linear-gradient(180deg,rgba(255,235,230,.09),rgba(255,235,230,.03))}
+.setrow{display:flex;align-items:center;gap:12px;width:100%;padding:12px 14px;border-radius:var(--r-lg);text-align:right;background:transparent;box-shadow:inset 0 0 0 1px var(--ink-line);margin-bottom:20px}
+.setrow .ic{width:24px;height:24px;color:var(--accent-text)}
+.setrow > span:not(.ic){flex:1}
+.setrow b{display:block;font-size:15px}
+.setrow small{color:var(--muted);font-size:13px}
+.setrow .chev{width:18px;height:18px;color:var(--muted)}
+
+/* all levels: units with an icon and a progress bar, 4 per row (32 = 8 full rows, no orphans) */
+html[data-app="stage"] details.unit{border:0;border-radius:var(--r-xl);background:var(--ink-2);box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 10px 24px rgba(0,0,0,.35);padding:0 12px}
+html[data-app="stage"] details.unit summary{align-items:center}
+html[data-app="stage"] details.unit summary h3{font-size:18px}
+html[data-app="stage"] details.unit summary h3 small{display:block;margin:3px 0 0}
+.uic{width:38px;height:38px;border-radius:var(--r-md);display:grid;place-items:center;background:rgba(173,40,49,.25);color:var(--accent-text);flex:none}
+.uic .ic{width:22px;height:22px}
+.ubar{height:4px;border-radius:var(--r-pill);background:rgba(255,235,230,.1);margin-top:6px;overflow:hidden}
+.ubar i{display:block;height:100%;background:var(--accent-hi);border-radius:var(--r-pill)}
+html[data-app="stage"] details.unit .lvls{grid-template-columns:repeat(4,1fr)}
+html[data-app="stage"] .lv,html[data-app="stage"] details.unit .lv{border:0;border-radius:var(--r-md);background:rgba(0,0,0,.28);box-shadow:var(--well)}
+html[data-app="stage"] .lv .st{color:var(--gold)}
+html[data-app="stage"] .lv.next,html[data-app="stage"] details.unit .lv.next{background:linear-gradient(180deg,var(--accent),var(--accent-2));box-shadow:var(--lift-sm)}
+html[data-app="stage"] .lv.next .st{color:#fff}
+
+/* play screen */
+html[data-app="stage"] #play .top h2{font-size:20px}
+html[data-app="stage"] .hint{border-radius:var(--r-md);background:rgba(255,235,230,.06);box-shadow:var(--well)}
+html[data-app="stage"] .hint.watch{background:rgba(157,140,255,.14);color:var(--target-hi);box-shadow:inset 0 0 0 1px rgba(157,140,255,.35)}
+html[data-app="stage"] .badge{border-radius:var(--r-pill)}
+html[data-app="stage"] .badge.target{background:var(--target);border-color:var(--target)}
+html[data-app="stage"] .sec{font-size:20px;display:flex;align-items:center;gap:8px}
+html[data-app="stage"] .sec .ic{color:var(--accent-text);width:22px;height:22px}
+html[data-app="stage"] .chip{border:0;border-radius:var(--r-md);background:rgba(0,0,0,.28);box-shadow:var(--well);color:var(--paper)}
+html[data-app="stage"] .chip.sel{background:var(--paper);color:var(--accent-2);box-shadow:var(--lift-sm)}
+html[data-app="stage"] .chip.sw{border-radius:var(--r-round);background:var(--c);box-shadow:var(--lift-sm)}
+html[data-app="stage"] .chip.sw.none{background:repeating-linear-gradient(45deg,#4a0a12 0 5px,#2a0507 5px 10px)}
+html[data-app="stage"] .chip.sw.sel{box-shadow:0 0 0 2px var(--ink-1),0 0 0 4px var(--paper)}
+html[data-app="stage"] .vt{border-radius:var(--r-pill)}
+html[data-app="stage"] .vt button.on{background:var(--paper);color:var(--accent-2)}
+html[data-app="stage"] .actions{border-top:0}
+html[data-app="stage"] .tap{border-radius:var(--r-md);background:var(--target)}
+html[data-app="stage"] .pausebtn,html[data-app="stage"] .views button,html[data-app="stage"] .code{border-radius:var(--r-md)}
+html[data-app="stage"] .cinfo{background:var(--gold)}
+html[data-app="stage"] .cx-fn{border-radius:var(--r-md);background:rgba(255,235,230,.06)}
+html[data-app="stage"] .cx-fn.play{box-shadow:inset 0 0 0 2px var(--accent-hi)}
+html[data-app="stage"] .cx-arg.play .k{color:var(--accent-text)}
+
+/* sheets */
+html[data-app="stage"] .sheet{background:rgba(10,2,1,.7)}
+html[data-app="stage"] .sheet .card{border-radius:var(--r-xl) var(--r-xl) 0 0;background:var(--ink-2);box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 -10px 30px rgba(0,0,0,.4)}
+html[data-app="stage"] .sheet h2{font-size:34px}
+html[data-app="stage"] .stars{color:var(--gold)}
+html[data-app="stage"] .stars .off{color:rgba(255,235,230,.15)}
+html[data-app="stage"] .icard{border-radius:var(--r-xl);background:#4a0a12}
+html[data-app="stage"] .icard h3{font-size:22px}
+html[data-app="stage"] .icard p b,html[data-app="stage"] .icard h3 em{color:var(--accent-text)}
+html[data-app="stage"] #inDots i{border-radius:var(--r-round);background:rgba(255,235,230,.2)}
+html[data-app="stage"] #inDots i.on{border-radius:var(--r-pill);background:var(--accent-hi)}
+.about{font-size:13px;line-height:1.55;color:var(--muted);margin:14px 0 0}
+.howto{display:flex;gap:12px;align-items:flex-start;margin:0 0 12px;text-align:right}
+.howto .ic{width:26px;height:26px;color:var(--accent-text);margin-top:2px}
+.howto p{margin:0!important;text-align:right!important;font-size:15px;line-height:1.5}
+
+/* ---------- מייקאובר 3.12 (יוגב): רק הממשק סביב התצוגה. פינות 4px, בלי צללים, בלי גרדיאנטים. המנוע (פנסים, קיר, תלת-ממד) לא נגעו בו ---------- */
+#home.screen{padding:0}
+#home .hb-top{padding-inline-end:52px}
+html[data-app="stage"] #home .hb-top h1{font-size:26px;color:var(--on-acc);flex:none}
+#ctaArt .lamp{animation:chase 2.4s infinite}
+#home .hb-art{height:84px;min-height:0;justify-content:flex-start}
+#home .hb-art svg{width:300px;height:84px}
+#home .hb-help{width:36px;height:36px;display:grid;place-items:center;color:var(--on-acc)}
+#home .hb-top{justify-content:flex-start;gap:6px} #home .hb-streak{margin-inline-start:auto}
+#home .hb-help .ic{width:22px;height:22px}
+#home .hb-top{align-items:center}
+html[data-app="stage"] .btn{background:var(--sf2);box-shadow:none;border-radius:var(--r-sm);color:var(--tx)}
+html[data-app="stage"] .btn.ghost{background:transparent;box-shadow:inset 0 0 0 1px var(--line)}
+html[data-app="stage"] .btn.primary{background:var(--acc);color:var(--on-acc);border-radius:var(--r-key);box-shadow:0 3px 0 var(--acc-edge)}
+html[data-app="stage"] .btn.primary:active{transform:translateY(3px);box-shadow:none;background:var(--acc-deep)}
+html[data-app="stage"] .btn:active,html[data-app="stage"] .tile:active{transform:none}
+html[data-app="stage"] .iconbtn{background:none;color:var(--tx)}
+html[data-app="stage"] details.unit{background:var(--sf);box-shadow:none;border-radius:var(--r-sm)}
+.uic{background:none;color:var(--tx)}
+.ubar{background:var(--bg)} .ubar i{background:var(--tx)}
+html[data-app="stage"] .lv,html[data-app="stage"] details.unit .lv{background:var(--bg);box-shadow:none;border-radius:var(--r-sm)}
+html[data-app="stage"] .lv.next,html[data-app="stage"] details.unit .lv.next{background:var(--acc);color:var(--on-acc);box-shadow:none}
+html[data-app="stage"] .lv.next .st{color:var(--on-acc)}
+html[data-app="stage"] .hint{background:var(--sf);box-shadow:none;border-radius:var(--r-sm)}
+html[data-app="stage"] .hint.watch{background:var(--sf2);color:var(--tx);box-shadow:inset 0 0 0 1px var(--t2)}
+html[data-app="stage"] .sec .ic{color:var(--tx)}
+html[data-app="stage"] .chip{background:var(--bg);box-shadow:none;border-radius:var(--r-sm);color:var(--tx)}
+html[data-app="stage"] .chip.sel{background:var(--tx);color:var(--bg);box-shadow:none}
+html[data-app="stage"] .chip.sw{box-shadow:none}
+html[data-app="stage"] .chip.sw.none{background:repeating-linear-gradient(45deg,var(--sf2) 0 5px,var(--bg) 5px 10px)}
+html[data-app="stage"] .chip.sw.sel{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--tx)}
+html[data-app="stage"] .vt button.on{background:var(--tx);color:var(--bg)}
+html[data-app="stage"] .tap{background:var(--acc);color:var(--on-acc);border-radius:var(--r-sm)}
+html[data-app="stage"] .sheet{background:color-mix(in srgb,var(--bg) 80%,transparent)}
+html[data-app="stage"] .sheet .card{background:var(--sf);box-shadow:none;border-radius:var(--r-sm) var(--r-sm) 0 0}
+html[data-app="stage"] .stars{color:var(--star)} html[data-app="stage"] .stars .off{color:var(--sf2)}
+html[data-app="stage"] .icard{background:var(--sf2);border-radius:var(--r-sm)}
+html[data-app="stage"] #inDots i.on{background:var(--tx)}
+html[data-app="stage"] .cx-fn{background:var(--sf2)} html[data-app="stage"] .cx-fn.play{box-shadow:inset 0 0 0 2px var(--tx)}
+html[data-app="stage"] .badge.target{background:var(--sf2);border-color:var(--sf2);color:var(--tx)}
+#sndBody .chip.mute.sel{background:var(--tx);border-color:var(--tx);color:var(--bg)}
+/* השתקה: כפתור קבוע בכל מסך (בקשת אוריה, 3.12). מקווקו = לא נשמע */
+.mutebtn{position:fixed;top:calc(env(safe-area-inset-top,0px) + 8px);left:max(8px,env(safe-area-inset-left,0px));z-index:20;width:44px;height:44px;border-radius:var(--r-sm);
+  display:grid;place-items:center;background:var(--sf);color:var(--tx)}
+.mutebtn svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:butt}
+.mutebtn.on{background:var(--tx);color:var(--bg)}
+#home .mutebtn{background:var(--acc-deep);color:var(--on-acc)}
+#play .top,#all .top{padding-left:max(60px,calc(env(safe-area-inset-left,0px) + 52px))}
+</style>
+</head>
+<body>
+
+<!-- ================= HOME ================= -->
+<section id="home" class="screen">
+  <div class="hblock" id="btnContinue" role="button" tabindex="0">
+    <div class="hb-top"><h1>במה</h1><button class="hb-help" id="btnHomeHelp" aria-label="איך משחקים" data-ic="help"></button><span class="hb-streak" id="stats"></span></div>
+    <div><div class="hb-num" id="hbNum"></div><div class="hb-name" id="hbName"></div><div class="hb-art" aria-hidden="true" id="ctaArt"></div></div>
+    <div class="hb-bot"><span>נוגעים כדי להמשיך</span><span id="hbMeta" dir="ltr"></span></div>
+  </div>
+  <div class="htiles">
+    <button class="tl wide" id="btnFree"><svg class="tic" viewBox="0 0 48 48" aria-hidden="true"><path d="M2 12h44M2 24h44"/><path d="M4 24 10 12 16 24 22 12 28 24 34 12 40 24 46 12"/><path d="M14 24 7 46M14 24 21 46M34 24 27 46M34 24 41 46" stroke-dasharray="3 3"/></svg><span><b>במה חופשית</b><small>בונים במה ומפעילים</small><small>אותה על שיר</small></span></button>
+    <button class="tl" id="btnPrev"><svg class="tic" viewBox="0 0 48 48" aria-hidden="true"><path d="M42 24a18 18 0 1 1-5.3-12.7"/><path d="M38 4v9h-9"/></svg><span><b>שוב</b><small id="prevSub"></small></span></button>
+    <button class="tl" id="btnAll"><svg class="tic" viewBox="0 0 48 48" aria-hidden="true"><rect x="6" y="6" width="15" height="15"/><rect x="27" y="6" width="15" height="15"/><rect x="6" y="27" width="15" height="15"/><rect x="27" y="27" width="15" height="15" stroke-dasharray="3 3"/></svg><span><b>שלבים</b><small id="allSub"></small></span></button>
+    <button class="tl" id="btnHomeSound"><svg class="tic" viewBox="0 0 48 48" aria-hidden="true"><path d="M2 24h6l4-13 6 26 6-20 6 14 4-7h12"/></svg><span><b>סאונד</b><small id="sndSub"></small></span></button>
+  </div>
+</section>
+
+<button class="mutebtn" id="muteBtn" aria-pressed="false" aria-label="השתק סאונד"></button>
+
+<!-- ================= ALL LEVELS ================= -->
+<section id="all" class="screen pad" hidden>
+  <div class="top"><button class="iconbtn" id="allBack" aria-label="חזרה" data-ic="back"></button><h2>כל השלבים</h2></div>
+  <div class="scroll" id="allUnits"></div>
+</section>
+
+<!-- ================= PLAY ================= -->
+<section id="play" class="screen" hidden>
+  <div class="top pad">
+    <button class="iconbtn" id="btnBack" aria-label="חזרה" data-ic="back"></button>
+    <h2 id="lvTitle"></h2>
+    <span class="num muted" id="bpmLine" dir="ltr"></span>
+    <button class="iconbtn" id="btnSound" aria-label="סאונד" data-ic="note"></button>
+    <button class="iconbtn" id="btnHelp" aria-label="הסבר" data-ic="help"></button>
+  </div>
+  <div class="stage" id="stage">
+    <canvas id="wall"></canvas>
+    <div class="walldown" id="wallDown" hidden>הקיר נפל בכרטיס הגרפי של המכשיר. כדי להחזיר אותו: לסגור את כרום לגמרי ולפתוח שוב.</div>
+    <div class="truss"></div>
+    <div class="fxs" id="fxs"></div>
+    <div class="badge" id="badge"></div>
+    <div class="beats" id="beats"><i></i><i></i><i></i><i></i></div>
+    <div class="code" id="code" hidden><span id="codeTxt"></span><button class="cinfo" id="codeInfo" aria-label="מה כל חלק בקוד" hidden>!</button></div>
+    <div id="strobe"></div>
+    <div id="three"></div>
+    <button class="veil" id="veil" hidden>מושהה. לחץ להמשך ▶</button>
+    <button class="pausebtn" id="btnPause" aria-label="עצור הדגמה">⏸</button>
+    <div class="views" id="views" hidden>
+      <button data-v="audience">קהל</button><button data-v="side">צד</button><button data-v="top">למעלה</button><button data-v="foh">עמדת הפעלה</button>
+    </div>
+  </div>
+  <div class="scroll pad">
+    <div class="hint" id="hint"></div>
+    <p class="tip" id="tip"></p>
+    <div class="ctl" id="ctl"></div>
+    <div id="musicBar" hidden></div>
+  </div>
+  <div class="pad" style="flex:none">
+    <div class="msg" id="msg"></div>
+    <div class="actions" id="actions">
+      <button class="btn ghost peek" id="btnPeek"><span data-ic="eye"></span>הצג מטרה</button>
+      <button class="btn primary" id="btnGo"><span data-ic="play"></span>GO</button>
+    </div>
+  </div>
+</section>
+
+<!-- ================= RESULT ================= -->
+<div class="sheet" id="sheet" hidden>
+  <div class="card">
+    <h2 id="resTitle"></h2>
+    <div class="stars" id="resStars"></div>
+    <p id="resText"></p>
+    <div class="console" id="resConsole"></div>
+    <button class="btn primary" id="btnNext">הבא<span data-ic="next"></span></button>
+    <button class="btn ghost" id="btnAgain"><span data-ic="again"></span>שוב</button>
+  </div>
+</div>
+
+<!-- ================= INTRO (what you see, what you do, what happens after GO) ================= -->
+<div class="sheet" id="intro" hidden>
+  <div class="card">
+    <div id="inHead"><small id="inTitle"></small><b id="inCount"></b></div>
+    <div id="inTrack"></div>
+    <div id="inDots"></div>
+    <div id="inBtns"><button class="btn ghost" id="inNext">הבא</button><button class="btn primary" id="btnStart">לשלב</button></div>
+  </div>
+</div>
+
+<!-- ================= SOUND (on every play screen) ================= -->
+<div class="sheet" id="sound" hidden>
+  <div class="card">
+    <div id="sndHead"><h3>סאונד</h3><button class="iconbtn" id="sndClose" aria-label="סגור">✕</button></div>
+    <div id="sndBody"></div>
+  </div>
+</div>
+
+<!-- ================= HOW TO PLAY + ABOUT (the ? on the home screen) ================= -->
+<div class="sheet" id="about" hidden>
+  <div class="card">
+    <div id="abHead" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px"><h3 style="margin:0;font-size:26px">איך משחקים</h3><button class="iconbtn" id="abClose" aria-label="סגור" data-ic="x"></button></div>
+    <div class="howto"><span data-ic="eye"></span><p><b>צפה.</b> הבמה מנגנת צ'ייס מטרה, או שהקיר מנגן תמונה. רק להסתכל.</p></div>
+    <div class="howto"><span data-ic="fader"></span><p><b>בנה.</b> משנים את הפרמטרים למטה עד שזה נראה אותו דבר.</p></div>
+    <div class="howto"><span data-ic="play"></span><p><b>GO.</b> תואם בניסיון הראשון, בלי "הצג מטרה" = שלושה כוכבים.</p></div>
+    <p class="about">הצליל יוצא בעוצמת המדיה של הטלפון.<br>אודות: קיר הווידאו נבנה עם Hydra (רישיון AGPL), והבמה התלת-ממדית עם three.js (רישיון MIT). הפונט Arimo (רישיון OFL).</p>
+  </div>
+</div>
+
+<!-- ================= CODE EXPLAINED (the ! next to the wall's code) ================= -->
+<div class="sheet" id="codeSheet" hidden>
+  <div class="card">
+    <div id="cxHead"><h3>מה יש בקוד</h3><button class="iconbtn" id="cxClose" aria-label="סגור">✕</button></div>
+    <div id="cxBody"></div>
+  </div>
+</div>
+
+<input type="file" id="fileIn" accept="audio/*">
+
+<script src="vendor/hydra-synth-1.4.0.js"></script>
+<script>
+"use strict";
+/* במה: training app for lighting and visuals. One file, no network.
+   Concepts chosen to map to a console like MagicQ later: Palette (color), Chase (steps in a loop), Step, Speed, FX (the video wall). */
+
+/* ---------- 1. VOCABULARY ---------- */
+const PAL = [
+  // c = how it is drawn on the phone screen. rgb = what you would set on an RGB fixture (0-255, one DMX channel each). Shown in "ערכים" mode.
+  {v:"red",n:"אדום",c:"#ff2b3a",rgb:[255,0,0]},{v:"amber",n:"ענבר",c:"#ffa424",rgb:[255,150,0]},{v:"yellow",n:"צהוב",c:"#ffe14a",rgb:[255,255,0]},
+  {v:"green",n:"ירוק",c:"#3ddc6a",rgb:[0,255,0]},{v:"cyan",n:"ציאן",c:"#2fe0ff",rgb:[0,255,255]},{v:"blue",n:"כחול",c:"#2f5bff",rgb:[0,0,255]},
+  {v:"congo",n:"קונגו",c:"#7a3dff",rgb:[80,0,255]},{v:"magenta",n:"מג'נטה",c:"#ff3bd4",rgb:[255,0,255]},{v:"white",n:"לבן",c:"#fff6ea",rgb:[255,255,255]}];
+const COLOR = Object.fromEntries(PAL.map(p=>[p.v,p]));
+const PARAMS = {
+  color:  {label:"פלטת צבע (Palette)", type:"swatch", opts:PAL},
+  pattern:{label:"תבנית", opts:[{v:"run",n:"ריצה"},{v:"bounce",n:"פינג-פונג"},{v:"alt",n:"זוגי/אי-זוגי"},{v:"center",n:"מהמרכז"},{v:"flash",n:"הכול יחד"},{v:"on",n:"דולק קבוע"}]},
+  speed:  {label:"מהירות: ביטים לכל צעד (Step)", opts:[{v:2,n:"2"},{v:1,n:"1"},{v:.5,n:"½"},{v:.25,n:"¼"}]},
+  dir:    {label:"כיוון", opts:[{v:1,n:"→"},{v:-1,n:"←"}]},
+  width:  {label:"רוחב: כמה פנסים בכל צעד", opts:[{v:1,n:"1"},{v:2,n:"2"},{v:3,n:"3"}]},
+  colorB: {label:"צבע שני (לפנסים הכבויים)", type:"swatch", opts:[{v:"none",n:"בלי"},...PAL]},
+  type:   {label:"סוג פנס", opts:[{v:"par",n:"PAR"},{v:"spot",n:"ראש נע ספוט"},{v:"beam",n:"בים"}]},
+  pos:    {label:"מיקום (Position) של הראשים הנעים", opts:[{v:"down",n:"ישר למטה"},{v:"fan",n:"מניפה"},{v:"cross",n:"מצלב"},{v:"sweep",n:"סוויפ"}]},
+  strobe: {label:"סטרובו: ביטים לכל הבזק", opts:[{v:0,n:"בלי"},{v:1,n:"1"},{v:.5,n:"½"},{v:.25,n:"¼"}]},
+  freq:   {label:"osc: כמה פסים (מספר ראשון)", opts:[{v:3,n:"3"},{v:12,n:"12"},{v:40,n:"40"}]},
+  sync:   {label:"osc: מהירות (מספר שני)", opts:[{v:0,n:"0"},{v:.1,n:"0.1"},{v:.4,n:"0.4"}]},
+  offset: {label:"osc: הפרש צבע (מספר שלישי)", opts:[{v:0,n:"0"},{v:.8,n:"0.8"},{v:2,n:"2"}]},
+  kal:    {label:"kaleid: צלעות", opts:[{v:0,n:"בלי"},{v:3,n:"3"},{v:6,n:"6"}]},
+  // stage-v7: more Hydra functions for the wall
+  src:    {label:"מקור: הפונקציה הראשונה", opts:[{v:"osc",n:"osc"},{v:"shape",n:"shape"},{v:"noise",n:"noise"}]},
+  sides:  {label:"shape: צלעות", opts:[{v:3,n:"3"},{v:4,n:"4"},{v:6,n:"6"}]},
+  scale:  {label:"noise: גודל (מספר קטן = כתמים גדולים)", opts:[{v:3,n:"3"},{v:6,n:"6"},{v:10,n:"10"}]}, // not 1: with kaleid, noise(1) is almost all black
+  rot:    {label:"rotate: מהירות סיבוב", opts:[{v:0,n:"בלי"},{v:.1,n:"0.1"},{v:.5,n:"0.5"}]},
+  tint:   {label:"color: גוון", type:"swatch", opts:[{v:"none",n:"בלי"},...["red","amber","cyan","congo","magenta"].map(v=>PAL.find(p=>p.v===v))]},
+  mod:    {label:"modulate: עיוות לפי noise", opts:[{v:0,n:"בלי"},{v:.1,n:"0.1"},{v:.5,n:"0.5"}]},
+};
+const CHASE_KEYS = ["type","pos","color","pattern","speed","dir","width","colorB","strobe"];
+const WALL_KEYS = ["src","freq","sync","offset","sides","scale","rot","kal","tint","mod"];
+const CHASE_DEF = {type:"par",pos:"down",color:"amber",pattern:"run",speed:1,dir:1,width:1,colorB:"none",strobe:0};
+// What each fixture is. Shown on the intro card the first time a level uses it.
+const FIXTURE_INFO = {
+  par:"<b>PAR</b>: פנס שטיפה (Wash) קבוע. אלומה רחבה ורכה שצובעת שטח. לא זז, ולכן אין לו מיקום.",
+  spot:"<b>ראש נע ספוט</b> (Moving Head Spot): פנס על מנוע שמסתובב לצדדים (Pan) ומתרומם (Tilt). אלומה בינונית עם קצה חד, ואפשר לכוון אותה לכל מקום.",
+  beam:"<b>בים</b> (Beam): ראש נע עם אלומה צרה מאוד וחזקה. עם עשן רואים את הקרן באוויר יותר מאשר את הכתם על הרצפה.",
+  strobe:"<b>סטרובו</b> (Strobe): הבזקים קצרים של אור לבן. כאן ההבזק מעומעם בכוונה, כדי שלא יסנוור בטלפון.",
+};
+const WALL_DEF = {src:"osc",freq:12,sync:.1,offset:.8,sides:4,scale:6,rot:0,kal:0,tint:"none",mod:0};
+// A wall parameter only counts when its function is in the chain (freq means nothing for shape).
+function wallRelevant(k,p){ if(k==="freq"||k==="sync"||k==="offset") return p.src==="osc"; if(k==="sides") return p.src==="shape"; if(k==="scale") return p.src==="noise";
+  if(k==="kal") return p.src!=="shape"; // Hydra's kaleid leaves the picture around the corner, so a centered shape turns black
+  return true; }
+const TINT={red:[1,.15,.2],amber:[1,.6,.1],cyan:[.1,.9,1],congo:[.5,.25,1],magenta:[1,.2,.9]};
+// What each new function is. Shown once, on the card of the first practice level that uses it.
+const FN_INFO={
+  shape:"<b>shape</b>(צלעות, רדיוס, ריכוך) מצייר צורה אחת במרכז: 3 משולש, 4 ריבוע, 6 משושה.",
+  noise:"<b>noise</b>(גודל, מהירות) = רעש רך שזז כמו עשן. מספר קטן = כתמים גדולים.",
+  rotate:"<b>rotate</b>(זווית, מהירות) מסובב את כל התמונה. המספר השני = מהירות הסיבוב.",
+  color:"<b>color</b>(אדום, ירוק, כחול) צובע את התמונה. כל מספר בין 0 ל-1.",
+  modulate:"<b>modulate</b>(תמונה, כמות) מעוות את התמונה לפי תמונה אחרת. כאן לפי noise.",
+};
+function wallFns(p, open=[]){ const f=[];
+  if(p.src==="shape"||open.includes("sides")||open.includes("src")) f.push("shape");
+  if(p.src==="noise"||open.includes("scale")||open.includes("src")) f.push("noise");
+  if(p.rot||open.includes("rot")) f.push("rotate");
+  if((p.tint&&p.tint!=="none")||open.includes("tint")) f.push("color");
+  if(p.mod||open.includes("mod")) f.push("modulate");
+  return f; }
+
+/* ---------- 2. CURRICULUM (draft, for ישראל to review) ---------- */
+const UNITS = [
+  {n:"צבע ותבנית", sub:"מה נדלק ובאיזה צבע"},
+  {n:"סוגי פנסים", sub:"PAR, ספוט, בים, סטרובו"},
+  {n:"מהירות על הקצב", sub:"צ'ייס שנעול על הביט"},
+  {n:"רוחב ושני צבעים", sub:"צ'ייס מלא"},
+  {n:"קיר הווידאו", sub:"Hydra: osc, shape, noise ועוד"},
+];
+const LEVELS = [
+  {u:0,bpm:120,open:["color"],t:{pattern:"run",color:"red"},
+   tip:"<b>צ'ייס (Chase)</b> = רצף צעדים שרץ בלולאה, וכל צעד מדליק חלק מהפנסים. <b>פלטה (Palette)</b> = צבע שמור שמפעילים בלחיצה. כאן בוחרים רק את הצבע."},
+  {u:0,bpm:120,open:["pattern"],t:{pattern:"alt",color:"blue"},
+   tip:"<b>תבנית</b> = אילו פנסים נדלקים בכל צעד. זוגי/אי-זוגי מחליף בין שתי קבוצות, ריצה מעבירה נקודה לאורך הטראס."},
+  {u:0,bpm:120,open:["color","pattern"],t:{pattern:"center",color:"amber"},
+   tip:"<b>מהמרכז</b>: הזוג האמצעי, ואז זוגות שהולכים ומתרחקים. שני פרמטרים פתוחים: הסתכל קודם על הצבע, ואז על הצורה."},
+  {u:0,bpm:120,open:["color","pattern"],t:{pattern:"flash",color:"congo"},
+   tip:"<b>הכול יחד</b>: כל הפנסים נדלקים ונכבים יחד. הכי חזק שיש, ולכן שומרים אותו לרגעים גדולים."},
+  {u:1,bpm:122,open:["type"],t:{type:"beam",pattern:"run",color:"cyan"},key:"f1",
+   tip:"שלושה סוגי פנסים נראים אחרת לגמרי באותו צ'ייס. הסתכל על <b>רוחב האלומה</b> ועל <b>הכתם על הרצפה</b>."},
+  {u:1,bpm:122,open:["type","pos"],t:{type:"spot",pos:"fan",pattern:"alt",color:"magenta"},key:"f2",
+   tip:"<b>מיקום (Position)</b> = לאן הראשים הנעים מכוונים. <b>מניפה</b> פותחת אותם החוצה, <b>מצלב</b> מצליב אותם לאמצע. ל-PAR אין מיקום."},
+  {u:1,bpm:122,open:["pos"],t:{type:"beam",pos:"sweep",pattern:"center",color:"blue",speed:.5},key:"f3",
+   tip:"<b>סוויפ</b> = הראשים זזים מצד לצד יחד, תנועה אחת כל שתי תיבות. זה אפקט תנועה, לא צ'ייס של עוצמה."},
+  {u:1,bpm:122,open:["pos","strobe"],t:{type:"spot",pos:"cross",pattern:"run",color:"amber",strobe:.5},key:"f4",
+   tip:"<b>סטרובו</b> מוסיף הבזק לבן בקצב קבוע מעל הצ'ייס. ½ = שני הבזקים בכל ביט. (ההבזק מעומעם בכוונה.)"},
+  {u:2,bpm:124,open:["speed"],t:{pattern:"run",color:"cyan",speed:.5},
+   tip:"<b>מהירות</b> כאן נמדדת בביטים לכל צעד. ½ = שני צעדים בכל ביט, כמו שמיניות. ספור עם הנקודות שלמטה."},
+  {u:2,bpm:124,open:["speed","pattern"],t:{pattern:"bounce",color:"magenta",speed:.25},
+   tip:"<b>פינג-פונג</b> הולך ובא. ¼ = ארבעה צעדים בביט, כמו שש-עשריות."},
+  {u:2,bpm:124,open:["speed","dir"],t:{pattern:"run",color:"green",speed:2,dir:-1},
+   tip:"<b>כיוון</b>: לאן הצ'ייס רץ. ב-2 ביטים לצעד הוא איטי: חכה לפחות שני צעדים לפני שאתה מחליט."},
+  {u:2,bpm:128,open:["color","pattern","speed","dir"],t:{pattern:"center",color:"white",speed:.5,dir:-1},
+   tip:"מהמרכז בכיוון הפוך = מהקצוות פנימה. ארבעה פרמטרים פתוחים: אחד אחד."},
+  {u:3,bpm:126,open:["width"],t:{pattern:"run",color:"red",speed:.5,width:3},
+   tip:"<b>רוחב</b> = כמה פנסים דולקים בכל צעד. רוחב גדול נראה כמו גל, רוחב 1 כמו נקודה."},
+  {u:3,bpm:126,open:["colorB"],t:{pattern:"alt",color:"amber",colorB:"blue",speed:1},
+   tip:"<b>צבע שני</b>: הפנסים שהיו כבויים מקבלים צבע משלהם. ככה בונים צ'ייס של שני צבעים."},
+  {u:3,bpm:126,open:["width","colorB","dir"],t:{pattern:"run",color:"cyan",width:2,colorB:"magenta",speed:.25,dir:-1},
+   tip:"מהיר וצבעוני. אם קשה לראות, לחץ \"הצג מטרה\" והסתכל רק על הכיוון."},
+  {u:3,bpm:126,open:["color","pattern","speed","dir","width","colorB"],t:{pattern:"bounce",color:"yellow",colorB:"congo",width:2,speed:.5},
+   tip:"מבחן מסכם: הכול פתוח."},
+  {u:4,bpm:118,wall:true,open:["freq"],t:{freq:40,sync:.1,offset:2,kal:0},
+   tip:"<b>osc</b> ב-Hydra מצייר פסים. המספר הראשון = כמה פסים. הקוד שלך מופיע בפינת הקיר."},
+  {u:4,bpm:118,wall:true,open:["freq","offset"],t:{freq:3,sync:.1,offset:0,kal:0},
+   tip:"המספר השלישי מזיז את ערוצי הצבע זה מזה: 0 נותן אפור, 2 נותן קשת. כמו אפקט קשת על RGB."},
+  {u:4,bpm:118,wall:true,open:["sync","offset"],t:{freq:12,sync:.4,offset:.8,kal:0},
+   tip:"המספר השני = מהירות התנועה. 0 מקפיא את התמונה."},
+  {u:4,bpm:118,wall:true,open:["freq","sync","offset","kal"],t:{freq:12,sync:.1,offset:2,kal:6},
+   tip:"<b>kaleid</b> מקפל את התמונה כמו קלידוסקופ, למספר צלעות שבוחרים."},
+  // stage-v7: one level per new function. Explicit keys, so the old index keys never move.
+  {u:4,bpm:118,wall:true,key:"w1",open:["sides"],t:{src:"shape",sides:3,rot:.1},
+   tip:"<b>shape</b> מצייר צורה אחת במרכז. המספר הראשון = כמה צלעות: 3 משולש, 4 ריבוע, 6 משושה. כאן היא גם מסתובבת לאט."},
+  {u:4,bpm:118,wall:true,key:"w2",open:["scale"],t:{src:"noise",scale:10},
+   tip:"<b>noise</b> = רעש רך שזז כמו עשן. המספר הראשון = גודל: מספר קטן נותן כתמים גדולים, מספר גדול נותן גרגרים קטנים."},
+  {u:4,bpm:118,wall:true,key:"w3",open:["rot"],t:{src:"osc",freq:12,sync:0,offset:.8,rot:.5},
+   tip:"<b>rotate</b> מסובב את כל התמונה. המספר השני = מהירות הסיבוב, ו-0 = עומד. כאן הפסים קפואים, אז רואים רק את הסיבוב."},
+  {u:4,bpm:118,wall:true,key:"w4",open:["tint"],t:{src:"osc",freq:12,offset:0,tint:"cyan"},
+   tip:"<b>color</b> צובע את התמונה. שלושה מספרים: אדום, ירוק, כחול. על פסים אפורים (הפרש צבע 0) הגוון נראה הכי ברור."},
+  {u:4,bpm:118,wall:true,key:"w5",open:["mod"],t:{src:"shape",sides:4,mod:.5},
+   tip:"<b>modulate</b> מעוות תמונה אחת לפי תמונה אחרת. כאן ריבוע מתעוות לפי noise. המספר = כמה עיוות."},
+];
+// storage key: old levels keep their stage-v1 index, so stars already earned stay
+{ let old=0; LEVELS.forEach(l=>{ if(!l.key) l.key=String(old++); }); }
+
+/* ---------- 2b. PRACTICE LEVELS (stage-v6): generated, not hand-written. 28 per lighting unit, so each unit has 32.
+   Each level is seeded by its key, so it is the same level every time (and its stars stay).
+   Difficulty rises along the unit: more open parameters, faster BPM, and in the second half a shorter target. */
+const GEN = { // pool = parameters that may be open; fix = values for what stays closed
+  0:{pool:["color","pattern","width"], bpm:120, fix:{type:["par","spot","beam"], pattern:["run","alt","center","bounce","flash"], speed:[1,.5]}},
+  1:{pool:["type","pos","strobe","color"], bpm:122, fix:{type:["spot","beam"], pattern:["run","alt","center","bounce"], speed:[1,.5]}},
+  2:{pool:["speed","dir","pattern","color"], bpm:124, fix:{type:["par","spot"], pattern:["run","bounce","center"], width:[1,2]}},
+  3:{pool:["width","colorB","color","dir","speed","pattern"], bpm:126, fix:{type:["par","spot","beam"], pattern:["run","bounce","center"], speed:[1,.5], colorB:PAL.map(p=>p.v)}},
+  4:{wall:true, bpm:118}, // the wall: the open parameters are chosen with the target (they depend on its functions)
+};
+const UNIT_SIZE=32;
+function rng(str){ let h=2166136261; for(let i=0;i<str.length;i++){ h^=str.charCodeAt(i); h=Math.imul(h,16777619); }
+  return ()=>{ h=(h+0x6D2B79F5)|0; let t=Math.imul(h^h>>>15,1|h); t=(t+Math.imul(t^t>>>7,61|t))^t; return ((t^t>>>14)>>>0)/4294967296; }; }
+Object.entries(GEN).forEach(([u,g])=>{ u=+u;
+  const count=UNIT_SIZE-LEVELS.filter(l=>l.u===u).length;
+  for(let n=0;n<count;n++){
+    const tier=n/(count-1), key=`g${u}.${n+1}`, r=rng(key);
+    if(g.wall){ LEVELS.push({u, gen:true, wall:true, key, tier, open:[], bpm:g.bpm+2*Math.round(tier*5)}); continue; }
+    const openN=1+Math.round(tier*(g.pool.length-1));
+    const open=[...g.pool].sort(()=>r()-.5).slice(0,openN).sort((a,b)=>CHASE_KEYS.indexOf(a)-CHASE_KEYS.indexOf(b));
+    LEVELS.push({u, gen:true, key, tier, open, bpm:g.bpm+2*Math.round(tier*8), minWatch: tier<.5? 8 : 4});
+  }
+});
+LEVELS.sort((a,b)=>a.u-b.u); // stable: the hand-written levels stay first in their unit
+{ const cnt={}; LEVELS.forEach((l,i)=>{ l.id=i; cnt[l.u]=(cnt[l.u]||0)+1; l.name=`${l.u+1}.${cnt[l.u]}`; }); }
+const SHORT={freq:"פסים",sync:"מהירות",offset:"הפרש צבע",kal:"kaleid",src:"מקור",sides:"צלעות",scale:"גודל",rot:"rotate",tint:"color",mod:"modulate"};
+const shortName=k=>SHORT[k]||PARAMS[k].label.split(":")[0].split(" (")[0];
+// The target of a practice level, made the first time it is played. Every open parameter must change what you see.
+function genTarget(L){
+  if(L.t) return L.t;
+  const g=GEN[L.u], r=rng(L.key+"/t"), pick=a=>a[Math.floor(r()*a.length)];
+  if(g.wall){ // a random chain, then 1 to 4 of its parameters open, more along the unit
+    const w={...WALL_DEF, src:pick(["osc","osc","shape","noise"])};
+    ["freq","sync","offset","sides","scale","kal"].forEach(k=>{ w[k]=pick(PARAMS[k].opts).v; });
+    w.rot= r()<.4? pick([.1,.5]) : 0; w.tint= r()<.4? pick(Object.keys(TINT)) : "none"; w.mod= r()<.35? pick([.1,.5]) : 0;
+    if(w.src==="shape") w.kal=0; // kaleid on a centered shape can look like a different shape: too unfair
+    const cand=WALL_KEYS.filter(k=> wallRelevant(k,w) && !(k==="kal"&&w.src==="shape")).sort(()=>r()-.5);
+    L.open=cand.slice(0, Math.min(cand.length, 1+Math.round(L.tier*3))).sort((a,b)=>WALL_KEYS.indexOf(a)-WALL_KEYS.indexOf(b));
+    L.t=w; L.tip=`תרגול: משנים <b>${L.open.map(shortName).join(", ")}</b>.`;
+    return w;
+  }
+  let t=null;
+  for(let tries=0; tries<60 && !t; tries++){
+    const c={...CHASE_DEF};
+    Object.entries(g.fix).forEach(([k,a])=>{ c[k]=pick(a); });
+    if(c.type!=="par") c.pos=pick(["down","fan","cross","sweep"]);
+    c.color=pick(PAL).v;
+    L.open.forEach(k=>{ c[k]=pick(PARAMS[k].opts).v; });
+    if(c.pattern==="on" || c.colorB===c.color || (c.pattern==="flash" && c.speed<.5)) continue;
+    const sig=signature(c);
+    if(L.open.every(k=> PARAMS[k].opts.some(o=> o.v!==c[k] && signature({...c,[k]:o.v})!==sig))) t=c;
+  }
+  L.t = t || {...CHASE_DEF, color:"cyan"};
+  const T=L.t, cycle=Math.max(Math.ceil(CYCLE[T.pattern]*T.speed/4)*4, T.pos==="sweep"&&T.type!=="par"? 8 : 0); // same rule as beginWatch
+  L.tip = `תרגול: משנים <b>${L.open.map(shortName).join(", ")}</b>.` + (L.minWatch<8 && cycle<8?" הפעם המטרה קצרה ומוצגת פעם אחת. הסתכל טוב." : "");
+  return L.t;
+}
+
+/* ---------- 3. STORAGE ---------- */
+const KEY="stage-v1";
+const S = Object.assign({xp:0,stars:{},vol:.8,haptics:true,free:{...WALL_DEF},freeBpm:128,rig:null,snd:{style:"garage",kick:"punch",snare:"clap",hat:"closed",bass:"garage",mute:{}}}, (()=>{try{return JSON.parse(localStorage.getItem(KEY))||{}}catch(e){return {}}})());
+if(typeof S.stars!=="object"||!S.stars) S.stars={};
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
+const $ = id=>document.getElementById(id);
+function buzz(ms){ if(S.haptics && navigator.vibrate){ try{ navigator.vibrate(ms); }catch(e){} } }
+
+/* ---------- 4. AUDIO & CLOCK (copied from ביט, not shared, so ביט stays untouched) ---------- */
+let ctx=null, master=null, noiseBuf=null;
+function ensureAudio(){
+  if(!ctx){
+    ctx = new (window.AudioContext||window.webkitAudioContext)({latencyHint:"interactive"});
+    master = ctx.createGain(); master.gain.value = S.muted? 0 : S.vol; master.connect(ctx.destination);
+    noiseBuf = ctx.createBuffer(1, ctx.sampleRate*0.4, ctx.sampleRate);
+    const d = noiseBuf.getChannelData(0); for(let i=0;i<d.length;i++) d[i]=Math.random()*2-1;
+  }
+  if(ctx.state!=="running" && !(paused && G && G.mode==="free")) ctx.resume(); // free stage paused = the audio clock is suspended on purpose
+}
+// The time (in AudioContext seconds) of what the speaker plays right now. Lights follow this, so they match what you hear.
+function heardNow(){
+  if(ctx.getOutputTimestamp){
+    const ts = ctx.getOutputTimestamp();
+    if(ts && ts.contextTime>0 && ts.performanceTime>0) return ts.contextTime + (performance.now()-ts.performanceTime)/1000;
+  }
+  return ctx.currentTime - (ctx.outputLatency || ctx.baseLatency || 0);
+}
+
+/* ---------- 5. MUSIC: a built-in club loop, or a file from the phone with tap tempo ---------- */
+// The grid: beat n is heard at MUS.t0 + n*60/bpm. Built-in: we know it exactly. File: set by tap tempo.
+const MUS = {src:"synth", bpm:120, t0:0, n:0, timer:null, buf:null, node:null, fileName:"", taps:[]};
+const ROOTS=[55,43.65,65.41,49]; // A1 F1 C2 G1 (bass, one per bar)
+/* Bass-music library (אוריה: איש של באסים). 4 styles, each one bar of 16 steps, and a few sounds per part.
+   Small on purpose: easy to choose. The style changes the groove; in levels the tempo stays the level's. */
+const SND_PARTS={kick:"קיק",snare:"סנר",hat:"היי-האט",bass:"באס"};
+const SOUNDS={
+  kick:[{v:"punch",n:"פאנץ'"},{v:"808",n:"808 ארוך"},{v:"sub",n:"סאב"}],
+  snare:[{v:"clap",n:"קלאפ"},{v:"snare",n:"סנר"},{v:"rim",n:"רים"}],
+  hat:[{v:"closed",n:"סגור"},{v:"open",n:"פתוח"},{v:"shaker",n:"שייקר"}],
+  bass:[{v:"wobble",n:"וובל"},{v:"reese",n:"ריס"},{v:"808",n:"808"},{v:"garage",n:"גראז'"}]};
+const STYLES={ // steps 0-15 in one bar of 4 beats. bass: [step, length in steps]
+  garage:{n:"UK גראז' / בייס האוס",bpm:128,kick:[0,4,8,12],snare:[4,12],hat:[2,6,10,14,15],bass:[[3,2],[6,1],[10,2],[14,1]],def:{kick:"punch",snare:"clap",hat:"closed",bass:"garage"}},
+  dubstep:{n:"דאבסטפ (האלף-טיים)",bpm:140,kick:[0,3],snare:[8],hat:[0,2,4,6,8,10,12,14],bass:[[0,6],[8,4],[12,4]],def:{kick:"sub",snare:"snare",hat:"closed",bass:"wobble"}},
+  dnb:{n:"דראם אנד בייס",bpm:174,kick:[0,10],snare:[4,12],hat:[0,2,4,6,7,8,10,12,14],bass:[[0,10],[10,6]],def:{kick:"punch",snare:"snare",hat:"shaker",bass:"reese"}},
+  trap:{n:"טראפ",bpm:140,kick:[0,7,11],snare:[8],hat:[0,2,4,6,8,10,12,13,14,15],bass:[[0,7],[7,4],[11,5]],def:{kick:"808",snare:"clap",hat:"closed",bass:"808"}},
+};
+function env(g,t,a,peak,d){ g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(peak,t+a); g.gain.exponentialRampToValueAtTime(0.0001,t+a+d); }
+function tone(t,type,f0,f1,glide,peak,dec){ const o=ctx.createOscillator(),g=ctx.createGain(); o.type=type; o.frequency.setValueAtTime(f0,t); if(f1) o.frequency.exponentialRampToValueAtTime(f1,t+glide); env(g,t,.003,peak,dec); o.connect(g).connect(master); o.start(t); o.stop(t+dec+.05); }
+function noiseHit(t,type,freq,peak,dec){ const s=ctx.createBufferSource(),f=ctx.createBiquadFilter(),g=ctx.createGain(); s.buffer=noiseBuf; f.type=type; f.frequency.value=freq; env(g,t,.002,peak,dec); s.connect(f).connect(g).connect(master); s.start(t); s.stop(t+Math.min(dec+.05,.39)); }
+const KICK={
+  punch:t=>tone(t,"sine",150,45,.12,.9,.28),
+  "808":t=>tone(t,"sine",120,48,.08,.85,.9),
+  sub:t=>tone(t,"sine",90,38,.1,.95,.45)};
+const SNARE={
+  clap:t=>{ [0,.012,.024].forEach(d=>noiseHit(t+d,"bandpass",1500,.32,.02)); noiseHit(t+.03,"bandpass",1400,.28,.15); },
+  snare:t=>{ noiseHit(t,"bandpass",1800,.35,.18); tone(t,"triangle",190,0,0,.18,.1); },
+  rim:t=>{ noiseHit(t,"bandpass",3200,.3,.04); tone(t,"square",800,0,0,.06,.02); }};
+const HAT={
+  closed:t=>noiseHit(t,"highpass",8000,.16,.05),
+  open:t=>noiseHit(t,"highpass",7000,.14,.28),
+  shaker:t=>noiseHit(t,"bandpass",6500,.12,.08)};
+const BASS={ // f = the bar's root (A1, F1, C2, G1), len = seconds, spb = seconds per beat
+  wobble:(t,f,len,spb)=>{ const o=ctx.createOscillator(),fl=ctx.createBiquadFilter(),g=ctx.createGain(),l=ctx.createOscillator(),lg=ctx.createGain();
+    o.type="sawtooth"; o.frequency.value=f; fl.type="lowpass"; fl.Q.value=9; fl.frequency.value=420;
+    l.frequency.value=2/spb; lg.gain.value=360; l.connect(lg).connect(fl.frequency);
+    env(g,t,.01,.32,len); o.connect(fl).connect(g).connect(master); o.start(t); l.start(t); o.stop(t+len+.05); l.stop(t+len+.05); },
+  reese:(t,f,len)=>{ const fl=ctx.createBiquadFilter(),g=ctx.createGain(); fl.type="lowpass"; fl.frequency.setValueAtTime(260,t); fl.frequency.linearRampToValueAtTime(700,t+len); fl.Q.value=3;
+    env(g,t,.02,.22,len); fl.connect(g).connect(master);
+    [1,1.007].forEach(m=>{ const o=ctx.createOscillator(); o.type="sawtooth"; o.frequency.value=f*m; o.connect(fl); o.start(t); o.stop(t+len+.05); }); },
+  "808":(t,f,len)=>tone(t,"sine",f*1.5,f,.05,.6,Math.max(len,.3)),
+  garage:(t,f,len)=>{ const o=ctx.createOscillator(),fl=ctx.createBiquadFilter(),g=ctx.createGain(); o.type="square"; o.frequency.value=f*2; fl.type="lowpass"; fl.Q.value=4;
+    fl.frequency.setValueAtTime(1600,t); fl.frequency.exponentialRampToValueAtTime(260,t+len); env(g,t,.005,.2,len); o.connect(fl).connect(g).connect(master); o.start(t); o.stop(t+len+.05); }};
+function voices(st,t,spb){ // st = sixteenth-note index
+  const sty=STYLES[S.snd.style]||STYLES.garage, s=st%16, bar=(st>>4)%4, M=S.snd.mute||{};
+  if(!M.kick && sty.kick.includes(s)) (KICK[S.snd.kick]||KICK.punch)(t);
+  if(!M.snare && sty.snare.includes(s)) (SNARE[S.snd.snare]||SNARE.clap)(t);
+  if(!M.hat && sty.hat.includes(s)) (HAT[S.snd.hat]||HAT.closed)(t);
+  if(!M.bass){ const bb=sty.bass.find(x=>x[0]===s); if(bb) (BASS[S.snd.bass]||BASS.garage)(t, ROOTS[bar], bb[1]*spb/4*.95, spb); }
+}
+function pump(){
+  const spb=60/MUS.bpm;
+  while(MUS.t0 + MUS.n*spb/4 < ctx.currentTime + .15){ voices(MUS.n, MUS.t0+MUS.n*spb/4, spb); MUS.n++; }
+}
+function startMusic(bpm){
+  wakeFree(); ensureAudio(); stopMusic();
+  if(MUS.src==="file" && MUS.buf){
+    const n=ctx.createBufferSource(); n.buffer=MUS.buf; n.loop=true; n.connect(master);
+    const at=ctx.currentTime+.1; n.start(at); MUS.node=n;
+    if(!MUS.taps.length){ MUS.t0=at; } // until tapped, the grid is a guess
+    return;
+  }
+  MUS.bpm=bpm; MUS.t0=ctx.currentTime+.2; MUS.n=0;
+  MUS.timer=setInterval(pump,25); pump();
+}
+function stopMusic(){
+  if(MUS.timer){ clearInterval(MUS.timer); MUS.timer=null; }
+  if(MUS.node){ try{ MUS.node.stop(); }catch(e){} MUS.node=null; }
+}
+function beatPos(){ return ctx? (heardNow()-MUS.t0)*MUS.bpm/60 : 0; }
+function tapTempo(){
+  wakeFree(); ensureAudio(); const t=heardNow(); buzz(10);
+  if(MUS.taps.length && t-MUS.taps[MUS.taps.length-1]>2) MUS.taps=[];
+  MUS.taps.push(t); if(MUS.taps.length>12) MUS.taps.shift();
+  if(MUS.taps.length>=4){
+    const iv=[]; for(let i=1;i<MUS.taps.length;i++) iv.push(MUS.taps[i]-MUS.taps[i-1]);
+    iv.sort((a,b)=>a-b); const med=iv[iv.length>>1];
+    MUS.bpm=Math.round(60/med); MUS.t0=t; // the last tap is a beat
+  }
+  renderMusicBar();
+}
+
+/* ---------- 6. THE CHASE: params + step -> what each of the 8 fixtures shows (0 off, 1 color A, 2 color B) ---------- */
+const N=8, mod=(a,n)=>((a%n)+n)%n;
+const CYCLE={run:8,bounce:14,alt:2,center:4,flash:2,on:1};
+function chaseAt(p, step, n=N){
+  const out=new Array(n).fill(0), w=p.width||1, d=p.dir||1, half=Math.max(1,n>>1), per=Math.max(1,2*(n-1));
+  if(p.pattern==="run"){ const head=mod(step*d,n); for(let k=0;k<w;k++) out[mod(head-k*d,n)]=1; }
+  else if(p.pattern==="bounce"){ const q=mod(step,per); let head=q<n?q:per-q; if(d<0) head=n-1-head; [0,1,-1].slice(0,w).forEach(o=>{ const i=head+o; if(i>=0&&i<n) out[i]=1; }); }
+  else if(p.pattern==="alt"){ for(let i=0;i<n;i++) out[i]= (i%2)===mod(step,2)?1:0; }
+  else if(p.pattern==="center"){ const head= d>0? mod(step,half) : half-1-mod(step,half);
+    for(let i=0;i<n;i++){ const r=i<half?half-1-i:i-(n-half); for(let k=0;k<w;k++) if(r===mod(head-k*d,half)) out[i]=1; } }
+  else if(p.pattern==="flash"){ if(mod(step,2)===0) out.fill(1); }
+  else if(p.pattern==="on"){ out.fill(1); }
+  if(p.colorB && p.colorB!=="none") for(let i=0;i<n;i++) if(!out[i]) out[i]=2;
+  return out;
+}
+// Where a moving head points, in degrees (positive = to the right). PAR does not move.
+function angleAt(p, i, bp, n=N){
+  if(p.type==="par") return 0;
+  const mid=(n-1)/2;
+  if(p.pos==="fan") return mid? (i-mid)/mid*28 : 0;
+  if(p.pos==="cross") return i<n/2? 22 : -22;
+  if(p.pos==="sweep") return 30*Math.sin(2*Math.PI*bp/8);
+  return 0;
+}
+function strobeOn(p, bp){ return p.strobe>0 && bp>=0 && (bp/p.strobe)%1 < .14; }
+// What the stage looks like over time, as a string. Two chases are "the same" when these match,
+// so a parameter that changes nothing (like direction in "all together") never counts as a mistake.
+function signature(p){
+  const parts=[]; for(let q=0;q<4*56;q++){ const bp=q/4, arr=chaseAt(p, Math.floor(bp/p.speed));
+    parts.push(p.type+":"+arr.map((v,i)=>(v===1?p.color:v===2?p.colorB:"-")+"@"+Math.round(angleAt(p,i,bp))).join(",")+":"+(strobeOn(p,bp)?"S":"")); }
+  return parts.join("|");
+}
+
+/* ---------- 7. HYDRA (the video wall) ---------- */
+let hydra=null, H=null, wallOK=true, pulse=0, wallTint=[1,.64,.14];
+// v15: the Pixel's GPU (PowerVR) crashed as shaders piled up: the self-test froze at a different case each run, and the wall
+// went white "sometimes", then stayed broken even for walls that had worked. regl never deletes a compiled shader, so:
+// (1) rebuild Hydra when more than WALL_CAP are alive (regl.destroy frees them all, the canvas and its context stay),
+// (2) draw the wall at 1 pixel per CSS pixel (it was 1.5: about half the GPU work), (3) watch for a lost context:
+// rebuild when the browser gives it back, and say so on the stage instead of leaving a white wall.
+const WALL_CAP=40;
+let wallLast=null, wallResets=0;
+function resetHydra(){ wallResets++; if(hydra){ try{ hydra.regl.destroy(); }catch(e){} } hydra=null; H=null; initHydra(); }
+function wallRoom(){ if(hydra && hydra.regl.stats.shaderCount>WALL_CAP) resetHydra(); }
+function wallDown(on){ const d=$("wallDown"); if(d) d.hidden=!on; }
+function watchWall(cv){
+  if(cv._watched) return; cv._watched=true;
+  cv.addEventListener("webglcontextlost", ()=>wallDown(true));
+  cv.addEventListener("webglcontextrestored", ()=>{ wallDown(false); resetHydra(); if(wallLast) wallLast(); });
+}
+function initHydra(){
+  if(hydra||!wallOK) return;
+  const cv=$("wall"); const r=1;
+  watchWall(cv);
+  cv.width=Math.round(cv.clientWidth*r)||360; cv.height=Math.round(cv.clientHeight*r)||220;
+  const realEval=globalThis.eval;
+  globalThis.eval=(code)=>{ if(String(code).trim()) throw new Error("blocked"); }; // Hydra evals "" at startup. Nothing else gets through.
+  try{
+    // precision "highp": without it Hydra uses mediump on Android (highp only on iOS). On a phone GPU mediump is 16-bit,
+    // and noise's permute ((x*34+1)*x, x up to 289) overflows it: noise and modulate break on the phone but look fine on a PC.
+    hydra=new Hydra({canvas:cv, width:cv.width, height:cv.height, detectAudio:false, makeGlobal:false, enableStreamCapture:false, autoLoop:false, precision:"highp"}); // ticked from frame(), see below
+    H=hydra.synth;
+  }catch(e){ wallOK=false; hydra=null; wallDown(true); } // no WebGL at all (Chrome blocks it after GPU crashes)
+  finally{ globalThis.eval=realEval; }
+}
+function wallAmbient(){ // in chase levels: a dim wall that breathes on the beat, tinted by your color
+  wallRoom(); if(!H) return; wallLast=()=>wallAmbient();
+  H.osc(8,.03,0).color(()=>wallTint[0],()=>wallTint[1],()=>wallTint[2]).modulate(noiseFn()(2,.1),.12).brightness(()=>-.35+.3*pulse).out();
+}
+const wallSrc = p=> p.src==="shape"? `shape(${p.sides}, 0.4, 0.01)` : p.src==="noise"? `noise(${p.scale}, 0.1)` : `osc(${p.freq}, ${p.sync}, ${p.offset})`;
+const wallCode = p=> wallSrc(p) + (p.rot?`.rotate(0, ${p.rot})`:"") + (p.kal&&p.src!=="shape"?`.kaleid(${p.kal})`:"")
+  + (p.tint&&p.tint!=="none"?`.color(${TINT[p.tint].join(", ")})`:"") + (p.mod?`.modulate(noise(3), ${p.mod})`:"") + ".out()";
+// v16 candidate fix: the Pixel froze on a few walls with noise drawn twice (source + modulate). SAFE_NOISE swaps Hydra's
+// 3D simplex noise for a light value noise with the same arguments (the code on screen still says noise). Off by default
+// until the phone test says it helps: ?safenoise=1 turns it on, and the self-test tries it on every wall that froze.
+let SAFE_NOISE=/[?&]safenoise=1/.test(location.search);
+const SAFE_GLSL=`vec3 p=vec3(_st*scale, offset*time); vec3 i=mod(floor(p),289.0); vec3 f=fract(p); f=f*f*(3.0-2.0*f);
+  vec3 k=vec3(12.9898,78.233,37.719);
+  float a=fract(sin(dot(i,k))*43758.5453), b=fract(sin(dot(i+vec3(1.,0.,0.),k))*43758.5453);
+  float c=fract(sin(dot(i+vec3(0.,1.,0.),k))*43758.5453), d=fract(sin(dot(i+vec3(1.,1.,0.),k))*43758.5453);
+  float e=fract(sin(dot(i+vec3(0.,0.,1.),k))*43758.5453), g=fract(sin(dot(i+vec3(1.,0.,1.),k))*43758.5453);
+  float h=fract(sin(dot(i+vec3(0.,1.,1.),k))*43758.5453), j=fract(sin(dot(i+vec3(1.,1.,1.),k))*43758.5453);
+  float n=mix(mix(mix(a,b,f.x),mix(c,d,f.x),f.y), mix(mix(e,g,f.x),mix(h,j,f.x),f.y), f.z);
+  return vec4(vec3(n*2.0-1.0), 1.0);`;
+function noiseFn(){ if(!SAFE_NOISE) return H.noise;
+  if(!H.safenoise) H.setFunction({name:"safenoise", type:"src", inputs:[{type:"float",name:"scale",default:10},{type:"float",name:"offset",default:.1}], glsl:SAFE_GLSL});
+  return H.safenoise; }
+function wallShow(p, hide){
+  wallRoom(); if(!H) return; wallLast=()=>wallShow(p, hide);
+  const N=noiseFn();
+  let c= p.src==="shape"? H.shape(p.sides,.4,.01) : p.src==="noise"? N(p.scale,.1) : H.osc(p.freq,p.sync,p.offset);
+  if(p.rot) c=c.rotate(0,p.rot);
+  if(p.kal && p.src!=="shape") c=c.kaleid(p.kal);
+  if(p.tint && TINT[p.tint]) c=c.color(...TINT[p.tint]);
+  if(p.mod) c=c.modulate(N(3),p.mod);
+  c.out();
+  $("codeTxt").textContent= hide? "קוד המטרה מוסתר" : wallCode(p); // the target's code stays hidden
+  $("codeInfo").hidden= !!hide; // the ! explains your code, so only after the demo
+}
+/* The ! : what each part of the wall's code is, what you change in this level, and what stays.
+   Each function is a card; each number in it says what it does and whether it is yours to change. */
+function codeParts(p){
+  const F=[]; // [code, what it does, [[value, meaning, key or null]]]
+  if(p.src==="shape") F.push([`shape(${p.sides}, 0.4, 0.01)`,"<b>מקור</b>: מצייר צורה אחת במרכז.",[[p.sides,"כמה צלעות: 3 משולש, 4 ריבוע, 6 משושה","sides"],["0.4","רדיוס: גודל הצורה",null],["0.01","ריכוך: כמה הקצה רך",null]],"src"]);
+  else if(p.src==="noise") F.push([`noise(${p.scale}, 0.1)`,"<b>מקור</b>: רעש רך שזז כמו עשן.",[[p.scale,"גודל: מספר קטן = כתמים גדולים","scale"],["0.1","מהירות התנועה",null]],"src"]);
+  else F.push([`osc(${p.freq}, ${p.sync}, ${p.offset})`,"<b>מקור</b>: מצייר פסים שזזים.",[[p.freq,"כמה פסים","freq"],[p.sync,"מהירות: 0 = קפוא","sync"],[p.offset,"הפרש צבע בין הערוצים: 0 = אפור","offset"]],"src"]);
+  if(p.rot) F.push([`.rotate(0, ${p.rot})`,"מסובב את כל התמונה.",[["0","זווית התחלה",null],[p.rot,"מהירות סיבוב","rot"]],"rot"]);
+  if(p.kal&&p.src!=="shape") F.push([`.kaleid(${p.kal})`,"מקפל את התמונה כמו קלידוסקופ.",[[p.kal,"כמה צלעות","kal"]],"kal"]);
+  if(p.tint&&TINT[p.tint]) F.push([`.color(${TINT[p.tint].join(", ")})`,"צובע את התמונה.",[[TINT[p.tint].join(", "),"אדום, ירוק, כחול. כל אחד בין 0 ל-1","tint"]],"tint"]);
+  if(p.mod) F.push([`.modulate(noise(3), ${p.mod})`,"מעוות את התמונה לפי תמונה אחרת.",[["noise(3)","התמונה שלפיה מעוותים: רעש",null],[p.mod,"כמה עיוות","mod"]],"mod"]);
+  F.push([".out()","מציג את התמונה על הקיר. מופיע בסוף כל קוד.",[],null]);
+  return F;
+}
+function showCodeInfo(){
+  if(!G) return;
+  const free=G.mode==="free", open=free? WALL_KEYS : G.L.open, p=free? G.mine : G.mine;
+  const mine=k=> k && open.includes(k);
+  const parts=codeParts(p);
+  const names= free? "" : G.L.open.map(shortName).join(", ");
+  let h=`<p class="cx-sum">${free? "בבמה החופשית כל מספר פתוח לשינוי." : `בשלב הזה משנים: <b>${names}</b>. כל השאר קבוע, כדי שתראה רק מה זה עושה.`}<br><span class="muted">קוראים משמאל לימין: מקור, ואחריו כל פונקציה משנה את התמונה.</span></p>`;
+  parts.forEach(([code,what,args,fk])=>{
+    const play= mine(fk) || args.some(a=>mine(a[2]));
+    h+=`<div class="cx-fn${play?" play":""}"><code>${code}</code><p>${what}</p>`;
+    args.forEach(([v,t,k])=>{ const yours=mine(k);
+      h+=`<div class="cx-arg${yours?" play":""}"><span class="v">${v}</span><span class="t">${t}</span><span class="k">${yours? "אתה משנה" : k? "קבוע בשלב" : "קבוע תמיד"}</span></div>`; });
+    h+=`</div>`;
+  });
+  const off=["rot","kal","tint","mod"].filter(k=> !free && open.includes(k) && !parts.some(f=>f[3]===k));
+  if(off.length) h+=`<p class="tip">פתוח לשינוי, אבל כרגע כבוי ולכן לא בקוד: <b>${off.map(shortName).join(", ")}</b>. בחר ערך, והפונקציה תופיע.</p>`;
+  if(!free && open.includes("src")) h+=`<p class="tip">גם <b>המקור</b> פתוח: osc, shape או noise. כל מקור מביא מספרים משלו.</p>`;
+  $("cxBody").innerHTML=h; $("codeSheet").hidden=false;
+}
+$("codeInfo").onclick=ev=>{ ev.stopPropagation(); buzz(6); showCodeInfo(); };
+$("cxClose").onclick=()=>{ $("codeSheet").hidden=true; };
+$("codeSheet").onclick=ev=>{ if(ev.target.id==="codeSheet") $("codeSheet").hidden=true; };
+
+/* ---------- 8. GAME STATE ---------- */
+let G=null; // current session
+const fxEls=[];
+function buildFixtures(){
+  const box=$("fxs"); box.innerHTML="";
+  for(let i=0;i<N;i++){ const f=document.createElement("div"); f.className="fx"; f.innerHTML='<div class="beam"></div><div class="pool"></div><div class="lens"></div>'; box.appendChild(f); fxEls.push({el:f,i:0}); }
+}
+function firstUnfinished(){ const i=LEVELS.findIndex(l=>!(S.stars[l.key]>0)); return i<0? LEVELS.length-1 : i; }
+function unlocked(i){ return true; } // every level is open: units are a suggested order, not a gate
+
+function startLevel(i){
+  const L=LEVELS[i]; if(L.gen) genTarget(L);
+  const target = L.wall? {...WALL_DEF,...L.t} : {...CHASE_DEF,...L.t};
+  const mine={...target};
+  L.open.forEach(k=>{ const o=PARAMS[k].opts, ti=o.findIndex(x=>x.v===target[k]); mine[k]=o[(ti+1)%o.length].v; }); // start somewhere else
+  if(!L.wall){ const want=signature(target); // ...and make sure "somewhere else" really looks different
+    for(const k of L.open){ if(signature(mine)!==want) break; const o=PARAMS[k].opts; for(const x of o){ if(x.v!==target[k]){ mine[k]=x.v; if(signature(mine)!==want) break; } } } }
+  G={mode:"level", L, i, target, mine, phase:"watch", watchUntil:0, peeks:0, tries:0, wrong:[]};
+  S.curKey=L.key; save(); paused=false;
+  // first time: explain before the music starts. Practice levels skip it, unless a fixture is new to you.
+  if(S.stars[L.key]>0 || (L.gen && S.howSeen && !freshFx(false))) openPlay(); else showIntro(true);
+}
+// Fixtures you already met: shown on a card (seenFx), or played in a level that has stars.
+function seenTypes(){ const t=new Set(S.seenFx||[]);
+  LEVELS.forEach(l=>{ if(!l.t || !(S.stars[l.key]>0)) return;
+    if(l.wall) wallFns({...WALL_DEF,...l.t}, l.open).forEach(f=>t.add("fn:"+f));
+    else { t.add({...CHASE_DEF,...l.t}.type); if(l.t.strobe) t.add("strobe"); } }); return t; }
+// Something you meet for the first time: a fixture, or (in wall practice levels) a Hydra function. Hand-written wall levels explain it in their tip.
+function freshFx(help){ if(!G||G.mode!=="level") return null; const t=G.target, seen=seenTypes();
+  const keys= G.L.wall? (G.L.gen? wallFns(t, G.L.open).map(f=>"fn:"+f) : []) : [t.type, t.strobe?"strobe":null];
+  return keys.find(k=> k && (help || !seen.has(k))) || null; }
+const fxInfo=k=> k.startsWith("fn:")? FN_INFO[k.slice(3)] : FIXTURE_INFO[k];
+// Small pictures for the intro cards
+const SVG={
+  watch:`<svg viewBox="0 0 300 96"><rect x="20" y="14" width="260" height="6" rx="3" fill="#7a2a31"/>${[0,1,2,3,4,5,6,7].map(i=>`<circle cx="${38+i*32}" cy="30" r="8" fill="${i%2?'#4f1218':'#ffa424'}"/>`).join("")}<rect x="196" y="56" width="84" height="30" rx="15" fill="#9d8cff"/><text x="238" y="77" fill="#fff" font-size="17" font-weight="700" text-anchor="middle">מטרה</text><circle cx="74" cy="72" r="13" fill="none" stroke="#fff" stroke-width="3"/><circle cx="74" cy="72" r="5" fill="#fff"/></svg>`,
+  build:`<svg viewBox="0 0 300 96"><rect x="20" y="10" width="76" height="30" rx="15" fill="#7a2a31"/><rect x="112" y="10" width="76" height="30" rx="15" fill="#ffa424"/><rect x="204" y="10" width="76" height="30" rx="15" fill="#7a2a31"/><path d="M150 50 l0 18 m-8 -8 l8 8 l8 -8" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/><rect x="20" y="80" width="190" height="6" rx="3" fill="#7a2a31"/>${[0,1,2,3,4,5].map(i=>`<circle cx="${36+i*32}" cy="80" r="7" fill="${i%2?'#4f1218':'#ffa424'}"/>`).join("")}<rect x="224" y="64" width="60" height="30" rx="15" fill="#ffa424"/><text x="254" y="85" fill="#3a0409" font-size="16" font-weight="800" text-anchor="middle">GO</text></svg>`,
+  go:`<svg viewBox="0 0 300 96"><rect x="20" y="22" width="100" height="52" rx="26" fill="#ffa424"/><path d="M60 36 l22 12 l-22 12z" fill="#3a0409"/>${[0,1,2].map(i=>`<path transform="translate(${160+i*44} 26)" d="M18 0 l5.3 11 l12 1.6 l-8.8 8.4 l2.2 12 l-10.7 -5.8 l-10.7 5.8 l2.2 -12 l-8.8 -8.4 l12 -1.6z" fill="#ffe14a"/>`).join("")}</svg>`,
+  fx:k=>{ if(k==="strobe") return `<svg viewBox="0 0 300 96"><rect x="120" y="8" width="60" height="20" rx="4" fill="#7a2a31"/>${[0,1,2,3,4,5].map(i=>`<path d="M150 40 l${Math.round(Math.cos(i)*60)} ${Math.round(Math.sin(i)*30+20)}" stroke="#fff" stroke-width="4" stroke-linecap="round"/>`).join("")}</svg>`;
+    const w={par:70,spot:38,beam:12}[k]||40;
+    return `<svg viewBox="0 0 300 96"><rect x="134" y="4" width="32" height="18" rx="5" fill="#7a2a31"/><path d="M144 22 L${150-w} 86 L${150+w} 86 L156 22z" fill="#ffa424" opacity="${k==="beam"?.95:.55}"/><ellipse cx="150" cy="86" rx="${w+6}" ry="7" fill="#ffa424" opacity=".35"/></svg>`; },
+};
+// The cards before a level: at most 3. The game loop (2 cards) only until you played once, or from the ? button.
+function introCards(help){
+  const L=G.L, wall=!!L.wall, t=G.target||{}, cards=[];
+  if(G.mode==="free"){
+    cards.push(["בנה במה","בחר תבנית, ואז כוונן רוחב, עומק, טראסים, עמודים ומסך.",SVG.build]);
+    cards.push(["הפעל","לכל קבוצת פנסים: סוג, צבע וצ'ייס. הכול רץ על הקצב.",SVG.go]);
+    cards.push(["הסתכל","גרור לסיבוב, צבוט לזום, או בחר מבט שמור.",SVG.watch]);
+    return cards;
+  }
+  const names=L.open.map(shortName).join(", ");
+  if(help || !S.howSeen){
+    cards.push(["צפה", wall? "הקיר מנגן תמונת מטרה. רק תסתכל." : "הבמה מנגנת צ'ייס מטרה. רק תסתכל.", SVG.watch]);
+    cards.push(["בנה ולחץ GO", `שנה את <b>${names}</b> עד שזה נראה אותו דבר, ולחץ GO. תואם = כוכבים.`, SVG.build]);
+  }
+  const fresh=freshFx(help); // a fixture you meet for the first time: its picture and one line go on the level card
+  if(fresh && !help){ S.seenFx=[...new Set([...(S.seenFx||[]), fresh])]; save(); }
+  const fxLine= fresh? `<span style="display:block;margin-bottom:8px"><b>חדש:</b> ${fxInfo(fresh)}</span>` : "";
+  const what= (S.howSeen && !help && !L.gen)?`<br>משנים: <b>${names}</b>.` : "";
+  cards.push(["בשלב הזה", fxLine + L.tip + what, fresh && !fresh.startsWith("fn:")? SVG.fx(fresh) : ""]);
+  return cards;
+}
+function showIntro(before){
+  const L=G.L, cards=introCards(!before);
+  $("inTitle").textContent= G.mode==="free"? "במה חופשית" : `שלב ${L.name}, ${UNITS[L.u].n}`;
+  const tr=$("inTrack");
+  tr.innerHTML=cards.map(c=>`<div class="icard">${c[2]||""}<h3>${c[0]}</h3><p>${c[1]}</p></div>`).join("");
+  $("inDots").innerHTML=cards.length>1? cards.map(()=>"<i></i>").join("") : "";
+  const at=()=>Math.round(Math.abs(tr.scrollLeft)/(tr.clientWidth+12));
+  const mark=()=>{ const i=Math.min(at(),cards.length-1); [...$("inDots").children].forEach((d,k)=>d.classList.toggle("on",k===i));
+    $("inCount").textContent= cards.length>1? `${i+1}/${cards.length}` : ""; $("inNext").hidden= i>=cards.length-1; };
+  tr.onscroll=mark; tr.scrollLeft=0;
+  const rtl=getComputedStyle(tr).direction==="rtl";
+  $("inNext").onclick=()=>{ buzz(6); const i=Math.min(at()+1,cards.length-1); tr.scrollTo({left:(rtl?-1:1)*i*(tr.clientWidth+12), behavior:"smooth"}); };
+  $("btnStart").textContent= before? "לשלב ←" : "חזרה";
+  $("btnStart").onclick=()=>{ $("intro").hidden=true; if(before){ if(G.mode==="level"){ S.howSeen=true; save(); } openPlay(); } };
+  $("intro").hidden=false; mark();
+}
+function startFree(){
+  if(!S.rig||!S.rig.groups) S.rig=presetRig("club");
+  G={mode:"free", L:{open:[], bpm:S.freeBpm}, mine:{...WALL_DEF,...S.free}, phase:"mine", wrong:[]};
+  openPlay();
+}
+
+/* ---------- 8b. 3D FREE STAGE: presets you then adjust, a chase per group of fixtures ---------- */
+const GROUP_DEF = {type:"par",count:8,color:"amber",colorB:"none",pattern:"run",speed:1,dir:1,width:1,pos:"down",strobe:0};
+const PRESETS = {
+  club:    {n:"מועדון", w:10,d:6,trusses:2,h:6,towers:0,screen:true,
+            groups:[{type:"spot",count:6,color:"magenta",pattern:"alt",pos:"fan"},{type:"par",count:8,color:"blue",pattern:"run",speed:.5}],
+            tower:{type:"par",count:2,color:"amber",pattern:"flash"}},
+  festival:{n:"פסטיבל", w:18,d:10,trusses:3,h:10,towers:4,screen:true,
+            groups:[{type:"beam",count:10,color:"white",pattern:"flash",pos:"sweep"},{type:"spot",count:8,color:"cyan",pattern:"alt",pos:"fan"},{type:"par",count:10,color:"congo",pattern:"run",speed:.5}],
+            tower:{type:"spot",count:3,color:"magenta",pattern:"bounce",speed:.5,pos:"cross"}},
+  theater: {n:"תיאטרון", w:12,d:8,trusses:3,h:7,towers:2,screen:false,
+            groups:[{type:"par",count:8,color:"amber",pattern:"on"},{type:"par",count:8,color:"congo",pattern:"on"},{type:"spot",count:6,color:"white",pattern:"on",pos:"cross"}],
+            tower:{type:"par",count:4,color:"amber",pattern:"on"}},
+  wedding: {n:"חתונה", w:8,d:4,trusses:1,h:4.5,towers:2,screen:true,
+            groups:[{type:"spot",count:6,color:"amber",pattern:"run",pos:"cross"}],
+            tower:{type:"par",count:2,color:"magenta",pattern:"alt"}},
+};
+function presetRig(k){ const P=PRESETS[k]; return {preset:k, w:P.w, d:P.d, trusses:P.trusses, h:P.h, towers:P.towers, screen:P.screen,
+  groups:P.groups.map(g=>({...GROUP_DEF,...g})), tower:{...GROUP_DEF,...P.tower}}; }
+function fillRig(r){ while(r.groups.length<r.trusses) r.groups.push({...GROUP_DEF, count:6, color:"cyan"}); return r; }
+let RIG=null, rigLoading=null, rigSel=0;
+function rigForBuild(){ const r=fillRig(S.rig); return {...r, groups:[...r.groups.slice(0,r.trusses), r.tower]}; }
+async function ensureRig(){
+  if(RIG) return RIG;
+  if(!rigLoading) rigLoading = import("./rig3d.js").then(m=>{
+    RIG = m.createRig($("three"), {chaseAt, angleAt, strobeOn, color:k=>(COLOR[k]||COLOR.amber).c, hydraCanvas: hydra? $("wall") : null});
+    return RIG;
+  });
+  return rigLoading;
+}
+async function open3D(){
+  $("stage").classList.add("three"); $("views").hidden=false;
+  try{ const r=await ensureRig(); r.build(rigForBuild()); r.resize(); }
+  catch(e){ $("hint").textContent="התלת-ממד לא עלה במכשיר הזה."; }
+}
+function rebuildRig(){ if(RIG) RIG.build(rigForBuild()); }
+document.querySelectorAll("#views button").forEach(b=> b.onclick=()=>{ if(RIG) RIG.setView(b.dataset.v); buzz(8); });
+
+function chipRow(box, label, opts, cur, pick, k){ // k = the parameter key, for color rows (palette or values)
+  const row=document.createElement("div"); row.className="prow";
+  row.innerHTML=`<div class="lbl">${colorLabel(k,label)}</div>`;
+  const chips=document.createElement("div"); chips.className="chips";
+  opts.forEach(o=>{
+    const b=document.createElement("button");
+    fillChip(b, k, o, cur===o.v);
+    b.onclick=()=>{ buzz(8); pick(o.v); save(); renderFreeControls(); };
+    chips.appendChild(b);
+  });
+  row.appendChild(chips); box.appendChild(row);
+}
+/* Palette or values: every color row has a small switch. "ערכים" shows the numbers instead of the colors:
+   fixtures in R G B 0-255 (like DMX), the wall in Hydra's color(r, g, b) 0-1. One setting for the whole app. */
+function colorText(k, v){
+  if(v==="none") return "בלי";
+  if(k==="tint") return TINT[v].join(", ");
+  const p=COLOR[v]; return p? p.rgb.join(" ") : "";
+}
+function fillChip(b, k, o, sel){ // a chip for one option of parameter k
+  const sw=PARAMS[k] && PARAMS[k].type==="swatch", val=sw && S.colorView==="val";
+  b.className="chip"+(sw&&!val?" sw":"")+(val?" val":"")+(sw&&!val&&o.v==="none"?" none":"")+(sel?" sel":"");
+  if(val){ b.textContent=colorText(k,o.v); b.setAttribute("aria-label",o.n); }
+  else if(sw){ if(o.c) b.style.setProperty("--c",o.c); b.setAttribute("aria-label",o.n); b.title=o.n; }
+  else b.textContent=o.n;
+}
+function colorLabel(k, label){ // the row label, plus the switch, for color rows
+  if(!(PARAMS[k] && PARAMS[k].type==="swatch")) return `<span>${label}</span>`;
+  const unit= S.colorView!=="val"? "" : k==="tint"? ", R, G, B (0–1)" : ", R G B (0–255)";
+  return `<span>${label}${unit}</span><span class="vt"><button data-cv="pal" class="${S.colorView!=="val"?"on":""}">פלטה</button><button data-cv="val" class="${S.colorView==="val"?"on":""}">ערכים</button></span>`;
+}
+document.addEventListener("click", ev=>{ const b=ev.target.closest(".vt button"); if(!b) return;
+  if(S.colorView===b.dataset.cv) return; S.colorView=b.dataset.cv; save(); buzz(6); if(G) renderControls(); });
+function sec(box, t, sub, icon){ const h=document.createElement("div"); h.className="sec"; h.innerHTML=(icon?ic(icon):"")+t+(sub?`<small>${sub}</small>`:""); box.appendChild(h); }
+function renderFreeControls(){
+  const box=$("ctl"); box.innerHTML=""; const r=fillRig(S.rig);
+  sec(box,"הבמה","תבנית, ואז כוונון","rig");
+  chipRow(box,"תבנית במה", Object.entries(PRESETS).map(([k,P])=>({v:k,n:P.n})), r.preset, v=>{ S.rig=presetRig(v); rigSel=0; rebuildRig(); if(RIG) RIG.setView("audience"); });
+  const struct=(k,v)=>{ r[k]=v; r.preset="custom"; fillRig(r); if(rigSel>=r.trusses+(r.towers?1:0)) rigSel=0; rebuildRig(); };
+  chipRow(box,"רוחב", [{v:8,n:"8 מ' (קטנה)"},{v:12,n:"12 מ'"},{v:18,n:"18 מ' (רחבה)"}], r.w, v=>struct("w",v));
+  chipRow(box,"עומק", [{v:4,n:"4 מ'"},{v:7,n:"7 מ'"},{v:10,n:"10 מ'"}], r.d, v=>struct("d",v));
+  chipRow(box,"טראסים מעל הבמה", [1,2,3,4].map(v=>({v,n:String(v)})), r.trusses, v=>struct("trusses",v));
+  chipRow(box,"גובה הטראסים", [{v:4.5,n:"4.5 מ'"},{v:6,n:"6 מ'"},{v:7,n:"7 מ'"},{v:10,n:"10 מ'"}], r.h, v=>struct("h",v));
+  chipRow(box,"עמודי תאורה בצדדים", [{v:0,n:"בלי"},{v:2,n:"2"},{v:4,n:"4"}], r.towers, v=>struct("towers",v));
+  chipRow(box,"מסך וידאו", [{v:true,n:"יש"},{v:false,n:"אין"}], r.screen, v=>struct("screen",v));
+
+  sec(box,"קבוצת פנסים","לכל קבוצה צ'ייס משלה","u1");
+  const names=r.groups.slice(0,r.trusses).map((g,k)=>({v:k,n: r.trusses===1? "טראס" : k===0? "טראס 1 (קדמי)" : k===r.trusses-1? `טראס ${k+1} (אחורי)` : `טראס ${k+1}`}));
+  if(r.towers) names.push({v:r.trusses,n:"עמודים"});
+  chipRow(box,"קבוצה", names, rigSel, v=>{ rigSel=v; });
+  const isTower = r.towers && rigSel===r.trusses, g = isTower? r.tower : r.groups[rigSel];
+  const set=(k,v)=>{ g[k]=v; };
+  chipRow(box,"סוג פנס", PARAMS.type.opts, g.type, v=>set("type",v));
+  chipRow(box, isTower? "פנסים בכל עמוד" : "כמה פנסים", (isTower? [1,2,3,4] : [4,6,8,10,12]).map(v=>({v,n:String(v)})), g.count, v=>{ set("count",v); rebuildRig(); });
+  ["color","pattern","speed","dir","width","colorB"].forEach(k=> chipRow(box, PARAMS[k].label, PARAMS[k].opts, g[k], v=>set(k,v), k));
+  if(g.type!=="par") chipRow(box, "מיקום (Position)", PARAMS.pos.opts, g.pos, v=>set("pos",v));
+  chipRow(box, PARAMS.strobe.label, PARAMS.strobe.opts, g.strobe, v=>set("strobe",v));
+
+  if(r.screen){
+    sec(box,"מסך (Hydra)","הקוד מופיע בפינת הבמה","u4");
+    WALL_KEYS.filter(k=>wallRelevant(k,{...WALL_DEF,...S.free})).forEach(k=> chipRow(box, PARAMS[k].label, PARAMS[k].opts, S.free[k]!==undefined? S.free[k] : WALL_DEF[k], v=>{ S.free[k]=v; G.mine[k]=v; applyWall(); }, k));
+  }
+}
+function openPlay(){
+  $("home").hidden=true; $("play").hidden=false; $("sheet").hidden=true;
+  const free=G.mode==="free", wall=!!G.L.wall;
+  $("bpmLine").textContent= free? "" : G.L.bpm+" BPM";
+  $("lvTitle").textContent= free? "במה חופשית" : `שלב ${G.L.name}`;
+  $("tip").innerHTML= free? "בחר תבנית במה וכוונן אותה. לכל טראס צ'ייס משלו. סובב באצבע, צבוט לזום, או בחר מבט למטה בבמה. שיר משלך: \"שיר מהטלפון\" ואז TAP על כל ביט." : G.L.tip;
+  $("stage").classList.toggle("wallmode", wall);
+  $("stage").classList.remove("three"); $("views").hidden=true;
+  $("code").hidden=!(wall||free);
+  $("actions").hidden=free; $("msg").textContent="";
+  $("musicBar").hidden=!free;
+  setPause(false,true);
+  ensureAudio(); initHydra();
+  if(!free) MUS.src="synth";
+  startMusic(G.L.bpm);
+  renderControls(); if(free){ renderMusicBar(); open3D(); }
+  if(!free) beginWatch(); else applyWall();
+}
+function beginWatch(){
+  G.phase="watch";
+  const bp=beatPos();
+  let beats=8; if(!G.L.wall){ const t=G.target; beats=Math.max(G.L.minWatch||8, Math.ceil(CYCLE[t.pattern]*t.speed/4)*4, t.pos==="sweep"&&t.type!=="par"? 8 : 0); } // always at least one full cycle
+  if(bp<0) G.watchFrom=0; // music just started: the target starts with it
+  else { G.watchFrom=Math.ceil(bp/4)*4; if(G.watchFrom-bp<.5) G.watchFrom+=4; } // otherwise on the next bar
+  G.watchUntil=G.watchFrom+beats;
+  $("btnGo").disabled=true; $("btnPeek").disabled=true;
+  applyWall();
+}
+function endWatch(){ G.phase="mine"; $("btnGo").disabled=false; $("btnPeek").disabled=false; applyWall(); }
+function showing(){ return G.phase==="watch" ? G.target : G.mine; }
+function applyWall(){
+  if(!H) return;
+  if(G.mode==="free") wallShow(G.mine);      // free: your wall behind your chase
+  else if(G.L.wall) wallShow(showing(), G.phase==="watch");     // wall levels: target while watching, then yours
+  else wallAmbient();                        // chase levels: dim breathing wall
+  $("wall").style.opacity = "";
+}
+
+/* ---------- 9. CONTROLS ---------- */
+function renderControls(){
+  if(G.mode==="free") return renderFreeControls();
+  const box=$("ctl"); box.innerHTML="";
+  const keys=G.L.open;
+  keys.forEach(k=>{
+    const P=PARAMS[k], row=document.createElement("div"); row.className="prow"+(G.wrong.includes(k)?" wrong":"");
+    if(G.mode==="free" && k==="freq"){ const h=document.createElement("div"); h.className="lbl"; h.style.marginTop="18px"; h.innerHTML="<b style='color:var(--fg)'>קיר הווידאו (Hydra)</b>"; box.appendChild(h); }
+    row.innerHTML=`<div class="lbl">${colorLabel(k,P.label)}</div>`;
+    const chips=document.createElement("div"); chips.className="chips";
+    P.opts.forEach(o=>{
+      const b=document.createElement("button");
+      fillChip(b, k, o, G.mine[k]===o.v);
+      b.onclick=()=>{ G.mine[k]=o.v; G.wrong=G.wrong.filter(x=>x!==k); buzz(8);
+        if(G.mode==="free"){ S.free[k]=o.v; save(); }
+        if(G.phase==="watch" && G.mode!=="free") endWatch(); else applyWall();
+        renderControls(); $("msg").textContent=""; };
+      chips.appendChild(b);
+    });
+    row.appendChild(chips); box.appendChild(row);
+  });
+  if(G.mode==="level"){
+    const t=G.target, skip=k=> G.L.wall? (!wallRelevant(k,t) || (["rot","kal","mod"].includes(k)&&!t[k]) || (k==="tint"&&t.tint==="none")) : (k==="pos"&&t.type==="par") || (k==="strobe"&&!t.strobe) || (k==="colorB"&&t.colorB==="none") || ((k==="dir"||k==="width")&&(t.pattern==="alt"||t.pattern==="flash"));
+    const fixed=(G.L.wall?WALL_KEYS:CHASE_KEYS).filter(k=>!keys.includes(k)&&!skip(k)).map(k=>{ const o=PARAMS[k].opts.find(x=>x.v===G.target[k]);
+      const txt= o && PARAMS[k].type==="swatch" && S.colorView==="val"? colorText(k,o.v) : o? o.n : ""; return `${shortName(k)}: ${txt}`; });
+    if(fixed.length){ const d=document.createElement("div"); d.className="locked"; d.textContent="קבוע בשלב הזה: "+fixed.join(", "); box.appendChild(d); }
+  }
+}
+// One hit of a sound (or one bar of the style), for when no loop is playing: on the home screen, or while paused.
+function preview(part){
+  ensureAudio(); const sty=STYLES[S.snd.style]||STYLES.garage, spb=60/sty.bpm, t=ctx.currentTime+.06;
+  if(part==="style"){ for(let s=0;s<16;s++) voices(s, t+s*spb/4, spb); return; }
+  const lib={kick:KICK,snare:SNARE,hat:HAT}[part];
+  if(lib) (lib[S.snd[part]]||Object.values(lib)[0])(t);
+  if(part==="bass") (BASS[S.snd.bass]||BASS.garage)(t, ROOTS[0], spb*.9, spb);
+}
+function renderSound(){
+  const body=$("sndBody"), free=G&&G.mode==="free", level=G&&G.mode==="level", silent=!G||(paused&&!free); body.innerHTML=""; // free paused: the clock is frozen, so no preview
+  if(level||free){ const p=document.createElement("button"); p.className="btn ghost"; p.style.marginBottom="12px";
+    p.textContent= free? (paused? "▶ המשך" : "⏸ עצור מוזיקה ואורות") : paused? "▶ המשך את ההדגמה" : "⏸ עצור את ההדגמה";
+    p.onclick=()=>{ buzz(8); setPause(!paused); }; body.appendChild(p); }
+  const row=(label,opts,cur,pick,mutePart,part)=>{ const r=document.createElement("div"); r.className="prow";
+    r.innerHTML=`<div class="lbl">${label}</div>`; const c=document.createElement("div"); c.className="chips";
+    opts.forEach(o=>{ const b=document.createElement("button"); b.className="chip"+(o.v===cur?" sel":""); b.textContent=o.n;
+      b.onclick=()=>{ buzz(8); pick(o.v); save(); if(silent && part) preview(part); renderSound(); }; c.appendChild(b); });
+    if(mutePart){ const m=document.createElement("button"), on=!!(S.snd.mute||{})[mutePart]; m.className="chip mute"+(on?" sel":""); m.textContent=on?"מושתק":"השתק";
+      m.onclick=()=>{ buzz(8); S.snd.mute=S.snd.mute||{}; S.snd.mute[mutePart]=!on; save(); renderSound(); }; c.appendChild(m); }
+    r.appendChild(c); body.appendChild(r); };
+  row("סגנון", Object.entries(STYLES).map(([v,s])=>({v,n:s.n})), S.snd.style, v=>{
+    S.snd={...S.snd, style:v, ...STYLES[v].def};
+    if(free && MUS.src==="synth"){ S.freeBpm=STYLES[v].bpm; startMusic(S.freeBpm); renderMusicBar(); } }, null, "style");
+  Object.keys(SND_PARTS).forEach(p=> row(SND_PARTS[p], SOUNDS[p], S.snd[p], v=>{ S.snd[p]=v; }, free? p : null, p));
+  const n=document.createElement("p"); n.className="tip"; n.style.textAlign="right";
+  n.textContent= paused&&free? "עצור. שינוי צליל יישמע כשתמשיך."
+    : free? "הסגנון קובע גם את הקצב. אפשר לשנות קצב ושיר מהטלפון מתחת לבמה."
+    : !G? "ברירת המחדל לכל התרגילים. לחיצה משמיעה דוגמה. בתוך שלב אפשר לשנות מ-♪, וזה נשמר גם לשלבים הבאים."
+    : paused? "ההדגמה עצורה. לחיצה משמיעה דוגמה." + (G.phase==="watch"? " ▶ ממשיך, והמטרה מתחילה מההתחלה." : "")
+    : "בשלב הקצב נשאר של השלב. הסגנון משנה את הגרוב, והצלילים מתחלפים מיד.";
+  body.appendChild(n);
+}
+function openSound(){ ensureAudio(); renderSound(); $("sound").hidden=false; }
+$("btnSound").onclick=()=>{ buzz(6); openSound(); };
+$("sndClose").onclick=()=>{ $("sound").hidden=true; };
+$("sound").onclick=ev=>{ if(ev.target.id==="sound") $("sound").hidden=true; };
+function renderMusicBar(){
+  const bar=$("musicBar"); bar.innerHTML="";
+  const w=document.createElement("div"); w.className="music";
+  const lbl=document.createElement("div"); lbl.className="lbl muted"; lbl.style.width="100%"; lbl.style.fontSize="14px";
+  lbl.textContent = MUS.src==="file"? `שיר: ${MUS.fileName}, ${MUS.taps.length>=4? MUS.bpm+" BPM":"לחץ TAP על הביטים (4 פעמים לפחות)"}` : `מוזיקה: ${(STYLES[S.snd.style]||STYLES.garage).n} · ♪ למעלה לצלילים`;
+  w.appendChild(lbl);
+  if(MUS.src==="synth"){
+    [100,120,128,140,174].forEach(b=>{ const c=document.createElement("button"); c.className="chip"+(MUS.bpm===b?" sel":""); c.textContent=b;
+      c.onclick=()=>{ S.freeBpm=b; save(); startMusic(b); renderMusicBar(); }; w.appendChild(c); });
+  }
+  const f=document.createElement("button"); f.className="chip"; f.textContent= MUS.src==="file"? "שיר אחר" : "שיר מהטלפון"; f.onclick=()=>$("fileIn").click(); w.appendChild(f);
+  if(MUS.src==="file"){
+    const t=document.createElement("button"); t.className="tap"; t.textContent="TAP"; t.onpointerdown=tapTempo; w.appendChild(t);
+    const back=document.createElement("button"); back.className="chip"; back.textContent="ללופ המובנה"; back.onclick=()=>{ MUS.src="synth"; startMusic(S.freeBpm); renderMusicBar(); }; w.appendChild(back);
+  }
+  bar.appendChild(w);
+}
+$("fileIn").onchange=async ev=>{
+  const file=ev.target.files&&ev.target.files[0]; ev.target.value=""; if(!file) return;
+  ensureAudio(); $("msg").textContent="טוען…";
+  try{
+    const data=await file.arrayBuffer();
+    MUS.buf=await ctx.decodeAudioData(data); MUS.src="file"; MUS.fileName=file.name.replace(/\.[^.]+$/,"").slice(0,30); MUS.taps=[];
+    startMusic(); $("msg").textContent="";
+  }catch(e){ $("msg").textContent="לא הצלחתי לקרוא את הקובץ הזה"; }
+  renderMusicBar();
+};
+
+/* ---------- 10. GO: compare to the target ---------- */
+function judge(){
+  const L=G.L, t=G.target, m=G.mine;
+  if(L.wall) return L.open.filter(k=>m[k]!==t[k]);
+  const want=signature(t);
+  if(signature(m)===want) return [];
+  // which open params actually matter: swapping in the target's value changes the look
+  return L.open.filter(k=> m[k]!==t[k] && signature({...m,[k]:t[k]})!==signature(m));
+}
+$("btnGo").onclick=()=>{
+  if(G.phase!=="mine") return;
+  G.tries++; const wrong=judge();
+  if(!wrong.length){ buzz(30); return finish(); }
+  buzz([40,60,40]);
+  const total=G.L.open.length, ok=total-wrong.length;
+  if(G.tries>=2){ G.wrong=wrong; renderControls(); $("msg").textContent=`${ok} מתוך ${total} נכונים. סימנתי מה לא תואם.`; }
+  else $("msg").textContent= total>1? `${ok} מתוך ${total} נכונים. הסתכל שוב.` : "עוד לא. הסתכל שוב.";
+  $("msg").className="msg bad";
+};
+$("btnPeek").onclick=()=>{ if(G.phase!=="mine") return; G.peeks++; $("msg").textContent=""; beginWatch(); };
+function finish(){
+  const stars = (G.tries===1&&G.peeks===0)?3 : (G.tries<=2&&G.peeks<=1)?2 : 1;
+  const prev=S.stars[G.L.key]||0; S.stars[G.L.key]=Math.max(prev,stars);
+  S.prevKey=G.L.key; S.curKey=(LEVELS[G.i+1]||G.L).key; // home: this one becomes "previous", the next one "current"
+  const xp=10+10*stars; S.xp+=xp; save();
+  $("resTitle").textContent= stars===3? "בול!" : stars===2? "יפה" : "עברת";
+  $("resStars").innerHTML=[0,1,2].map(k=>`<span class="${k<stars?"":"off"}">★</span>`).join("");
+  $("resText").innerHTML= `<span dir="ltr">+${xp} XP</span>` + (stars<3? `. שלושה כוכבים = נכון בניסיון הראשון בלי "הצג מטרה"` : "");
+  $("resConsole").dir= G.L.wall? "ltr" : "rtl"; $("resConsole").classList.toggle("num", !!G.L.wall); // code reads left to right
+  if(G.L.wall){ $("resConsole").textContent=wallCode(G.target); }
+  else { const t=G.target, spm=Math.round(G.L.bpm/t.speed);
+    $("resConsole").textContent=`בקונסולה: Chase של ${CYCLE[t.pattern]} צעדים, Palette ${COLOR[t.color].n}${t.colorB!=="none"?" ו"+COLOR[t.colorB].n:""}, ${spm} צעדים לדקה (שיר ב-${G.L.bpm} BPM)`; }
+  $("btnNext").hidden = G.i>=LEVELS.length-1;
+  $("sheet").hidden=false;
+}
+$("btnNext").onclick=()=>{ $("sheet").hidden=true; startLevel(G.i+1); };
+$("btnAgain").onclick=()=>{ $("sheet").hidden=true; startLevel(G.i); };
+$("btnBack").onclick=goHome;
+$("btnHelp").onclick=()=>{ if(G) showIntro(false); };
+function goHome(){ stopMusic(); setPause(false,true); G=null; $("play").hidden=true; $("sheet").hidden=true; $("intro").hidden=true; $("sound").hidden=true; $("all").hidden=true; $("home").hidden=false; renderHome(); }
+
+/* ---------- 11b. PAUSE: stop the demo (music + lights). Resuming plays the target again from the top. ---------- */
+/* Free stage: the audio clock itself is suspended (ctx.suspend), so a song from the phone goes on from the same spot
+   and the TAP grid stays locked. The lights freeze on the beat you stopped at, and the camera still turns. */
+let paused=false;
+function setPause(on, quiet){
+  const free=G&&G.mode==="free";
+  paused=on; $("veil").hidden=!on; $("btnPause").textContent= on? "▶" : "⏸";
+  $("btnPause").setAttribute("aria-label", free? (on? "המשך" : "עצור") : on? "המשך הדגמה" : "עצור הדגמה");
+  if(quiet||!G) return;
+  if(free){
+    if(on){ G.pausedBp=beatPos(); if(ctx) ctx.suspend(); $("hint").textContent="עצור. ▶ ממשיך מאותו מקום."; $("hint").className="hint"; }
+    else if(ctx) ctx.resume();
+  }
+  else if(on){ stopMusic(); $("strobe").style.opacity="0"; $("hint").textContent= G.phase==="watch"? "מושהה. ▶ ממשיך, והמטרה מתחילה מההתחלה." : "מושהה. ▶ ממשיך."; $("hint").className="hint"; }
+  else { startMusic(G.L.bpm); if(G.phase==="watch") beginWatch(); }
+  if(!$("sound").hidden) renderSound();
+}
+// Changing the music (tempo, song, TAP) while the free stage is paused = play again.
+function wakeFree(){ if(paused && G && G.mode==="free") setPause(false,true); }
+$("btnPause").onclick=()=>{ buzz(8); setPause(!paused); };
+$("veil").onclick=()=>{ buzz(8); setPause(false); };
+
+/* ---------- 11. RENDER LOOP: lights follow the heard beat ---------- */
+let lastT=0;
+function frame(now){
+  requestAnimationFrame(frame);
+  const dt = lastT? Math.min(100, now-lastT) : 16; lastT=now;
+  if(!G||!ctx) return;
+  if(paused){ if(G.mode==="free" && RIG) RIG.update(G.pausedBp||0); return; } // frozen lights, but the 3D view still turns
+  if(hydra){ try{ hydra.tick(dt); }catch(e){} }
+  const bp=beatPos();
+  pulse = bp>0? Math.exp(-5*(bp-Math.floor(bp))) : 0;
+  if(G.phase==="watch" && bp>=G.watchUntil) endWatch();
+  const watching = G.phase==="watch", waiting = watching && bp<G.watchFrom;
+  const p=showing();
+  // badge
+  const badge=$("badge");
+  if(G.mode==="free"){ badge.hidden=true; }
+  else if(watching){ badge.hidden=false; badge.className="badge target"; badge.textContent= waiting? `מטרה בעוד ${Math.max(1,Math.ceil(G.watchFrom-bp))}` : `מטרה, עוד ${Math.max(1,Math.ceil(G.watchUntil-bp))}`; }
+  else { badge.hidden=false; badge.className="badge"; badge.textContent="שלך"; }
+  // what to do now, in words
+  const hintTxt = G.mode==="free"? "במה חופשית: כל שינוי נראה מיד." : watching? "① צפה במטרה. אל תיגע עדיין." : "② תורך: שנה את הפרמטרים למטה עד שזה נראה אותו דבר, ואז GO.";
+  const hint=$("hint"); if(hint.textContent!==hintTxt){ hint.textContent=hintTxt; hint.className="hint"+(watching?" watch":""); }
+  // beat dots
+  const b=Math.floor(bp), dots=$("beats").children; for(let k=0;k<4;k++) dots[k].classList.toggle("on", bp>=0 && mod(b,4)===k && pulse>.25);
+  if(G.mode==="free"){ if(RIG) RIG.update(bp); return; }
+  // fixtures
+  if(G.L.wall && G.mode!=="free"){ if(watching!==G._lastWatch){ G._lastWatch=watching; wallShow(p, watching); } $("strobe").style.opacity="0"; return; }
+  const show = !waiting && bp>=0;
+  const arr = show? chaseAt(p, Math.floor(bp/p.speed)) : new Array(N).fill(0);
+  const tcls="fxs t-"+(p.type||"par"); if($("fxs").className!==tcls) $("fxs").className=tcls;
+  $("strobe").style.opacity = show && strobeOn(p,bp)? ".45" : "0";
+  const ca=COLOR[p.color]||COLOR.amber, cb=COLOR[p.colorB];
+  const rgb=hexRgb(ca.c); wallTint=[rgb[0]/255,rgb[1]/255,rgb[2]/255];
+  fxEls.forEach((f,i)=>{
+    const v=arr[i], tgt= v? 1 : 0;
+    f.i = tgt>f.i? tgt : f.i*0.78; // instant on, short fade out (looks like a lamp, not a pixel)
+    const c = v===2&&cb? cb.c : (v===1? ca.c : (f.c||ca.c)); if(v) f.c=c;
+    f.el.style.setProperty("--i", f.i.toFixed(3)); f.el.style.setProperty("--c", c);
+    const a=angleAt(p,i,bp); f.el.style.setProperty("--a", (-a).toFixed(1)+"deg"); f.el.style.setProperty("--px", (Math.tan(a*Math.PI/180)*f.el.clientHeight*.72).toFixed(0)+"px");
+  });
+}
+function hexRgb(h){ const n=parseInt(h.slice(1),16); return [n>>16&255,n>>8&255,n&255]; }
+
+/* ---------- 12. HOME: the current level, the previous one, and a button to all levels ---------- */
+const byKey=k=>LEVELS.findIndex(l=>l.key===k);
+function curIndex(){ const i=byKey(S.curKey); return i>=0? i : firstUnfinished(); }
+const starStr=st=>"★".repeat(st)+"☆".repeat(3-st);
+function renderHome(){
+  const totalStars=Object.values(S.stars).reduce((a,b)=>a+b,0);
+  $("stats").textContent=`${totalStars} כוכבים`;
+  $("allSub").textContent=`${LEVELS.filter(l=>S.stars[l.key]>0).length}/${LEVELS.length}`;
+  $("sndSub").textContent=(STYLES[S.snd.style]||STYLES.garage).n;
+  const ci=curIndex(), L=LEVELS[ci], st=S.stars[L.key]||0;
+  $("hbNum").textContent=L.name; $("hbName").textContent=UNITS[L.u].n; $("hbMeta").textContent=`${L.bpm} BPM`;
+  $("btnContinue").setAttribute("aria-label", `המשך לשלב ${L.name}`);
+  // "שוב": the level you played last; before any, the current one
+  const pi=byKey(S.prevKey), ri = pi>=0? pi : ci;
+  $("prevSub").textContent = LEVELS[ri].name;
+  $("btnPrev").onclick=()=>startLevel(ri);
+}
+function renderAll(){
+  const box=$("allUnits"), ci=curIndex(); box.innerHTML="";
+  UNITS.forEach((u,ui)=>{
+    const ls=LEVELS.map((l,i)=>[l,i]).filter(([l])=>l.u===ui);
+    const done=ls.filter(([l])=>S.stars[l.key]>0).length, stars=ls.reduce((a,[l])=>a+(S.stars[l.key]||0),0);
+    const d=document.createElement("details"); d.className="unit"; d.open= LEVELS[ci].u===ui;
+    d.innerHTML=`<summary><span class="uic">${ic("u"+ui)}</span><h3>${ui+1}. ${u.n}<small>${u.sub}</small><div class="ubar"><i style="width:${Math.round(100*done/ls.length)}%"></i></div></h3><span class="num" dir="ltr">${done}/${ls.length}, ${stars}★</span></summary>`;
+    const g=document.createElement("div"); g.className="lvls";
+    ls.forEach(([l,i])=>{ const b=document.createElement("button"), s=S.stars[l.key]||0;
+      b.className="lv"+(i===ci?" next":"");
+      b.innerHTML=`<div class="n">${l.name}</div><div class="st">${"★".repeat(s)}</div>`;
+      b.onclick=()=>{ $("all").hidden=true; startLevel(i); }; g.appendChild(b); });
+    d.appendChild(g); box.appendChild(d);
+  });
+}
+function showAll(){ $("home").hidden=true; $("all").hidden=false; renderAll();
+  const cur=$("allUnits").querySelector(".lv.next"); if(cur) cur.scrollIntoView({block:"center"}); }
+$("btnAll").onclick=showAll;
+$("allBack").onclick=()=>{ $("all").hidden=true; $("home").hidden=false; renderHome(); };
+$("btnContinue").onclick=()=>startLevel(curIndex());
+$("btnContinue").onkeydown=e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); startLevel(curIndex()); } };
+$("btnFree").onclick=startFree;
+$("btnHomeSound").onclick=()=>{ buzz(6); openSound(); };
+document.addEventListener("visibilitychange",()=>{ if(document.hidden && G) goHome(); });
+
+/* ---------- 12b. ICONS: drawn here (24x24, stroke = text color), no icon library. data-ic="name" on an element gets one. ---------- */
+const ICON={
+  play:'<path d="M8 5.5v13l10.5-6.5z" fill="currentColor" stroke="none"/>',
+  back:'<path d="M5 12h14M13 6l6 6-6 6"/>',
+  next:'<path d="M19 12H5M11 6l-6 6 6 6"/>',
+  again:'<path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3"/><path d="M19.5 4v4.5H15"/>',
+  help:'<circle cx="12" cy="12" r="9"/><path d="M9.6 9.4a2.5 2.5 0 1 1 3.4 2.4c-.6.3-1 .8-1 1.5v.6"/><circle cx="12" cy="17" r=".9" fill="currentColor" stroke="none"/>',
+  note:'<path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/>',
+  eye:'<path d="M2.5 12S6 6 12 6s9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6z"/><circle cx="12" cy="12" r="2.8"/>',
+  x:'<path d="M6 6l12 12M18 6L6 18"/>',
+  chev:'<path d="M15 6l-6 6 6 6"/>',
+  grid:'<rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/>',
+  rig:'<path d="M2.5 4h19M2.5 6.5h19M6 4l2 2.5M10 4l2 2.5M14 4l2 2.5M18 4l2 2.5"/><path d="M7 7.5l-3.5 12h7zM17 7.5l-3.5 12h7z" opacity=".75"/>',
+  fader:'<path d="M6 4v16M12 4v16M18 4v16"/><rect x="3.8" y="13" width="4.4" height="3.4" rx="1" fill="currentColor"/><rect x="9.8" y="7" width="4.4" height="3.4" rx="1" fill="currentColor"/><rect x="15.8" y="11" width="4.4" height="3.4" rx="1" fill="currentColor"/>',
+  star:'<path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.8l-5.2 2.8 1-5.8-4.3-4.1 5.9-.8z" fill="currentColor" stroke="none"/>',
+  bolt:'<path d="M13.5 2.5L5 13.5h6l-1 8 8.5-11h-6z" fill="currentColor" stroke="none"/>',
+  // one per unit: palette, fixture types, speed (metronome), width, the wall (code)
+  u0:'<path d="M12 3.5a8.5 8.5 0 1 0 0 17c1.2 0 1.6-.9 1.2-1.8-.5-1-.1-2.2 1.2-2.2H17a3.5 3.5 0 0 0 3.5-3.5c0-5.3-3.8-9.5-8.5-9.5z"/><circle cx="8" cy="11" r="1.2" fill="currentColor"/><circle cx="11" cy="7.5" r="1.2" fill="currentColor"/><circle cx="15.5" cy="8.5" r="1.2" fill="currentColor"/>',
+  u1:'<rect x="8" y="3" width="8" height="6" rx="2"/><path d="M10 9l-5 12h14l-5-12" opacity=".75"/>',
+  u2:'<path d="M9 3.5h6l3.5 17h-13z"/><path d="M12 15l4-8"/>',
+  u3:'<path d="M3 12h18M7 8l-4 4 4 4M17 8l4 4-4 4"/>',
+  u4:'<path d="M8 7l-5 5 5 5M16 7l5 5-5 5M13.5 5l-3 14"/>',
+};
+const ic=(n,cls="")=>`<span class="ic ${cls}" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICON[n]}</svg></span>`;
+function paintIcons(root=document){ root.querySelectorAll("[data-ic]").forEach(el=>{ const n=el.dataset.ic;
+  if(el.classList.contains("iconbtn")||el.classList.contains("cta-play")) el.innerHTML=ic(n); else el.outerHTML=ic(n); }); }
+// The CTA picture: a small truss whose lamps run a chase, like the real stage
+$("ctaArt").innerHTML=`<svg viewBox="0 0 200 118" preserveAspectRatio="xMinYMid slice"><path d="M10 14h180M10 20h180" stroke="currentColor" stroke-width="2"/>${
+  [0,1,2,3,4,5].map(i=>{ const x=22+i*30; return `<g class="lamp" style="animation-delay:${i*.4}s"><path d="M${x-4} 26 L${x-22} 118 L${x+22} 118 L${x+4} 26z" fill="currentColor" opacity=".22"/><circle cx="${x}" cy="25" r="5" fill="currentColor"/></g>`; }).join("")}</svg>`;
+$("btnHomeHelp").onclick=e=>{ e.stopPropagation(); buzz(6); $("about").hidden=false; };
+$("abClose").onclick=()=>{ $("about").hidden=true; };
+$("about").onclick=ev=>{ if(ev.target.id==="about") $("about").hidden=true; };
+["sndClose","cxClose"].forEach(id=>{ $(id).dataset.ic="x"; });
+paintIcons();
+/* השתקה בכל מסך (3.12): משתיקה את כל מה שיוצא מהאפליקציה (תופים, לופ, שיר מהטלפון), נשמר בין פתיחות */
+const MUTE_SVG={on:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>',
+  off:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3z" stroke-dasharray="2.5 2"/><path d="M16 9l6 6M22 9l-6 6"/></svg>'};
+function applyMute(){ if(master && ctx) master.gain.setTargetAtTime(S.muted? 0 : S.vol, ctx.currentTime, .02);
+  const b=$("muteBtn"); b.classList.toggle("on", !!S.muted); b.setAttribute("aria-pressed", S.muted? "true":"false");
+  b.setAttribute("aria-label", S.muted? "הפעל סאונד" : "השתק סאונד"); b.innerHTML = S.muted? MUTE_SVG.off : MUTE_SVG.on; }
+$("muteBtn").onclick=e=>{ e.stopPropagation(); S.muted=!S.muted; save(); buzz(6); applyMute(); };
+applyMute();
+
+/* ---------- 13. SELF-TEST (open with ?test=1): draws every wall combination on THIS device and flags a wall that is black,
+   or flat (one color everywhere, like the all-white modulate on the Pixel). A phone GPU computes differently from a PC
+   (noise in mediump broke only on Android), so a PC run is not enough: run it on the phone too. Rule: run it before every
+   publish that adds or changes something on the wall. Results also go to window.__selfTest for a script. ---------- */
+async function selfTest(){
+  const out=document.createElement("div");
+  out.style.cssText="position:fixed;inset:0;z-index:9;background:var(--bg);color:var(--fg);overflow:auto;padding:14px;font:12px/1.5 var(--f-data);direction:ltr;text-align:left;user-select:text;-webkit-user-select:text";
+  document.body.appendChild(out);
+  const put=h=>out.insertAdjacentHTML("beforeend",h);
+  $("home").hidden=true; $("play").hidden=false; $("stage").classList.add("wallmode"); // the wall needs its real size
+  put(`<h2 style="font-family:var(--f-display);font-size:30px;margin:0 0 8px;direction:rtl;text-align:right">בדיקת הקיר במכשיר הזה</h2>`);
+  initHydra(); if(!H){ put("Hydra לא עלה במכשיר הזה."); return; }
+  const gl=hydra.regl._gl, dbg=gl.getExtension("WEBGL_debug_renderer_info");
+  const pf=t=>{ const f=gl.getShaderPrecisionFormat(gl.FRAGMENT_SHADER,t); return `${f.precision} bit (2^${f.rangeMax})`; };
+  const info={gpu: dbg? gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER), highp:pf(gl.HIGH_FLOAT), mediump:pf(gl.MEDIUM_FLOAT), hydra:hydra.precision, size:`${$("wall").width}x${$("wall").height}`};
+  put(`<div>GPU: ${info.gpu}<br>fragment highp: ${info.highp} · mediump: ${info.mediump}<br>Hydra precision: ${info.hydra} · wall ${info.size}</div><div id="stProg" style="margin:8px 0"></div>`);
+  const measure=()=>{ const px=hydra.regl.read(), n=px.length/4, step=Math.max(1,Math.floor(n/4000)); let s=0,s2=0,lit=0,k=0;
+    for(let i=0;i<n;i+=step){ const y=.2126*px[i*4]+.7152*px[i*4+1]+.0722*px[i*4+2]; s+=y; s2+=y*y; if(y>20) lit++; k++; }
+    const mean=s/k; return {mean:Math.round(mean), sd:Math.round(Math.sqrt(Math.max(0,s2/k-mean*mean))), lit:Math.round(100*lit/k)}; };
+  const verdict=m=> m.lit<3? "שחור" : m.sd<3? (m.mean>200? "לבן אחיד" : "אחיד") : "";
+  const tick=(n,dt)=>{ for(let i=0;i<n;i++) hydra.tick(dt); };
+  // v14: on the Pixel (PowerVR) every case from #145 on came back all-zero, in run order. Two suspects, separated here:
+  // (A) Hydra's clock: noise reads offset*time, and time grows all game long. Draw noise at set times on a fresh wall.
+  // (B) the GPU giving up: regl keeps every compiled shader, so check for a lost context after each case,
+  //     note how many shaders were alive, and rebuild the wall on a new canvas so the rest of the run still means something.
+  const lostNow=()=>hydra.regl._gl.isContextLost();
+  let lostLog=[];
+  const rebuild=async()=>{ const old=$("wall"), cv=old.cloneNode(false); old.replaceWith(cv);
+    hydra=null; H=null; wallOK=true; await new Promise(r=>setTimeout(r,300)); initHydra(); return !!H; };
+  put(`<h3 style="margin:10px 0 4px;direction:rtl;text-align:right">א · השעון (noise בזמן ארוך)</h3>`);
+  const TIMES=[0,60,200,270,300,600,1800];
+  const tcase=[{src:"noise",scale:6,mod:0},{...WALL_DEF,src:"osc",freq:12,sync:.1,offset:.8,mod:.1,kal:0,rot:0,tint:"none"}];
+  const timeRes=[];
+  for(const T of TIMES){ const row=[];
+    for(const p of tcase){ wallShow({...WALL_DEF,kal:0,rot:0,tint:"none",...p}); hydra.synth.time=T; tick(1,16); const m=measure(); row.push({...m,v:verdict(m),lost:lostNow()}); }
+    timeRes.push({T,row});
+    put(`<div style="${row.some(r=>r.v)?"color:var(--bad)":""}">t=${T}s · noise(6): ${row[0].v||"ok"} (${row[0].mean}/${row[0].sd}) · osc.modulate(noise): ${row[1].v||"ok"} (${row[1].mean}/${row[1].sd})${row.some(r=>r.lost)?" · context lost":""}</div>`);
+    if(lostNow()){ lostLog.push({where:"שעון t="+T, shaders:hydra.regl.stats.shaderCount}); if(!await rebuild()) break; }
+  }
+  put(`<h3 style="margin:10px 0 4px;direction:rtl;text-align:right">ב · כל הצירופים (השעון מתאפס בכל צירוף)</h3>`);
+  const SRC=[{src:"osc",freq:12,sync:.1,offset:.8},{src:"osc",freq:3,sync:0,offset:0},{src:"osc",freq:40,sync:.4,offset:2},
+    {src:"shape",sides:3},{src:"shape",sides:4},{src:"shape",sides:6},{src:"noise",scale:3},{src:"noise",scale:6},{src:"noise",scale:10}];
+  const cases=[];
+  SRC.forEach(s=>[0,.1,.5].forEach(mod=>(s.src==="shape"?[0]:[0,3,6]).forEach(kal=>[0,.5].forEach(rot=>["none","red"].forEach(tint=>
+    cases.push({...WALL_DEF,...s,mod,kal,rot,tint}))))));
+  const res=[];
+  // v16: a wall that freezes the phone stops the whole page, so remember the case before drawing it. After a freeze the
+  // user reopens ?test=1: that case is marked "froze", skipped, and tried again with SAFE_NOISE (phase C). ?test=1&reset=1 forgets.
+  const RK="stage-selftest";
+  if(/[?&]reset=1/.test(location.search)) localStorage.removeItem(RK);
+  const run=JSON.parse(localStorage.getItem(RK)||'{"started":null,"froze":[]}');
+  if(run.started){ run.froze.push(run.started); run.started=null; }
+  const save=()=>localStorage.setItem(RK, JSON.stringify(run));
+  const mark=k=>{ run.started=k; save(); }, done=()=>{ run.started=null; save(); };
+  const Z={mean:0,sd:0,lit:0};
+  for(let i=0;i<cases.length;i++){
+    const p=cases[i], key=wallCode(p);
+    if(run.froze.includes(key)){ res.push({code:key, a:Z, b:Z, v:"תקע את המכשיר"}); continue; }
+    $("stProg").textContent=`${i+1}/${cases.length} · ${key}`;
+    mark(key); wallShow(p); hydra.synth.time=0; tick(3,100); const a=measure(); tick(4,400); const b=measure(); // at about 0.3 s and 2 s: noise moves
+    let v=verdict(a)&&verdict(b)? verdict(b) : ""; // bad at both moments = a real fault (one dark moment while noise moves is normal)
+    if(lostNow()){ v="context lost"; lostLog.push({where:"צירוף "+(i+1)+": "+wallCode(p), shaders:hydra.regl.stats.shaderCount}); res.push({code:wallCode(p), a, b, v}); if(!await rebuild()) break; continue; }
+    done(); res.push({code:wallCode(p), a, b, v});
+    await new Promise(r=>setTimeout(r,0)); // let the page and the GPU breathe between cases
+  }
+  // C: every wall that froze, again with the light noise. If these draw, SAFE_NOISE becomes the fix.
+  const safeRes=[];
+  for(const key of run.froze.filter(k=>!k.startsWith("safe:"))){
+    const p=cases.find(c=>wallCode(c)===key); if(!p) continue;
+    if(run.froze.includes("safe:"+key)){ safeRes.push({code:key, v:"תקע גם בקל"}); continue; }
+    $("stProg").textContent=`ג · ${key}`; mark("safe:"+key);
+    SAFE_NOISE=true; wallShow(p); hydra.synth.time=0; tick(3,100); const a=measure(); tick(4,400); const b=measure(); SAFE_NOISE=/[?&]safenoise=1/.test(location.search);
+    done(); safeRes.push({code:key, v:(verdict(a)&&verdict(b))? verdict(b) : "ok", a, b});
+    await new Promise(r=>setTimeout(r,0));
+  }
+  // the dim wall behind the chase levels (it has a modulate too)
+  pulse=.5; wallTint=[1,.64,.14]; wallAmbient(); hydra.synth.time=0; tick(3,100); const am=measure(); tick(4,400); const am2=measure();
+  res.push({code:"ambient (chase levels)", a:am, b:am2, v: am2.lit<1? "שחור" : (verdict(am)&&verdict(am2)? verdict(am2) : "")});
+  const bad=res.filter(r=>r.v);
+  const timeBad=timeRes.filter(t=>t.row.some(r=>r.v)).map(t=>t.T);
+  $("stProg").innerHTML=`<b style="font-size:15px;color:${bad.length||timeBad.length||lostLog.length?"var(--bad)":"var(--good)"}">${res.length} צירופים · ${bad.length? bad.length+" בעייתיים" : "הכול מצויר"}</b>`
+    +`<br>שעון: ${timeBad.length? "נשבר ב-t="+timeBad.join(", ") : "תקין בכל הזמנים"} · context lost: ${lostLog.length? lostLog.length+" פעמים" : "אף פעם"} · shaders בסוף: ${hydra? hydra.regl.stats.shaderCount : "?"} · ניקוי shaders: ${wallResets} פעמים (כל ${WALL_CAP})`
+    +(run.froze.length? `<div style="color:var(--bad)">תקעו את המכשיר: ${run.froze.filter(k=>!k.startsWith("safe:")).length} · עם noise קל: ${safeRes.filter(r=>r.v==="ok").length} עברו, ${safeRes.filter(r=>r.v!=="ok").length} לא</div>`+safeRes.map(r=>`<div>${r.v==="ok"?"✓":"✗ "+r.v} · קל · ${r.code}</div>`).join("") : "")
+    +lostLog.map(l=>`<div style="color:var(--bad)">נפל ב${l.where} · ${l.shaders} shaders חיים</div>`).join("");
+  const row=r=>`<div style="padding:3px 0;border-bottom:1px solid var(--line)${r.v?";color:var(--bad)":""}">${r.v?"✗ "+r.v+" · ":""}${r.code}<br><span class="muted">bright ${r.a.mean}/${r.b.mean} · spread ${r.a.sd}/${r.b.sd} · lit ${r.a.lit}%/${r.b.lit}%</span></div>`;
+  if(bad.length) put(`<h3 style="margin:12px 0 4px;direction:rtl;text-align:right">בעייתיים</h3>`+bad.map(row).join(""));
+  put(`<details style="margin-top:12px"><summary style="direction:rtl;text-align:right">כל הצירופים</summary>${res.map(row).join("")}</details>`);
+  window.__selfTest={info, total:res.length, bad, timeRes, lostLog, froze:run.froze, safeRes};
+}
+
+buildFixtures();
+if(/[?&]test=1/.test(location.search)) selfTest(); else renderHome();
+requestAnimationFrame(frame);
+// 3.12: an update arrives as new HTML with the old service worker's cached design.css, which breaks the first open.
+// When a new version takes over (there was one before), reload once so page and files match. Not in the middle of a level.
+if("serviceWorker" in navigator && navigator.serviceWorker.controller){ let rl=false; navigator.serviceWorker.addEventListener("controllerchange", ()=>{ if(rl || G) return; rl=true; location.reload(); }); }
+if("serviceWorker" in navigator && location.protocol==="https:") navigator.serviceWorker.register("sw.js").catch(()=>{});
+</script>
+</body>
+</html>

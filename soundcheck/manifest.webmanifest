@@ -1,0 +1,20 @@
+{
+  "name": "סאונדצ'ק · קצב ושמיעה",
+  "short_name": "סאונדצ'ק",
+  "description": "אימון חוש קצב ושמיעה מוזיקלית: ביט ואוזן באפליקציה אחת",
+  "lang": "he",
+  "dir": "rtl",
+  "id": "/soundcheck/",
+  "start_url": "/soundcheck/",
+  "scope": "/soundcheck/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0e0f11",
+  "theme_color": "#0e0f11",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

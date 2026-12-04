@@ -1,0 +1,19 @@
+{
+  "name": "אוזן · אימון שמיעה",
+  "short_name": "אוזן",
+  "description": "משחק לאימון שמיעה מוזיקלית",
+  "lang": "he",
+  "dir": "rtl",
+  "id": "/ear/",
+  "start_url": "/ear/",
+  "scope": "/ear/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0d0f1c",
+  "theme_color": "#0d0f1c",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

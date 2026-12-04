@@ -1,0 +1,48 @@
+// Theme of the day. he = shown, q = search words. Israel adds themes here.
+export const THEMES = [
+  { he: "שקופיות Kodachrome", q: "kodachrome slides" },
+  { he: "פנינה ו-iridescent", q: "iridescent pearl" },
+  { he: "גריין", q: "film grain photography" },
+  { he: "סרט דיכרואי", q: "dichroic film light" },
+  { he: "אור נוזלי", q: "liquid light show" },
+  { he: "Lumia", q: "Thomas Wilfred lumia" },
+  { he: "צל קשה אחד", q: "hard shadow single light" },
+  { he: "במה בצבע אחד", q: "monochrome stage lighting" },
+  { he: "UV", q: "ultraviolet blacklight art" },
+  { he: "מניפה ומצלב", q: "light beams crossing haze" },
+  { he: "קליידוסקופ", q: "kaleidoscope" },
+  { he: "Fischinger", q: "Oskar Fischinger" },
+  { he: "Expanded Cinema", q: "expanded cinema" },
+  { he: "גריד מודולרי", q: "modular grid design" },
+  { he: "טיפוגרפיה ענקית", q: "giant typography poster" },
+  { he: "ממשק של קונסולה", q: "lighting console interface" },
+  { he: "ערפל ואור", q: "haze light beams" },
+  { he: "סילואט באור אחורי", q: "backlit silhouette" },
+  { he: "ניאון", q: "neon sign" },
+  { he: "מיפוי הקרנה", q: "projection mapping" },
+  { he: "פסי LED באינסטלציה", q: "LED bar installation" },
+  { he: "מראות ואור", q: "mirror installation light" },
+  { he: "אור ומים", q: "caustics water light" },
+  { he: "תיאטרון צללים", q: "shadow play wall" },
+  { he: "טיפוגרפיה קינטית", q: "kinetic typography" },
+  { he: "פוסטר שוויצרי", q: "swiss style poster" },
+  { he: "אתר ברוטליסטי", q: "brutalist web design" },
+  { he: "פלטה מונוכרום", q: "monochrome palette" },
+  { he: "גרדיאנט רשת", q: "mesh gradient" },
+  { he: "מרקם נייר", q: "paper texture" },
+  { he: "קולאז'", q: "collage art" },
+  { he: "תפאורה ומבנה במה", q: "stage set design" },
+  { he: "תאורת תיאטרון", q: "theatre lighting design" },
+  { he: "James Turrell", q: "James Turrell" },
+  { he: "Dan Flavin", q: "Dan Flavin" },
+  { he: "Olafur Eliasson", q: "Olafur Eliasson" },
+  { he: "צילום לילה", q: "night photography neon" },
+  { he: "צבע בקולנוע", q: "cinematography color grading" },
+  { he: "אנימציה אבסטרקטית", q: "abstract animation" },
+  { he: "ממשק כהה", q: "dark UI design" },
+  { he: "אותיות עבריות", q: "Hebrew typeface design" }
+];
+export function themeOfDay(d = new Date()) {
+  const day = Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400000);
+  return THEMES[day % THEMES.length];
+}

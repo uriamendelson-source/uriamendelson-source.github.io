@@ -1,0 +1,1377 @@
+<!doctype html>
+<html lang="he" dir="rtl" data-app="beat">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#1F1917">
+<title>סאונדצ'ק: ביט</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<style>
+/* Layout: one-screen app. Stage (lighting truss) on top, content in the middle, tap pad at the bottom.
+   Single dark look on purpose: a stage at night. Gel colors: tungsten amber (CTO) and congo blue. */
+:root{
+  --bg:#0f0c18; --surface:#1a1628; --surface2:#241f36; --line:#2f2944;
+  --fg:#f4ecdc; --muted:#9a92b0;
+  --amber:#ffb24a; --congo:#7465ff; --good:#5fd38d; --bad:#ff5f6d;
+  --f-display:"Karantina","Assistant",system-ui,sans-serif;
+  --f-body:"Assistant",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-data:"JetBrains Mono",ui-monospace,"Cascadia Mono",monospace;
+  color-scheme:dark;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:16px;overflow:hidden;
+  padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+  user-select:none;-webkit-user-select:none}
+[hidden]{display:none!important}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+button:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+.screen{position:absolute;inset:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px) 0;display:flex;flex-direction:column;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.scroll{overflow-y:auto;flex:1;padding-block:8px 24px;-webkit-overflow-scrolling:touch}
+h1,h2,h3{font-family:var(--f-display);font-weight:700;margin:0;line-height:1;text-wrap:balance}
+.num{font-family:var(--f-data);font-variant-numeric:tabular-nums}
+.muted{color:var(--muted)}
+
+/* ---------- Truss (stage lights) ---------- */
+.truss{position:relative;height:74px;flex:none;margin-inline:-16px;display:flex;justify-content:space-around;align-items:flex-start;
+  border-top:3px solid #3a3352;background:linear-gradient(#17132a, transparent)}
+.truss::before{content:"";position:absolute;top:6px;left:0;right:0;height:2px;background:#2b2540}
+.lamp{position:relative;width:26px;height:30px;margin-top:8px;border-radius:4px 4px 10px 10px;background:#2a2440;
+  box-shadow:inset 0 -6px 0 #120f1e;transition:background .25s}
+.lamp::after{content:"";position:absolute;left:50%;top:28px;width:90px;height:120px;transform:translateX(-50%);pointer-events:none;
+  background:radial-gradient(ellipse at top, var(--c,#ffb24a) 0%, transparent 70%);opacity:0;transition:opacity .35s;
+  clip-path:polygon(40% 0,60% 0,100% 100%,0 100%)}
+.lamp.on{background:var(--c,#ffb24a);box-shadow:0 0 18px var(--c,#ffb24a)}
+.lamp.on::after{opacity:.33}
+.lamp.flash{background:#fff;box-shadow:0 0 30px #fff}
+.lamp.flash::after{opacity:.55;transition:none}
+
+/* ---------- Home ---------- */
+.topbar{display:flex;align-items:center;gap:12px;padding-block:10px 4px}
+.brand{font-family:var(--f-display);font-size:44px;color:var(--amber);letter-spacing:.5px}
+.rankbox{flex:1;min-width:0}
+.rank{font-weight:700;font-size:15px}
+.xpbar{height:6px;border-radius:3px;background:var(--surface2);margin-top:4px;overflow:hidden}
+.xpbar i{display:block;height:100%;background:var(--amber);width:0}
+.stats{display:flex;gap:8px;margin-block:10px}
+.stat{flex:1;background:var(--surface);border-radius:12px;padding:10px 12px;min-width:0}
+.stat b{display:block;font-family:var(--f-data);font-size:22px}
+.stat span{font-size:13px;color:var(--muted)}
+.cta{width:100%;padding:18px;border-radius:16px;background:var(--amber);color:#1b1205;font-weight:700;font-size:20px;margin-block:6px 18px;
+  box-shadow:0 0 0 0 rgba(255,178,74,.5);animation:pulse 1.6s infinite}
+.cta small{display:block;font-weight:600;font-size:14px;opacity:.75}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(255,178,74,.45)}70%{box-shadow:0 0 0 14px rgba(255,178,74,0)}100%{box-shadow:0 0 0 0 rgba(255,178,74,0)}}
+.unit{margin-bottom:22px}
+.unit h2{font-size:30px;color:var(--fg)}
+.unit p{margin:4px 0 10px;color:var(--muted);font-size:14px;line-height:1.45}
+.theory{font-size:13px;color:var(--congo);text-decoration:underline;margin-bottom:8px}
+.levels{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.lv{text-align:right;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 12px;min-width:0}
+.lv .t{font-weight:700;font-size:15px;display:block}
+.lv .m{font-size:12px;color:var(--muted)}
+.lv .s{font-size:14px;letter-spacing:2px;color:var(--amber);margin-top:4px;display:block}
+.lv.locked{opacity:.38}
+.lv.next{border-color:var(--amber)}
+.iconbtn{width:40px;height:40px;border-radius:12px;background:var(--surface);display:grid;place-items:center;font-size:20px}
+
+/* ---------- Sheets / dialogs ---------- */
+.sheet{position:absolute;inset:0;background:rgba(8,6,14,.78);display:flex;align-items:flex-end;z-index:20}
+.sheet .card{width:100%;background:var(--surface);border-radius:20px 20px 0 0;padding:20px max(16px,env(safe-area-inset-right,0px)) calc(20px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));
+  max-height:88%;overflow-y:auto}
+.card h3{font-size:34px;color:var(--amber)}
+.card p{line-height:1.55;font-size:15px}
+.row{display:flex;gap:8px;margin-top:14px}
+.btn{flex:1;padding:14px;border-radius:12px;background:var(--surface2);font-weight:700}
+.btn.primary{background:var(--amber);color:#1b1205}
+.btn.danger{background:#3a1820;color:var(--bad)}
+.field{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid var(--line);gap:12px}
+input[type=range]{width:55%;accent-color:var(--amber)}
+.freebtn{width:100%;margin:-8px 0 22px;border:1px solid var(--line);background:var(--surface)}
+select{background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:8px;font:inherit;max-width:62%}
+.card .grid{margin-top:6px}
+.patinfo{background:var(--surface2);border-radius:10px;padding:10px 12px;font-size:14px!important;line-height:1.5}
+textarea{width:100%;height:80px;background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:8px;font-family:var(--f-data);font-size:11px;direction:ltr}
+
+/* ---------- Play ---------- */
+.playhead{display:flex;align-items:center;gap:10px;padding-block:8px 0}
+.playhead h2{font-size:28px;flex:1;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.phase{font-size:14px;color:var(--muted);text-align:center;min-height:22px;margin-top:4px}
+.phase.listen{color:var(--congo)}
+.phase.you{color:var(--amber)}
+.grid{direction:ltr;display:grid;gap:3px;margin-top:10px}
+.cell{height:30px;border-radius:5px;background:var(--surface);position:relative}
+.cell.beat{background:var(--surface2)}
+.cell.hit{background:var(--congo)}
+.cell.hit.beat{background:#8a7dff}
+.cell.now{outline:2px solid var(--amber)}
+.cell.ok{background:var(--good)!important}
+.cell.miss{background:var(--bad)!important}
+.grid.hidden .cell.hit{background:var(--surface)}
+.grid.hidden .cell.hit.beat{background:var(--surface2)}
+.counts{direction:ltr;display:grid;gap:3px;font-family:var(--f-data);font-size:11px;color:var(--muted);text-align:center;margin-top:3px}
+.judge{height:62px;display:flex;flex-direction:column;align-items:center;justify-content:center;margin-top:6px}
+.judge b{font-family:var(--f-display);font-size:46px;line-height:1}
+.judge span{font-family:var(--f-data);font-size:13px;color:var(--muted)}
+.j-perfect{color:var(--amber)} .j-great{color:var(--congo)} .j-good{color:var(--fg)} .j-miss{color:var(--bad)}
+.meter{position:relative;height:22px;margin:4px 8px 0;direction:ltr}
+.meter::before{content:"";position:absolute;left:0;right:0;top:10px;height:2px;background:var(--line)}
+.meter .zone{position:absolute;top:6px;height:10px;border-radius:5px;background:rgba(255,178,74,.18);left:calc(50% - 15%);width:30%}
+.meter .c{position:absolute;left:50%;top:2px;width:2px;height:18px;background:var(--amber)}
+.meter .tick{position:absolute;top:4px;width:3px;height:14px;border-radius:2px;background:var(--fg);transform:translateX(-50%);opacity:.9;transition:opacity 2s}
+.meterlbl{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin:0 8px;direction:ltr}
+.hud{display:flex;justify-content:space-between;align-items:baseline;margin-top:8px}
+.combo{font-family:var(--f-display);font-size:30px;color:var(--amber)}
+.pad{flex:1;min-height:160px;margin-block:10px 12px;border-radius:24px;background:radial-gradient(circle at 50% 60%, #2a2342, var(--surface));
+  border:2px solid var(--line);display:grid;place-items:center;touch-action:none;font-family:var(--f-display);font-size:40px;color:var(--muted);transition:transform .05s}
+.pad.down{transform:scale(.985);border-color:var(--amber);background:radial-gradient(circle at 50% 60%, #4a3a2a, var(--surface))}
+.pad.off{opacity:.45}
+.options{flex:1;display:flex;flex-direction:column;gap:10px;margin-block:10px 12px;overflow-y:auto}
+.opt{background:var(--surface);border:2px solid var(--line);border-radius:14px;padding:10px}
+.opt .grid{margin-top:0}
+.opt.right{border-color:var(--good)} .opt.wrong{border-color:var(--bad)}
+.countin{position:absolute;inset:0;display:grid;place-items:center;font-family:var(--f-display);font-size:140px;color:var(--amber);pointer-events:none;opacity:0}
+.countin.show{animation:pop .45s ease-out}
+@keyframes pop{0%{opacity:1;transform:scale(1.3)}100%{opacity:0;transform:scale(.9)}}
+
+/* ---------- Results ---------- */
+.res{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;padding-top:12px}
+.stars{font-size:56px;letter-spacing:8px;color:var(--amber);line-height:1}
+.stars .off{color:var(--surface2)}
+.big{font-family:var(--f-display);font-size:72px;line-height:1}
+.resgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%;margin-top:10px}
+.tip{background:var(--surface);border-radius:12px;padding:12px;text-align:right;line-height:1.5;width:100%;font-size:15px}
+@media (prefers-reduced-motion:reduce){.cta{animation:none}.countin.show{animation:none;opacity:1}}
+</style>
+<!-- מערכת העיצוב המשותפת (סאונדצ'ק, 2.12): הצבעים והפונט מגיעים משם, ומתחת ההתאמה של הרכיבים של ביט -->
+<link rel="stylesheet" href="../design.css">
+<style>
+h1,h2,h3,.brand,.combo,.big,.countin,.judge b{font-weight:var(--w-display)}
+.brand{color:var(--paper)}
+/* סרגל עליון (3.12, אוריה): יותר מקום לשם המצב, שהוא גם מתג המצבים, ומד XP קטן יותר */
+.brand{flex:1;min-width:0;font-size:54px;line-height:1;letter-spacing:0;white-space:nowrap}
+.rankbox{flex:0 0 116px}
+.rank{font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.xpbar{height:4px}
+/* פינות G1: כל תיבה לוקחת רדיוס מהסולם ב-design.css (3.12) */
+.xpbar,.xpbar i{border-radius:var(--r-pill)}
+select,textarea{border-radius:var(--r-sm)}
+.patinfo,.how{border-radius:var(--r-md)}
+.sheet .card{border-radius:var(--r-xl) var(--r-xl) 0 0}
+.meter .zone{border-radius:var(--r-sm)} .meter .tick{border-radius:var(--r-xs)}
+/* טראס: גרפיט במקום סגול */
+.truss{border-top-color:var(--ink-3);background:linear-gradient(var(--ink-2),transparent)}
+.truss::before{background:var(--ink-3)}
+.lamp{background:var(--ink-3);box-shadow:inset 0 -6px 0 var(--ink-0)}
+/* כפתור ראשי: תיבה כהה עם קו תחתון זוהר */
+.cta{animation:none;text-align:start;padding:16px 18px;border-radius:var(--r-lg);color:var(--paper);background:linear-gradient(180deg,var(--ink-3),var(--ink-2));
+  box-shadow:inset 0 -3px 0 var(--accent),var(--lift),0 6px 14px -6px var(--accent)}
+.cta:active{transform:translateY(2px)}
+.cta small{color:var(--paper-dim);opacity:1}
+/* כפתורים */
+.btn{border-radius:var(--r-md);background:linear-gradient(180deg,rgba(255,255,255,.10),rgba(255,255,255,.05));box-shadow:var(--lift-sm);font-weight:400}
+.btn:active{transform:translateY(2px);box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}
+.btn.primary{background:linear-gradient(180deg,rgba(255,255,255,.10),rgba(255,255,255,.05));color:var(--paper);box-shadow:inset 0 -3px 0 var(--accent),var(--lift-sm),0 6px 14px -6px var(--accent)}
+.btn.danger{background:linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,.03));color:var(--accent-text)}
+.freebtn{border:0}
+.iconbtn{background:linear-gradient(180deg,rgba(255,255,255,.10),rgba(255,255,255,.05));box-shadow:var(--lift-sm);border-radius:var(--r-md)}
+/* משטחים */
+.stat,.tip{background:var(--ink-2);box-shadow:inset 0 1px 0 rgba(255,255,255,.06);border-radius:var(--r-md)}
+.lv{border:0;background:var(--ink-2);box-shadow:var(--lift-sm);border-radius:var(--r-md)}
+.lv.next{box-shadow:inset 0 -3px 0 var(--accent),var(--lift-sm)}
+.lv .s,.stars{color:var(--accent-text)}
+.xpbar{background:rgba(0,0,0,.35);box-shadow:var(--well)}
+.sheet{background:rgba(6,7,8,.78)}
+.sheet .card{background:var(--ink-2);box-shadow:inset 0 1px 0 rgba(255,255,255,.07)}
+.card h3{color:var(--paper)}
+.theory{color:var(--accent-text)}
+.patinfo{background:var(--ink-3)}
+.how{background:var(--ink-3);border-radius:var(--r-md);padding:8px 12px;margin:10px 0}
+.how p{font-size:14px;line-height:1.55;margin:4px 0}
+.how b{color:var(--accent-text)}
+select,textarea{background:var(--ink-1)}
+/* רשת: משבצות שקועות, הקשה = נורה דלוקה */
+.cell{background:rgba(0,0,0,.35);box-shadow:var(--well);border-radius:var(--r-sm)}
+.cell.beat{background:rgba(236,238,240,.07)}
+.cell.hit,.cell.hit.beat{background:linear-gradient(180deg,#f0f1f3,#bfc2c7);box-shadow:inset 0 -1px 0 rgba(0,0,0,.2)}
+.cell.now{outline:2px solid var(--accent);outline-offset:1px}
+.cell.ok{background:radial-gradient(circle at 50% 30%,var(--accent-hi),var(--accent) 65%)!important;box-shadow:var(--glow)}
+.cell.miss{background:rgba(138,143,152,.35)!important;box-shadow:var(--well)}
+.grid.hidden .cell.hit{background:rgba(0,0,0,.35);box-shadow:var(--well)}
+.grid.hidden .cell.hit.beat{background:rgba(236,238,240,.07)}
+.phase.listen{color:var(--paper-dim)} .phase.you{color:var(--accent-text)}
+.j-perfect{color:var(--accent-text);text-shadow:0 2px 0 rgba(0,0,0,.5),0 0 18px color-mix(in srgb,var(--accent) 40%,transparent)}
+.j-great{color:var(--paper)} .j-good{color:var(--paper-dim)} .j-miss{color:var(--bad)}
+.meter .zone{background:color-mix(in srgb,var(--accent) 18%,transparent)}
+.combo,.countin{color:var(--accent-text)}
+/* פד: עיגול מורם עם טבעת אדומה. כל השטח עדיין מקבל הקשה */
+.pad{position:relative;isolation:isolate;background:none;border:0;color:var(--paper);font-family:var(--f-display)}
+.pad::before{content:"";position:absolute;left:50%;top:50%;height:94%;max-height:300px;aspect-ratio:1;transform:translate(-50%,-50%);z-index:-1;border-radius:var(--r-round);
+  background:radial-gradient(circle at 50% 30%,var(--ink-3),var(--ink-2) 60%,var(--ink-1));
+  box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--accent) 55%,transparent),inset 0 2px 0 rgba(255,255,255,.1),0 5px 0 var(--ink-0),0 10px 22px rgba(0,0,0,.55)}
+.pad.down{transform:none;background:none}
+.pad .cue{position:absolute;left:50%;top:50%;height:94%;max-height:300px;aspect-ratio:1;border-radius:var(--r-round);pointer-events:none;opacity:0;
+  border:3px solid var(--accent);box-shadow:0 0 14px color-mix(in srgb,var(--accent) 45%,transparent);transform:translate(-50%,-50%);will-change:transform,opacity}
+.pad.down::before{transform:translate(-50%,calc(-50% + 3px));box-shadow:inset 0 0 0 2px var(--accent),0 2px 0 var(--ink-0),0 0 26px color-mix(in srgb,var(--accent) 35%,transparent)}
+.opt{background:var(--ink-2);border:0;box-shadow:var(--lift-sm);border-radius:var(--r-md)}
+.opt.right{box-shadow:inset 0 -3px 0 var(--good),var(--lift-sm)} .opt.wrong{box-shadow:inset 0 -3px 0 var(--bad),var(--lift-sm)}
+</style>
+<!-- שפת הממשק של סאונדצ'ק (3.12): אחרי design.css ואחרי ההתאמה למעלה, כדי לגבור עליהם -->
+<link rel="stylesheet" href="ui.css">
+<style>
+/* ביט בלבד. מייקאובר 3.12: מסך התרגיל לפי beat-play-lab.html (פרק ב, מד ג, כוכב ג, כפתור ג) */
+/* תבנית: עיגולים. עיגול גדול = הקשה, נקודה = שקט. הצעד הנוכחי מלא, השאר מעומעמים */
+.patarea{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;gap:6px}
+.grid{direction:rtl;display:grid;gap:0;margin:0;align-items:center;justify-items:center}
+.cell{height:auto;width:100%;aspect-ratio:1;max-height:56px;border-radius:0;background:none!important;box-shadow:none!important;outline:0!important;display:grid;place-items:center;transition:opacity .08s}
+.cell::after{content:"";display:block;width:26%;aspect-ratio:1;border-radius:50%;background:var(--t2)}
+.cell.hit::after{width:min(46px,calc(var(--hd,1) * 100% - 4px));background:var(--tx)}
+.cell.ok,.cell.miss,.cell.hit,.cell.beat,.grid.hidden .cell.hit,.grid.hidden .cell.hit.beat{background:none!important;box-shadow:none!important}
+.grid{padding-block:14px}
+.grid:has(.now) .cell:not(.now){opacity:.38}
+.cell.ok{opacity:1!important}
+.cell.miss::after{background:transparent;border:2px dashed var(--t2);box-sizing:border-box}
+.grid.hidden .cell.hit::after{width:26%;background:var(--t2)}
+.counts{direction:rtl;display:grid;gap:0;font-family:var(--f-body);font-size:12px;color:var(--t2);text-align:center;margin:0}
+.options .grid{gap:0}
+.options .cell{max-height:30px}
+/* משוב: מילה אחת ולידה ה-ms, ומתחת משולש שגולש מעל סרגל שנתות. מוקדם בימין */
+.fb{display:flex;flex-direction:column;align-items:center;gap:8px;padding-bottom:4px}
+.judge{height:auto;min-height:32px;margin:0;flex-direction:row;align-items:baseline;gap:8px}
+.judge b{font-family:var(--f-display);font-size:26px;line-height:1;color:var(--tx)!important;text-shadow:none!important}
+.judge span{font-family:var(--f-body);font-size:14px;color:var(--t2);font-variant-numeric:tabular-nums}
+.meter2{width:100%;max-width:300px}
+.scale{position:relative;height:34px;margin:0;direction:ltr}
+.scale::before{display:none}
+.scale .ticks{position:absolute;left:0;right:0;bottom:0;height:22px;display:flex;justify-content:space-between;align-items:flex-end}
+.scale .ticks i{width:2px;background:var(--t2);height:9px}
+.scale .ticks i.z{background:var(--tx)}
+.scale .ticks i.mid{height:22px;background:var(--tx)}
+.scale .ptr{position:absolute;top:0;left:50%;width:0;height:0;border-left:7px solid transparent;border-right:7px solid transparent;border-top:10px solid var(--tx);margin-left:-7px;transition:left .28s cubic-bezier(.2,.7,.3,1);opacity:0}
+.scale.on .ptr{opacity:1}
+.meterlbl{display:flex;justify-content:space-between;font-size:12px;color:var(--t2);margin:6px 0 0;direction:rtl}
+.is-identify .fb{display:none}
+.is-identify .pdock{display:none}
+.hud{display:none}
+/* הקליד: כל השטח מקבל הקשה. עיגול נחיתה דק, והטבעת המקדימה מתכווצת אליו */
+.pdock{height:38%;min-height:200px}
+.pad{position:relative;isolation:isolate;flex:1;min-height:0;margin:0;display:flex;font-family:var(--f-body);font-size:16px;touch-action:none;border:0}
+.pad::before{content:"";position:absolute;left:50%;top:46%;height:58%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;border:2px solid color-mix(in srgb,var(--on-acc) 35%,transparent);box-sizing:border-box}
+.pad::before{background:none!important;box-shadow:none!important;max-height:none!important}
+.pad.down::before{transform:translate(-50%,-50%)!important}
+.pad.off{opacity:.5}
+.pad .cue{position:absolute;left:50%;top:46%;height:58%;aspect-ratio:1;border-radius:50%;pointer-events:none;opacity:0;border:3px solid var(--on-acc);box-shadow:none;transform:translate(-50%,-50%);will-change:transform,opacity;box-sizing:border-box}
+.pad b{font-size:15px;font-weight:400;position:relative}
+.countin{position:absolute;inset:0;display:grid;place-items:center;font-family:var(--f-display);font-size:150px;font-weight:700;color:var(--tx);pointer-events:none;opacity:0;text-shadow:none}
+.countin.show{animation:pop .45s ease-out}
+/* זיהוי: תשובות בתיבות שטוחות */
+.options{flex:1;display:flex;flex-direction:column;gap:8px;margin:0;overflow-y:auto}
+.opt{background:var(--sf);border:0;box-shadow:none;border-radius:var(--r-sm);padding:10px}
+.opt.right{background:var(--acc);box-shadow:none}
+.opt.right .cell::after{background:var(--on-acc)}
+.opt.wrong{background:var(--sf);box-shadow:inset 0 0 0 2px var(--t2)}
+.options .btn{flex:none;padding-block:12px}
+/* חלונות */
+.resstats{display:flex;flex-direction:column;gap:2px;width:100%;margin-top:12px}
+.rst{display:flex;align-items:center;gap:10px;padding:8px 2px;border-bottom:1px solid var(--line);text-align:start}
+.rst .ic{width:18px;height:18px}
+.rst b{font-size:17px;order:3;margin-inline-start:auto;direction:ltr} .rst span{color:var(--t2);font-size:14px}
+.how{display:grid;gap:2px;padding:8px 12px;margin:10px 0}
+.how p{font-size:14px;line-height:1.55;margin:4px 0}
+.logbtn{margin:16px 0 0}
+.loglist{margin-top:14px;max-height:40vh;overflow-y:auto;font-size:13px;line-height:1.45;color:var(--t2)}
+.logrow{display:flex;gap:10px;padding:6px 0;border-bottom:1px solid var(--line)} .logrow .num{flex:none;color:var(--tx);direction:ltr}
+.card .grid{margin-top:10px}
+/* 4.12 (משוב מהצ'אט: "לא ברור מה קורה ומתי לוחצים"): בלי עמעום של כל הרשת. הצעד הנוכחי = קו מתחתיו,
+   הקשה שצריך עכשיו = עיגול בצבע, הקשה שעברה טוב = מלא בצבע, פספוס = מקווקו. ושורת מצב גדולה שאומרת מה עושים */
+.grid:has(.now) .cell:not(.now){opacity:1}
+.cell{position:relative}
+.cell.now::before{content:"";position:absolute;bottom:-6px;left:20%;right:20%;height:3px;background:var(--acc)}
+.cell.hit.now::after{background:var(--acc);transform:scale(1.08)}
+.cell.hit.ok::after{background:var(--acc)}
+.grid.hidden .cell.now::before{background:var(--t2)}
+.phase{font-size:20px;font-weight:700;min-height:28px;color:var(--tx)}
+.phase.listen{color:var(--t2)}
+.phase.you{color:var(--acc)}
+.phase small{display:block;font-size:13px;font-weight:400;color:var(--t2)}
+.pad.wait{opacity:.35}
+</style>
+</head>
+<body>
+
+<!-- HOME (מייקאובר 3.12): בלוק אחד שהוא הכפתור, וקוביות מתחתיו -->
+<section class="screen" id="home">
+  <div class="truss" id="homeTruss"></div>
+  <div class="hblock" id="btnContinue" role="button" tabindex="0">
+    <div class="hb-top"><div class="brand">ביט</div><span class="hb-streak" id="stStreak"></span></div>
+    <div><div class="hb-num" id="hbNum">1-1</div><div class="hb-name" id="hbName"></div><div class="hb-art" id="hbArt" aria-hidden="true"></div></div>
+    <div class="hb-bot"><span id="hbGo">נוגעים כדי להתחיל</span><span id="hbMeta"></span></div>
+  </div>
+  <div class="htiles">
+    <button class="tl wide" id="btnFree"><span data-t="free"></span><span><b>אימון חופשי</b><small>תבנית וטמפו לבחירתך</small><small>בלי כוכבים</small></span></button>
+    <button class="tl" id="btnLevels"><span data-t="levels"></span><span><b>שלבים</b><small id="tlStars"></small></span></button>
+    <button class="tl" id="btnLogTile"><span data-t="journal"></span><span><b>יומן</b><small id="tlToday"></small></span></button>
+    <button class="tl" id="btnSettings"><span data-t="gear"></span><span><b>הגדרות</b><small>צליל, כיול</small></span></button>
+  </div>
+</section>
+
+<!-- LEVELS: כל השלבים, מסך משלו (קודם היו בבית) -->
+<section class="screen" id="levels" hidden>
+  <div class="lvtop"><h2>שלבים</h2><button class="iconbtn" id="lvBack" aria-label="לבית" data-icon="x"></button></div>
+  <div class="scroll">
+    <p class="rankline"><span id="rankName"></span>, <span class="num" id="xpText" dir="ltr"></span></p>
+    <div class="xpline"><i id="xpFill"></i></div>
+    <div id="path"></div>
+  </div>
+</section>
+
+<!-- PLAY (מסך התרגיל, נבחר 3.12 בלילה: פרק ב, מד ג, כוכב ג, כפתור ג) -->
+<section class="screen" id="play" hidden>
+  <div class="truss" id="playTruss"></div>
+  <div class="ptop">
+    <div class="chd"><div class="chap" id="plChap"></div><button class="iconbtn" id="btnQuit" aria-label="יציאה" data-icon="x"></button></div>
+    <h2 class="lvname" id="plTitle">שלב</h2>
+    <div class="statrow">
+      <div class="metro" title="קצב"><svg viewBox="0 0 22 24" aria-hidden="true"><path d="M6 23h10l-3-21H9z"/><g class="pend" id="plPend"><path d="M11 20V5"/><rect x="9" y="8" width="4" height="3" style="fill:var(--tx)"/></g></svg><span id="plBpm">90</span></div>
+      <div class="segs" id="plSegs" aria-label="התקדמות"></div>
+      <div class="combo zero" id="plCombo"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 1.8l2.5 5.3 5.8.7-4.3 4 1.1 5.7L10 14.7l-5.1 2.8 1.1-5.7-4.3-4 5.8-.7z"/></svg><span></span></div>
+    </div>
+    <span class="sr" id="plProg"></span>
+    <div class="phase" id="plPhase"></div>
+    <div class="patarea"><div class="grid" id="plGrid"></div><div class="counts" id="plCounts"></div></div>
+    <div class="fb">
+      <div class="judge" id="plJudge"><b></b><span></span></div>
+      <div class="meter2"><div class="scale" id="plMeter"><div class="ptr" id="plPtr"></div><div class="ticks" id="plTicks"></div></div><div class="meterlbl"><span>מוקדם</span><span>מאוחר</span></div></div>
+    </div>
+    <div class="options" id="options" hidden></div>
+  </div>
+  <div class="dock pdock"><div class="key pad" id="pad"><b id="padTxt">נוגעים כאן, על העיגולים הגדולים</b></div></div>
+  <div class="countin" id="countin"></div>
+</section>
+
+<!-- RESULTS (סוף שלב, 3.12): שם השלב, כוכבים בזהב עמום, מספר גדול אחד, ופעולות למטה ליד האגודל -->
+<section class="screen" id="results" hidden>
+  <div class="truss" id="resTruss"></div>
+  <div class="rtop">
+    <div class="chd"><div class="chap" id="rsChap"></div></div>
+    <h2 class="lvname" id="rsTitle"></h2>
+    <div class="rstars" id="rsStars"></div>
+    <div class="rbig"><span class="num" id="rsAcc">0%</span><small id="rsAccLbl">דיוק</small></div>
+    <p class="rline" id="rsLine"></p>
+    <p class="rtip" id="rsTip"></p>
+  </div>
+  <div class="dock">
+    <button class="key2" id="rsHome"><i data-icon="home"></i>בית</button>
+    <button class="key2" id="rsAgain"><i data-icon="again"></i><span>שוב</span></button>
+    <button class="key" id="rsNext"><b>הבא</b><span id="rsNextSub"></span></button>
+  </div>
+</section>
+
+<!-- SHEET (level intro / theory / settings) -->
+<div class="sheet" id="sheet" hidden><div class="card" id="sheetCard"></div></div>
+
+<script src="icons.js"></script>
+<script src="modes.js"></script>
+<script>
+"use strict";
+/* =====================================================================
+   ביט · Rhythm trainer. Single file, no dependencies, no network calls.
+   Sections: 1 Content (curriculum)  2 Storage  3 Audio & clock
+             4 Game engine  5 Screens  6 Boot
+   ===================================================================== */
+
+/* ---------- 1. CONTENT ---------- */
+// Pattern = onset step indices inside one bar. Meter: beats per bar × steps per beat.
+const P = {
+  quarters:[0,4,8,12], halves:[0,8], whole:[0], eighths:[0,2,4,6,8,10,12,14],
+  qqeeq:[0,4,8,10,12], eeqeeq:[0,2,4,8,10,12], qeeqee:[0,4,6,8,12,14], eeqqq:[0,2,4,8,12], qqqee:[0,4,8,12,14],
+  rest3:[0,4,12], rest2:[0,8,12], rest1:[4,8,12], restHalf:[0,4],
+  offbeats:[2,6,10,14], backbeat:[4,12], fourFloor:[0,4,8,12],
+  synco1:[0,2,6,8,12], synco2:[0,6,8,12], charleston:[0,6], tresillo:[0,6,12], clave:[0,3,6,10,12], anticip:[0,4,8,14],
+  gallop:[0,2,3,4,6,7,8,10,11,12,14,15], revGallop:[0,1,2,4,5,6,8,9,10,12,13,14], sixteenths1:[0,1,2,3,4,8,12], sixteenths2:[0,4,5,6,7,8,12],
+  t_trip:[0,1,2,3,4,5,6,7,8,9,10,11], t_trip1:[0,1,2,3,6,9], t_trip3:[0,3,6,7,8,9], t_quar:[0,3,6,9], t_swing:[0,2,3,5,6,8,9,11],
+  w_quarters:[0,4,8], w_oompah:[4,8], w_long:[0,8], w_eighths:[0,2,4,6,8,10]
+};
+const M44={beats:4,spb:4}, M44T={beats:4,spb:3}, M34={beats:3,spb:4};
+// One-line explanation per rhythm: shown in free practice, and the first time a level with this rhythm opens.
+const PAT_INFO = {
+  quarters:"רבעים: הקשה על כל ביט. הדופק הבסיסי של כמעט כל שיר.",
+  halves:"ביטים 1 ו-3: איפה שהקיק (התוף הגדול) מכה בפופ וברוק.",
+  backbeat:"בקביט: ביטים 2 ו-4, איפה שהסנר מכה. מה שהקהל מוחא עליו כפיים.",
+  offbeats:"אוף-ביט: בדיוק באמצע בין הביטים, על ה\"ו\". ההיי-האט הפתוח של טכנו והאוס.",
+  eighths:"שמיניות: שתי הקשות שוות בכל ביט. \"אחת-ו-שתיים-ו\".",
+  qqeeq:"טָה טָה טִי-טִי טָה: רבעים, ובביט 3 שתי שמיניות. תבנית בסיס לקריאת קצב.",
+  charleston:"צ'רלסטון: ביט 1, ואז ה\"ו\" של ביט 2. הסינקופה של הג'אז משנות ה-20.",
+  tresillo:"טרסיו: 3+3+2 שמיניות. השלד של רגאטון, דנסהול ומוזיקה לטינית.",
+  clave:"קלאבה: חמש מכות, שלוש ואז שתיים. השלד של סלסה ומוזיקה אפרו-קובנית.",
+  sixteenths1:"פרץ: ארבע שש-עשריות מהירות בביט 1, ואז רבעים. כמו מילוי קצר של מתופף.",
+  gallop:"גאלופ: טָה-טִיקָה (ארוך-קצר-קצר) בכל ביט. הדהירה של רוק ומטאל.",
+  t_trip:"טריולות: שלוש הקשות שוות בכל ביט. מרגיש מתגלגל.",
+  t_swing:"סווינג: ארוך-קצר בכל ביט, טריולה בלי האמצעית. הקפיצה של בלוז, ג'אז והיפ-הופ.",
+  w_quarters:"ואלס: 3 ביטים בתיבה, הדגש על 1. \"אחת-שתיים-שלוש\".",
+  w_oompah:"אום-פה-פה: הבס על 1, ואתה על 2 ו-3. הליווי הקלאסי של ואלס."
+};
+
+const UNITS = [
+ {id:"u1", name:"הביט", sub:"לנעול על הביט, ולשמור עליו גם כשהוא נעלם.",
+  theory:`<p><b>ביט</b> (Beat) הוא הדופק של השיר: מה שהרגל רוצה לתופף. רוב המוזיקה שתשמע במופעים בנויה מ<b>תיבות</b> (ברים, Bars) של 4 ביטים: אחת, שתיים, שלוש, ארבע.</p>
+  <p><b>BPM</b> = ביטים בדקה. 120 BPM = שני ביטים בשנייה.</p>
+  <p>בפופ וברוק, התוף הגדול (קיק) נופל על 1 ו-3, והסנר על <b>2 ו-4</b>: זה ה"בקביט". בטכנו הקיק נופל על כל ביט, וזה נקרא <b>Four on the floor</b> ("ארבע על הרצפה").</p>
+  <p><b>מצב שקט</b> הוא הלב של כל האימון: המטרונום נעלם, ואתה ממשיך לבד. כך בונים שעון פנימי.</p>`,
+  levels:[
+   {id:"1-1", name:"יחד עם הקליק", mode:"play", bpm:80,  bars:4, m:M44, pat:"quarters", desc:"הקש על כל ביט, יחד עם הקליק."},
+   {id:"1-2", name:"קצת יותר מהר", mode:"play", bpm:100, bars:6, m:M44, pat:"quarters", desc:"אותו דבר, 100 BPM."},
+   {id:"1-3", name:"פתאום לבד", mode:"silent", bpm:90, m:M44, pat:"quarters", sched:[1,1,0,1,0,0,1,0], desc:"בתיבות מסוימות הקליק והאורות נעלמים. תמשיך להקיש."},
+   {id:"1-4", name:"פעמה כן, פעמה לא", mode:"play", bpm:90, bars:6, m:M44, pat:"halves", desc:"הקש רק על ביטים 1 ו-3. אלה צלילי התוף. בשאר הביטים יש טיק שקט."},
+   {id:"1-5", name:"על הסנר", mode:"play", bpm:96, bars:6, m:M44, pat:"backbeat", desc:"בקביט (Backbeat) = הדגש על ביטים 2 ו-4, איפה שהסנר מכה בפופ וברוק. הקש רק עליהם, לא על 1."},
+   {id:"1-6", name:"לבד, יותר זמן", mode:"silent", bpm:100, m:M44, pat:"quarters", sched:[1,1,0,0,1,0,0,0,1], desc:"עד שלוש תיבות בלי קליק."}
+  ]},
+ {id:"u2", name:"שמיניות", sub:"לחלק את הביט לשניים: אחת-ו-שתיים-ו.",
+  theory:`<p>כל ביט אפשר לחלק לשניים: <b>שמיניות</b>. סופרים "אחת-<b>ו</b>-שתיים-<b>ו</b>". בשיטת קודאי: <b>טָה</b> לרבע, <b>טִי-טִי</b> לשתי שמיניות.</p>
+  <p>ברשת: כל 4 משבצות = ביט אחד. משבצת כהה יותר = תחילת ביט. משבצת צבועה = הקשה.</p>
+  <p><b>אוף-ביט</b> (Off-beat, על ה"ו") הוא ההיי-האט הפתוח בטכנו ובהאוס: "טס-טס-טס". הרבה קיוז של סטרובים ואפקטים יושבים עליו.</p>`,
+  levels:[
+   {id:"2-1", name:"שתיים בכל פעמה", mode:"play", bpm:76, bars:4, m:M44, pat:"eighths", sub:true, desc:"שתי הקשות בכל ביט. הקליקים השקטים עוזרים."},
+   {id:"2-2", name:"מה שמעת?", mode:"identify", bpm:84, m:M44, pool:["quarters","halves","eighths","qqeeq","eeqeeq","qeeqee","eeqqq","qqqee"], q:6, desc:"שומעים תיבה. בוחרים איזו רשת מתאימה לה."},
+   {id:"2-3", name:"אני מנגן, אתה מחזיר", mode:"echo", bpm:80, m:M44, pool:["quarters","qqeeq","eeqeeq","qeeqee","eeqqq","qqqee"], rounds:5, show:true, desc:"תיבה אחת אני מנגן, תיבה אחת אתה מחזיר."},
+   {id:"2-4", name:"בין הקליקים", mode:"play", bpm:92, bars:6, m:M44, pat:"offbeats", desc:"רק על ה\"ו\". הקליק על הביט, אתה בין הקליקים."},
+   {id:"2-5", name:"הד בעיניים עצומות", mode:"echo", bpm:84, m:M44, pool:["qqeeq","eeqeeq","qeeqee","eeqqq","qqqee","eighths"], rounds:5, show:false, opt:true, after:"2-3", desc:"רשות, לא חוסם את ההמשך. אותו הד, בלי לראות את הרשת. צליל נמוך = מקשיבים, שני צלילים גבוהים = תורך."},
+   {id:"2-6", name:"בין הקליקים, לבד", mode:"silent", bpm:92, m:M44, pat:"offbeats", sched:[1,1,0,1,0,0,1], desc:"אוף-ביט, והקליק נעלם מדי פעם."}
+  ]},
+ {id:"u3", name:"הפסקות וסינקופה", sub:"שקט הוא חלק מהקצב, ודגש יכול ליפול במקום לא צפוי.",
+  theory:`<p><b>הפסקה</b> היא ביט שלא מקישים בו, אבל הוא עדיין קיים. ממשיכים לספור אותו בראש.</p>
+  <p><b>סינקופה</b>: הדגש נופל בין הביטים במקום עליהם. זה מה שגורם לשיר "לזוז". הדוגמה הקלאסית: <b>טרסיו</b> (Tresillo, 3+3+2), הבסיס של רגאטון, של מוזיקה לטינית ושל אפרו.</p>
+  <p><b>קלאבה</b> (Clave): תבנית של 5 מכות, השלד של סלסה ובוסה נובה.</p>`,
+  levels:[
+   {id:"3-1", name:"גם השקט נספר", mode:"echo", bpm:84, m:M44, pool:["rest3","rest2","rest1","restHalf","qqeeq","eeqqq"], rounds:5, show:true, desc:"הפסקה = לא מקישים, אבל סופרים."},
+   {id:"3-2", name:"ההקשה שמקדימה", mode:"play", bpm:88, bars:6, m:M44, pat:"charleston", sub:true, desc:"ביט 1, ואז ה\"ו\" של ביט 2. הסינקופה הראשונה."},
+   {id:"3-3", name:"שלוש-שלוש-שתיים", mode:"play", bpm:92, bars:6, m:M44, pat:"tresillo", sub:true, desc:"3+3+2. הבסיס של רגאטון."},
+   {id:"3-4", name:"איפה נפל הדגש?", mode:"identify", bpm:88, m:M44, pool:["synco1","synco2","charleston","tresillo","anticip","quarters","qqeeq","rest2"], q:6, desc:"איזו תבנית שמעת?"},
+   {id:"3-5", name:"חמש הקשות בלי למהר", mode:"play", bpm:84, bars:6, m:M44, pat:"clave", sub:true, desc:"חמש מכות. אל תמהר במכה השלישית."},
+   {id:"3-6", name:"שלוש-שלוש-שתיים, לבד", mode:"silent", bpm:92, m:M44, pat:"tresillo", sched:[1,1,0,1,0,0,1], desc:"תחזיק את ה-3+3+2 בלי עזרה."}
+  ]},
+ {id:"u4", name:"שש-עשריות", sub:"לחלק את הביט לארבע.",
+  theory:`<p><b>שש-עשריות</b>: ארבע הקשות בכל ביט. סופרים באנגלית "<b>1-e-&amp;-a</b>" (וואן-אי-אנד-אה), ובשיטת קודאי: <b>טִי-קָה-טִי-קָה</b>.</p>
+  <p><b>גאלופ</b> (Gallop, טָה-טִיקָה): הקצב של סוס דוהר, ושל הרבה רוק ומטאל.</p>
+  <p>בטמפו גבוה זה מהיר מאוד. לכן השלבים פה איטיים.</p>`,
+  levels:[
+   {id:"4-1", name:"ארבע מהירות בהתחלה", mode:"play", bpm:70, bars:4, m:M44, pat:"sixteenths1", sub:true, desc:"ארבע מהירות בביט 1, ואז רבעים."},
+   {id:"4-2", name:"דהרה", mode:"play", bpm:66, bars:4, m:M44, pat:"gallop", sub:true, desc:"טָה-טִיקָה בכל ביט."},
+   {id:"4-3", name:"הד מהיר", mode:"echo", bpm:70, m:M44, pool:["sixteenths1","sixteenths2","gallop","revGallop","eeqeeq"], rounds:4, show:true, desc:"שמע תיבה והחזר אותה."},
+   {id:"4-4", name:"לאיזה צד הדהרה?", mode:"identify", bpm:72, m:M44, pool:["gallop","revGallop","sixteenths1","sixteenths2","eighths","eeqeeq"], q:6, desc:"זהה את התבנית."}
+  ]},
+ {id:"u5", name:"טריולות ו-3/4", sub:"לחלק לשלושה, ולספור עד שלוש.",
+  theory:`<p><b>טריולה</b>: שלוש הקשות שוות בביט אחד. סופרים "<b>1-&amp;-a</b>" (וואן-אנד-אה). ברשת של טריולות כל ביט = 3 משבצות.</p>
+  <p><b>שאפל / סווינג</b> (Shuffle / Swing): טריולה בלי האמצעית. זו ה"קפיצה" של בלוז, ג'אז והרבה היפ-הופ.</p>
+  <p><b>3/4</b> (שלושה רבעים): תיבה של 3 ביטים. ואלס: "אום-פה-פה".</p>`,
+  levels:[
+   {id:"5-1", name:"שלוש בכל פעמה", mode:"play", bpm:66, bars:4, m:M44T, pat:"t_trip", sub:true, desc:"שלוש הקשות שוות בכל ביט."},
+   {id:"5-2", name:"ארוך-קצר", mode:"play", bpm:80, bars:6, m:M44T, pat:"t_swing", sub:true, desc:"ארוך-קצר, ארוך-קצר."},
+   {id:"5-3", name:"שתיים או שלוש?", mode:"identify", bpm:76, m:M44T, pool:["t_trip","t_trip1","t_trip3","t_quar","t_swing"], q:5, desc:"זהה את חלוקת הטריולות."},
+   {id:"5-4", name:"סופרים עד שלוש", mode:"play", bpm:96, bars:6, m:M34, pat:"w_quarters", desc:"שלושה ביטים בתיבה. הדגש על 1."},
+   {id:"5-5", name:"אום-פה-פה", mode:"play", bpm:100, bars:6, m:M34, pat:"w_oompah", desc:"הקש רק על ביטים 2 ו-3: ה\"פה-פה\"."},
+   {id:"5-6", name:"עד שלוש, לבד", mode:"silent", bpm:100, m:M34, pat:"w_quarters", sched:[1,1,0,1,0,0,1], desc:"תחזיק את הספירה עד 3 לבד."}
+  ]}
+];
+const LEVELS = UNITS.flatMap(u => u.levels.map(l => Object.assign(l,{unit:u.id})));
+// Hearing the pattern (sound spec): a pattern that is not just the beat gets one listen bar before you tap it, in the first
+// level where it appears and in free practice. That first level also plays it quietly under your taps (a guide).
+const isPulsePat = (pat, m) => pat.length===m.beats && pat.every((s,i)=>s===i*m.spb);
+const FIRST_OF_PAT = new Set();
+{ const seen = new Set(); for(const l of LEVELS) if((l.mode==="play"||l.mode==="silent") && !isPulsePat(P[l.pat], l.m) && !seen.has(l.pat)){ seen.add(l.pat); FIRST_OF_PAT.add(l.id); } }
+const hasListenBar = l => (l.mode==="play"||l.mode==="silent") && !!l.pat && !isPulsePat(P[l.pat], l.m) && (l.free || FIRST_OF_PAT.has(l.id));
+const hasGuide = l => false; // 3.12: the quiet drum under your taps was tested on the Pixel and judged disturbing, so it is off. Was: !l.free && FIRST_OF_PAT.has(l.id) && hasListenBar(l)
+const RANKS = [[0,"מתנדב במה"],[500,"סבל ציוד"],[1500,"טכנאי במה"],[3500,"מפעיל עוקב"],[7000,"מפעיל קונסולה"],[12000,"מעצב תאורה"],[20000,"מנהל טכני"]];
+const DAILY_GOAL = 300;
+// Judging windows (seconds). Wide is the default: a phone touchscreen adds 10-20ms of jitter, and most people's taps spread 30-50ms.
+// Strict = the original windows, a switch in settings.
+const WIN_WIDE = {perfect:.050, great:.090, good:.140, catch:.170};
+const WIN_STRICT = {perfect:.035, great:.070, good:.120, catch:.150};
+let WIN = WIN_WIDE;
+function applyWin(){ WIN = S.strict? WIN_STRICT : WIN_WIDE; const z=document.querySelector("#plMeter .zone"); if(z){ const w=WIN.perfect/WIN.good*50; z.style.left=(50-w)+"%"; z.style.width=(2*w)+"%"; } }
+
+/* ---------- 2. STORAGE (device only) ---------- */
+const KEY = "beat.v1";
+const DEFAULT_STATE = {xp:0, stars:{}, best:{}, streak:0, lastDay:"", todayXp:0, latency:0, calibrated:false, vol:.8, haptics:true, plays:0,
+  voiceOn:false, tapSnd:false, tapStyle:"soft", strict:false, sound:"click", freePat:"quarters", freeBpm:90, freeSilent:false, cue:true};
+let S = load();
+function load(){
+  try{ const raw = localStorage.getItem(KEY); if(raw){ return sanitize(JSON.parse(raw)); } }catch(e){}
+  return {...DEFAULT_STATE};
+}
+// Accept only known keys with the right types. Used for storage and for pasted backups.
+function sanitize(o){
+  const s = {...DEFAULT_STATE};
+  if(!o || typeof o!=="object") return s;
+  for(const k of Object.keys(DEFAULT_STATE)){
+    if(!(k in o)) continue;
+    const d = DEFAULT_STATE[k], v = o[k];
+    if(typeof d==="number" && Number.isFinite(v)) s[k]=v;
+    else if(typeof d==="boolean" && typeof v==="boolean") s[k]=v;
+    else if(typeof d==="string" && typeof v==="string" && v.length<20) s[k]=v;
+    else if(typeof d==="object" && v && typeof v==="object"){
+      const clean={}; for(const [kk,vv] of Object.entries(v)){ if(/^\d-\d$/.test(kk) && Number.isFinite(vv)) clean[kk]=vv; } s[k]=clean;
+    }
+  }
+  s.latency = Math.max(-0.4, Math.min(0.4, s.latency));
+  return s;
+}
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
+function todayStr(){ const d=new Date(); return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate(); }
+function rollDay(){
+  const t = todayStr();
+  if(S.lastDay===t) return;
+  const y = new Date(); y.setDate(y.getDate()-1);
+  const yStr = y.getFullYear()+"-"+(y.getMonth()+1)+"-"+y.getDate();
+  if(S.lastDay!==yStr && S.lastDay!=="") S.streak = 0;
+  S.todayXp = 0;
+}
+function addXp(n){
+  const t = todayStr();
+  rollDay();
+  if(S.lastDay!==t){ S.streak += 1; S.lastDay = t; }
+  S.xp += n; S.todayXp += n; save();
+}
+
+/* ---------- 2b. GAME LOG (3.12, Uria: "שביט יתעד לוג מינימלי של המשחקים, כולל פעולות כיול ואיזה הגדרות פעלו") ----------
+   Device only (localStorage), never sent anywhere. Goes into the backup code. Flat entries, so cleaning a pasted backup is simple.
+   k: g = game finished, q = left in the middle, c = calibration, s = a setting changed, r = progress reset.
+   Every game and quit carries the settings that were on, to test the hunch that the tap sound hurts timing. */
+const LOG_KEY = "beat.log", LOG_MAX = 300;
+let LOG = loadLog();
+function loadLog(){ try{ return cleanLog(JSON.parse(localStorage.getItem(LOG_KEY)||"[]")); }catch(e){ return []; } }
+function cleanLog(a){
+  if(!Array.isArray(a)) return [];
+  const out = [];
+  for(const e of a.slice(-LOG_MAX)){
+    if(!e || typeof e!=="object") continue;
+    const c = {};
+    for(const [k,v] of Object.entries(e)){
+      if(!/^[a-z]{1,8}$/i.test(k)) continue;
+      if(typeof v==="number" && Number.isFinite(v)) c[k]=v;
+      else if(typeof v==="string" && v.length<=24) c[k]=v;
+      else if(typeof v==="boolean") c[k]=v;
+    }
+    if(typeof c.k==="string" && Number.isFinite(c.ts)) out.push(c);
+  }
+  return out;
+}
+function saveLog(){ try{ localStorage.setItem(LOG_KEY, JSON.stringify(LOG)); }catch(e){} }
+function setSnap(){ return {tap:S.tapSnd? S.tapStyle : "off", snd:S.sound, cue:S.cue, hap:S.haptics, strict:S.strict, lat:Math.round(S.latency*1000), vol:Math.round(S.vol*100)}; }
+function logEv(e){ LOG.push({ts:Date.now(), ...e}); if(LOG.length>LOG_MAX) LOG.splice(0, LOG.length-LOG_MAX); saveLog(); }
+
+/* ---------- 3. AUDIO & CLOCK ---------- */
+let ctx=null, master=null, noiseBuf=null;
+function ensureAudio(){
+  if(!ctx){
+    ctx = new (window.AudioContext||window.webkitAudioContext)({latencyHint:"interactive"});
+    master = ctx.createGain(); master.gain.value = S.vol; master.connect(ctx.destination);
+    noiseBuf = ctx.createBuffer(1, ctx.sampleRate*0.2, ctx.sampleRate);
+    const d = noiseBuf.getChannelData(0); for(let i=0;i<d.length;i++) d[i]=Math.random()*2-1;
+    // 3.12: a silent oscillator keeps the output stream (and so the audio clock) running; without it the clock sat at 0 for ~0.6s after the first sound
+    try{ const ka=ctx.createOscillator(), kg=ctx.createGain(); kg.gain.value=0; ka.connect(kg).connect(ctx.destination); ka.start(); }catch(e){}
+  }
+  if(ctx.state!=="running") ctx.resume();
+}
+// The time (in AudioContext seconds) of what the speaker plays right now.
+function heardNow(){
+  if(ctx.getOutputTimestamp){
+    const ts = ctx.getOutputTimestamp();
+    if(ts && ts.contextTime>0 && ts.performanceTime>0) return ts.contextTime + (performance.now()-ts.performanceTime)/1000;
+  }
+  return ctx.currentTime - (ctx.outputLatency || ctx.baseLatency || 0);
+}
+// Map an input event's timestamp to "heard" audio time, minus the user's calibration offset.
+function eventToHeard(ev){
+  let t = heardNow();
+  if(ev && ev.timeStamp && ev.timeStamp > 1e3) t -= Math.max(0, (performance.now()-ev.timeStamp)/1000);
+  return t - S.latency;
+}
+function click(time, accent, gain=1){
+  const o = ctx.createOscillator(), g = ctx.createGain();
+  o.type="square"; o.frequency.value = accent? 1760 : 1180;
+  g.gain.setValueAtTime(0.0001, time);
+  g.gain.exponentialRampToValueAtTime(0.35*gain, time+0.002);
+  g.gain.exponentialRampToValueAtTime(0.0001, time+0.05);
+  o.connect(g).connect(master); o.start(time); o.stop(time+0.06);
+}
+// Beat sound kit: the sound of the beat itself (chosen in settings). The pattern voice in "listen" bars stays drum().
+const SOUNDS = [["click","קליק"],["wood","בלוק עץ"],["kick","קיק (תוף גדול)"],["hat","היי-האט"]];
+function beatSound(time, accent, gain=1){
+  const k = S.sound;
+  if(k==="wood"){
+    const o=ctx.createOscillator(), g=ctx.createGain(); o.type="sine"; o.frequency.value = accent? 1500 : 1050;
+    g.gain.setValueAtTime(0.0001,time); g.gain.exponentialRampToValueAtTime(0.6*gain,time+0.002); g.gain.exponentialRampToValueAtTime(0.0001,time+0.07);
+    o.connect(g).connect(master); o.start(time); o.stop(time+0.08); return;
+  }
+  if(k==="kick"){
+    const o=ctx.createOscillator(), g=ctx.createGain(); o.type="sine";
+    o.frequency.setValueAtTime(accent?170:140,time); o.frequency.exponentialRampToValueAtTime(48,time+0.12);
+    g.gain.setValueAtTime(0.0001,time); g.gain.exponentialRampToValueAtTime((accent?1:0.8)*gain,time+0.003); g.gain.exponentialRampToValueAtTime(0.0001,time+0.22);
+    o.connect(g).connect(master); o.start(time); o.stop(time+0.24); return;
+  }
+  if(k==="hat"){
+    const src=ctx.createBufferSource(), f=ctx.createBiquadFilter(), g=ctx.createGain(); src.buffer=noiseBuf; f.type="highpass"; f.frequency.value=7500;
+    g.gain.setValueAtTime((accent?0.7:0.45)*gain,time); g.gain.exponentialRampToValueAtTime(0.0001,time+(accent?0.09:0.05));
+    src.connect(f).connect(g).connect(master); src.start(time); src.stop(time+0.1); return;
+  }
+  click(time, accent, gain);
+}
+function tick(time){ // quiet subdivision tick
+  const s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain();
+  s.buffer = noiseBuf; f.type="highpass"; f.frequency.value=7000;
+  g.gain.setValueAtTime(0.12, time); g.gain.exponentialRampToValueAtTime(0.0001, time+0.03);
+  s.connect(f).connect(g).connect(master); s.start(time); s.stop(time+0.04);
+}
+/* SOUND SPEC (hearing 3.12, action 1). One role per sound, the same in every mode:
+   - beatSound() = the beat you tap with (the kit from settings). Count-in, and the metronome in bars where you tap.
+   - drum()      = the pattern. A fixed-pitch drum hit (no falling pitch: the old 520->260 Hz sweep sounded like a laser).
+   - pulse()     = the beat UNDER the pattern while you only listen (listen bars, identify). Quiet and fixed,
+                   never the kit, so a kick or hi-hat from settings can't be mistaken for the pattern.
+   - tick()      = quiet subdivision ticks in tap bars (levels with sub:true).
+   Bar by bar: count = beatSound x4 · listen = pulse + drum, no taps · play/you = beatSound (+tick), you tap
+   (first level of a pattern: drum quietly under the taps as a guide) · silent = nothing · identify = count, then 2 bars of pulse + drum. */
+function drum(time, gain=1){ // the pattern voice: a fixed-pitch "tok" with a short noise snap
+  const o = ctx.createOscillator(), g = ctx.createGain();
+  o.type="triangle"; o.frequency.value = 330;
+  g.gain.setValueAtTime(0.0001,time); g.gain.exponentialRampToValueAtTime(0.75*gain,time+0.003); g.gain.exponentialRampToValueAtTime(0.0001,time+0.13);
+  o.connect(g).connect(master); o.start(time); o.stop(time+0.15);
+  const s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g2 = ctx.createGain();
+  s.buffer=noiseBuf; f.type="bandpass"; f.frequency.value=1800;
+  g2.gain.setValueAtTime(0.3*gain,time); g2.gain.exponentialRampToValueAtTime(0.0001,time+0.04);
+  s.connect(f).connect(g2).connect(master); s.start(time); s.stop(time+0.05);
+}
+// 4.12 (Uria): in echo, a sound that marks where the demo ends and your turn begins. Low "ding" = listen, high "ding-ding" = you.
+function bell(time, hi){
+  const fs = hi? [1568, 2093] : [784];
+  fs.forEach((f,i)=>{ const o=ctx.createOscillator(), g=ctx.createGain(), t=time+i*0.07; o.type="sine"; o.frequency.value=f;
+    g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(0.22,t+0.004); g.gain.exponentialRampToValueAtTime(0.0001,t+0.35);
+    o.connect(g).connect(master); o.start(t); o.stop(t+0.4); });
+}
+function pulse(time, accent){ // the quiet beat under the pattern while listening
+  const o = ctx.createOscillator(), g = ctx.createGain();
+  o.type="sine"; o.frequency.value = accent? 880 : 660;
+  g.gain.setValueAtTime(0.0001,time); g.gain.exponentialRampToValueAtTime(accent?0.16:0.11,time+0.002); g.gain.exponentialRampToValueAtTime(0.0001,time+0.035);
+  o.connect(g).connect(master); o.start(time); o.stop(time+0.045);
+}
+function tapSound(){ // immediate. Played on every tap so you hear yourself. Off by default: it reaches the ear with the same output delay as every sound.
+  if(S.tapStyle!=="soft"){ beatSound(ctx.currentTime, false, 0.8); return; } // "like the beat"
+  const t = ctx.currentTime, o = ctx.createOscillator(), g = ctx.createGain();
+  o.type="sine"; o.frequency.setValueAtTime(240,t); o.frequency.exponentialRampToValueAtTime(90,t+0.08);
+  g.gain.setValueAtTime(0.4,t); g.gain.exponentialRampToValueAtTime(0.0001,t+0.1);
+  o.connect(g).connect(master); o.start(t); o.stop(t+0.12);
+}
+function buzz(ms){ if(S.haptics && navigator.vibrate){ try{ navigator.vibrate(ms); }catch(e){} } }
+
+/* Voice coach: Hebrew speech from the phone's own text-to-speech (speechSynthesis). Nothing leaves the device. */
+function heVoice(){ try{ return speechSynthesis.getVoices().find(v=>/^(he|iw)/i.test(v.lang)) || null; }catch(e){ return null; } }
+function voiceStatus(){
+  if(!("speechSynthesis" in window)) return "לא נתמך בדפדפן";
+  const vs = speechSynthesis.getVoices();
+  if(vs.length && !heVoice()) return "אין קול עברי במכשיר";
+  return "";
+}
+function say(text, then, force){
+  let done=false; const fin=()=>{ if(done) return; done=true; then && then(); };
+  if(!(S.voiceOn||force) || !("speechSynthesis" in window) || voiceStatus()){ fin(); return; }
+  try{
+    speechSynthesis.cancel();
+    const spoken = text.replace(/(\d+)ms/g,"$1 מילישניות").replace(/±/g,"פלוס מינוס ").replace(/BPM/g,"ביטים לדקה").replace(/(\d)-(\d)/g,"$1 עד $2");
+    const u = new SpeechSynthesisUtterance(spoken); u.lang="he-IL"; const v=heVoice(); if(v) u.voice=v; u.rate=1.05;
+    u.onend=fin; u.onerror=fin; setTimeout(fin, Math.max(4000, spoken.length*90));
+    speechSynthesis.speak(u);
+  }catch(e){ fin(); }
+}
+function hush(){ try{ speechSynthesis.cancel(); }catch(e){} }
+if("speechSynthesis" in window){ try{ speechSynthesis.getVoices(); }catch(e){} } // start loading voices early
+
+/* ---------- 4. GAME ENGINE ---------- */
+/* A run is a timeline built up front:
+   - clicks: metronome events {t, accent, sub}
+   - voice:  pattern sound events {t}
+   - targets: where the player must tap {t, step, bar, judged}
+   - bars: {start, kind:"count"|"play"|"listen"|"you"|"silent", pat}
+   Audio is scheduled on the audio clock ahead of time. The draw loop reads heardNow(). */
+let run = null, raf = 0, wakeLock = null;
+
+function buildRun(level){
+  const {beats, spb} = level.m;
+  const beatDur = 60/level.bpm, stepDur = beatDur/spb, barDur = beatDur*beats;
+  const steps = beats*spb;
+  const guide = hasGuide(level);
+  const bars = [];
+  bars.push({kind:"count"});
+  if(hasListenBar(level)) bars.push({kind:"listen", pat:P[level.pat]}); // hear the pattern once before tapping it
+  if(level.mode==="play"){ for(let i=0;i<level.bars;i++) bars.push({kind:"play", pat:P[level.pat]}); }
+  else if(level.mode==="silent"){ for(const on of level.sched) bars.push({kind: on?"play":"silent", pat:P[level.pat]}); }
+  else if(level.mode==="echo"){
+    let last=null;
+    for(let r=0;r<level.rounds;r++){
+      let name; do{ name = pick(level.pool); }while(name===last && level.pool.length>1); last=name;
+      const pat = P[name]; bars.push({kind:"listen", pat, round:r}); bars.push({kind:"you", pat, round:r});
+    }
+  }
+  const start = ctx.currentTime + 0.6;
+  const clicks=[], voice=[], targets=[];
+  bars.forEach((b,i)=>{
+    b.start = start + i*barDur; b.index=i;
+    const audible = b.kind!=="silent";
+    // 3.12 (tested on the Pixel, for playing with eyes closed): in tap bars of a pattern that is not full quarters, the notes you
+    // must tap are the pattern drum, and a beat you must NOT tap is a very quiet tick. So you hear when to press.
+    const strong = b.kind==="play" && !isPulsePat(b.pat, level.m);
+    for(let s=0;s<steps;s++){
+      const t = b.start + s*stepDur, isTarget = strong && b.pat.includes(s);
+      if(s%spb===0){ if(isTarget) voice.push({t, guide:true, gain:1.1}); // the note to tap = the pattern drum, a sound of its own (not the kit, not your tap sound)
+        else if(audible && !(b.kind==="listen" && level.mode!=="echo")) clicks.push({t, accent:s===0, soft:(b.kind==="listen" && level.mode==="echo") || strong}); }
+      else if(isTarget) voice.push({t, guide:true, gain:1.1});
+      else if(level.sub && audible && (b.kind==="play"||b.kind==="you")) clicks.push({t, sub:true});
+    }
+    if(b.kind==="listen") b.pat.forEach(s=>voice.push({t:b.start+s*stepDur}));
+    if(b.kind==="play" && guide) b.pat.forEach(s=>voice.push({t:b.start+s*stepDur, guide:true}));
+    // cue = show the approach ring. Not in silent bars, and not in echo when the pattern is hidden (that is the test)
+    const cue = b.kind==="play" || (b.kind==="you" && !!level.show);
+    if(b.kind==="play"||b.kind==="silent"||b.kind==="you") b.pat.forEach(s=>targets.push({t:b.start+s*stepDur, step:s, bar:i, judged:false, silent:b.kind==="silent", cue}));
+  });
+  const end = start + bars.length*barDur;
+  return {level, beats, spb, steps, beatDur, stepDur, barDur, bars, clicks, voice, targets, start, end,
+          taps:[], combo:0, maxCombo:0, score:0, extras:0, offsets:[], counts:{perfect:0,great:0,good:0,miss:0}, lastBar:-1, done:false};
+}
+function pick(a){ return a[Math.floor(Math.random()*a.length)]; }
+
+// Approach ring (2.12): a ring shrinks onto the pad and closes exactly when you should tap, so the beat can be
+// seen coming instead of reacted to. Times are calibrated (nowCal), so "closed" = the moment a tap scores perfect.
+function cuePool(){
+  const pad = $("pad"); let pool = pad.querySelectorAll(".cue");
+  if(pool.length<4){ for(let i=pool.length;i<4;i++){ const d=document.createElement("div"); d.className="cue"; pad.appendChild(d); } pool = pad.querySelectorAll(".cue"); }
+  return pool;
+}
+function clearCues(){ document.querySelectorAll("#pad .cue").forEach(c=>c.style.opacity=0); }
+function drawCues(r, nowCal){
+  const pool = cuePool(); let k = 0;
+  if(S.cue){
+    const lead = Math.max(0.5, r.beatDur); // how long before the tap the ring appears
+    for(const tg of r.targets){
+      if(k>=pool.length) break;
+      const dt = tg.t - nowCal;
+      if(dt > lead) break; // targets are in time order
+      if(tg.judged || !tg.cue || tg.silent || dt < -0.1) continue;
+      const p = Math.max(0, dt/lead); // 1 = just appeared, 0 = tap now
+      const el = pool[k++];
+      el.style.transform = `translate(-50%,-50%) scale(${(1 + p*0.7).toFixed(3)})`;
+      el.style.opacity = (dt<0 ? 1 + dt/0.1 : 0.2 + 0.8*(1-p)).toFixed(2);
+    }
+  }
+  for(;k<pool.length;k++) pool[k].style.opacity = 0;
+}
+
+function scheduleRun(r){
+  r.clicks.forEach(c=> c.sub? tick(c.t) : c.soft? pulse(c.t, c.accent) : beatSound(c.t, c.accent));
+  r.voice.forEach(v=> drum(v.t, v.gain || (v.guide? 0.35 : 1)));
+  if(r.level.mode==="echo") r.bars.forEach(b=>{ if(b.kind==="listen"||b.kind==="you") bell(b.start - 0.12, b.kind==="you"); });
+}
+
+// 3.12: a fresh AudioContext needs ~0.6s before its clock moves, which made the first level seem stuck. Start it on the first touch.
+document.addEventListener("click", ()=>{ try{ ensureAudio(); }catch(e){} }, {once:true, capture:true});
+let lastLevel = null;
+let warmTries = 0;
+function startLevel(level){
+  lastLevel = level;
+  ensureAudio();
+  // a cold audio clock reads 0 for the first ~0.6s: wait until it moves (at most ~1.5s), so the count-in is on time
+  if(!(ctx.state==="running" && ctx.currentTime>0.05) && warmTries++ < 40){ setTimeout(()=>startLevel(level), 40); return; }
+  warmTries = 0;
+  hush(); applyWin();
+  hideSheet();
+  show("play");
+  const pad = $("pad"), opts = $("options");
+  $("plTitle").textContent = level.name;
+  $("plBpm").textContent = level.bpm; document.documentElement.style.setProperty("--swing", Math.round(60000/level.bpm)+"ms");
+  setChap($("plChap"), level); buildScale(); setSegs(0, 1); $("plSegs")._k="";
+  $("play").classList.toggle("is-identify", level.mode==="identify"); // no early/late meter when you only listen
+  $("plMeter").querySelectorAll(".tick").forEach(e=>e.remove());
+  setJudge("","", "");
+  setCombo(0); $("plProg").textContent="";
+  requestWake();
+  if(level.mode==="identify"){ pad.hidden=true; opts.hidden=false; startIdentify(level); return; }
+  pad.hidden=false; opts.hidden=true; pad.classList.remove("off");
+  run = buildRun(level);
+  drawGrid(run.bars[1].pat || [], level.m, $("plGrid"), $("plCounts"));
+  scheduleRun(run);
+  cancelAnimationFrame(raf); raf = requestAnimationFrame(loop);
+}
+
+function loop(){
+  if(!run || run.done){ clearCues(); return; }
+  const now = heardNow();
+  const r = run;
+  // current bar
+  const bi = Math.floor((now - r.start)/r.barDur);
+  if(bi!==r.lastBar && bi>=0 && bi<r.bars.length){ r.lastBar = bi; onBar(r.bars[bi]); }
+  // step highlight
+  const bar = r.bars[bi];
+  const cells = $("plGrid").children;
+  for(const c of cells) c.classList.remove("now");
+  if(bar && bar.kind!=="silent" && bar.kind!=="count"){
+    const st = Math.floor((now - bar.start)/r.stepDur);
+    if(cells[st]) cells[st].classList.add("now");
+  }
+  // beat lights
+  if(bar){
+    const beatIdx = Math.floor((now - bar.start)/r.beatDur);
+    const frac = ((now - bar.start)/r.beatDur) - beatIdx;
+    if(frac < 0.12 && bar.kind!=="silent" && r._lastBeat!==bi*100+beatIdx){ r._lastBeat = bi*100+beatIdx; beatLight(beatIdx===0); if(bar.kind==="count") countIn(r.beats-beatIdx); }
+  }
+  // listen-bar voice lights
+  for(const v of r.voice){ if(!v.lit && now>=v.t){ v.lit=true; if(!v.guide) flashLamp(1,"#f4ead8"); } }
+  // miss detection, in the same calibrated time as the taps (before 2.12 it used raw time, so with a late calibration
+  // a late-but-good tap was first marked "miss" and then counted again as an extra tap)
+  const nowCal = now - S.latency;
+  for(const tg of r.targets){
+    if(!tg.judged && nowCal > tg.t + WIN.catch){
+      tg.judged = true; r.counts.miss++; r.combo=0; markCell(tg,"miss"); setJudge("פספוס","", "miss"); powerRig(0);
+    }
+  }
+  drawCues(r, nowCal);
+  updateHud();
+  if(nowCal > r.end + 0.15){ finishRun(); clearCues(); return; }
+  raf = requestAnimationFrame(loop);
+}
+
+function onBar(b){
+  const r = run, ph = $("plPhase"), grid = $("plGrid");
+  ph.className="phase";
+  const tapNow = b.kind==="play"||b.kind==="you"||b.kind==="silent";
+  $("pad").classList.toggle("wait", !tapNow); $("padTxt").textContent = tapNow? "לוחצים כאן" : b.kind==="count"? "מתכוננים…" : "לא לוחצים, רק מקשיבים";
+  if(b.kind==="count"){ ph.innerHTML="ספירה<small>4 קליקים, ואז מתחילים</small>"; return; }
+  if(b.kind==="listen") setJudge("","",""); // the last "miss" of your turn should not hang over the next demo
+  if(b.kind==="listen"){ ph.innerHTML="הקשב<small>לא לוחצים. שומעים את התבנית</small>"; ph.classList.add("listen"); drawGrid(b.pat, r.level.m, grid, $("plCounts"), !r.level.show); }
+  else if(b.kind==="you"){ ph.innerHTML="עכשיו אתה<small>חוזרים על מה ששמעת, עם הקליק</small>"; ph.classList.add("you"); drawGrid(b.pat, r.level.m, grid, $("plCounts"), !r.level.show); }
+  else if(b.kind==="silent"){ ph.innerHTML="שקט<small>הקליק נעלם. ממשיכים באותו קצב</small>"; ph.classList.add("you"); grid.classList.add("hidden"); powerRig(Math.min(r.combo,8),true); }
+  else { ph.innerHTML = "לוחצים<small>על העיגולים הגדולים, יחד עם הצליל</small>"; ph.classList.add("you"); drawGrid(b.pat, r.level.m, grid, $("plCounts")); }
+}
+
+function onTap(ev){
+  if(!run || run.done) return;
+  ev.preventDefault();
+  const pad=$("pad"); pad.classList.add("down"); setTimeout(()=>pad.classList.remove("down"),70);
+  if(S.tapSnd) tapSound();
+  const r = run, t = eventToHeard(ev);
+  const barIdx = Math.floor((t - r.start)/r.barDur), bar = r.bars[barIdx];
+  if(!bar || bar.kind==="count" || bar.kind==="listen"){ return; } // free taps while counting or listening
+  r.taps.push(t);
+  // nearest unjudged target
+  let best=null, bd=1e9;
+  for(const tg of r.targets){ if(tg.judged) continue; const d=Math.abs(t-tg.t); if(d<bd){bd=d;best=tg;} }
+  if(best && bd <= WIN.good){
+    best.judged = true; best._ok = true;
+    const off = t - best.t; r.offsets.push(off);
+    let kind, pts;
+    if(bd<=WIN.perfect){kind="perfect";pts=100;} else if(bd<=WIN.great){kind="great";pts=80;} else {kind="good";pts=50;}
+    buzz(kind==="perfect"? 30 : kind==="great"? 18 : 10); // felt reward only for a good tap; a miss stays silent
+    r.counts[kind]++; r.score+=pts; r.combo++; r.maxCombo=Math.max(r.maxCombo,r.combo);
+    markCell(best,"ok");
+    // 3.12 (מסך התרגיל): מילה אחת, בזמן / מוקדם / מאוחר, ולידה ה-ms. הדירוג הפנימי (מושלם, מעולה, טוב) נשאר לניקוד
+    const ms = Math.round(off*1000);
+    setJudge(kind==="perfect"? "בזמן" : ms<0? "מוקדם" : "מאוחר", kind==="perfect"? "" : `${Math.abs(ms)}ms`, kind);
+    addTick(off);
+    powerRig(Math.min(r.combo,8));
+    if(kind==="perfect") flashLamp(Math.floor(Math.random()*8));
+  } else {
+    r.extras++; r.combo=0; setJudge("מיותרת","לא הייתה כאן הקשה", "miss"); powerRig(0);
+  }
+}
+
+function finishRun(){
+  const r = run; r.done = true; cancelAnimationFrame(raf); releaseWake();
+  const n = r.targets.length;
+  const raw = Math.max(0, r.score - r.extras*25);
+  const acc = n? Math.min(1, raw/(n*100)) : 0;
+  const offs = r.offsets, mean = offs.length? offs.reduce((a,b)=>a+b,0)/offs.length : 0;
+  const sd = offs.length>1? Math.sqrt(offs.reduce((a,b)=>a+(b-mean)**2,0)/(offs.length-1)) : 0;
+  // Silent bars get their own accuracy: this is the internal clock.
+  const sil = r.targets.filter(t=>t.silent);
+  const silHit = sil.filter(t=>t.judged && t._ok).length;
+  const L = r.level;
+  logEv({k:"g", id:L.id, mode:L.mode, bpm:L.bpm, pat:L.free? L.pat : undefined, acc:Math.round(acc*100), n, p:r.counts.perfect, gr:r.counts.great, go:r.counts.good,
+    miss:r.counts.miss, ext:r.extras, mean:Math.round(mean*1000), sd:Math.round(sd*1000), sil: sil.length? Math.round(silHit/sil.length*100) : undefined, ...setSnap()});
+  showResults(r.level, acc, {mean, sd, maxCombo:r.maxCombo, counts:r.counts, extras:r.extras, silent: sil.length? silHit/sil.length : null});
+}
+
+/* ---------- Identify mode ---------- */
+let idf = null;
+function startIdentify(level){
+  idf = {level, q:0, correct:0, total:level.q};
+  $("plGrid").innerHTML=""; $("plCounts").innerHTML="";
+  nextQuestion();
+}
+function nextQuestion(){
+  if(!idf) return; // player quit
+  const L = idf.level;
+  if(idf.q >= idf.total){ releaseWake(); const acc = idf.correct/idf.total;
+    logEv({k:"g", id:L.id, mode:"identify", bpm:L.bpm, acc:Math.round(acc*100), ok:idf.correct, n:idf.total, ...setSnap()}); showResults(L, acc, {identify:true, correct:idf.correct, total:idf.total}); return; }
+  idf.q++;
+  const answer = pick(L.pool);
+  const options = [answer];
+  while(options.length < Math.min(3, L.pool.length)){ const o = pick(L.pool); if(!options.includes(o)) options.push(o); }
+  options.sort(()=>Math.random()-.5);
+  idf.answer = answer; idf.locked = false;
+  $("plProg").textContent = `${idf.q}/${idf.total}`; setSegs(idf.q-1, idf.total);
+  setCombo(idf.correct);
+  $("plPhase").className="phase listen"; $("plPhase").textContent="הקשב. התבנית מתנגנת פעמיים";
+  setJudge("","","");
+  const box = $("options"); box.innerHTML="";
+  const rep = document.createElement("button"); rep.className="btn"; rep.innerHTML=icon("sound")+"נגן שוב"; rep.onclick=()=>playPatternTwice(L, P[idf.answer]);
+  box.appendChild(rep);
+  options.forEach(name=>{
+    const b = document.createElement("button"); b.className="opt";
+    const g = document.createElement("div"); g.className="grid"; b.appendChild(g);
+    drawGrid(P[name], L.m, g, null);
+    b.onclick = ()=>{
+      if(!idf || idf.locked) return; idf.locked = true;
+      const ok = name===idf.answer;
+      if(ok){ idf.correct++; b.classList.add("right"); setJudge("נכון","", "perfect"); powerRig(Math.min(idf.correct*2,8)); buzz(15); }
+      else { b.classList.add("wrong"); setJudge("לא הפעם","הירוקה היא הנכונה", "miss");
+        [...box.querySelectorAll(".opt")].forEach((el,i)=>{ if(options[i]===idf.answer) el.classList.add("right"); }); }
+      setTimeout(nextQuestion, ok? 900 : 1900);
+    };
+    box.appendChild(b);
+  });
+  playPatternTwice(L, P[answer]);
+}
+function playPatternTwice(L, pat){
+  ensureAudio();
+  const {beats, spb} = L.m, beatDur = 60/L.bpm, stepDur = beatDur/spb, barDur = beatDur*beats;
+  const t0 = ctx.currentTime + 0.2;
+  for(let bar=0; bar<3; bar++){ // bar 0 = count-in (the beat sound), bars 1-2 = the pattern over a quiet pulse (sound spec above)
+    if(bar===0) for(let b=0;b<beats;b++) beatSound(t0+b*beatDur, b===0); // 3.12: no pulse under the pattern (tested on the Pixel: the tick disturbed and added nothing)
+    if(bar>0) pat.forEach(s=> drum(t0+bar*barDur+s*stepDur));
+  }
+  const ms = (barDur*3+0.3)*1000;
+  setTimeout(()=>{ if(idf && $("plPhase")) { $("plPhase").className="phase you"; $("plPhase").textContent="איזו רשת שמעת?"; } }, ms);
+}
+
+/* ---------- Calibration ---------- */
+let cal = null;
+function startCalibration(){
+  ensureAudio(); hideSheet(); show("play");
+  $("plTitle").textContent = "כיול"; $("plBpm").textContent = 90; $("play").classList.remove("is-identify");
+  $("plChap").textContent = "16 הקשות, יחד עם הקליק"; buildScale(); setSegs(0,16); setCombo(0);
+  $("pad").hidden=false; $("options").hidden=true;
+  $("plGrid").innerHTML=""; $("plCounts").innerHTML="";
+  $("plPhase").className="phase you"; $("plPhase").textContent="הקש בדיוק עם כל קליק (16 קליקים)";
+  setJudge("","",""); $("plProg").textContent="";
+  const beat = 60/90, t0 = ctx.currentTime+0.5, n=20; // 4 count-in + 16
+  const times=[]; for(let i=0;i<n;i++){ const t=t0+i*beat; beatSound(t, i%4===0); times.push(t); setTimeout(swingMetro, Math.max(0,(t-ctx.currentTime)*1000)); }
+  cal = {times: times.slice(4), offs:[], end: t0+n*beat+0.3};
+  run = null;
+  const check = ()=>{ if(!cal) return; if(heardNow() > cal.end){ finishCalibration(); return; } raf=requestAnimationFrame(check); };
+  raf = requestAnimationFrame(check);
+}
+function calTap(ev){
+  ev.preventDefault(); if(S.tapSnd) tapSound(); buzz(8);
+  const pad=$("pad"); pad.classList.add("down"); setTimeout(()=>pad.classList.remove("down"),70);
+  // raw time WITHOUT the stored offset: we are measuring it
+  let t = heardNow(); if(ev.timeStamp>1e3) t -= Math.max(0,(performance.now()-ev.timeStamp)/1000);
+  let best=null, bd=1e9; for(const x of cal.times){ const d=Math.abs(t-x); if(d<bd){bd=d;best=x;} }
+  if(best!==undefined && bd < 0.3){ cal.offs.push(t-best); addTick(t-best); $("plProg").textContent = cal.offs.length+"/16"; setSegs(cal.offs.length,16); }
+}
+function finishCalibration(){
+  const offs = cal.offs.slice().sort((a,b)=>a-b); cal=null;
+  const cm = offs.length? offs.reduce((a,b)=>a+b,0)/offs.length : 0, csd = offs.length>1? Math.sqrt(offs.reduce((a,b)=>a+(b-cm)**2,0)/(offs.length-1)) : 0;
+  logEv({k:"c", ok:offs.length>=8, taps:offs.length, med: offs.length? Math.round(offs[Math.floor(offs.length/2)]*1000) : undefined, sd:Math.round(csd*1000), prev:Math.round(S.latency*1000), tap:S.tapSnd? S.tapStyle : "off", snd:S.sound});
+  if(offs.length < 8){ openSheet(`<h3>הכיול לא הצליח</h3><p>נקלטו רק ${offs.length} הקשות. צריך לפחות 8. נסה שוב, בחדר שקט, עם הקליק.</p><div class="row"><button class="btn primary" data-act="cal">שוב</button><button class="btn" data-act="home">לבית</button></div>`); return; }
+  const med = offs[Math.floor(offs.length/2)];
+  S.latency = Math.max(-0.4, Math.min(0.4, med)); S.calibrated = true; save();
+  const ms = Math.round(med*1000);
+  openSheet(`<h3>מכויל</h3><p>ההקשות שלך מגיעות בממוצע <b class="num">${Math.abs(ms)}ms</b> ${ms>=0?"אחרי":"לפני"} הקליק שנשמע. המשחק יתקן את זה מעכשיו.</p>
+    <p class="muted">כשמחליפים אוזניות (במיוחד בלוטות'), מכיילים מחדש בהגדרות.</p><div class="row"><button class="btn primary" data-act="home">יאללה</button></div>`);
+}
+
+/* ---------- 5. SCREENS & UI ---------- */
+function $(id){ return document.getElementById(id); }
+function show(id){ for(const s of ["home","levels","play","results"]) $(s).hidden = s!==id; if(id==="home"||id==="levels") renderHome(); }
+
+function buildTruss(el, n=8){
+  el.innerHTML=""; const gels=["#ff3b2f","#f4ead8","#ff3b2f","#f4ead8","#ff3b2f","#f4ead8","#ff3b2f","#f4ead8"];
+  for(let i=0;i<n;i++){ const l=document.createElement("div"); l.className="lamp"; l.style.setProperty("--c",gels[i%gels.length]); el.appendChild(l); }
+}
+function lamps(){ const vis = ["home","play","results"].find(s=>!$(s).hidden); return $({home:"homeTruss",play:"playTruss",results:"resTruss"}[vis]).children; }
+function powerRig(n, keep){ const L=$("playTruss").children; for(let i=0;i<L.length;i++) L[i].classList.toggle("on", i<n); }
+function flashLamp(i){ const L=$("playTruss").children; const l=L[i%L.length]; if(!l) return; l.classList.add("flash"); setTimeout(()=>l.classList.remove("flash"),90); }
+let swingDir=1;
+function swingMetro(){ swingDir=-swingDir; const p=$("plPend"); if(p) p.style.transform=`rotate(${swingDir*20}deg)`; }
+function beatLight(accent){ swingMetro(); const L=$("playTruss").children; if(accent){ flashLamp(0); flashLamp(7); } else { flashLamp(3); flashLamp(4); } }
+function countIn(n){ const c=$("countin"); c.textContent=n; c.classList.remove("show"); void c.offsetWidth; c.classList.add("show"); }
+
+function drawGrid(pat, m, grid, counts, hidden){
+  const steps = m.beats*m.spb; grid.innerHTML=""; grid.classList.toggle("hidden", !!hidden);
+  grid.style.gridTemplateColumns = `repeat(${steps},1fr)`;
+  for(let s=0;s<steps;s++){ const c=document.createElement("div"); c.className="cell"+(s%m.spb===0?" beat":"")+(pat.includes(s)?" hit":""); grid.appendChild(c); }
+  // 3.12: a hit is a big circle that may spill over its empty neighbours, up to the distance to the next hit
+  let hd = steps; const sp = [...pat].sort((x,y)=>x-y); for(let i=0;i<sp.length;i++){ const d = i+1<sp.length? sp[i+1]-sp[i] : sp[0]+steps-sp[i]; if(d>0) hd=Math.min(hd,d); }
+  grid.style.setProperty("--hd", Math.min(hd, 3));
+  if(counts){
+    counts.innerHTML=""; counts.style.gridTemplateColumns = `repeat(${steps},1fr)`;
+    
+    for(let s=0;s<steps;s++){ const d=document.createElement("div"); d.textContent = s%m.spb===0? String(s/m.spb+1) : (m.spb===4? ["","e","&","a"][s%4] : ["","&","a"][s%3]); counts.appendChild(d); }
+  }
+}
+function markCell(tg, cls){
+  if(!run) return; const bar = run.bars[tg.bar]; if(!bar || run.lastBar!==tg.bar) return;
+  const c = $("plGrid").children[tg.step]; if(c) c.classList.add(cls);
+}
+function setJudge(text, sub, kind){ const j=$("plJudge"); j.firstElementChild.textContent=text; j.firstElementChild.className = kind? "j-"+kind : ""; j.lastElementChild.textContent=sub; }
+const METER_MS = 150; // the scale spans +-150ms, a tick every 25ms
+function buildScale(){ let t=""; for(let ms=-METER_MS; ms<=METER_MS; ms+=25) t+=`<i class="${ms===0?"mid": Math.abs(ms)<=WIN.perfect*1000+1?"z":""}"></i>`; $("plTicks").innerHTML=t; $("plMeter").classList.remove("on"); }
+function addTick(off){ // 3.12: one pointer that glides to the last tap. Early (negative) on the right, as you read Hebrew
+  const x = 50 - Math.max(-50, Math.min(50, off*1000/METER_MS*50));
+  const m=$("plMeter"); m.classList.add("on"); $("plPtr").style.left = x+"%";
+}
+function setSegs(done, total){ // done = finished, the next one is "now", the rest dashed
+  const el=$("plSegs"); if(el._k===done+"/"+total) return; el._k=done+"/"+total;
+  let h=""; for(let i=0;i<total;i++) h+=`<i class="${i<done?"":i===done?"cur":"next"}"></i>`; el.innerHTML=h;
+  el.setAttribute("aria-label", `${Math.min(done+1,total)} מתוך ${total}`);
+}
+function setCombo(n){ const c=$("plCombo"); c.classList.toggle("zero", !n); c.lastElementChild.textContent = n? n : ""; }
+function setChap(el, level){ // "פרק 1" and a dot per level: full = passed, ring = this one, dashed = not yet
+  if(level.free){ el.textContent="אימון חופשי"; return; }
+  const u=UNITS.find(x=>x.id===level.unit); if(!u){ el.textContent=""; return; }
+  const n=UNITS.indexOf(u)+1;
+  el.innerHTML=`<span>פרק ${n}</span><span class="pips">${u.levels.map(l=>`<i class="${l===level?"cur":(S.stars[l.id]||0)>=1?"":"next"}"></i>`).join("")}</span>`;
+}
+function updateHud(){
+  const r=run; if(!r) return;
+  setCombo(r.combo);
+  const total = r.targets.length, done = r.targets.filter(t=>t.judged).length;
+  $("plProg").textContent = `${done}/${total}`;
+  const real = r.bars.filter(b=>b.kind!=="count"), cur = r.bars[r.lastBar];
+  setSegs(cur && cur.kind!=="count"? real.indexOf(cur) : 0, real.length);
+}
+
+function rankOf(xp){ let r=RANKS[0], next=null; for(let i=0;i<RANKS.length;i++){ if(xp>=RANKS[i][0]){ r=RANKS[i]; next=RANKS[i+1]||null; } } return {name:r[1], from:r[0], to: next? next[0] : null}; }
+// 4.12: "after" = the level that opens this one. An optional level (opt) never blocks the next, and "continue" skips it.
+// 4.12 (Uria, item 4): after the very first level, every unit is a track that opens on its own, so being stuck in one does not stop the rest.
+function isUnlocked(i){ if(i===0) return true; const l=LEVELS[i]; if((S.stars[l.id]||0) >= 1) return true; if(l.after) return (S.stars[l.after]||0) >= 1;
+  if(LEVELS[i-1].unit!==l.unit) return (S.stars[LEVELS[0].id]||0) >= 1;
+  let j=i-1; while(j>0 && LEVELS[j].opt) j--; return (S.stars[LEVELS[j].id]||0) >= 1; }
+function nextLevelIndex(){
+  for(let i=0;i<LEVELS.length;i++){ if(!LEVELS[i].opt && isUnlocked(i) && !(S.stars[LEVELS[i].id]>=1)) return i; }
+  // all passed: suggest the weakest unlocked level
+  let w=0; for(let i=0;i<LEVELS.length;i++){ if((S.stars[LEVELS[i].id]||0) < (S.stars[LEVELS[w].id]||0)) w=i; } return w;
+}
+const MODE_NAME = {play:"נגן יחד", silent:"שקט", echo:"הד", identify:"זיהוי"};
+// "90 BPM" inside Hebrew text: isolate it, or the line shows "BPM 90" (3.12)
+const bpmTxt = n => `⁦${n} BPM⁩`;
+const MODE_ICON = {play:"metronome", silent:"mute", echo:"repeat", identify:"ear"};
+// "how to tap" + "what will happen", shown in the level sheet (mom's feedback, 2.12)
+const TAP_WITH = "יחד עם הקליק, לא אחריו. כמו למחוא כפיים לשיר: הספירה נותנת לך את הקצב, ואתה מרגיש מתי הקליק הבא מגיע ולוחץ בדיוק בו. אם תחכה לשמוע ורק אז תלחץ, תאחר בכל הקשה.";
+const MODE_HOW = {
+  play:    [["איך מקישים:", TAP_WITH], ["הטבעת:", "טבעת מתכווצת אל העיגול שעל הכפתור ונסגרת עליו בדיוק ברגע שצריך ללחוץ. כך רואים את הביט מגיע."], ["מה יקרה:", "4 קליקים של ספירה (המספר הגדול), ואז מתחילים. הקשה טובה = רטט, ולמעלה כתוב בזמן, מוקדם או מאוחר, והמשולש מראה בכמה. בסוף תראה אם בממוצע הקדמת או איחרת."]],
+  silent:  [["איך מקישים:", TAP_WITH], ["מה יקרה:", "בחלק מהתיבות הקליק, האורות והטבעת נעלמים. אל תעצור: תמשיך באותו קצב, כאילו הקליק עדיין שם. כשהוא חוזר תראה אם נשארת עליו."]],
+  echo:    [["איך מקישים:", "בתיבה של \"הקשב\" לא לוחצים, רק שומעים את התבנית. ב\"עכשיו אתה\" חוזרים עליה, ושוב: יחד עם הקליק, לא אחריו."], ["מה יקרה:", "הקשב, עכשיו אתה, וחוזר חלילה. כל הקשה נבדקת כמו בנגן יחד."], ["הצלילים שמסמנים:", "צליל נמוך אחד = מתחיל קטע להקשבה. שני צלילים גבוהים = תורך להקיש."]],
+  identify:[["איך עונים:", "כאן לא מקישים בקצב. שומעים תיבה ובוחרים איזו תבנית שמעת."], ["מה יקרה:", "אחרי כל תשובה רואים אם צדקת, ועוברים לתיבה הבאה."]]
+};
+
+function renderHome(){
+  rollDay(); save();
+  const rk = rankOf(S.xp);
+  $("rankName").textContent = rk.name;
+  $("xpText").textContent = rk.to? `${S.xp} / ${rk.to} XP` : `${S.xp} XP`;
+  $("xpFill").style.width = rk.to? ((S.xp-rk.from)/(rk.to-rk.from)*100)+"%" : "100%";
+  // 3.12 מייקאובר: הבלוק = השלב הבא (מספר ענק, שם, התבנית בעיגולים). הקוביות: אימון חופשי, שלבים, יומן, הגדרות
+  $("stStreak").textContent = S.streak===1? "יום ראשון ברצף" : S.streak>1? `רצף של ${S.streak} ימים` : "";
+  $("tlToday").textContent = `${Math.min(S.todayXp,9999)}/${DAILY_GOAL} היום`;
+  $("tlStars").textContent = Object.values(S.stars).reduce((a,b)=>a+b,0)+"/"+LEVELS.length*3+" כוכבים";
+  const ni = nextLevelIndex(), L = LEVELS[ni];
+  $("hbNum").textContent = L.id; $("hbName").textContent = L.name;
+  $("hbGo").textContent = S.calibrated? "נוגעים כדי להתחיל" : "קודם כיול קצר, 30 שניות";
+  $("hbMeta").textContent = bpmTxt(L.bpm);
+  let pat = P[L.pat || (L.pool && L.pool[0])] || [], steps = L.m.beats*L.m.spb;
+  if(pat.every(x=>x%L.m.spb===0)){ pat = pat.map(x=>x/L.m.spb); steps = L.m.beats; } // only on the beat: one mark per beat, like the play screen
+  const sz = Math.min(42, Math.floor(300/steps)-6);
+  let art=""; for(let i=0;i<steps;i++){ const hit = pat.includes(i), d = hit? sz : Math.max(8, Math.round(sz*.3)); art += `<i class="${hit?"":"d"}" style="width:${d}px;height:${d}px"></i>`; }
+  $("hbArt").innerHTML = art; $("hbArt").style.gap = Math.max(4, Math.round((300-steps*sz)/steps))+"px";
+  // One tap into play: a level you already know starts at once; a new one shows its window (with the rhythm explanation) first.
+  const go = ()=> !S.calibrated? openCalIntro() : (S.best[L.id]!=null? (currentIndex=ni, startLevel(L)) : openLevel(ni));
+  $("btnContinue").onclick = go;
+  $("btnContinue").onkeydown = e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); go(); } };
+  $("btnContinue").setAttribute("aria-label", `התחל: ${L.name}`);
+  const path = $("path"); path.innerHTML="";
+  UNITS.forEach(u=>{
+    const sec = document.createElement("div"); sec.className="unit";
+    const hd = document.createElement("div"); hd.className="unit-h";
+    const h = document.createElement("h2"); h.textContent = u.name;
+    const th = document.createElement("button"); th.className="theory"; th.innerHTML=icon("info"); th.setAttribute("aria-label",`מה זה ${u.name}? הסבר קצר`);
+    th.onclick=()=>openSheet(`<h3>${u.name}</h3>${u.theory}<div class="row"><button class="btn" data-act="read">${icon("sound")}הקרא לי</button><button class="btn primary" data-act="close">הבנתי</button></div>`);
+    hd.append(h, th); sec.appendChild(hd);
+    const p = document.createElement("p"); p.textContent = u.sub; sec.appendChild(p);
+    const grid = document.createElement("div"); grid.className="levels";
+    u.levels.forEach(l=>{
+      const i = LEVELS.indexOf(l), st = S.stars[l.id]||0, un = isUnlocked(i);
+      const b = document.createElement("button"); b.className = "lv"+(un?"":" locked")+(i===ni?" next":"");
+      // 3.12: one row per level: icon of the mode · name, and level/mode/tempo under it · stars or lock
+      b.innerHTML = `<span class="tile">${icon(MODE_ICON[l.mode])}</span><span class="mid"><span class="t"></span><span class="id"></span></span><span class="end">${un? starsSvg(st) : icon("lock")}</span>`;
+      b.querySelector(".t").textContent = l.name;
+      b.querySelector(".id").textContent = `${l.id}, ${MODE_NAME[l.mode]}, ${bpmTxt(l.bpm)}`+(l.opt? ", רשות" : "");
+      if(!un) b.setAttribute("aria-label", `${l.name}, נעול`);
+      b.onclick = ()=> un && openLevel(i);
+      grid.appendChild(b);
+    });
+    sec.appendChild(grid); path.appendChild(sec);
+  });
+}
+
+let currentIndex = 0;
+function openLevel(i){
+  currentIndex = i; const l = LEVELS[i], best = S.best[l.id];
+  openSheet(`<h3><span class="tile">${icon(MODE_ICON[l.mode])}</span><span class="h3t"></span></h3><p class="muted"></p><p></p><div class="row"><button class="btn" data-act="close">לא עכשיו</button><button class="btn primary" data-act="start">התחל${icon("play")}</button></div>`);
+  const c = $("sheetCard");
+  c.querySelector(".h3t").textContent = l.name;
+  c.querySelectorAll("p")[0].textContent = `${MODE_NAME[l.mode]}, ${bpmTxt(l.bpm)}`+(best!=null? `, שיא ${Math.round(best*100)}%`:"");
+  c.querySelectorAll("p")[1].textContent = l.desc;
+  if(l.pat && PAT_INFO[l.pat] && best==null){ const p=document.createElement("p"); p.className="patinfo"; p.textContent=PAT_INFO[l.pat]; c.querySelectorAll("p")[1].after(p); }
+  const how = MODE_HOW[l.mode];
+  if(how){ const d=document.createElement("div"); d.className="how";
+    for(const [t,x] of how){ const p=document.createElement("p"); const b=document.createElement("b"); b.textContent=t+" "; p.append(b, x); d.appendChild(p); }
+    if(hasListenBar(l)){ const p=document.createElement("p"); const b=document.createElement("b"); b.textContent="קודם מקשיבים: ";
+      p.append(b, "אחרי הספירה יש תיבה אחת שבה לא לוחצים, רק שומעים את התבנית בצליל תוף."+(hasGuide(l)? " בשלב הזה התוף ממשיך בשקט גם כשאתה מקיש, כדי שתשמע מה לנגן." : "")); d.appendChild(p); }
+    c.querySelector(".row").before(d); }
+  say(`${l.name}. ${l.desc}`); // optional, never delays the start: pressing Start cuts it off
+}
+function openCalIntro(){
+  openSheet(`<h3><span class="tile">${icon("target")}</span>כיול</h3><p>בין הרגע שהטלפון "מנגן" קליק לרגע שאתה שומע אותו עוברות כמה עשרות מילישניות. באוזניות בלוטות' אפילו רבע שנייה. בלי כיול, המשחק יגיד לך "איחרת" גם כשהיית מושלם.</p>
+  <p>תשמע 4 קליקים של ספירה, ואז 16 קליקים. הקש על המשטח יחד איתם, לא אחריהם: הרגש מתי הקליק הבא מגיע ולחץ בדיוק בו. עדיף עם האוזניות שתשחק איתן.</p>
+  <p class="muted">לא שומע קליק? הגבר את עוצמת <b>המדיה</b> בטלפון (לא את הצלצול).</p>
+  <div class="row"><button class="btn" data-act="close">אחר כך</button><button class="btn primary" data-act="cal">${icon("target")}התחל כיול</button></div>`);
+}
+function openSettings(){
+  openSheet(`<h3><span class="tile">${icon("gear")}</span>הגדרות</h3>
+   <div class="field"><span>עוצמה</span><input type="range" id="setVol" min="0" max="1" step="0.05"></div>
+   <div class="field"><span>טבעת מקדימה <span class="muted" style="font-size:12px">נסגרת על המשטח ברגע ההקשה</span></span><input type="checkbox" id="setCue"></div>
+   <div class="field"><span>רטט בהקשה טובה <span class="muted" style="font-size:12px">חזק יותר כשמושלם</span></span><input type="checkbox" id="setHap"></div>
+   <div class="field"><span>צליל בהקשה <span class="muted" style="font-size:12px">נשמע קצת אחרי האצבע</span></span><select id="setTap"><option value="off">כבוי</option><option value="soft">רך</option><option value="beat">כמו צליל הביט</option></select></div>
+   <div class="field"><span>צליל הביט</span><select id="setSound"></select></div>
+   <div class="field"><span>מצב מדויק <span class="muted" style="font-size:12px">"מושלם" רק עד 35ms</span></span><input type="checkbox" id="setStrict"></div>
+   <div class="field"><span>הוראות קוליות <span class="muted" style="font-size:12px" id="voiceNote"></span></span><input type="checkbox" id="setVoice"></div>
+   <div class="field"><span>תיקון השהיה <span class="num muted" id="latVal"></span></span><input type="range" id="setLat" min="-250" max="250" step="5"></div>
+   <div class="row"><button class="btn" id="sndTest">${icon("sound")}בדיקת סאונד</button><button class="btn" data-act="cal">${icon("target")}כיול מחדש</button></div>
+   <p class="muted" style="font-size:13px">לא שומע? הגבר את עוצמת <b>המדיה</b> בטלפון (לא את הצלצול), ובדוק שהאוזניות מחוברות.</p>
+   <button class="freebtn logbtn" id="btnLog"><span class="tile">${icon("list")}</span><span class="mid"><b>יומן משחקים</b><small>מה שיחקת, כיולים, ואיזה הגדרות פעלו</small></span><span class="end">${icon("chevron")}</span></button>
+   <p class="muted" style="margin-top:18px">גיבוי התקדמות: ההתקדמות נשמרת רק בטלפון הזה. העתק את הקוד ושמור אותו, או הדבק קוד כדי לשחזר.</p>
+   <textarea id="backup" spellcheck="false"></textarea>
+   <div class="row"><button class="btn" id="bkCopy">${icon("copy")}<span>העתק</span></button><button class="btn" id="bkLoad">${icon("load")}<span>שחזר מהקוד</span></button></div>
+   <div class="row"><button class="btn danger" id="bkReset">${icon("trash")}<span>איפוס התקדמות</span></button><button class="btn primary" data-act="close">סגור</button></div>`);
+  const vol=$("setVol"), hap=$("setHap"), lat=$("setLat"), lv=$("latVal"), bk=$("backup");
+  vol.value=S.vol; hap.checked=S.haptics; lat.value=Math.round(S.latency*1000); lv.textContent=lat.value+"ms";
+  vol.oninput=()=>{ S.vol=+vol.value; if(master) master.gain.value=S.vol; save(); };
+  hap.onchange=()=>{ S.haptics=hap.checked; save(); logEv({k:"s", key:"hap", val:S.haptics}); };
+  const cu=$("setCue"); cu.checked=S.cue; cu.onchange=()=>{ S.cue=cu.checked; save(); logEv({k:"s", key:"cue", val:S.cue}); };
+  const sd=$("setSound"); SOUNDS.forEach(([k,l])=>{ const o=document.createElement("option"); o.value=k; o.textContent=l; sd.appendChild(o); });
+  sd.value = SOUNDS.some(x=>x[0]===S.sound)? S.sound : "click";
+  sd.onchange=()=>{ S.sound=sd.value; save(); logEv({k:"s", key:"snd", val:S.sound}); ensureAudio(); const t=ctx.currentTime+0.05; for(let i=0;i<4;i++) beatSound(t+i*0.35, i===0); };
+  const tp=$("setTap"); tp.value = S.tapSnd? (S.tapStyle==="soft"?"soft":"beat") : "off";
+  tp.onchange=()=>{ S.tapSnd = tp.value!=="off"; if(tp.value!=="off") S.tapStyle=tp.value; save(); logEv({k:"s", key:"tap", val:tp.value}); if(S.tapSnd){ ensureAudio(); tapSound(); } };
+  const sx=$("setStrict"); sx.checked=S.strict; sx.onchange=()=>{ S.strict=sx.checked; save(); applyWin(); logEv({k:"s", key:"strict", val:S.strict}); };
+  const vc=$("setVoice"); vc.checked=S.voiceOn; $("voiceNote").textContent=voiceStatus();
+  vc.onchange=()=>{ S.voiceOn=vc.checked; save(); logEv({k:"s", key:"voice", val:S.voiceOn}); if(S.voiceOn) say("הוראות קוליות פעילות."); else hush(); };
+  lat.oninput=()=>{ S.latency=(+lat.value)/1000; lv.textContent=lat.value+"ms"; S.calibrated=true; save(); };
+  lat.onchange=()=>logEv({k:"s", key:"lat", val:+lat.value}); // once, when the finger lifts
+  vol.onchange=()=>logEv({k:"s", key:"vol", val:Math.round(S.vol*100)});
+  bk.value = btoa(unescape(encodeURIComponent(JSON.stringify({...S, log:LOG})))); // the game log rides along (3.12)
+  $("bkCopy").onclick=async()=>{ try{ await navigator.clipboard.writeText(bk.value); $("bkCopy").lastChild.textContent="הועתק"; }catch(e){ bk.select(); } };
+  $("bkLoad").onclick=()=>{
+    try{ const o = JSON.parse(decodeURIComponent(escape(atob(bk.value.trim())))); S = sanitize(o); save(); if(Array.isArray(o.log)){ LOG = cleanLog(o.log); saveLog(); } $("bkLoad").lastChild.textContent="שוחזר"; renderHome(); }
+    catch(e){ $("bkLoad").lastChild.textContent="קוד לא תקין"; }
+  };
+  $("sndTest").onclick=()=>{ ensureAudio(); const t=ctx.currentTime+0.1; for(let i=0;i<4;i++) beatSound(t+i*0.4, i===0); };
+  let armed=false;
+  $("bkReset").onclick=()=>{ if(!armed){ armed=true; $("bkReset").lastChild.textContent="בטוח? לחץ שוב"; return; } S={...DEFAULT_STATE}; save(); logEv({k:"r"}); hideSheet(); renderHome(); }; // the log stays: it is for finding problems
+  $("btnLog").onclick=openLog;
+}
+/* Log screen: a comparison by tap sound, then the latest entries. "העתק כטקסט" gives one line per entry, to paste in a chat. */
+const SET_NAME = {tap:"צליל בהקשה", snd:"צליל הביט", cue:"טבעת מקדימה", hap:"רטט", strict:"מצב מדויק", voice:"הוראות קוליות", lat:"תיקון השהיה", vol:"עוצמה"};
+const TAP_NAME = {off:"כבוי", soft:"רך", beat:"כמו הביט"};
+function logDate(ts){ const d=new Date(ts), z=n=>String(n).padStart(2,"0"); return `${z(d.getDate())}.${z(d.getMonth()+1)} ${z(d.getHours())}:${z(d.getMinutes())}`; }
+const iso = t => `⁦${t}⁩`; // numbers with ms/± inside a Hebrew line keep their order
+function logLine(e){
+  const lv = e.id==="free"? "אימון חופשי" : e.id;
+  if(e.k==="g" && e.mode==="identify") return `${lv} זיהוי, ${e.ok}/${e.n}`;
+  if(e.k==="g") return `${lv} ${MODE_NAME[e.mode]||""} ${bpmTxt(e.bpm)}, ${iso(e.acc+"%")}, סטייה ${iso((e.mean>0?"+":"")+e.mean+"ms")}, פיזור ${iso("±"+e.sd+"ms")}, צליל בהקשה: ${TAP_NAME[e.tap]||e.tap}`;
+  if(e.k==="q") return e.mode==="cal"? "יצאת מכיול באמצע" : `יצאת מ-${lv} באמצע${e.sec!=null?` (אחרי ${e.sec} שנ')`:""}${e.why==="hidden"?", האפליקציה נסגרה":""}`;
+  if(e.k==="c") return e.ok? `כיול: ${iso(e.med+"ms")} (היה ${iso(e.prev+"ms")}), פיזור ${iso("±"+e.sd+"ms")}, צליל בהקשה: ${TAP_NAME[e.tap]||e.tap}` : `כיול לא הצליח (${e.taps} הקשות)`;
+  if(e.k==="s") return `הגדרה: ${SET_NAME[e.key]||e.key} ← ${e.key==="tap"? (TAP_NAME[e.val]||e.val) : e.val===true?"דלוק": e.val===false?"כבוי": e.val}`;
+  if(e.k==="r") return "איפוס התקדמות";
+  return e.k;
+}
+function openLog(){
+  const games = LOG.filter(e=>e.k==="g" && e.mode!=="identify");
+  const grp = t=>games.filter(e=>t==="off"? e.tap==="off" : e.tap!=="off");
+  const avg = (a,f)=> a.length? Math.round(a.reduce((x,e)=>x+f(e),0)/a.length) : null;
+  const cmp = ["off","on"].map(t=>{ const g=grp(t); return `<div class="rst"><i>${icon(t==="off"?"mute":"sound")}</i><span>צליל בהקשה ${t==="off"?"כבוי":"דלוק"}, ${g.length} משחקים</span><b class="num">${g.length? `${avg(g,e=>e.acc)}%, ±${avg(g,e=>e.sd)}ms` : "–"}</b></div>`; }).join("");
+  openSheet(`<h3><span class="tile">${icon("list")}</span>יומן משחקים</h3>
+    <p class="muted">נשמר רק בטלפון הזה ונכנס לקוד הגיבוי. ${LOG.length} רשומות (עד ${LOG_MAX}).</p>
+    <p><b>השוואה:</b> דיוק ממוצע ופיזור, לפי צליל בהקשה. פיזור קטן = הקשות עקביות.</p>
+    <div class="resstats">${cmp}</div>
+    <div class="loglist" id="logList"></div>
+    <div class="row"><button class="btn" id="logCopy">${icon("copy")}<span>העתק כטקסט</span></button><button class="btn primary" data-act="close">סגור</button></div>`);
+  const box = $("logList");
+  if(!LOG.length){ box.textContent = "עוד אין רשומות. היומן מתחיל מהמשחק הבא."; }
+  for(const e of LOG.slice(-60).reverse()){ const d=document.createElement("div"); d.className="logrow";
+    const t=document.createElement("span"); t.className="num"; t.textContent=logDate(e.ts); const x=document.createElement("span"); x.textContent=logLine(e); d.append(t,x); box.appendChild(d); }
+  $("logCopy").onclick=async()=>{
+    const txt = LOG.map(e=>{ const d=new Date(e.ts), z=n=>String(n).padStart(2,"0"); return `${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())} ${z(d.getHours())}:${z(d.getMinutes())}\t`+Object.entries(e).filter(([k])=>k!=="ts").map(([k,v])=>`${k}=${v}`).join(" "); }).join("\n");
+    try{ await navigator.clipboard.writeText(txt); $("logCopy").lastChild.textContent="הועתק"; }catch(err){ $("logCopy").lastChild.textContent="לא הצלחתי להעתיק"; }
+  };
+}
+function openSheet(html){ $("sheetCard").innerHTML = html; $("sheet").hidden=false; }
+function hideSheet(){ $("sheet").hidden=true; if(exitAsk){ exitAsk=false; armBack(); } }
+/* Back gesture (Android): one guard entry sits in history. Back closes a window, leaves a level or the results,
+   and on the home screen asks first: a second back really leaves. */
+let exitAsk=false;
+function armBack(){ try{ history.pushState({guard:1}, ""); }catch(e){} }
+try{ history.replaceState({root:1}, ""); }catch(e){}
+armBack();
+window.addEventListener("popstate", ()=>{
+  if(exitAsk) return;
+  if(!$("sheet").hidden){ hush(); hideSheet(); armBack(); return; }
+  if(!$("play").hidden){ quitRun(); armBack(); return; }
+  if(!$("results").hidden || !$("levels").hidden){ show("home"); armBack(); return; }
+  exitAsk=true;
+  openSheet(`<h3>לצאת מסאונדצ'ק?</h3><p>החלק אחורה עוד פעם כדי לצאת.</p><div class="row"><button class="btn primary" data-act="close">להישאר</button></div>`);
+});
+$("sheet").addEventListener("click", e=>{
+  if(e.target===$("sheet")) return hideSheet();
+  const act = e.target.closest("[data-act]")?.dataset.act; if(!act) return;
+  if(act==="close"){ hush(); hideSheet(); }
+  else if(act==="start"){
+    startLevel(LEVELS[currentIndex]); // immediate. Speed beats features.
+  }
+  else if(act==="cal"){ hush(); startCalibration(); }
+  else if(act==="read"){ say([...$("sheetCard").querySelectorAll("p")].map(p=>p.textContent).join(" "), null, true); }
+  else if(act==="home"){ hideSheet(); show("home"); }
+});
+
+function showResults(level, acc, info){
+  const stars = acc>=.92?3: acc>=.80?2: acc>=.60?1:0;
+  const prevStars = level.free? 0 : (S.stars[level.id]||0);
+  let xp;
+  if(level.free){ xp = Math.round(acc*50); } // free practice: XP only, no stars saved
+  else {
+    if(stars>prevStars) S.stars[level.id]=stars;
+    if(S.best[level.id]==null || acc>S.best[level.id]) S.best[level.id]=acc;
+    xp = Math.round(acc*100) + stars*20 + (stars>prevStars? (stars-prevStars)*30 : 0);
+  }
+  S.plays++; addXp(xp);
+  show("results");
+  // 3.12 סוף שלב: שם השלב, כוכבים בזהב עמום, מספר גדול אחד (דיוק), שורה של נתונים, וטיפ אחד. "הבא" כקליד בפאנל
+  setChap($("rsChap"), level);
+  $("rsTitle").textContent = level.free? level.name : level.name;
+  $("rsStars").innerHTML = [0,1,2].map(i=>icon("star", i<stars?"on":"off")).join(""); $("rsStars").setAttribute("aria-label", `${stars} מתוך 3 כוכבים`);
+  $("rsStars").hidden = !!level.free;
+  const tip = $("rsTip"), line = $("rsLine");
+  if(info.identify){
+    $("rsAcc").textContent = `${info.correct}/${info.total}`; $("rsAccLbl").textContent = "תשובות נכונות";
+    line.innerHTML = `<b>${iso("+"+xp+" XP")}</b>`;
+    tip.textContent = stars? "האוזן מתחילה לקרוא מבנים. בשלב הבא תנסה להקיש אותם." : "טיפ: ספור בקול \"אחת-ו-שתיים-ו\" בזמן ההשמעה, וסמן לעצמך איפה נופלות ההקשות.";
+  } else {
+    $("rsAcc").textContent = Math.round(acc*100)+"%"; $("rsAccLbl").textContent = "דיוק";
+    const mean = Math.round(info.mean*1000), sd = Math.round(info.sd*1000);
+    line.innerHTML = `סטייה <b>${iso((mean>0?"+":"")+mean+"ms")}</b>, פיזור <b>${iso("±"+sd+"ms")}</b>, קומבו <b>${info.maxCombo}</b>, <b>${iso("+"+xp+" XP")}</b>`;
+    const lines = [];
+    if(Math.abs(mean) >= 20) lines.push(mean<0? `אתה ממהר: בממוצע ${-mean}ms לפני הביט. נסה להירגע ולהקיש טיפה מאוחר יותר.` : `אתה מאחר: בממוצע ${mean}ms אחרי הביט. אל תחכה לשמוע את הקליק: הרגש מתי הוא מגיע ולחץ יחד איתו.`);
+    else if(info.counts.perfect+info.counts.great+info.counts.good>0) lines.push("הממוצע שלך כמעט על הביט. יפה.");
+    if(sd > 45) lines.push(`הפיזור גבוה (±${sd}ms): ההקשות לא עקביות. האט, וספור בקול.`);
+    if(info.silent!=null) lines.push(`בתיבות השקטות פגעת ב-${Math.round(info.silent*100)}%. זה השעון הפנימי שלך.`);
+    if(info.extras>0) lines.push(`${info.extras} הקשות מיותרות.`);
+    if(stars===0 && !level.free) lines.push("כוכב אחד (60%) פותח את השלב הבא.");
+    tip.textContent = lines.join(" ");
+  }
+  const last = currentIndex >= LEVELS.length-1;
+  const noNext = level.free || last || !isUnlocked(currentIndex+1);
+  $("rsNext").hidden = noNext;
+  $("rsAgain").className = noNext? "key" : "key2"; // no "next": "again" becomes the big key
+  if(!noNext) $("rsNextSub").textContent = LEVELS[currentIndex+1].name;
+  powerResults(stars);
+  const starWords = ["אפס כוכבים","כוכב אחד","שני כוכבים","שלושה כוכבים"];
+  say(`${starWords[stars]}. דיוק ${Math.round(acc*100)} אחוז. ${tip.textContent}`);
+}
+
+/* ---------- Free practice ---------- */
+const FREE = [
+  ["quarters","רבעים: כל ביט",M44], ["halves","1 ו-3",M44], ["backbeat","בקביט: 2 ו-4",M44], ["offbeats","אוף-ביט: על ה\"ו\"",M44],
+  ["eighths","שמיניות",M44], ["qqeeq","טָה טָה טִי-טִי טָה",M44], ["charleston","צ'רלסטון",M44], ["tresillo","טרסיו 3+3+2",M44],
+  ["clave","קלאבה",M44], ["sixteenths1","פרץ שש-עשריות על 1",M44], ["gallop","גאלופ",M44],
+  ["t_trip","טריולות",M44T], ["t_swing","סווינג",M44T], ["w_quarters","ואלס 3/4",M34], ["w_oompah","אום-פה-פה",M34]
+];
+function openFree(){
+  openSheet(`<h3><span class="tile">${icon("sliders")}</span>אימון חופשי</h3>
+   <p class="muted">בלי כוכבים ובלי לחץ. בוחרים תבנית וטמפו, ומתאמנים כמה שרוצים.</p>
+   <div class="field"><span>תבנית</span><select id="frPat"></select></div>
+   <div class="grid" id="frGrid"></div><div class="counts" id="frCounts"></div>
+   <p class="patinfo" id="frInfo"></p>
+   <div class="field"><span>טמפו <span class="num" id="frBpmVal"></span></span><input type="range" id="frBpm" min="50" max="160" step="2"></div>
+   <div class="field"><span>שקט לסירוגין (שעון פנימי)</span><input type="checkbox" id="frSil"></div>
+   <div class="row"><button class="btn" data-act="close">סגור</button><button class="btn primary" id="frGo">התחל${icon("play")}</button></div>`);
+  const sel=$("frPat"), bpm=$("frBpm"), bv=$("frBpmVal"), sil=$("frSil");
+  FREE.forEach(([k,label])=>{ const o=document.createElement("option"); o.value=k; o.textContent=label; sel.appendChild(o); });
+  sel.value = FREE.some(f=>f[0]===S.freePat)? S.freePat : "quarters";
+  bpm.value = Math.max(50, Math.min(160, S.freeBpm)); bv.textContent = bpmTxt(bpm.value); sil.checked = S.freeSilent;
+  const preview=()=>{ const f=FREE.find(x=>x[0]===sel.value); drawGrid(P[f[0]], f[2], $("frGrid"), $("frCounts")); $("frInfo").textContent = PAT_INFO[f[0]]||""; };
+  preview();
+  sel.onchange=()=>{ preview(); };
+  bpm.oninput=()=>{ bv.textContent = bpmTxt(bpm.value); };
+  $("frGo").onclick=()=>{
+    const [key,label,m] = FREE.find(x=>x[0]===sel.value);
+    S.freePat=key; S.freeBpm=+bpm.value; S.freeSilent=sil.checked; save();
+    const sub = P[key].some(s=>s%m.spb!==0);
+    startLevel({id:"free", free:true, name:label, mode: sil.checked?"silent":"play", bpm:+bpm.value, bars:8, m, pat:key, sub,
+      sched:[1,1,0,1,0,0,1,1,0,0,0,1], desc:"אימון חופשי"});
+  };
+}
+function powerResults(stars){ const L=$("resTruss").children; for(let i=0;i<L.length;i++){ L[i].classList.toggle("on", i < stars*3-1 || (stars===3)); } }
+
+/* Wake lock: keep the screen on during a level */
+async function requestWake(){ try{ if("wakeLock" in navigator) wakeLock = await navigator.wakeLock.request("screen"); }catch(e){} }
+function releaseWake(){ try{ wakeLock && wakeLock.release(); }catch(e){} wakeLock=null; }
+
+function quitRun(why){
+  if(run && !run.done){ const sec = ctx? Math.max(0, Math.round(heardNow()-run.start)) : undefined;
+    logEv({k:"q", id:run.level.id, mode:run.level.mode, bpm:run.level.bpm, sec, taps:run.taps.length, why:why==="hidden"?"hidden":"quit", ...setSnap()}); }
+  else if(idf) logEv({k:"q", id:idf.level.id, mode:"identify", q:idf.q, why:why==="hidden"?"hidden":"quit"});
+  else if(cal) logEv({k:"q", id:"cal", mode:"cal", why:why==="hidden"?"hidden":"quit"});
+  if(run){ run.done=true; } run=null; idf=null; cal=null; cancelAnimationFrame(raf); releaseWake(); hush();
+  if(ctx){ ctx.close(); ctx=null; } // stops all scheduled sounds at once
+  show("home");
+}
+
+/* ---------- 6. BOOT ---------- */
+buildTruss($("homeTruss")); buildTruss($("playTruss")); buildTruss($("resTruss"));
+$("pad").addEventListener("pointerdown", e=>{ if(cal) calTap(e); else onTap(e); });
+document.addEventListener("keydown", e=>{ if(e.code==="Space" && !$("play").hidden && !$("pad").hidden){ if(cal) calTap(e); else onTap(e); } });
+$("btnQuit").onclick = ()=>quitRun();
+$("btnSettings").onclick = openSettings;
+$("rsHome").onclick = ()=>show("home");
+$("rsAgain").onclick = ()=>startLevel(lastLevel || LEVELS[currentIndex]);
+$("btnFree").onclick = openFree;
+$("btnLevels").onclick = ()=>show("levels");
+$("btnLogTile").onclick = openLog;
+$("lvBack").onclick = ()=>show("home");
+document.querySelectorAll("[data-t]").forEach(el=>{ if(window.ticon) el.outerHTML = ticon(el.dataset.t); });
+$("rsNext").onclick = ()=>{ currentIndex = Math.min(currentIndex+1, LEVELS.length-1); const l=LEVELS[currentIndex]; S.best[l.id]!=null? startLevel(l) : openLevel(currentIndex); };
+document.addEventListener("visibilitychange", ()=>{ if(document.hidden && (run&&!run.done||idf||cal)) quitRun("hidden"); });
+// idle truss shimmer on home
+setInterval(()=>{ if(!$("home").hidden){ const L=$("homeTruss").children; const i=Math.floor(Math.random()*L.length); L[i].classList.add("on"); setTimeout(()=>L[i].classList.remove("on"),700); } }, 900);
+show("home");
+// 3.12: an update arrives as new HTML with the old service worker's cached files (design.css, icons.js), which breaks the first open.
+// When a new version takes over (there was one before), reload once so page and files match.
+if("serviceWorker" in navigator && navigator.serviceWorker.controller){ let rl=false; navigator.serviceWorker.addEventListener("controllerchange", ()=>{ if(rl || document.getElementById("home").hidden) return; rl=true; location.reload(); }); }
+if("serviceWorker" in navigator && location.protocol==="https:"){ navigator.serviceWorker.register("sw.js").catch(()=>{}); }
+</script>
+</body>
+</html>

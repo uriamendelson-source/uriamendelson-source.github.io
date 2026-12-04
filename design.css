@@ -1,0 +1,125 @@
+/* =========================================================
+   מערכת העיצוב המשותפת: ביט, אוזן ובמה.
+   מייקאובר 3.12.2026 (יוגב): המקור הוא "תדריך עיצוב - סאונדצ'ק ובמה.md".
+   לכל אפליקציה פלטה משלה: צבע מבטא אחד ובסיס כהה אחד, בלי צבעים נוספים.
+   בלוק אחד גדול שהוא הכפתור, קוביות מתחתיו, פינות 4px, בלי צללים, בלי זוהר, בלי גרדיאנטים.
+   החריג היחיד: הקליד (כפתור ההקשה) יושב בפאנל ושוקע בלחיצה, ולו יש צל קטן מתחת.
+   שימוש: <html data-app="beat|ear|stage">, ואז <link rel="stylesheet" href="../design.css">.
+   השמות הישנים (--ink-*, --paper, --accent, --amber...) ממופים לפלטה, כדי שהקוד הקיים יקבל אותה בלי שינוי.
+   ========================================================= */
+
+/* Arimo (OFL 1.1, Steve Matteson): fonts/OFL.txt. חתוך לעברית ולטינית, 29KB, אותו קובץ כמו /play/ */
+@font-face{font-family:"Arimo";src:url("fonts/arimo.woff") format("woff");font-weight:400 700;font-display:swap}
+
+/* ---------- פלטות (נבחרו 3.12 בערב, סבב 3 לוחות 8–10) ---------- */
+:root,[data-app="beat"]{
+  /* ביט: בורדו רווי, שטוח, על חום-שחור חם */
+  --bg:#1F1917; --sf:#2E2522; --sf2:#3A2F2B; --tx:#EADBC8; --t2:#B3A391; --line:#3A2E2A;
+  --acc:#961628; --on-acc:#EADBC8; --acc-deep:#5C0C17; --acc-edge:#3D0912; --dock:#140F0E;
+}
+[data-app="ear"]{
+  /* אוזן: כחול נוטה לירוק, גרעין נייר על הבלוק, על גרפיט קר */
+  --bg:#1B1C1E; --sf:#292A2D; --sf2:#35363A; --tx:#ECE9E3; --t2:#A9A6A0; --line:#34353A;
+  --acc:#1F5B80; --on-acc:#ECE9E3; --acc-deep:#113649; --acc-edge:#0B2433; --dock:#121314;
+}
+[data-app="stage"]{
+  /* במה: חרדל נוטה לכתום ורווי, שטוח, על האולפן האנלוגי. טקסט כהה על המבטא */
+  --bg:#1E221E; --sf:#2B302B; --sf2:#363C36; --tx:#E6DFCC; --t2:#B9B3A2; --line:#3A403A;
+  --acc:#D98D30; --on-acc:#1E221E; --acc-deep:#9C5F17; --acc-edge:#6B410F; --dock:#141714;
+}
+:root{
+  --star:#D4A247;       /* זהב עמום: רק כוכבים וקומבו */
+
+  /* צורה: פינות קטנות, G1 (קשת עגולה רגילה). 4px לכל תיבה. הקליד: 20px למעלה, 12px למטה */
+  --r-xs:2px; --r-sm:4px; --r-md:4px; --r-lg:4px; --r-xl:4px;
+  --r-key:20px 20px 12px 12px;
+  --r-pill:999px; --r-round:50%;
+  --radius:var(--r-sm);
+
+  /* פונט: Arimo בלבד, 400 ו-700. גם המספרים (בלי מונו) */
+  --f-display:"Arimo",Arial,system-ui,sans-serif;
+  --f-body:"Arimo",Arial,system-ui,-apple-system,"Segoe UI",sans-serif;
+  --w-display:700;
+  --f-data:"Arimo",Arial,system-ui,sans-serif;
+
+  color-scheme:dark;
+}
+/* מיפוי לשמות הישנים. בתוך כל [data-app] כדי שרכיב של אפליקציה אחרת (תפריט המצבים) יקבל את הצבע שלו */
+:root,[data-app]{
+  --ink-0:var(--dock); --ink-1:var(--bg); --ink-2:var(--sf); --ink-3:var(--sf2);
+  --ink-line:var(--line);
+  --paper:var(--tx); --paper-dim:var(--t2);
+  --accent:var(--acc); --accent-hi:var(--acc); --accent-text:var(--tx);
+  --good:var(--acc); --good-hi:var(--on-acc); --bad:var(--t2);
+  --surface:var(--sf); --surface2:var(--sf2);
+  --fg:var(--tx); --muted:var(--t2);
+  --amber:var(--acc); --congo:var(--acc);
+  --lift:none; --lift-sm:none; --well:none; --glow:none;
+}
+
+body{background:var(--bg);color:var(--tx);font-family:var(--f-body)}
+.num{font-variant-numeric:tabular-nums}
+
+/* ---------- רכיבים ישנים (ds-*), שטוחים ---------- */
+.ds-cta{display:block;width:100%;text-align:start;border-radius:var(--r-sm);padding:14px 18px;background:var(--acc);color:var(--on-acc)}
+.ds-btn{border-radius:var(--r-sm);padding:12px 14px;background:var(--sf2);color:var(--tx)}
+.ds-btn.is-good{background:var(--acc);color:var(--on-acc)}
+.ds-btn.is-bad{background:var(--sf);color:var(--t2)}
+.ds-card{border-radius:var(--r-sm);background:var(--sf)}
+.ds-cell{border-radius:var(--r-xs);background:var(--sf)}
+.ds-cell.on{background:var(--tx)}
+.ds-cell.dim{background:var(--sf2)}
+.ds-cell.hit{background:var(--acc)}
+.ds-pad,.ds-round{border-radius:var(--r-round);color:var(--tx);background:var(--sf)}
+.ds-judge{font-family:var(--f-display);font-weight:var(--w-display);color:var(--tx)}
+
+/* מקלדת: אותו מבנה (רווחים דקים, שחור = 62% רוחב לבן, 63% אורך), שטוחה. הקליד הדולק בצבע המבטא.
+   מבנה: <div class="ds-keys"> ובתוכו .ds-key-w (flex) ו-.ds-key-b (absolute, left באחוזים) */
+.ds-keys{position:relative;display:flex;gap:2px;padding-top:6px;background:var(--dock);border-radius:var(--r-sm);direction:ltr}
+.ds-keys::before{content:"";position:absolute;left:0;right:0;top:0;height:6px;border-radius:var(--r-sm) var(--r-sm) 0 0;background:var(--acc-deep);z-index:3}
+.ds-key-w{flex:1;border-radius:0 0 var(--r-sm) var(--r-sm);background:var(--tx);color:var(--bg)}
+.ds-key-b{position:absolute;top:6px;width:6.2%;height:63%;z-index:2;border-radius:0 0 var(--r-xs) var(--r-xs);background:var(--bg);box-shadow:0 0 0 2px var(--dock)}
+.ds-key-w.on{background:var(--acc);color:var(--on-acc)}
+.ds-key-b.on{background:var(--acc)}
+
+/* תפריט נפתח: מתג המצבים. שם האפליקציה הוא הכפתור (עם ▾), וכל מצב מסומן בריבוע בצבע שלו */
+.ds-switch{cursor:pointer;-webkit-user-select:none;user-select:none}
+.ds-caret{font-size:.42em;vertical-align:middle;margin-inline-start:6px;opacity:.8}
+.ds-menu{position:fixed;z-index:50;min-width:220px;padding:4px;border-radius:var(--r-sm);background:var(--sf2);color:var(--tx)}
+.ds-menu-item{display:flex;align-items:center;gap:10px;width:100%;padding:12px;border-radius:var(--r-sm);text-align:start;color:var(--tx);background:none;border:0;font:inherit}
+.ds-menu-item b{font-family:var(--f-display);font-weight:700;font-size:24px;line-height:1}
+.ds-menu-item span{font-size:13px;color:var(--t2)}
+.ds-menu-item .ds-dot{width:14px;height:14px;border-radius:var(--r-xs);background:var(--acc);flex:none}
+.ds-menu-item.is-current{background:var(--sf)}
+
+/* ---------- מסך הבית (ביט, אוזן, במה): בלוק אחד שהוא הכפתור, וקוביות מתחתיו. תדריך: "פריסה" ---------- */
+.hblock{flex:1 1 auto;min-height:290px;display:flex;flex-direction:column;justify-content:space-between;gap:12px;
+  padding:22px 22px 18px;background:var(--acc);color:var(--on-acc);cursor:pointer;position:relative;text-align:start}
+.hblock:active{background:var(--acc-deep)}
+.hb-top{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.hblock .brand{font-family:var(--f-display);font-size:26px;font-weight:700;color:var(--on-acc);line-height:1;flex:none;letter-spacing:0;white-space:nowrap}
+.hb-streak{font-size:15px}
+.hb-num{font-size:clamp(84px,30vw,130px);font-weight:700;line-height:.82;letter-spacing:-4px;direction:ltr;text-align:right}
+.hb-name{font-size:28px;font-weight:700;margin-top:12px;line-height:1.1;text-wrap:balance}
+.hb-art{margin-top:18px;min-height:42px;display:flex;align-items:center;gap:6px;direction:rtl;justify-content:flex-start}
+.hb-art i{flex:none;border-radius:50%;background:var(--on-acc)}
+.hb-art i.d{background:var(--acc-deep)}
+.hb-art svg{display:block;max-width:100%}
+.hb-bot{display:flex;justify-content:space-between;gap:12px;font-size:15px}
+/* גרעין נייר: רק על הבלוק של אוזן, ובשום מקום אחר */
+.hblock.tex > *{position:relative;z-index:1}
+.hblock.tex::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:.55;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .42 0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>")}
+
+.htiles{flex:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:minmax(118px,150px) minmax(118px,140px);gap:8px;padding:8px}
+.tl{background:var(--sf);color:var(--tx);border-radius:var(--r-sm);padding:14px;display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;text-align:start;overflow:hidden;min-width:0}
+.tl:active{background:var(--sf2)}
+.tl.wide{grid-column:1 / 4;flex-direction:row;align-items:center;justify-content:flex-start;gap:18px;padding:16px 18px}
+.tl b{display:block;font-size:18px;font-weight:700}
+.tl small{display:block;font-size:13px;color:var(--t2);margin-top:2px}
+.tl.wide b{font-size:24px}
+.tl.wide small{font-size:15px}
+.tl svg.tic{width:52px;height:52px;fill:none;stroke:var(--tx);stroke-width:2;flex:none}
+.tl.wide svg.tic{width:78px;height:78px}
+@media (max-height:700px){.htiles{grid-template-rows:110px 104px}.tl svg.tic{width:40px;height:40px}.tl.wide svg.tic{width:60px;height:60px}.hb-num{font-size:84px}}
+

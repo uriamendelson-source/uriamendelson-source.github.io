@@ -1,0 +1,19 @@
+{
+  "name": "במה · אימון תאורה",
+  "short_name": "במה",
+  "description": "משחק לאימון תאורה וויז'ואל: צ'ייסים, פלטות וקיר Hydra",
+  "lang": "he",
+  "dir": "rtl",
+  "id": "/stage/",
+  "start_url": "/stage/",
+  "scope": "/stage/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0f0c18",
+  "theme_color": "#0f0c18",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
