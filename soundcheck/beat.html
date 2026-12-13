@@ -24,7 +24,7 @@
   --f-data:"JetBrains Mono",ui-monospace,"Cascadia Mono",monospace;
   color-scheme:dark;
   /* 13.12 (כלל: כל צבע דרך משתנה): ערכים שהיו כתובים ישירות ברכיבים. אותם ערכים בדיוק */
-  --lit-3a3352:#3a3352; --lit-17132a:#17132a; --lit-2b2540:#2b2540; --lit-2a2440:#2a2440; --lit-120f1e:#120f1e; --lit-ffb24a:#ffb24a;
+  --lit-3a3352:#3a3352; --lit-f4ead8:#f4ead8; --lit-ff3b2f:#ff3b2f; --lit-17132a:#17132a; --lit-2b2540:#2b2540; --lit-2a2440:#2a2440; --lit-120f1e:#120f1e; --lit-ffb24a:#ffb24a;
   --lit-fff:#fff; --lit-1b1205:#1b1205; --lit-rgba-255-178-74-p5:rgba(255,178,74,.5); --lit-rgba-255-178-74-p45:rgba(255,178,74,.45); --lit-rgba-255-178-74-0:rgba(255,178,74,0); --lit-rgba-8-6-14-p78:rgba(8,6,14,.78);
   --lit-3a1820:#3a1820; --lit-8a7dff:#8a7dff; --lit-rgba-255-178-74-p18:rgba(255,178,74,.18); --lit-2a2342:#2a2342; --lit-4a3a2a:#4a3a2a; --lit-rgba-255-255-255-p10:rgba(255,255,255,.10);
   --lit-rgba-255-255-255-p05:rgba(255,255,255,.05); --lit-rgba-255-255-255-p08:rgba(255,255,255,.08); --lit-rgba-255-255-255-p03:rgba(255,255,255,.03); --lit-rgba-255-255-255-p06:rgba(255,255,255,.06); --lit-rgba-0-0-0-p35:rgba(0,0,0,.35); --lit-rgba-6-7-8-p78:rgba(6,7,8,.78);
@@ -330,9 +330,13 @@ select,textarea{background:var(--ink-1)}
    הקשה שצריך עכשיו = עיגול בצבע, הקשה שעברה טוב = מלא בצבע, פספוס = מקווקו. ושורת מצב גדולה שאומרת מה עושים */
 .phase{font-size:20px;font-weight:700;min-height:28px;color:var(--tx)}
 .phase.listen{color:var(--t2)}
-.phase.you{color:var(--acc)}
+.phase.you{color:var(--acc-tx)}
 .phase small{display:block;font-size:13px;font-weight:400;color:var(--t2)}
 .pad.wait{opacity:.35}
+/* 13.12: מספר הספירה גדל ל-1.3 על כל המסך, חרג ממנו והרחיב את הדף, ולכן כל המסך רעד בכל ספרה */
+#play{overflow:clip}
+/* 13.12: מסך נמוך (320x640): המשוב (מוקדם 32ms) עלה על המקרא. משטח ההקשה מפנה לו מקום */
+@media (max-height:660px){.pdock{height:33%;min-height:170px}}
 </style>
 </head>
 <body>

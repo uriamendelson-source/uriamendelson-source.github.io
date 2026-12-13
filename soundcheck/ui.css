@@ -53,7 +53,7 @@ svg.ic{stroke-linecap:butt;stroke-linejoin:miter}
 .iconbtn{width:44px;height:44px;border-radius:var(--r-sm);background:none;box-shadow:none;display:grid;place-items:center;color:var(--tx)}
 .iconbtn .ic{width:22px;height:22px}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;flex:1;padding:14px;border-radius:var(--r-sm);background:var(--sf2);color:var(--tx);box-shadow:none;font-weight:700}
-.btn:active{transform:none;background:var(--line)}
+.btn:active{transform:none;background:var(--press)}
 .btn .ic{width:18px;height:18px}
 .btn small{display:block;font-size:12px;color:var(--t2);font-weight:400}
 .btn.primary{background:var(--acc);color:var(--on-acc);box-shadow:none}
@@ -97,7 +97,7 @@ input[type=range],input[type=checkbox]{accent-color:var(--acc)}
 .segs{flex:1;display:flex;gap:4px;align-items:center;min-width:0;direction:rtl}
 .segs i{flex:1;height:5px;border-radius:1px;background:var(--tx)}
 .segs i.cur{background:var(--t2)}
-.segs i.next{background:transparent;border-top:2px dashed var(--line);height:0}
+.segs i.next{background:transparent;border-top:2px dashed var(--dash);height:0}
 .combo{display:flex;align-items:center;gap:4px;font-size:15px;font-weight:700;color:var(--star);min-width:42px;justify-content:flex-end}
 .combo svg{width:20px;height:20px;fill:var(--star);stroke:none}
 .combo.zero{color:var(--t2);opacity:.55}
@@ -109,11 +109,11 @@ input[type=range],input[type=checkbox]{accent-color:var(--acc)}
 .dock{flex:none;background:var(--dock);border-top:1px solid var(--line);padding:8px max(8px,env(safe-area-inset-right,0px)) calc(10px + env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-left,0px));display:flex;gap:8px}
 .key{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;text-align:start;gap:4px;padding:18px;border-radius:var(--r-key);
   background:var(--acc);color:var(--on-acc);cursor:pointer;
-  box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--on-acc) 20%,transparent),inset 0 2px 0 color-mix(in srgb,var(--on-acc) 16%,transparent),0 3px 0 var(--acc-edge);
+  box-shadow:inset 0 0 0 1.5px var(--ring,color-mix(in srgb,var(--on-acc) 20%,transparent)),inset 0 2px 0 color-mix(in srgb,var(--on-acc) 16%,transparent),0 3px 0 var(--acc-edge);
   transition:transform .06s ease-out}
 .key b{font-size:20px;font-weight:700}
 .key span,.key small{font-size:14px}
-.key.down,.key:active{transform:translateY(3px);background:var(--acc-deep);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--on-acc) 16%,transparent),0 0 0 var(--acc-edge)}
+.key.down,.key:active{transform:translateY(3px);background:var(--acc-deep);box-shadow:inset 0 0 0 1.5px var(--ring,color-mix(in srgb,var(--on-acc) 16%,transparent)),0 0 0 var(--acc-edge)}
 .key .ic{width:22px;height:22px}
 /* מקש משני באותו פאנל: שוב, לבית */
 .key2{flex:none;width:76px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;border-radius:var(--r-key);background:var(--sf);color:var(--tx);font-size:14px;font-weight:700;
@@ -200,7 +200,7 @@ input[type=range],input[type=checkbox]{accent-color:var(--acc)}
 .lv.locked{background:color-mix(in srgb,var(--sf) 45%,var(--bg));box-shadow:none;outline:1px dashed color-mix(in srgb,var(--t2) 35%,transparent);outline-offset:-1px}
 .lv.locked:active{transform:none}
 .lv.locked .t,.lv.locked .id{color:var(--t2)}
-.lv.next{background:var(--acc);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--on-acc) 18%,transparent),0 3px 0 var(--acc-edge)}
+.lv.next{background:var(--acc);box-shadow:inset 0 0 0 1px var(--ring,color-mix(in srgb,var(--on-acc) 18%,transparent)),0 3px 0 var(--acc-edge)}
 
 /* settings rows (both games) */
 .field{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid var(--line);gap:12px}
@@ -218,7 +218,15 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px soli
 .hblock:focus-visible{outline-offset:-6px}
 .iconbtn:active,.theory:active{opacity:.5}
 .opt:active,.pick:active:not(:disabled){opacity:.7}
-.freebtn:active,.btn.danger:active{background:var(--line)}
+.freebtn:active,.btn.danger:active{background:var(--press)}
 /* שם ארוך לא דוחף את מסך התרגיל. השמות האמיתיים: עד 2 שורות */
 #play .lvname{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:clip;overflow-clip-margin:2px;flex:none}
 @media (prefers-reduced-motion:reduce){.key,.key2,.lv,.metro .pend{transition:none}}
+
+/* ---------- 13.12: החלטות אוריה אחרי בדיקה בפיקסל (ניגודיות, בית צר) ---------- */
+/* --press: מצב לחוץ של כפתור שטוח. --line כמעט זהה ל---sf2, ולכן הלחיצה לא נראתה */
+:root{--press:color-mix(in srgb,var(--tx) 16%,var(--sf2))}
+[data-app="beat"]{--acc-tx:#E54C61;--ring:#7A6058;--dash:#7A6058}
+[data-app="ear"]{--dash:#656771;--fill:#2E87BE}
+html[data-app="beat"] .btn.primary,html[data-app="beat"] .hblock{box-shadow:inset 0 0 0 1px var(--ring)}
+@media (max-width:380px){.hb-go{gap:14px}.hb-say b{font-size:13.4vw}}
