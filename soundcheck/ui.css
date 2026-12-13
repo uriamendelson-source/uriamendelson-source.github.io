@@ -4,6 +4,7 @@
    פינות 4px. בלי צללים, בלי זוהר, בלי גרדיאנטים, בלי כרטיסים צפים. אייקונים: שרטוט טכני, קו 2, קצוות ישרים. */
 
 /* ---------- בסיס ---------- */
+:root{--key-shadow:#000}
 body{background:var(--bg);color:var(--tx)}
 button:focus-visible,[role=button]:focus-visible{outline:2px solid var(--tx);outline-offset:2px}
 h1,h2,h3{font-family:var(--f-display);font-weight:700}
@@ -70,7 +71,7 @@ svg.ic{stroke-linecap:butt;stroke-linejoin:miter}
 .field{border-bottom:1px solid var(--line)}
 select,textarea{background:var(--bg);color:var(--tx);border:1px solid var(--line);border-radius:var(--r-sm)}
 input[type=range],input[type=checkbox]{accent-color:var(--acc)}
-[data-app="beat"] input[type=range],[data-app="beat"] input[type=checkbox]{accent-color:#B3A391}
+[data-app="beat"] input[type=range],[data-app="beat"] input[type=checkbox]{accent-color:var(--t2)}
 .freebtn{display:flex;align-items:center;gap:12px;width:100%;padding:12px 14px;text-align:start;background:var(--sf2);border:0;border-radius:var(--r-sm);box-shadow:none}
 .freebtn .tile{width:auto;height:auto;padding:0;background:none;color:var(--tx)}
 .freebtn .tile .ic{width:22px;height:22px}
@@ -109,15 +110,15 @@ input[type=range],input[type=checkbox]{accent-color:var(--acc)}
 .key{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;text-align:start;gap:4px;padding:18px;border-radius:var(--r-key);
   background:var(--acc);color:var(--on-acc);cursor:pointer;
   box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--on-acc) 20%,transparent),inset 0 2px 0 color-mix(in srgb,var(--on-acc) 16%,transparent),0 3px 0 var(--acc-edge);
-  transition:transform .06s,box-shadow .06s,background-color .09s}
+  transition:transform .06s ease-out}
 .key b{font-size:20px;font-weight:700}
 .key span,.key small{font-size:14px}
 .key.down,.key:active{transform:translateY(3px);background:var(--acc-deep);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--on-acc) 16%,transparent),0 0 0 var(--acc-edge)}
 .key .ic{width:22px;height:22px}
 /* מקש משני באותו פאנל: שוב, לבית */
 .key2{flex:none;width:76px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;border-radius:var(--r-key);background:var(--sf);color:var(--tx);font-size:14px;font-weight:700;
-  box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--tx) 10%,transparent),0 3px 0 #000;transition:transform .06s}
-.key2:active{transform:translateY(3px);box-shadow:0 0 0 #000}
+  box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--tx) 10%,transparent),0 3px 0 var(--key-shadow);transition:transform .1s ease-out}
+.key2:active{transform:translateY(3px);box-shadow:0 0 0 var(--key-shadow)}
 .key2 .ic{width:24px;height:24px}
 
 /* ---------- סוף שלב ---------- */
@@ -190,7 +191,7 @@ input[type=range],input[type=checkbox]{accent-color:var(--acc)}
 .ucount{flex:none;font-size:15px;color:var(--t2);padding-bottom:2px}
 .unit p{overflow-wrap:anywhere}
 .levels{gap:7px}
-.lv{background:var(--sf);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--tx) 7%,transparent),0 3px 0 var(--dock);transition:transform .06s}
+.lv{background:var(--sf);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--tx) 7%,transparent),0 3px 0 var(--dock);transition:transform .1s ease-out}
 .lv:active{transform:translateY(2px);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--tx) 7%,transparent),0 1px 0 var(--dock)}
 .lv .t{font-size:18px}
 .lv .id{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -206,3 +207,18 @@ input[type=range],input[type=checkbox]{accent-color:var(--acc)}
 .field > span small{display:block;font-size:12px;color:var(--t2);font-weight:400}
 .field select{font:inherit;font-size:15px;padding:8px 10px;max-width:55%}
 #hbArt{justify-content:space-between;min-height:54px}
+
+/* ---------- 13.12: כללי 12.12 (שיטת פיתוח אפליקציות, 7 ו-7א). בדיקות איכות, בלי שינוי במראה הרגיל ---------- */
+html,body{overscroll-behavior:none} /* רק על הדף: על גלילות פנימיות שלא גולשות זה שינה את ציור הטקסט */
+/* user-select על כפתורים ומשטחי משחק בלבד, לא על כל הדף */
+body{-webkit-user-select:text;user-select:text;font-variant-numeric:tabular-nums}
+button,[role=button],#play,.dock,.ds-tabs{-webkit-user-select:none;user-select:none}
+button,[role=button],select,label,input:not([type=range]){touch-action:manipulation}
+input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--tx);outline-offset:2px}
+.hblock:focus-visible{outline-offset:-6px}
+.iconbtn:active,.theory:active{opacity:.5}
+.opt:active,.pick:active:not(:disabled){opacity:.7}
+.freebtn:active,.btn.danger:active{background:var(--line)}
+/* שם ארוך לא דוחף את מסך התרגיל. השמות האמיתיים: עד 2 שורות */
+#play .lvname{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:clip;overflow-clip-margin:2px;flex:none}
+@media (prefers-reduced-motion:reduce){.key,.key2,.lv,.metro .pend{transition:none}}

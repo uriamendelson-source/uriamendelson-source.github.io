@@ -88,7 +88,7 @@
     const at = Number(localStorage.getItem("sc.at."+app)||0), d = at? new Date(at) : null, z = n => String(n).padStart(2,"0");
     const when = d? ` · לאחרונה ${z(d.getDate())}.${z(d.getMonth()+1)} ${z(d.getHours())}:${z(d.getMinutes())}` : "";
     host.innerHTML = `<div class="scs"><b>שיתוף הנתונים: פעיל, בשם ${esc(P.name)}</b>
-      <p>${busy? "שולח…" : `נשלחו <span class="num">${sent}</span> מתוך <span class="num">${total}</span> רשומות${when}`}</p>
+      <p>${busy? "שולח…" : `נשלחו <span class="num">${sent}</span> מתוך <span class="num">${total}</span> ${total===1? "רשומה" : "רשומות"}${when}`}</p>
       ${msg? `<p class="scs-msg">${esc(msg)}</p>` : ""}
       <div class="row"><button class="btn" id="scsNow">לשלוח עכשיו</button><button class="btn danger" id="scsLeave">להפסיק לשתף</button></div></div>`;
     host.querySelector("#scsNow").onclick = () => flush();
