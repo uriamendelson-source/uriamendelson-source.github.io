@@ -1,0 +1,55 @@
+// בניית DOM בלי innerHTML, וכתיבה מצומצמת של markdown לטקסט של היחידות.
+const SVG = "http://www.w3.org/2000/svg";
+
+function fill(node, props, children) {
+  for (const [k, v] of Object.entries(props || {})) {
+    if (v == null || v === false) continue;
+    if (k.startsWith("on")) node.addEventListener(k.slice(2), v);
+    else node.setAttribute(k, v === true ? "" : v);
+  }
+  node.append(...children.flat(Infinity).filter(c => c != null && c !== false));
+  return node;
+}
+export const h = (tag, props, ...children) => fill(document.createElement(tag), props, children);
+export const s = (tag, props, ...children) => fill(document.createElementNS(SVG, tag), props, children);
+
+/** הודעה בעברית עם קטעים באנגלית ובמספרים: כל קטע כזה מבודד, כדי שלא יתהפך */
+export const bidi = text => String(text).split(/((?:Fixture |Group |Cue )?[A-Za-z0-9](?:[A-Za-z0-9 .=+\[\]\/"%-]*[A-Za-z0-9\]"%])?)/).map((part, i) => i % 2 ? h("bdi", { dir: "ltr" }, part) : part);
+
+/** **מודגש**, `קוד` ו-[קישור](https://...) */
+export function inline(text) {
+  return text.split(/(\*\*[^*]+\*\*|`[^`]+`|\[[^\]]+\]\(https:\/\/[^)\s]+\))/).filter(Boolean).map(part => {
+    if (part.startsWith("**")) return h("strong", null, inline(part.slice(2, -2)));
+    if (part.startsWith("`")) return h("code", { dir: "ltr" }, part.slice(1, -1));
+    const link = part.match(/^\[([^\]]+)\]\((https:\/\/[^)\s]+)\)$/);
+    return link ? h("a", { href: link[2], target: "_blank", rel: "noopener noreferrer" }, link[1]) : part;
+  });
+}
+
+/** פסקאות, רשימה ממוספרת וטבלה */
+export function md(text) {
+  const out = []; let list = null, table = null;
+  for (const line of text.split("\n")) {
+    const num = line.match(/^\s*\d+\.\s+(.*)$/);
+    if (line.startsWith("|")) {
+      list = null;
+      if (/^\|[\s|:-]+\|$/.test(line)) continue;
+      const cells = line.slice(1, -1).split("|").map(c => c.trim()), head = !table;
+      if (head) { table = h("table"); out.push(h("div", { class: "scroll" }, table)); }
+      table.append(h("tr", null, cells.map(c => h(head ? "th" : "td", null, inline(c)))));
+      continue;
+    }
+    table = null;
+    if (num) { if (!list) out.push(list = h("ol")); list.append(h("li", null, inline(num[1]))); continue; }
+    list = null;
+    if (line.trim()) out.push(h("p", null, inline(line)));
+  }
+  return out;
+}
+
+export function toast(message, kind = "") {
+  document.querySelector(".toast")?.remove();
+  const t = h("div", { class: "toast " + kind, role: "status" }, bidi(message));
+  document.body.append(t);
+  setTimeout(() => t.remove(), kind === "good" ? 2200 : 4200);
+}

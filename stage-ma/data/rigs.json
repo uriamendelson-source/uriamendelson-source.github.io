@@ -1,0 +1,154 @@
+{
+ "note": "x: שמאל הקהל 0, ימין 1. y: קדמת הבמה או הכניסה 0, עומק 1. h: רצפה 0, טראס 1. line = [x התחלה, x סוף, y, h]. rules: [כלל, מספר המקור ב'ריגים לפי היגיון - מקורות']",
+ "worlds": {
+  "shows": {
+   "name": "מופעים",
+   "must": "פנים של מבצע",
+   "start": "אור קדמי",
+   "symmetry": "סביב מרכז הבמה",
+   "movement": "לפי השיר",
+   "tool": "Cue ו-Sequence",
+   "layers": [["key","אור פנים"],["back","אור אחורי"],["motion","תנועה"],["side","צד"],["effect","אפקט וקהל"]],
+   "rules": [["קודם ראות: אור קדמי לפני הכול",1],["45/45: שני פנסים לאותו אזור, 45° מהצד ו-45° מלמעלה",2],["אור אחורי מפריד את המבצע מהרקע",1],["הפנים קודמים: הרבה Beam מאחור בלי אור קדמי, והמבצע נעלם",5],["לשמור את כל הריג לרגעי השיא",3]]
+  },
+  "floors": {
+   "name": "רחבות",
+   "must": "עמדת DJ ואנרגיה",
+   "start": "שכבת Wash, ואז תנועה",
+   "symmetry": "סביב ציר העמדה",
+   "movement": "הרבה, עם הפסקות",
+   "tool": "Phasers או Effects, ו-Executors",
+   "layers": [["wash","צבע לחלל"],["motion","תנועה באוויר"],["booth","עמדת DJ"],["accent","הדגשה לדרופים"]],
+   "rules": [["לא Beam בלי Wash: אחרת החלל ריק מתחת לקרניים",6],["Strobe במשורה, לשיאים",6],["לא הכול על טראס אחד: מפזרים לעומק",6],["לא לסנוור את הקהל",6],["חושך הוא חלק מהעיצוב",7]]
+  },
+  "decor": {
+   "name": "דקורטיבי",
+   "must": "שולחנות, קירות ומוקדים",
+   "start": "המוקדים, ואז האור הכללי",
+   "symmetry": "לפי האדריכלות",
+   "movement": "כמעט אין",
+   "tool": "Groups, Presets של צבע וזמני Fade",
+   "layers": [["ambient","אור כללי רך"],["focal","הדגשה שמכוונת את העין"],["brilliants","ניצוצות"]],
+   "rules": [["שלוש השכבות של Richard Kelly",10],["Wall wash: לפחות 30 ס\"מ מהקיר. Wall graze: עד 30 ס\"מ",9],["Uplight עדין: כל 3 עד 4.5 מ'. בולט: כל 1.8 עד 2.4 מ'",12],["אור על כל הקירות מושך את העין מהמקום החשוב",13]]
+  }
+ },
+ "rigs": [
+  {
+   "id": "farm",
+   "name": "ריג החווה",
+   "world": null,
+   "units": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "note": "לא נבדק בשטח. מספרי Fixture וכתובות מנספח א' של מדריך החווה. ה-Mode של ה-Wash, ה-CL54 וה-6RETRO הוא הנחה. המיקומים על המפה הם הנחה.",
+   "positions": [
+    {"id":"bambi","name":"Bambi","layer":"motion","type":"farm-bambi-300","mode":"20ch","count":6,"fid":101,"universe":1,"address":1,"line":[0.1,0.9,0.7,1]},
+    {"id":"wash","name":"Wash","layer":"wash","type":"farm-wash","mode":"16ch","count":6,"fid":201,"universe":1,"address":121,"spacing":20,"line":[0.15,0.85,0.4,1]},
+    {"id":"par","name":"CL54","layer":"wash","type":"farm-cl54","mode":"8ch","count":8,"fid":301,"universe":1,"address":241,"line":[0.05,0.95,0.95,0]},
+    {"id":"bar","name":"TMB-4","layer":"accent","type":"farm-tmb4","mode":"4ch","count":2,"fid":401,"universe":1,"address":321,"line":[0.3,0.7,0.9,1]},
+    {"id":"retro","name":"6RETRO","layer":"booth","type":"farm-6retro","mode":"10ch","count":2,"fid":451,"universe":1,"address":351,"spacing":20,"line":[0.25,0.75,0.85,0]},
+    {"id":"garland","name":"גרלנדה (DI-640)","layer":"brilliants","type":"farm-di640","mode":"1ch","count":6,"fid":501,"universe":1,"address":401,"line":[0.1,0.9,0.1,1]},
+    {"id":"fog","name":"עשן","layer":"air","type":"farm-phantom-f5","mode":"3ch","count":1,"fid":509,"universe":1,"address":509,"line":[0.5,0.5,1,0]}
+   ],
+   "unpatched": [
+    {
+     "type": "farm-bl02",
+     "count": 2,
+     "why": "אין לו כתובת במדריך"
+    },
+    {
+     "name": "QR-LR6 Pixel Light LED",
+     "count": 2,
+     "why": "מופיע רק במפרט הישן. לא נמצאה טבלה, ולכן הוא לא בספרייה"
+    }
+   ]
+  },
+  {
+   "id": "show-small",
+   "name": "במה קטנה: נאום, זמר",
+   "world": "shows",
+   "positions": [
+    {"id":"front","name":"חזית, 45/45","layer":"key","type":"etc-source-four-led-series-2-lustr","mode":"RGB","count":4,"fid":101,"universe":1,"address":1,"line":[0.15,0.85,0,1]},
+    {"id":"back","name":"טראס אחורי","layer":"back","type":"martin-mac-aura","mode":"Standard","count":4,"fid":201,"universe":1,"address":25,"line":[0.2,0.8,0.9,1]},
+    {"id":"blind","name":"טראס אחורי, לקהל","layer":"effect","type":"elation-cuepix-blinder-ww2","mode":"2-channel","count":2,"fid":401,"universe":1,"address":81,"line":[0.35,0.65,0.9,1]}
+   ],
+   "groups": [["Front","101 Thru 104"],["Front Warm","101 + 103"],["Front Cool","102 + 104"],["Back","201 Thru 204"],["Blind","401 Thru 402"]],
+   "note": "הצעה של ישראל. ההרכב והמיקומים לא נבדקו בשטח."
+  },
+  {
+   "id": "show-band",
+   "name": "הופעת להקה על טראסים",
+   "world": "shows",
+   "positions": [
+    {"id":"front-key","name":"טראס קדמי, פנים","layer":"key","type":"etc-source-four-led-series-2-lustr","mode":"Direct","count":4,"fid":101,"universe":1,"address":1,"line":[0.2,0.8,0,1]},
+    {"id":"front-wash","name":"טראס קדמי, Wash","layer":"key","type":"martin-mac-aura","mode":"Extended","count":4,"fid":201,"universe":1,"address":41,"line":[0.1,0.9,0.05,1]},
+    {"id":"back-wash","name":"טראס אחורי","layer":"back","type":"martin-mac-aura","mode":"Extended","count":8,"fid":205,"universe":1,"address":141,"line":[0.05,0.95,0.9,1]},
+    {"id":"blind","name":"טראס אחורי, לקהל","layer":"effect","type":"elation-cuepix-blinder-ww2","mode":"4-channel","count":4,"fid":401,"universe":1,"address":341,"line":[0.2,0.8,0.95,1]},
+    {"id":"mid","name":"טראס אמצעי","layer":"motion","type":"clay-paky-sharpy","mode":"Standard","count":6,"fid":301,"universe":2,"address":1,"line":[0.1,0.9,0.5,1]},
+    {"id":"sides","name":"צדדים","layer":"side","type":"martin-mac-250-krypton","mode":"16-Bit Extended","count":4,"fid":311,"universe":2,"address":97,"line":[0,1,0.5,0.6]},
+    {"id":"strobe","name":"טראס אחורי, בין ה-Aura","layer":"effect","type":"glp-jdc1","mode":"Normal 23-channel","count":4,"fid":411,"universe":2,"address":165,"line":[0.15,0.85,0.92,1]},
+    {"id":"floor","name":"רצפה, מאחורי הלהקה","layer":"back","type":"chauvet-dj-colorband-pix","mode":"12-channel","count":6,"fid":501,"universe":2,"address":257,"line":[0.15,0.85,0.95,0]}
+   ],
+   "groups": [["Key","101 Thru 104"],["Wash Front","201 Thru 204"],["Wash Back","205 Thru 212"],["Beam","301 Thru 306"],["Side","311 Thru 314"],["Blind","401 Thru 404"],["Strobe","411 Thru 414"],["Floor","501 Thru 506"]],
+   "note": "הצעה של ישראל. ההרכב והמיקומים לא נבדקו בשטח."
+  },
+  {
+   "id": "floor-small",
+   "name": "רחבה קטנה, עד כ-200",
+   "world": "floors",
+   "positions": [
+    {"id":"over","name":"מעל הרחבה","layer":"motion","type":"clay-paky-sharpy","mode":"Standard","count":4,"fid":301,"universe":1,"address":1,"line":[0.2,0.8,0.4,1]},
+    {"id":"corners","name":"פינות הרחבה","layer":"wash","type":"martin-mac-aura","mode":"Standard","count":4,"fid":201,"universe":1,"address":65,"line":[0,1,0.4,1]},
+    {"id":"booth","name":"מאחורי ה-DJ","layer":"booth","type":"chauvet-dj-colorband-pix","mode":"12-channel","count":2,"fid":501,"universe":1,"address":121,"line":[0.4,0.6,0.95,0]},
+    {"id":"strobe","name":"מעל העמדה","layer":"accent","type":"glp-jdc1","mode":"Compressed Pro 14-channel","count":2,"fid":411,"universe":1,"address":145,"line":[0.4,0.6,0.85,1]}
+   ],
+   "groups": [["Beam","301 Thru 304"],["Wash","201 Thru 204"],["Booth","501 Thru 502"],["Strobe","411 Thru 412"]],
+   "note": "הצעה של ישראל. ההרכב והמיקומים לא נבדקו בשטח."
+  },
+  {
+   "id": "floor-mid",
+   "name": "רחבה בינונית, 300 עד 500",
+   "world": "floors",
+   "positions": [
+    {"id":"over","name":"מעל הרחבה","layer":"motion","type":"clay-paky-sharpy","mode":"Standard","count":8,"fid":301,"universe":1,"address":1,"line":[0.1,0.9,0.45,1]},
+    {"id":"room","name":"היקף החדר","layer":"motion","type":"martin-mac-250-krypton","mode":"16-Bit Extended","count":4,"fid":311,"universe":1,"address":129,"line":[0,1,0.3,1]},
+    {"id":"wash","name":"מעל הרחבה ומאחורי העמדה","layer":"wash","type":"martin-mac-aura","mode":"Standard","count":8,"fid":201,"universe":1,"address":197,"line":[0.05,0.95,0.6,1]},
+    {"id":"wall","name":"קיר העמדה","layer":"booth","type":"chauvet-dj-colorband-pix","mode":"36-channel","count":4,"fid":501,"universe":2,"address":1,"line":[0.3,0.7,0.95,0.5]},
+    {"id":"strobe","name":"עמדה וקדמת הרחבה","layer":"accent","type":"glp-jdc1","mode":"Normal 23-channel","count":4,"fid":411,"universe":2,"address":145,"line":[0.2,0.8,0.85,1]},
+    {"id":"blind","name":"לכיוון הקהל","layer":"accent","type":"elation-cuepix-blinder-ww2","mode":"2-channel","count":2,"fid":401,"universe":2,"address":237,"line":[0.35,0.65,0.9,1]}
+   ],
+   "groups": [["Beam","301 Thru 308"],["Spot","311 Thru 314"],["Wash","201 Thru 208"],["Wall","501 Thru 504"],["Strobe","411 Thru 414"],["Blind","401 Thru 402"]],
+   "note": "הצעה של ישראל. ההרכב והמיקומים לא נבדקו בשטח."
+  },
+  {
+   "id": "decor-hall",
+   "name": "אולם אירועים 15×10 מ'",
+   "world": "decor",
+   "positions": [
+    {"id":"walls","name":"קירות","layer":"ambient","type":"astera-ax3-lightdrop","mode":"5: DIM RGBW","count":14,"fid":601,"universe":1,"address":1,"line":[0,1,0.8,0]},
+    {"id":"head","name":"מאחורי שולחן ראשי","layer":"focal","type":"astera-ax3-lightdrop","mode":"5: DIM RGBW","count":3,"fid":621,"universe":1,"address":71,"line":[0.4,0.6,1,0]},
+    {"id":"key","name":"שולחן ראשי ולוגו","layer":"focal","type":"etc-source-four-led-series-2-lustr","mode":"RGB","count":2,"fid":101,"universe":1,"address":86,"line":[0.35,0.65,0.3,1]},
+    {"id":"pins","name":"מעל מרכזי השולחנות","layer":"brilliants","type":"adj-pinspot-led-quad-dmx","mode":"6 Channels","count":10,"fid":701,"universe":1,"address":98,"line":[0.1,0.9,0.5,1]}
+   ],
+   "groups": [["Walls","601 Thru 614"],["Head Table","621 Thru 623"],["Key","101 Thru 102"],["Pins","701 Thru 710"]],
+   "note": "הצעה של ישראל. ההרכב והמיקומים לא נבדקו בשטח."
+  },
+  {
+   "id": "decor-stone",
+   "name": "אולם עם קיר אבן ועמודים",
+   "world": "decor",
+   "positions": [
+    {"id":"graze","name":"רגלי קיר האבן","layer":"focal","type":"chauvet-dj-colorband-pix","mode":"4-channel","count":8,"fid":501,"universe":1,"address":1,"line":[0.1,0.9,1,0]},
+    {"id":"columns","name":"בסיס העמודים","layer":"focal","type":"astera-ax3-lightdrop","mode":"5: DIM RGBW","count":6,"fid":601,"universe":1,"address":33,"line":[0.05,0.95,0.5,0]},
+    {"id":"art","name":"יצירה, לוגו, עוגה","layer":"focal","type":"etc-source-four-led-series-2-lustr","mode":"RGB","count":4,"fid":101,"universe":1,"address":63,"line":[0.2,0.8,0.4,1]},
+    {"id":"ceiling","name":"תקרה","layer":"ambient","type":"martin-mac-aura","mode":"Standard","count":4,"fid":201,"universe":1,"address":87,"line":[0.2,0.8,0.5,1]},
+    {"id":"pins","name":"מעל שולחנות","layer":"brilliants","type":"adj-pinspot-led-quad-dmx","mode":"6 Channels","count":8,"fid":701,"universe":1,"address":143,"line":[0.1,0.9,0.6,1]}
+   ],
+   "groups": [["Stone","501 Thru 508"],["Columns","601 Thru 606"],["Art","101 Thru 104"],["Ceiling","201 Thru 204"],["Pins","701 Thru 708"]],
+   "note": "הצעה של ישראל. ההרכב והמיקומים לא נבדקו בשטח."
+  }
+ ]
+}

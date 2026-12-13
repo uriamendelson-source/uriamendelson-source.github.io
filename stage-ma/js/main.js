@@ -1,0 +1,42 @@
+// נקודת הכניסה: טוען את הנתונים ומנתב לפי ה-hash. ?test=1 מריץ את הבדיקות במקום המסכים.
+import { FixtureLibrary } from "./fixtures.js";
+import { homeScreen } from "./home.js";
+import { playScreen } from "./play.js";
+
+const root = document.getElementById("app");
+const load = async name => { const r = await fetch(`data/${name}.json`); if (!r.ok) throw new Error(`data/${name}.json: ${r.status}`); return r.json(); };
+const loadAll = async () => { const [fixtures, rigs, units] = await Promise.all(["fixtures", "rigs", "units"].map(load)); return { fixtures, rigs, units }; };
+
+async function runTestPage() {
+  const status = document.createElement("p"), list = document.createElement("ul");
+  status.id = "status"; status.textContent = "בודק..."; root.className = "tests"; root.replaceChildren(status, list);
+  try {
+    const [{ runTests }, { runStageTests }, data] = await Promise.all([import("../tests/engine.test.js"), import("../tests/stages.test.js"), loadAll()]);
+    const all = [...runTests(data), ...runStageTests(data)], bad = all.filter(r => !r.ok);
+    list.replaceChildren(...[...bad, ...all.filter(r => r.ok)].map(r => { const li = document.createElement("li"); li.textContent = r.ok ? r.name : `${r.name}: ${r.error}`; li.classList.toggle("bad", !r.ok); return li; }));
+    status.textContent = `${all.length - bad.length} מתוך ${all.length} עברו`;
+    document.documentElement.dataset.test = bad.length ? "fail" : "pass"; // הסימן שהבדיקה ב-headless מחפשת
+  } catch (e) {
+    status.textContent = `הבדיקות לא רצו: ${e.message}`;
+    document.documentElement.dataset.test = "error";
+  }
+}
+
+async function start() {
+  const raw = await loadAll(), data = { ...raw, lib: new FixtureLibrary(raw.fixtures) };
+  const stages = data.units.units.flatMap(u => u.stages);
+  const route = () => {
+    const i = stages.findIndex(s => s.id === location.hash.slice(1));
+    document.querySelector("dialog")?.remove();
+    document.querySelector(".toast")?.remove();
+    delete root.dataset.stage;
+    window.scrollTo(0, 0);
+    if (i < 0) { root.className = "home"; homeScreen({ root, data }); }
+    else { root.className = "play"; playScreen({ root, data, stage: stages[i], next: stages[i + 1]?.id }); }
+  };
+  addEventListener("hashchange", route);
+  route();
+}
+
+if (new URLSearchParams(location.search).get("test") === "1") runTestPage();
+else start().catch(e => { root.textContent = `האפליקציה לא נטענה: ${e.message}. נסה לרענן.`; });

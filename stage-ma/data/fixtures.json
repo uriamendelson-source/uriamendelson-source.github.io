@@ -1,0 +1,1218 @@
+{
+ "built": "2026-12-13",
+ "levels": {
+  "manual": "הושווה לספר ההוראות של היצרן",
+  "ofl": "מ-Open Fixture Library, לא הושווה לספר היצרן",
+  "dealer": "אומת בעמוד המשווק",
+  "claim": "לפי מדריך החווה, לא אומת",
+  "standin": "טבלה חלופית, לא של הפנס האמיתי"
+ },
+ "note": "attr הוא מיפוי שלנו, לא שם רשמי מתוך Fixture Type של MA. נתוני OFL תחת MIT, ראו NOTICE.txt",
+ "fixtures": [
+  {
+   "id": "martin-mac-aura",
+   "manufacturer": "Martin",
+   "model": "MAC Aura",
+   "class": "Wash",
+   "teaches": "Position, Zoom וערבוב צבע. Shutter סגור ב-DMX 0",
+   "verified": "ofl",
+   "source": "https://github.com/OpenLightingProject/open-fixture-library/blob/master/fixtures/martin/mac-aura.json",
+   "manual": "https://www.martin.com/files/files/productdocuments/11_MANUALS/999/UM_MACAura_EN_B.pdf",
+   "modes": [
+    {
+     "name": "Standard",
+     "channels": [
+      {"attr":"Shutter","ranges":[[0,19,"Shutter Closed"],[20,24,"Shutter Open"],[25,64,"Shutter Strobe fast → slow"],[65,69,"Shutter Open"],[70,84,"Shutter RampUp fast → slow"],[85,89,"Shutter Open"],[90,104,"Shutter RampDown fast → slow"],[105,109,"Shutter Open"],[110,124,"Shutter Strobe fast → slow"],[125,129,"Shutter Open"],[130,144,"Shutter RampUp fast → slow"],[145,149,"Shutter Open"],[150,164,"Shutter RampDown fast → slow"],[165,169,"Shutter Open"],[170,184,"Shutter Burst fast → slow"],[185,189,"Shutter Open"],[190,204,"Shutter Burst fast → slow"],[205,209,"Shutter Open"],[210,224,"Shutter Pulse Sine wave fast → slow"],[225,229,"Shutter Open"],[230,244,"Shutter Burst fast → slow"],[245,255,"Shutter Open"]],"def":20},
+      {"attr":"Dimmer","name":"Beam dimmer"},
+      {"attr":"Zoom"},
+      {"attr":"Pan"},
+      {"attr":"Pan fine"},
+      {"attr":"Tilt"},
+      {"attr":"Tilt fine"},
+      {"attr":"Control","name":"Fixture control settings","ranges":[[0,9,"NoFunction"],[10,14,"Maintenance reset entire fixture"],[15,39,"NoFunction"],[40,44,"Maintenance PTSP = NORM"],[45,49,"Maintenance PTSP = FAST"],[50,54,"Maintenance PTSP = SLOW"],[55,59,"NoFunction"],[60,64,"Maintenance Fan mode FULL"],[65,69,"NoFunction"],[70,74,"Maintenance Fan mode REGULATED"],[75,89,"NoFunction"],[90,94,"Maintenance Calibrated color output mode COLOR CALIB = ON"],[95,99,"NoFunction"],[100,104,"Maintenance Raw color output mode COLOR CALIB = OFF"],[105,109,"NoFunction"],[110,114,"Maintenance Fast dimming, speed of changes unrestricted"],[115,119,"NoFunction"],[120,124,"Maintenance Smooth dimming, speed of changes restricted slightly"],[125,249,"NoFunction"],[250,255,"Maintenance Illuminate display"]]},
+      {"attr":"Color Wheel (Beam)","name":"Beam color wheel effect","ranges":[[0,9,"NoFunction"],[10,14,"ColorPreset LEE 790 - Moroccan Pink"],[15,19,"ColorPreset LEE 157 - Pink"],[20,24,"ColorPreset LEE 332 - Special rose Pink"],[25,29,"ColorPreset LEE 328 - Follies Pink"],[30,34,"ColorPreset LEE 345 - Fuchsia Pink"],[35,39,"ColorPreset LEE 194 - Surprise Pink"],[40,44,"ColorPreset LEE 181 - Congo Blue"],[45,49,"ColorPreset LEE 071 - Tokyo Blue"],[50,54,"ColorPreset LEE 120 - Deep Blue"],[55,59,"ColorPreset LEE 079 - Just Blue"],[60,64,"ColorPreset LEE 132 - Medium Blue"],[65,69,"ColorPreset LEE 200 - Double CT Blue"],[70,74,"ColorPreset LEE 161 - State Blue"],[75,79,"ColorPreset LEE 201 - Full CT Blue"],[80,84,"ColorPreset LEE 202 - Half CT Blue"],[85,89,"ColorPreset LEE 117 - Steel Blue"],[90,94,"ColorPreset LEE 353 - Lighter Blue"],[95,99,"ColorPreset LEE 118 - Light Blue"],[100,104,"ColorPreset LEE 116 - Medium Blue Green"],[105,109,"ColorPreset LEE 124 - Dark Green"],[110,114,"ColorPreset LEE 139 - Primary Green"],[115,119,"ColorPreset LEE 089 - Moss Green"],[120,124,"ColorPreset LEE 122 - Fern Green"],[125,129,"ColorPreset LEE 738 - JAS Green"],[130,134,"ColorPreset LEE 088 - Lime Green"],[135,139,"ColorPreset LEE 100 - Spring Yellow"],[140,144,"ColorPreset LEE 104 - Deep Amber"],[145,149,"ColorPreset LEE 179 - Chrome Orange"],[150,154,"ColorPreset LEE 105 - Orange"],[155,159,"ColorPreset LEE 021 - Gold Amber"],[160,164,"ColorPreset LEE 778 - Millennium Gold"],[165,169,"ColorPreset LEE 135 - Deep Golden Amber"],[170,174,"ColorPreset LEE 164 - Flame Red"],[175,179,"NoFunction"],[180,201,"Effect Virtual color wheel rotation fast → slow"],[202,207,"Effect Virtual color wheel rotation stop"],[208,229,"Effect Virtual color wheel rotation slow reverse → fast reverse"],[230,234,"NoFunction"],[235,239,"Effect Random color fast"],[240,244,"Effect Random color 50%"],[245,249,"Effect Random color slow"],[250,255,"NoFunction"]]},
+      {"attr":"Color R","name":"Beam red"},
+      {"attr":"Color G","name":"Beam green"},
+      {"attr":"Color B","name":"Beam blue"},
+      {"attr":"Color W","name":"Beam white"},
+      {"attr":"CTC","name":"Beam CTC","ranges":[[0,19,"NoFunction"],[20,255,"ColorTemperature 10000K → 2500K"]]}
+     ]
+    },
+    {
+     "name": "Extended",
+     "channels": [
+      {"attr":"Shutter","ranges":[[0,19,"Shutter Closed"],[20,24,"Shutter Open"],[25,64,"Shutter Strobe fast → slow"],[65,69,"Shutter Open"],[70,84,"Shutter RampUp fast → slow"],[85,89,"Shutter Open"],[90,104,"Shutter RampDown fast → slow"],[105,109,"Shutter Open"],[110,124,"Shutter Strobe fast → slow"],[125,129,"Shutter Open"],[130,144,"Shutter RampUp fast → slow"],[145,149,"Shutter Open"],[150,164,"Shutter RampDown fast → slow"],[165,169,"Shutter Open"],[170,184,"Shutter Burst fast → slow"],[185,189,"Shutter Open"],[190,204,"Shutter Burst fast → slow"],[205,209,"Shutter Open"],[210,224,"Shutter Pulse Sine wave fast → slow"],[225,229,"Shutter Open"],[230,244,"Shutter Burst fast → slow"],[245,255,"Shutter Open"]],"def":20},
+      {"attr":"Dimmer","name":"Beam dimmer"},
+      {"attr":"Zoom"},
+      {"attr":"Pan"},
+      {"attr":"Pan fine"},
+      {"attr":"Tilt"},
+      {"attr":"Tilt fine"},
+      {"attr":"Control","name":"Fixture control settings","ranges":[[0,9,"NoFunction"],[10,14,"Maintenance reset entire fixture"],[15,39,"NoFunction"],[40,44,"Maintenance PTSP = NORM"],[45,49,"Maintenance PTSP = FAST"],[50,54,"Maintenance PTSP = SLOW"],[55,59,"NoFunction"],[60,64,"Maintenance Fan mode FULL"],[65,69,"NoFunction"],[70,74,"Maintenance Fan mode REGULATED"],[75,89,"NoFunction"],[90,94,"Maintenance Calibrated color output mode COLOR CALIB = ON"],[95,99,"NoFunction"],[100,104,"Maintenance Raw color output mode COLOR CALIB = OFF"],[105,109,"NoFunction"],[110,114,"Maintenance Fast dimming, speed of changes unrestricted"],[115,119,"NoFunction"],[120,124,"Maintenance Smooth dimming, speed of changes restricted slightly"],[125,249,"NoFunction"],[250,255,"Maintenance Illuminate display"]]},
+      {"attr":"Color Wheel (Beam)","name":"Beam color wheel effect","ranges":[[0,9,"NoFunction"],[10,14,"ColorPreset LEE 790 - Moroccan Pink"],[15,19,"ColorPreset LEE 157 - Pink"],[20,24,"ColorPreset LEE 332 - Special rose Pink"],[25,29,"ColorPreset LEE 328 - Follies Pink"],[30,34,"ColorPreset LEE 345 - Fuchsia Pink"],[35,39,"ColorPreset LEE 194 - Surprise Pink"],[40,44,"ColorPreset LEE 181 - Congo Blue"],[45,49,"ColorPreset LEE 071 - Tokyo Blue"],[50,54,"ColorPreset LEE 120 - Deep Blue"],[55,59,"ColorPreset LEE 079 - Just Blue"],[60,64,"ColorPreset LEE 132 - Medium Blue"],[65,69,"ColorPreset LEE 200 - Double CT Blue"],[70,74,"ColorPreset LEE 161 - State Blue"],[75,79,"ColorPreset LEE 201 - Full CT Blue"],[80,84,"ColorPreset LEE 202 - Half CT Blue"],[85,89,"ColorPreset LEE 117 - Steel Blue"],[90,94,"ColorPreset LEE 353 - Lighter Blue"],[95,99,"ColorPreset LEE 118 - Light Blue"],[100,104,"ColorPreset LEE 116 - Medium Blue Green"],[105,109,"ColorPreset LEE 124 - Dark Green"],[110,114,"ColorPreset LEE 139 - Primary Green"],[115,119,"ColorPreset LEE 089 - Moss Green"],[120,124,"ColorPreset LEE 122 - Fern Green"],[125,129,"ColorPreset LEE 738 - JAS Green"],[130,134,"ColorPreset LEE 088 - Lime Green"],[135,139,"ColorPreset LEE 100 - Spring Yellow"],[140,144,"ColorPreset LEE 104 - Deep Amber"],[145,149,"ColorPreset LEE 179 - Chrome Orange"],[150,154,"ColorPreset LEE 105 - Orange"],[155,159,"ColorPreset LEE 021 - Gold Amber"],[160,164,"ColorPreset LEE 778 - Millennium Gold"],[165,169,"ColorPreset LEE 135 - Deep Golden Amber"],[170,174,"ColorPreset LEE 164 - Flame Red"],[175,179,"NoFunction"],[180,201,"Effect Virtual color wheel rotation fast → slow"],[202,207,"Effect Virtual color wheel rotation stop"],[208,229,"Effect Virtual color wheel rotation slow reverse → fast reverse"],[230,234,"NoFunction"],[235,239,"Effect Random color fast"],[240,244,"Effect Random color 50%"],[245,249,"Effect Random color slow"],[250,255,"NoFunction"]]},
+      {"attr":"Color R","name":"Beam red"},
+      {"attr":"Color G","name":"Beam green"},
+      {"attr":"Color B","name":"Beam blue"},
+      {"attr":"Color W","name":"Beam white"},
+      {"attr":"CTC","name":"Beam CTC","ranges":[[0,19,"NoFunction"],[20,255,"ColorTemperature 10000K → 2500K"]]},
+      {"attr":"Effect","name":"FX1 select","ranges":[[0,9,"Effect Idle"],[10,12,"Effect Dimmer sync"],[13,15,"Effect Strobe sync"],[16,18,"Effect Dimmer + strobe sync"],[19,21,"Effect Aura color sync"],[22,24,"Effect Aura all sync"],[25,39,"NoFunction Reserved"],[40,42,"Effect Aura strobe delay"],[43,45,"Effect Strobe alternate single"],[46,48,"Effect Strobe alternate dual"],[49,51,"Effect Strobe alternate triple"],[52,54,"Effect 3-step strobe"],[55,60,"NoFunction Reserved"],[61,63,"Effect Intensity random alternate"],[64,66,"Effect Aura ramp, Beam flash"],[67,69,"Effect Beam ramp, Aura flash"],[70,72,"Effect Intensity Aura, Beam ramp"],[73,75,"Effect Intensity Beam, Aura ramp"],[76,99,"NoFunction Reserved"],[100,102,"Effect Aura color offset"],[103,108,"NoFunction Reserved"],[109,111,"Effect Hue shimmer"],[112,114,"Effect Saturation shimmer"],[115,126,"NoFunction Reserved"],[127,129,"Effect Color strobe"],[130,132,"Effect Color offset strobe"],[133,135,"Effect Aura color strobe"],[136,138,"Effect Aura color offset strobe"],[139,141,"Effect Color spikes"],[142,159,"NoFunction Reserved"],[160,162,"Effect Color zoom ramp in"],[163,165,"Effect Color zoom ramp out"],[166,168,"Effect Color zoom fade in"],[169,171,"Effect Color zoom fade out"],[172,174,"NoFunction Reserved"],[175,177,"Effect Zoom ramp up"],[178,180,"Effect Zoom ramp down"],[181,219,"NoFunction Reserved"],[220,255,"NoFunction Reserved"]]},
+      {"attr":"Effect 2","name":"FX1 adjust"},
+      {"attr":"Effect 3","name":"FX2 select","ranges":[[0,9,"Effect Idle"],[10,12,"Effect Dimmer sync"],[13,15,"Effect Strobe sync"],[16,18,"Effect Dimmer + strobe sync"],[19,21,"Effect Aura color sync"],[22,24,"Effect Aura all sync"],[25,39,"NoFunction Reserved"],[40,42,"Effect Aura strobe delay"],[43,45,"Effect Strobe alternate single"],[46,48,"Effect Strobe alternate dual"],[49,51,"Effect Strobe alternate triple"],[52,54,"Effect 3-step strobe"],[55,60,"NoFunction Reserved"],[61,63,"Effect Intensity random alternate"],[64,66,"Effect Aura ramp, Beam flash"],[67,69,"Effect Beam ramp, Aura flash"],[70,72,"Effect Intensity Aura, Beam ramp"],[73,75,"Effect Intensity Beam, Aura ramp"],[76,99,"NoFunction Reserved"],[100,102,"Effect Aura color offset"],[103,108,"NoFunction Reserved"],[109,111,"Effect Hue shimmer"],[112,114,"Effect Saturation shimmer"],[115,126,"NoFunction Reserved"],[127,129,"Effect Color strobe"],[130,132,"Effect Color offset strobe"],[133,135,"Effect Aura color strobe"],[136,138,"Effect Aura color offset strobe"],[139,141,"Effect Color spikes"],[142,159,"NoFunction Reserved"],[160,162,"Effect Color zoom ramp in"],[163,165,"Effect Color zoom ramp out"],[166,168,"Effect Color zoom fade in"],[169,171,"Effect Color zoom fade out"],[172,174,"NoFunction Reserved"],[175,177,"Effect Zoom ramp up"],[178,180,"Effect Zoom ramp down"],[181,219,"NoFunction Reserved"],[220,255,"NoFunction Reserved"]]},
+      {"attr":"Effect 4","name":"FX2 adjust"},
+      {"attr":"Effect 5","name":"FX sync","ranges":[[0,49,"Maintenance no sync"],[50,50,"Maintenance sync"],[51,169,"Maintenance sync shift (offset 0 to max)"],[170,209,"Maintenance sync random"],[210,255,"Maintenance no sync random"]]},
+      {"attr":"Shutter 2","name":"Aura shutter","ranges":[[0,19,"Shutter Closed"],[20,24,"Shutter Open"],[25,64,"Shutter Strobe fast → slow"],[65,69,"Shutter Open"],[70,84,"Shutter RampUp fast → slow"],[85,89,"Shutter Open"],[90,104,"Shutter RampDown fast → slow"],[105,109,"Shutter Open"],[110,124,"Shutter Strobe fast → slow"],[125,129,"Shutter Open"],[130,144,"Shutter RampUp fast → slow"],[145,149,"Shutter Open"],[150,164,"Shutter RampDown fast → slow"],[165,169,"Shutter Open"],[170,184,"Shutter Burst fast → slow"],[185,189,"Shutter Open"],[190,204,"Shutter Burst fast → slow"],[205,209,"Shutter Open"],[210,224,"Shutter Pulse Sine wave fast → slow"],[225,229,"Shutter Open"],[230,244,"Shutter Burst fast → slow"],[245,255,"Shutter Open"]],"def":20},
+      {"attr":"Dimmer (Aura)","name":"Aura dimmer"},
+      {"attr":"Color Wheel (Aura)","name":"Aura color wheel effect","ranges":[[0,9,"NoFunction"],[10,14,"ColorPreset LEE 790 - Moroccan Pink"],[15,19,"ColorPreset LEE 157 - Pink"],[20,24,"ColorPreset LEE 332 - Special rose Pink"],[25,29,"ColorPreset LEE 328 - Follies Pink"],[30,34,"ColorPreset LEE 345 - Fuchsia Pink"],[35,39,"ColorPreset LEE 194 - Surprise Pink"],[40,44,"ColorPreset LEE 181 - Congo Blue"],[45,49,"ColorPreset LEE 071 - Tokyo Blue"],[50,54,"ColorPreset LEE 120 - Deep Blue"],[55,59,"ColorPreset LEE 079 - Just Blue"],[60,64,"ColorPreset LEE 132 - Medium Blue"],[65,69,"ColorPreset LEE 200 - Double CT Blue"],[70,74,"ColorPreset LEE 161 - State Blue"],[75,79,"ColorPreset LEE 201 - Full CT Blue"],[80,84,"ColorPreset LEE 202 - Half CT Blue"],[85,89,"ColorPreset LEE 117 - Steel Blue"],[90,94,"ColorPreset LEE 353 - Lighter Blue"],[95,99,"ColorPreset LEE 118 - Light Blue"],[100,104,"ColorPreset LEE 116 - Medium Blue Green"],[105,109,"ColorPreset LEE 124 - Dark Green"],[110,114,"ColorPreset LEE 139 - Primary Green"],[115,119,"ColorPreset LEE 089 - Moss Green"],[120,124,"ColorPreset LEE 122 - Fern Green"],[125,129,"ColorPreset LEE 738 - JAS Green"],[130,134,"ColorPreset LEE 088 - Lime Green"],[135,139,"ColorPreset LEE 100 - Spring Yellow"],[140,144,"ColorPreset LEE 104 - Deep Amber"],[145,149,"ColorPreset LEE 179 - Chrome Orange"],[150,154,"ColorPreset LEE 105 - Orange"],[155,159,"ColorPreset LEE 021 - Gold Amber"],[160,164,"ColorPreset LEE 778 - Millennium Gold"],[165,169,"ColorPreset LEE 135 - Deep Golden Amber"],[170,174,"ColorPreset LEE 164 - Flame Red"],[175,179,"NoFunction"],[180,201,"Effect Virtual color wheel rotation fast → slow"],[202,207,"Effect Virtual color wheel rotation stop"],[208,229,"Effect Virtual color wheel rotation slow reverse → fast reverse"],[230,234,"NoFunction"],[235,239,"Effect Random color fast"],[240,244,"Effect Random color 50%"],[245,249,"Effect Random color slow"],[250,255,"NoFunction"]]},
+      {"attr":"Color R (Aura)","name":"Aura red"},
+      {"attr":"Color G (Aura)","name":"Aura green"},
+      {"attr":"Color B (Aura)","name":"Aura blue"}
+     ]
+    }
+   ]
+  },
+  {
+   "id": "martin-mac-250-krypton",
+   "manufacturer": "Martin",
+   "model": "Mac 250 Krypton",
+   "class": "Spot",
+   "teaches": "Gobo, Prism, Focus",
+   "verified": "ofl",
+   "source": "https://github.com/OpenLightingProject/open-fixture-library/blob/master/fixtures/martin/mac-250-krypton.json",
+   "manual": "https://adn.harmanpro.com/site_elements/executables/5646_1526694591/UM_MAC250KryptonEntour_EN_K_original.pdf",
+   "modes": [
+    {
+     "name": "16-Bit",
+     "channels": [
+      {"attr":"Shutter","name":"Shutter / Maintenance","ranges":[[0,19,"Shutter Closed"],[20,49,"Shutter Open"],[50,72,"Shutter Strobe 0.1Hz → 20Hz"],[73,79,"Shutter Open"],[80,99,"Shutter RampUp fast → slow"],[100,119,"Shutter RampDown slow → fast"],[120,127,"Shutter Open"],[128,187,"Shutter Strobe fast → slow"],[188,190,"Shutter Open"],[191,196,"Shutter RampUp fast → slow"],[197,202,"Shutter RampDown fast → slow"],[203,207,"Shutter Open"],[208,217,"Maintenance Reset 5s"],[218,227,"Shutter Open"],[228,237,"Maintenance Lamp on 2s"],[238,247,"Shutter Open"],[248,255,"Maintenance Lamp off 2s"]],"def":20},
+      {"attr":"Dimmer"},
+      {"attr":"Color Wheel","ranges":[[0,10,"WheelSlot slot 1 → 2"],[11,21,"WheelSlot slot 2 → 3"],[22,32,"WheelSlot slot 3 → 4"],[33,43,"WheelSlot slot 4 → 5"],[44,54,"WheelSlot slot 5 → 6"],[55,65,"WheelSlot slot 6 → 7"],[66,76,"WheelSlot slot 7 → 8"],[77,87,"WheelSlot slot 8 → 9"],[88,98,"WheelSlot slot 9 → 10"],[99,109,"WheelSlot slot 10 → 11"],[110,120,"WheelSlot slot 11 → 12"],[121,131,"WheelSlot slot 12 → 13"],[132,142,"WheelSlot slot 13 → 14"],[143,159,"WheelSlot slot 1"],[160,163,"WheelSlot slot 2"],[164,167,"WheelSlot slot 3"],[168,171,"WheelSlot slot 4"],[172,175,"WheelSlot slot 5"],[176,179,"WheelSlot slot 6"],[180,183,"WheelSlot slot 7"],[184,187,"WheelSlot slot 8"],[188,191,"WheelSlot slot 9"],[192,195,"WheelSlot slot 10"],[196,199,"WheelSlot slot 11"],[200,203,"WheelSlot slot 12"],[204,207,"WheelSlot slot 13"],[208,226,"WheelRotation slow CW → fast CW"],[227,245,"WheelRotation slow CCW → fast CCW"],[246,255,"Effect Random color fast → slow"]]},
+      {"attr":"Gobo","name":"Gobo Wheel","ranges":[[0,4,"WheelSlot indexing slot 1"],[5,10,"WheelSlot indexing slot 2"],[11,15,"WheelSlot indexing slot 3"],[16,20,"WheelSlot indexing slot 4"],[21,25,"WheelSlot indexing slot 5"],[26,30,"WheelSlot indexing slot 6"],[31,35,"WheelSlot indexing slot 7"],[36,42,"WheelSlot indexing slot 8"],[43,50,"WheelSlot rotating slot 1"],[51,58,"WheelSlot rotating slot 2"],[59,65,"WheelSlot rotating slot 3"],[66,73,"WheelSlot rotating slot 4"],[74,81,"WheelSlot rotating slot 5"],[82,89,"WheelSlot rotating slot 6"],[90,96,"WheelSlot rotating slot 7"],[97,104,"WheelSlot rotating slot 8"],[105,119,"WheelShake slot 8"],[120,134,"WheelShake slot 7"],[135,149,"WheelShake slot 6"],[150,164,"WheelShake slot 5"],[165,179,"WheelShake slot 4"],[180,194,"WheelShake slot 3"],[195,209,"WheelShake slot 2"],[210,232,"WheelRotation slow CW → fast CW"],[233,255,"WheelRotation fast CCW → slow CCW"]]},
+      {"attr":"Gobo Rotate","name":"Gobo Rotation"},
+      {"attr":"Gobo Rotate fine","name":"Gobo Rotation fine"},
+      {"attr":"Focus"},
+      {"attr":"Prism","name":"Prism / Macros","ranges":[[0,19,"NoFunction No prism"],[20,79,"Prism fast CCW → slow CCW"],[80,89,"Prism stop"],[90,149,"Prism slow CW → fast CW"],[150,215,"NoFunction No prism"],[216,220,"Effect Prism/Gobo macro 1"],[221,225,"Effect Prism/Gobo macro 2"],[226,230,"Effect Prism/Gobo macro 3"],[231,235,"Effect Prism/Gobo macro 4"],[236,240,"Effect Prism/Gobo macro 5"],[241,245,"Effect Prism/Gobo macro 6"],[246,250,"Effect Prism/Gobo macro 7"],[251,255,"Effect Prism/Gobo macro 8"]]},
+      {"attr":"Pan"},
+      {"attr":"Pan fine"},
+      {"attr":"Tilt"},
+      {"attr":"Tilt fine"},
+      {"attr":"Speed/Time","name":"Pan/Tilt Speed","ranges":[[0,2,"PanTiltSpeed fast"],[3,242,"PanTiltSpeed fast → slow"],[243,245,"PanTiltSpeed Override menu setting PTSP=SLOW fast"],[246,248,"PanTiltSpeed Override menu setting PTSP=NORM fast"],[249,251,"PanTiltSpeed Override menu setting PTSP=FAST fast"],[252,255,"Maintenance Blackout while moving"]]},
+      {"attr":"Speed/Time 2","name":"Dimmer/Focus/Color/Gobo/Prism Speed","ranges":[[0,2,"Speed fast"],[3,245,"Speed fast → slow"],[246,248,"Speed Override menu setting SCUT=OFF fast"],[249,251,"Speed Override menu setting SCUT=ON fast"],[252,255,"Speed Blackout while moving fast"]]}
+     ]
+    },
+    {
+     "name": "16-Bit Extended",
+     "channels": [
+      {"attr":"Shutter","name":"Shutter / Maintenance","ranges":[[0,19,"Shutter Closed"],[20,49,"Shutter Open"],[50,72,"Shutter Strobe 0.1Hz → 20Hz"],[73,79,"Shutter Open"],[80,99,"Shutter RampUp fast → slow"],[100,119,"Shutter RampDown slow → fast"],[120,127,"Shutter Open"],[128,187,"Shutter Strobe fast → slow"],[188,190,"Shutter Open"],[191,196,"Shutter RampUp fast → slow"],[197,202,"Shutter RampDown fast → slow"],[203,207,"Shutter Open"],[208,217,"Maintenance Reset 5s"],[218,227,"Shutter Open"],[228,237,"Maintenance Lamp on 2s"],[238,247,"Shutter Open"],[248,255,"Maintenance Lamp off 2s"]],"def":20},
+      {"attr":"Dimmer"},
+      {"attr":"Dimmer fine"},
+      {"attr":"Color Wheel","ranges":[[0,10,"WheelSlot slot 1 → 2"],[11,21,"WheelSlot slot 2 → 3"],[22,32,"WheelSlot slot 3 → 4"],[33,43,"WheelSlot slot 4 → 5"],[44,54,"WheelSlot slot 5 → 6"],[55,65,"WheelSlot slot 6 → 7"],[66,76,"WheelSlot slot 7 → 8"],[77,87,"WheelSlot slot 8 → 9"],[88,98,"WheelSlot slot 9 → 10"],[99,109,"WheelSlot slot 10 → 11"],[110,120,"WheelSlot slot 11 → 12"],[121,131,"WheelSlot slot 12 → 13"],[132,142,"WheelSlot slot 13 → 14"],[143,159,"WheelSlot slot 1"],[160,163,"WheelSlot slot 2"],[164,167,"WheelSlot slot 3"],[168,171,"WheelSlot slot 4"],[172,175,"WheelSlot slot 5"],[176,179,"WheelSlot slot 6"],[180,183,"WheelSlot slot 7"],[184,187,"WheelSlot slot 8"],[188,191,"WheelSlot slot 9"],[192,195,"WheelSlot slot 10"],[196,199,"WheelSlot slot 11"],[200,203,"WheelSlot slot 12"],[204,207,"WheelSlot slot 13"],[208,226,"WheelRotation slow CW → fast CW"],[227,245,"WheelRotation slow CCW → fast CCW"],[246,255,"Effect Random color fast → slow"]]},
+      {"attr":"Color Wheel fine"},
+      {"attr":"Gobo","name":"Gobo Wheel","ranges":[[0,4,"WheelSlot indexing slot 1"],[5,10,"WheelSlot indexing slot 2"],[11,15,"WheelSlot indexing slot 3"],[16,20,"WheelSlot indexing slot 4"],[21,25,"WheelSlot indexing slot 5"],[26,30,"WheelSlot indexing slot 6"],[31,35,"WheelSlot indexing slot 7"],[36,42,"WheelSlot indexing slot 8"],[43,50,"WheelSlot rotating slot 1"],[51,58,"WheelSlot rotating slot 2"],[59,65,"WheelSlot rotating slot 3"],[66,73,"WheelSlot rotating slot 4"],[74,81,"WheelSlot rotating slot 5"],[82,89,"WheelSlot rotating slot 6"],[90,96,"WheelSlot rotating slot 7"],[97,104,"WheelSlot rotating slot 8"],[105,119,"WheelShake slot 8"],[120,134,"WheelShake slot 7"],[135,149,"WheelShake slot 6"],[150,164,"WheelShake slot 5"],[165,179,"WheelShake slot 4"],[180,194,"WheelShake slot 3"],[195,209,"WheelShake slot 2"],[210,232,"WheelRotation slow CW → fast CW"],[233,255,"WheelRotation fast CCW → slow CCW"]]},
+      {"attr":"Gobo Rotate","name":"Gobo Rotation"},
+      {"attr":"Gobo Rotate fine","name":"Gobo Rotation fine"},
+      {"attr":"Focus"},
+      {"attr":"Focus fine"},
+      {"attr":"Prism","name":"Prism / Macros","ranges":[[0,19,"NoFunction No prism"],[20,79,"Prism fast CCW → slow CCW"],[80,89,"Prism stop"],[90,149,"Prism slow CW → fast CW"],[150,215,"NoFunction No prism"],[216,220,"Effect Prism/Gobo macro 1"],[221,225,"Effect Prism/Gobo macro 2"],[226,230,"Effect Prism/Gobo macro 3"],[231,235,"Effect Prism/Gobo macro 4"],[236,240,"Effect Prism/Gobo macro 5"],[241,245,"Effect Prism/Gobo macro 6"],[246,250,"Effect Prism/Gobo macro 7"],[251,255,"Effect Prism/Gobo macro 8"]]},
+      {"attr":"Pan"},
+      {"attr":"Pan fine"},
+      {"attr":"Tilt"},
+      {"attr":"Tilt fine"},
+      {"attr":"Speed/Time","name":"Pan/Tilt Speed","ranges":[[0,2,"PanTiltSpeed fast"],[3,242,"PanTiltSpeed fast → slow"],[243,245,"PanTiltSpeed Override menu setting PTSP=SLOW fast"],[246,248,"PanTiltSpeed Override menu setting PTSP=NORM fast"],[249,251,"PanTiltSpeed Override menu setting PTSP=FAST fast"],[252,255,"Maintenance Blackout while moving"]]},
+      {"attr":"Speed/Time 2","name":"Dimmer/Focus/Color/Gobo/Prism Speed","ranges":[[0,2,"Speed fast"],[3,245,"Speed fast → slow"],[246,248,"Speed Override menu setting SCUT=OFF fast"],[249,251,"Speed Override menu setting SCUT=ON fast"],[252,255,"Speed Blackout while moving fast"]]}
+     ]
+    }
+   ]
+  },
+  {
+   "id": "clay-paky-sharpy",
+   "manufacturer": "Clay Paky",
+   "model": "Sharpy",
+   "class": "Beam",
+   "teaches": "קרן צרה, Prism, גלגל צבע במקום ערבוב",
+   "verified": "ofl",
+   "source": "https://github.com/OpenLightingProject/open-fixture-library/blob/master/fixtures/clay-paky/sharpy.json",
+   "manual": "https://service.claypaky.it/servlet/checkDocumentsFile?Id=284",
+   "modes": [
+    {
+     "name": "Standard",
+     "channels": [
+      {"attr":"Color Wheel","ranges":[[0,4,"WheelSlot slot 1"],[5,8,"WheelSlot slot 1 → 2"],[9,12,"WheelSlot slot 2"],[13,17,"WheelSlot slot 2 → 3"],[18,21,"WheelSlot slot 3"],[22,25,"WheelSlot slot 3 → 4"],[26,29,"WheelSlot slot 4"],[30,34,"WheelSlot slot 4 → 5"],[35,38,"WheelSlot slot 5"],[39,42,"WheelSlot slot 5 → 6"],[43,46,"WheelSlot slot 6"],[47,51,"WheelSlot slot 6 → 7"],[52,55,"WheelSlot slot 7"],[56,59,"WheelSlot slot 7 → 8"],[60,63,"WheelSlot slot 8"],[64,68,"WheelSlot slot 8 → 9"],[69,72,"WheelSlot slot 9"],[73,76,"WheelSlot slot 9 → 10"],[77,81,"WheelSlot slot 10"],[82,85,"WheelSlot slot 10 → 11"],[86,89,"WheelSlot slot 11"],[90,93,"WheelSlot slot 11 → 12"],[94,98,"WheelSlot slot 12"],[99,102,"WheelSlot slot 12 → 13"],[103,106,"WheelSlot slot 13"],[107,110,"WheelSlot slot 13 → 14"],[111,115,"WheelSlot slot 14"],[116,119,"WheelSlot slot 14 → 15"],[120,123,"WheelSlot slot 15"],[124,127,"WheelSlot slot 15 → 16"],[128,255,"WheelRotation 0.2rpm → 160rpm"]]},
+      {"attr":"Shutter","name":"Shutter / Strobe","ranges":[[0,3,"Shutter Closed"],[4,103,"Shutter Strobe 1Hz → 12Hz"],[104,107,"Shutter Open"],[108,207,"Shutter Pulse 30bpm → 360bpm"],[208,212,"Shutter Open"],[213,225,"Shutter Strobe slow"],[226,238,"Shutter Strobe 50%"],[239,251,"Shutter Strobe fast"],[252,255,"Shutter Open"]],"def":104},
+      {"attr":"Dimmer"},
+      {"attr":"Gobo","name":"Gobo Wheel","ranges":[[0,3,"WheelSlot slot 1"],[4,7,"WheelSlot slot 2"],[8,11,"WheelSlot slot 3"],[12,15,"WheelSlot slot 4"],[16,19,"WheelSlot slot 5"],[20,23,"WheelSlot slot 6"],[24,27,"WheelSlot slot 7"],[28,31,"WheelSlot slot 8"],[32,35,"WheelSlot slot 9"],[36,39,"WheelSlot slot 10"],[40,43,"WheelSlot slot 11"],[44,47,"WheelSlot slot 12"],[48,51,"WheelSlot slot 13"],[52,55,"WheelSlot slot 14"],[56,59,"WheelSlot slot 15"],[60,63,"WheelSlot slot 16"],[64,67,"WheelSlot slot 17"],[68,71,"WheelSlot slot 18"],[72,113,"WheelRotation -60rpm → -5rpm"],[114,117,"WheelRotation stop"],[118,159,"WheelRotation 5rpm → 60rpm"],[160,166,"WheelShake slot 3"],[167,172,"WheelShake slot 4"],[173,179,"WheelShake slot 5"],[180,185,"WheelShake slot 6"],[186,191,"WheelShake slot 7"],[192,198,"WheelShake slot 8"],[199,204,"WheelShake slot 9"],[205,211,"WheelShake slot 10"],[212,217,"WheelShake slot 11"],[218,223,"WheelShake slot 12"],[224,230,"WheelShake slot 13"],[231,236,"WheelShake slot 14"],[237,243,"WheelShake slot 15"],[244,249,"WheelShake slot 16"],[250,255,"WheelShake slot 17"]]},
+      {"attr":"Prism","name":"Prism Insertion","ranges":[[0,127,"NoFunction"],[128,255,"Prism"]]},
+      {"attr":"Prism Rotate","name":"Prism Rotation","ranges":[[0,20,"PrismRotation 0deg"],[21,41,"PrismRotation 90deg"],[42,62,"PrismRotation 180deg"],[63,83,"PrismRotation 270deg"],[84,104,"PrismRotation 360deg"],[105,126,"PrismRotation 450deg"],[127,127,"PrismRotation 540deg"],[128,190,"PrismRotation -43rpm → -0.183rpm"],[191,192,"PrismRotation stop"],[193,255,"PrismRotation 0.183rpm → 43rpm"]]},
+      {"attr":"Effect","name":"Effects Movement"},
+      {"attr":"Frost"},
+      {"attr":"Focus"},
+      {"attr":"Pan"},
+      {"attr":"Pan fine"},
+      {"attr":"Tilt"},
+      {"attr":"Tilt fine"},
+      {"attr":"Control","name":"Function","ranges":[[0,11,"NoFunction"],[12,24,"Maintenance Pan-Tilt Function (Fast - Default) 5s"],[25,37,"Maintenance Pan-Tilt Function (Normal) 5s"],[38,50,"Maintenance Dimmer Curve Function (Conventional) 5s"],[51,62,"Maintenance Dimmer Curve Function (Linear - Default) 5s"],[63,255,"NoFunction"]]},
+      {"attr":"Control 2","name":"Reset","ranges":[[0,25,"NoFunction"],[26,76,"Maintenance Effects Reset 5s"],[77,127,"Maintenance Pan/Tilt Reset 5s"],[128,255,"Maintenance Complete Reset 5s"]]},
+      {"attr":"Control 3","name":"Lamp Control","ranges":[[0,25,"NoFunction"],[26,100,"Maintenance Lamp off 5s"],[101,255,"Maintenance Lamp on 5s"]]}
+     ]
+    },
+    {
+     "name": "Vector",
+     "channels": [
+      {"attr":"Color Wheel","ranges":[[0,4,"WheelSlot slot 1"],[5,8,"WheelSlot slot 1 → 2"],[9,12,"WheelSlot slot 2"],[13,17,"WheelSlot slot 2 → 3"],[18,21,"WheelSlot slot 3"],[22,25,"WheelSlot slot 3 → 4"],[26,29,"WheelSlot slot 4"],[30,34,"WheelSlot slot 4 → 5"],[35,38,"WheelSlot slot 5"],[39,42,"WheelSlot slot 5 → 6"],[43,46,"WheelSlot slot 6"],[47,51,"WheelSlot slot 6 → 7"],[52,55,"WheelSlot slot 7"],[56,59,"WheelSlot slot 7 → 8"],[60,63,"WheelSlot slot 8"],[64,68,"WheelSlot slot 8 → 9"],[69,72,"WheelSlot slot 9"],[73,76,"WheelSlot slot 9 → 10"],[77,81,"WheelSlot slot 10"],[82,85,"WheelSlot slot 10 → 11"],[86,89,"WheelSlot slot 11"],[90,93,"WheelSlot slot 11 → 12"],[94,98,"WheelSlot slot 12"],[99,102,"WheelSlot slot 12 → 13"],[103,106,"WheelSlot slot 13"],[107,110,"WheelSlot slot 13 → 14"],[111,115,"WheelSlot slot 14"],[116,119,"WheelSlot slot 14 → 15"],[120,123,"WheelSlot slot 15"],[124,127,"WheelSlot slot 15 → 16"],[128,255,"WheelRotation 0.2rpm → 160rpm"]]},
+      {"attr":"Shutter","name":"Shutter / Strobe","ranges":[[0,3,"Shutter Closed"],[4,103,"Shutter Strobe 1Hz → 12Hz"],[104,107,"Shutter Open"],[108,207,"Shutter Pulse 30bpm → 360bpm"],[208,212,"Shutter Open"],[213,225,"Shutter Strobe slow"],[226,238,"Shutter Strobe 50%"],[239,251,"Shutter Strobe fast"],[252,255,"Shutter Open"]],"def":104},
+      {"attr":"Dimmer"},
+      {"attr":"Gobo","name":"Gobo Wheel","ranges":[[0,3,"WheelSlot slot 1"],[4,7,"WheelSlot slot 2"],[8,11,"WheelSlot slot 3"],[12,15,"WheelSlot slot 4"],[16,19,"WheelSlot slot 5"],[20,23,"WheelSlot slot 6"],[24,27,"WheelSlot slot 7"],[28,31,"WheelSlot slot 8"],[32,35,"WheelSlot slot 9"],[36,39,"WheelSlot slot 10"],[40,43,"WheelSlot slot 11"],[44,47,"WheelSlot slot 12"],[48,51,"WheelSlot slot 13"],[52,55,"WheelSlot slot 14"],[56,59,"WheelSlot slot 15"],[60,63,"WheelSlot slot 16"],[64,67,"WheelSlot slot 17"],[68,71,"WheelSlot slot 18"],[72,113,"WheelRotation -60rpm → -5rpm"],[114,117,"WheelRotation stop"],[118,159,"WheelRotation 5rpm → 60rpm"],[160,166,"WheelShake slot 3"],[167,172,"WheelShake slot 4"],[173,179,"WheelShake slot 5"],[180,185,"WheelShake slot 6"],[186,191,"WheelShake slot 7"],[192,198,"WheelShake slot 8"],[199,204,"WheelShake slot 9"],[205,211,"WheelShake slot 10"],[212,217,"WheelShake slot 11"],[218,223,"WheelShake slot 12"],[224,230,"WheelShake slot 13"],[231,236,"WheelShake slot 14"],[237,243,"WheelShake slot 15"],[244,249,"WheelShake slot 16"],[250,255,"WheelShake slot 17"]]},
+      {"attr":"Prism","name":"Prism Insertion","ranges":[[0,127,"NoFunction"],[128,255,"Prism"]]},
+      {"attr":"Prism Rotate","name":"Prism Rotation","ranges":[[0,20,"PrismRotation 0deg"],[21,41,"PrismRotation 90deg"],[42,62,"PrismRotation 180deg"],[63,83,"PrismRotation 270deg"],[84,104,"PrismRotation 360deg"],[105,126,"PrismRotation 450deg"],[127,127,"PrismRotation 540deg"],[128,190,"PrismRotation -43rpm → -0.183rpm"],[191,192,"PrismRotation stop"],[193,255,"PrismRotation 0.183rpm → 43rpm"]]},
+      {"attr":"Effect","name":"Effects Movement"},
+      {"attr":"Frost"},
+      {"attr":"Focus"},
+      {"attr":"Pan"},
+      {"attr":"Pan fine"},
+      {"attr":"Tilt"},
+      {"attr":"Tilt fine"},
+      {"attr":"Control","name":"Function","ranges":[[0,11,"NoFunction"],[12,24,"Maintenance Pan-Tilt Function (Fast - Default) 5s"],[25,37,"Maintenance Pan-Tilt Function (Normal) 5s"],[38,50,"Maintenance Dimmer Curve Function (Conventional) 5s"],[51,62,"Maintenance Dimmer Curve Function (Linear - Default) 5s"],[63,255,"NoFunction"]]},
+      {"attr":"Control 2","name":"Reset","ranges":[[0,25,"NoFunction"],[26,76,"Maintenance Effects Reset 5s"],[77,127,"Maintenance Pan/Tilt Reset 5s"],[128,255,"Maintenance Complete Reset 5s"]]},
+      {"attr":"Control 3","name":"Lamp Control","ranges":[[0,25,"NoFunction"],[26,100,"Maintenance Lamp off 5s"],[101,255,"Maintenance Lamp on 5s"]]},
+      {"attr":"Speed/Time","name":"Pan/Tilt Time"},
+      {"attr":"Speed/Time 2","name":"Color Wheel Time"},
+      {"attr":"Speed/Time 3","name":"Beam Time"},
+      {"attr":"Speed/Time 4","name":"Gobo Time"}
+     ]
+    }
+   ]
+  },
+  {
+   "id": "etc-source-four-led-series-2-lustr",
+   "manufacturer": "ETC",
+   "model": "Source Four LED Series 2 Lustr",
+   "class": "Profile",
+   "teaches": "אור פנים, ואותו פנס בשמונה Modes",
+   "verified": "ofl",
+   "source": "https://github.com/OpenLightingProject/open-fixture-library/blob/master/fixtures/etc/source-four-led-series-2-lustr.json",
+   "manual": "https://www.etcconnect.com/WorkArea/DownloadAsset.aspx?id=10737483869",
+   "modes": [
+    {
+     "name": "Direct",
+     "channels": [
+      {"attr":"Color R","name":"Red"},
+      {"attr":"Color Lime","name":"Lime"},
+      {"attr":"Color A","name":"Amber"},
+      {"attr":"Color G","name":"Green"},
+      {"attr":"Color C","name":"Cyan"},
+      {"attr":"Color B","name":"Blue"},
+      {"attr":"Color Indigo","name":"Indigo"},
+      {"attr":"Dimmer","name":"Intensity"},
+      {"attr":"Shutter","name":"Strobe","ranges":[[0,0,"Shutter Open"],[1,255,"Shutter Strobe slow → fast"]],"def":0},
+      {"attr":"Control","name":"Fan Control","ranges":[[0,0,"Maintenance Fan auto"],[1,255,"Rotation slow CW → fast CW"]]}
+     ]
+    },
+    {
+     "name": "HSI",
+     "channels": [
+      {"attr":"Hue"},
+      {"attr":"Hue fine"},
+      {"attr":"Saturation"},
+      {"attr":"Dimmer","name":"Intensity"},
+      {"attr":"Shutter","name":"Strobe","ranges":[[0,0,"Shutter Open"],[1,255,"Shutter Strobe slow → fast"]],"def":0},
+      {"attr":"Control","name":"Fan Control","ranges":[[0,0,"Maintenance Fan auto"],[1,255,"Rotation slow CW → fast CW"]]}
+     ]
+    },
+    {
+     "name": "HSIC",
+     "channels": [
+      {"attr":"Hue"},
+      {"attr":"Hue fine"},
+      {"attr":"Saturation"},
+      {"attr":"Dimmer","name":"Intensity"},
+      {"attr":"Shutter","name":"Strobe","ranges":[[0,0,"Shutter Open"],[1,255,"Shutter Strobe slow → fast"]],"def":0},
+      {"attr":"Control","name":"Fan Control","ranges":[[0,0,"Maintenance Fan auto"],[1,255,"Rotation slow CW → fast CW"]]},
+      {"attr":"Color Temperature","name":"Color Point","ranges":[[0,1,"ColorTemperature 3200K"],[2,253,"ColorTemperature 2725K → 6450K"],[254,255,"ColorTemperature 5600K"]]}
+     ]
+    },
+    {
+     "name": "RGB",
+     "channels": [
+      {"attr":"Color R","name":"Red Emulated"},
+      {"attr":"Color G","name":"Green Emulated"},
+      {"attr":"Color B","name":"Blue Emulated"},
+      {"attr":"-","name":"(לא בשימוש)"},
+      {"attr":"Shutter","name":"Strobe","ranges":[[0,0,"Shutter Open"],[1,255,"Shutter Strobe slow → fast"]],"def":0},
+      {"attr":"Control","name":"Fan Control","ranges":[[0,0,"Maintenance Fan auto"],[1,255,"Rotation slow CW → fast CW"]]}
+     ]
+    },
+    {
+     "name": "Studio",
+     "channels": [
+      {"attr":"Dimmer","name":"Intensity"},
+      {"attr":"Color Temperature","name":"Color Point","ranges":[[0,1,"ColorTemperature 3200K"],[2,253,"ColorTemperature 2725K → 6450K"],[254,255,"ColorTemperature 5600K"]]},
+      {"attr":"Tint","ranges":[[0,1,"Generic Neutral white"],[2,127,"Generic Full plus-green to neutral white"],[128,128,"Generic Neutral white"],[129,255,"Generic Neutral white to full magenta"]]},
+      {"attr":"-","name":"(לא בשימוש)"},
+      {"attr":"Shutter","name":"Strobe","ranges":[[0,0,"Shutter Open"],[1,255,"Shutter Strobe slow → fast"]],"def":0},
+      {"attr":"Control","name":"Fan Control","ranges":[[0,0,"Maintenance Fan auto"],[1,255,"Rotation slow CW → fast CW"]]}
+     ]
+    },
+    {
+     "name": "HSI Plus 7",
+     "channels": [
+      {"attr":"Hue"},
+      {"attr":"Hue fine"},
+      {"attr":"Saturation"},
+      {"attr":"Dimmer","name":"Intensity"},
+      {"attr":"Shutter","name":"Strobe","ranges":[[0,0,"Shutter Open"],[1,255,"Shutter Strobe slow → fast"]],"def":0},
+      {"attr":"Control","name":"Fan Control","ranges":[[0,0,"Maintenance Fan auto"],[1,255,"Rotation slow CW → fast CW"]]},
+      {"attr":"-","name":"(לא בשימוש)"},
+      {"attr":"Control 2","name":"Plus 7 Control","ranges":[[0,127,"Maintenance Individual color adjust disabled"],[128,255,"Maintenance Individual color adjust enabled"]]},
+      {"attr":"Color R","name":"Red"},
+      {"attr":"Color Lime","name":"Lime"},
+      {"attr":"Color A","name":"Amber"},
+      {"attr":"Color G","name":"Green"},
+      {"attr":"Color C","name":"Cyan"},
+      {"attr":"Color B","name":"Blue"},
+      {"attr":"Color Indigo","name":"Indigo"}
+     ]
+    },
+    {
+     "name": "HSIC Plus 7",
+     "channels": [
+      {"attr":"Hue"},
+      {"attr":"Hue fine"},
+      {"attr":"Saturation"},
+      {"attr":"Dimmer","name":"Intensity"},
+      {"attr":"Shutter","name":"Strobe","ranges":[[0,0,"Shutter Open"],[1,255,"Shutter Strobe slow → fast"]],"def":0},
+      {"attr":"Control","name":"Fan Control","ranges":[[0,0,"Maintenance Fan auto"],[1,255,"Rotation slow CW → fast CW"]]},
+      {"attr":"Color Temperature","name":"Color Point","ranges":[[0,1,"ColorTemperature 3200K"],[2,253,"ColorTemperature 2725K → 6450K"],[254,255,"ColorTemperature 5600K"]]},
+      {"attr":"-","name":"(לא בשימוש)"},
+      {"attr":"Control 2","name":"Plus 7 Control","ranges":[[0,127,"Maintenance Individual color adjust disabled"],[128,255,"Maintenance Individual color adjust enabled"]]},
+      {"attr":"Color R","name":"Red"},
+      {"attr":"Color Lime","name":"Lime"},
+      {"attr":"Color A","name":"Amber"},
+      {"attr":"Color G","name":"Green"},
+      {"attr":"Color C","name":"Cyan"},
+      {"attr":"Color B","name":"Blue"},
+      {"attr":"Color Indigo","name":"Indigo"}
+     ]
+    },
+    {
+     "name": "RGB Plus 7",
+     "channels": [
+      {"attr":"Color R","name":"Red Emulated"},
+      {"attr":"Color G","name":"Green Emulated"},
+      {"attr":"Color B","name":"Blue Emulated"},
+      {"attr":"-","name":"(לא בשימוש)"},
+      {"attr":"Shutter","name":"Strobe","ranges":[[0,0,"Shutter Open"],[1,255,"Shutter Strobe slow → fast"]],"def":0},
+      {"attr":"Control","name":"Fan Control","ranges":[[0,0,"Maintenance Fan auto"],[1,255,"Rotation slow CW → fast CW"]]},
+      {"attr":"-","name":"(לא בשימוש)"},
+      {"attr":"Control 2","name":"Plus 7 Control","ranges":[[0,127,"Maintenance Individual color adjust disabled"],[128,255,"Maintenance Individual color adjust enabled"]]},
+      {"attr":"Color R 2","name":"Red"},
+      {"attr":"Color Lime","name":"Lime"},
+      {"attr":"Color A","name":"Amber"},
+      {"attr":"Color G 2","name":"Green"},
+      {"attr":"Color C","name":"Cyan"},
+      {"attr":"Color B 2","name":"Blue"},
+      {"attr":"Color Indigo","name":"Indigo"}
+     ]
+    }
+   ]
+  },
+  {
+   "id": "chauvet-dj-colorband-pix",
+   "manufacturer": "Chauvet DJ",
+   "model": "COLORband PiX",
+   "class": "Pixel Bar",
+   "teaches": "פנס אחד עם הרבה תאים, בלי Dimmer ברוב ה-Modes",
+   "verified": "ofl",
+   "source": "https://github.com/OpenLightingProject/open-fixture-library/blob/master/fixtures/chauvet-dj/colorband-pix.json",
+   "manual": "https://www.chauvetdj.com/wp-content/uploads/2015/12/COLORband_PiX_UM_Rev6_WO-1.pdf",
+   "modes": [
+    {
+     "name": "7-channel",
+     "channels": [
+      {"attr":"Color R","name":"Red Master"},
+      {"attr":"Color G","name":"Green Master"},
+      {"attr":"Color B","name":"Blue Master"},
+      {"attr":"Effect","name":"Color Macros","ranges":[[0,15,"NoFunction"],[16,255,"ColorPreset Color Macros"]]},
+      {"attr":"Effect 2","name":"Program Speed / Strobe"},
+      {"attr":"Effect 3","name":"Auto Programs","ranges":[[0,31,"NoFunction"],[32,63,"Shutter RampUp"],[64,95,"Shutter RampDown"],[96,127,"Shutter Pulse"],[128,159,"Effect"],[160,191,"Effect 3 colors"],[192,223,"Effect 7 colors"],[224,255,"Effect Sound control"]]},
+      {"attr":"Dimmer"}
+     ]
+    },
+    {
+     "name": "3-channel",
+     "channels": [
+      {"attr":"Color R","name":"Red Master"},
+      {"attr":"Color G","name":"Green Master"},
+      {"attr":"Color B","name":"Blue Master"}
+     ]
+    },
+    {
+     "name": "4-channel",
+     "channels": [
+      {"attr":"Color R","name":"Red Master"},
+      {"attr":"Color G","name":"Green Master"},
+      {"attr":"Color B","name":"Blue Master"},
+      {"attr":"Dimmer"}
+     ]
+    },
+    {
+     "name": "6-channel",
+     "channels": [
+      {"attr":"Color R [1/2]","name":"Red 1/2"},
+      {"attr":"Color G [1/2]","name":"Green 1/2"},
+      {"attr":"Color B [1/2]","name":"Blue 1/2"},
+      {"attr":"Color R [2/2]","name":"Red 2/2"},
+      {"attr":"Color G [2/2]","name":"Green 2/2"},
+      {"attr":"Color B [2/2]","name":"Blue 2/2"}
+     ]
+    },
+    {
+     "name": "9-channel",
+     "channels": [
+      {"attr":"Color R [1/3]","name":"Red 1/3"},
+      {"attr":"Color G [1/3]","name":"Green 1/3"},
+      {"attr":"Color B [1/3]","name":"Blue 1/3"},
+      {"attr":"Color R [2/3]","name":"Red 2/3"},
+      {"attr":"Color G [2/3]","name":"Green 2/3"},
+      {"attr":"Color B [2/3]","name":"Blue 2/3"},
+      {"attr":"Color R [3/3]","name":"Red 3/3"},
+      {"attr":"Color G [3/3]","name":"Green 3/3"},
+      {"attr":"Color B [3/3]","name":"Blue 3/3"}
+     ]
+    },
+    {
+     "name": "12-channel",
+     "channels": [
+      {"attr":"Color R [1/4]","name":"Red 1/4"},
+      {"attr":"Color G [1/4]","name":"Green 1/4"},
+      {"attr":"Color B [1/4]","name":"Blue 1/4"},
+      {"attr":"Color R [2/4]","name":"Red 2/4"},
+      {"attr":"Color G [2/4]","name":"Green 2/4"},
+      {"attr":"Color B [2/4]","name":"Blue 2/4"},
+      {"attr":"Color R [3/4]","name":"Red 3/4"},
+      {"attr":"Color G [3/4]","name":"Green 3/4"},
+      {"attr":"Color B [3/4]","name":"Blue 3/4"},
+      {"attr":"Color R [4/4]","name":"Red 4/4"},
+      {"attr":"Color G [4/4]","name":"Green 4/4"},
+      {"attr":"Color B [4/4]","name":"Blue 4/4"}
+     ]
+    },
+    {
+     "name": "18-channel",
+     "channels": [
+      {"attr":"Color R [1/6]","name":"Red 1/6"},
+      {"attr":"Color G [1/6]","name":"Green 1/6"},
+      {"attr":"Color B [1/6]","name":"Blue 1/6"},
+      {"attr":"Color R [2/6]","name":"Red 2/6"},
+      {"attr":"Color G [2/6]","name":"Green 2/6"},
+      {"attr":"Color B [2/6]","name":"Blue 2/6"},
+      {"attr":"Color R [3/6]","name":"Red 3/6"},
+      {"attr":"Color G [3/6]","name":"Green 3/6"},
+      {"attr":"Color B [3/6]","name":"Blue 3/6"},
+      {"attr":"Color R [4/6]","name":"Red 4/6"},
+      {"attr":"Color G [4/6]","name":"Green 4/6"},
+      {"attr":"Color B [4/6]","name":"Blue 4/6"},
+      {"attr":"Color R [5/6]","name":"Red 5/6"},
+      {"attr":"Color G [5/6]","name":"Green 5/6"},
+      {"attr":"Color B [5/6]","name":"Blue 5/6"},
+      {"attr":"Color R [6/6]","name":"Red 6/6"},
+      {"attr":"Color G [6/6]","name":"Green 6/6"},
+      {"attr":"Color B [6/6]","name":"Blue 6/6"}
+     ]
+    },
+    {
+     "name": "36-channel",
+     "channels": [
+      {"attr":"Color R [1]","name":"Red 1"},
+      {"attr":"Color G [1]","name":"Green 1"},
+      {"attr":"Color B [1]","name":"Blue 1"},
+      {"attr":"Color R [2]","name":"Red 2"},
+      {"attr":"Color G [2]","name":"Green 2"},
+      {"attr":"Color B [2]","name":"Blue 2"},
+      {"attr":"Color R [3]","name":"Red 3"},
+      {"attr":"Color G [3]","name":"Green 3"},
+      {"attr":"Color B [3]","name":"Blue 3"},
+      {"attr":"Color R [4]","name":"Red 4"},
+      {"attr":"Color G [4]","name":"Green 4"},
+      {"attr":"Color B [4]","name":"Blue 4"},
+      {"attr":"Color R [5]","name":"Red 5"},
+      {"attr":"Color G [5]","name":"Green 5"},
+      {"attr":"Color B [5]","name":"Blue 5"},
+      {"attr":"Color R [6]","name":"Red 6"},
+      {"attr":"Color G [6]","name":"Green 6"},
+      {"attr":"Color B [6]","name":"Blue 6"},
+      {"attr":"Color R [7]","name":"Red 7"},
+      {"attr":"Color G [7]","name":"Green 7"},
+      {"attr":"Color B [7]","name":"Blue 7"},
+      {"attr":"Color R [8]","name":"Red 8"},
+      {"attr":"Color G [8]","name":"Green 8"},
+      {"attr":"Color B [8]","name":"Blue 8"},
+      {"attr":"Color R [9]","name":"Red 9"},
+      {"attr":"Color G [9]","name":"Green 9"},
+      {"attr":"Color B [9]","name":"Blue 9"},
+      {"attr":"Color R [10]","name":"Red 10"},
+      {"attr":"Color G [10]","name":"Green 10"},
+      {"attr":"Color B [10]","name":"Blue 10"},
+      {"attr":"Color R [11]","name":"Red 11"},
+      {"attr":"Color G [11]","name":"Green 11"},
+      {"attr":"Color B [11]","name":"Blue 11"},
+      {"attr":"Color R [12]","name":"Red 12"},
+      {"attr":"Color G [12]","name":"Green 12"},
+      {"attr":"Color B [12]","name":"Blue 12"}
+     ]
+    }
+   ]
+  },
+  {
+   "id": "glp-jdc1",
+   "manufacturer": "GLP",
+   "model": "JDC1",
+   "class": "Strobe",
+   "teaches": "שני מקורות אור בפנס אחד, Tilt בלי Pan",
+   "verified": "ofl",
+   "source": "https://github.com/OpenLightingProject/open-fixture-library/blob/master/fixtures/glp/jdc1.json",
+   "manual": "https://glp.de/files/products/jdc1-product-data/GLP_JDC1_User_Manual_EN_Rev20240830-01.pdf",
+   "modes": [
+    {
+     "name": "Compressed Pro 14-channel",
+     "channels": [
+      {"attr":"Tilt"},
+      {"attr":"Tilt fine"},
+      {"attr":"Dimmer (Beam)","name":"Beam Intensity"},
+      {"attr":"Strobe Duration (Beam)","name":"Beam Duration"},
+      {"attr":"Strobe Rate (Beam)","name":"Beam Rate"},
+      {"attr":"Shutter FX (Beam)","name":"Beam FX Shutter","ranges":[[0,36,"NoFunction"],[37,40,"Shutter RampUp"],[41,44,"Shutter RampUp"],[45,48,"Shutter RampDown"],[49,52,"Shutter RampDown"],[53,56,"Shutter RampUpDown"],[57,60,"Shutter RampUpDown"],[61,64,"Shutter Strobe Random white beam"],[65,68,"Shutter Strobe Random single pixel of the white beam"],[69,72,"Shutter Lightning"],[73,76,"Shutter Spikes flash over low light"],[77,80,"Shutter Strobe White beam, left to right"],[81,84,"Shutter Strobe White beam, left to right, random"],[85,88,"Shutter Strobe White beam, right to left"],[89,92,"Shutter Strobe White beam, right to left, random"],[93,96,"Shutter Strobe White beam, left to right, bounce"],[97,100,"Shutter Strobe White beam, left to right, bounce, random"],[101,104,"Shutter Strobe White beam, right to left, bounce"],[105,108,"Shutter Strobe White beam, right to left, bounce, random"],[109,112,"Shutter Strobe Zig, 6 steps"],[113,116,"Shutter Strobe Zig, 6 steps, random"],[117,120,"Shutter Strobe Zig, 6 steps, outer to center pixel"],[121,124,"Shutter Strobe Zig, 6 steps, outer to center pixel, random"],[125,128,"Shutter Strobe Zigzag, 10 steps"],[129,132,"Shutter Strobe Zigzag, 10 steps, random"],[133,179,"NoFunction"],[180,183,"Shutter Strobe Double flash"],[184,187,"Shutter Strobe Double flash, random"],[188,191,"Shutter Strobe Double flash, beam-color"],[192,195,"Shutter Strobe Double flash, beam-color, random"],[196,199,"Shutter Strobe Double flash, color-beam"],[200,203,"Shutter Strobe Double flash, color-beam, random"],[204,207,"Shutter Strobe Triple flash"],[208,211,"Shutter Strobe Triple flash, random"],[212,215,"Shutter Strobe Triple flash, beam-color-beam"],[216,219,"Shutter Strobe Triple flash, beam-color-beam, random"],[220,223,"Shutter Strobe Triple flash, color-beam-color"],[224,227,"Shutter Strobe Triple flash, color-beam-color, random"],[228,231,"Shutter Strobe Quad flash"],[232,235,"Shutter Strobe Quad flash, random"],[236,239,"Shutter Strobe Quad flash, beam-color-beam-color"],[240,243,"Shutter Strobe Quad flash, beam-color-beam-color, random"],[244,247,"Shutter Strobe Quad flash, color-beam-color-beam"],[248,251,"Shutter Strobe Quad flash, color-beam-color-beam, random"],[252,255,"NoFunction"]]},
+      {"attr":"Control","name":"Special / Control","ranges":[[0,0,"NoFunction"],[1,1,"Maintenance Channel 4-6 Offset 10°"],[2,2,"Maintenance Channel 4-6 Offset 20°"],[3,3,"Maintenance Channel 4-6 Offset 30°"],[4,4,"Maintenance Channel 4-6 Offset 40°"],[5,5,"Maintenance Channel 4-6 Offset 50°"],[6,6,"Maintenance Channel 4-6 Offset 60°"],[7,7,"Maintenance Channel 4-6 Offset 70°"],[8,8,"Maintenance Channel 4-6 Offset 80°"],[9,9,"Maintenance Channel 4-6 Offset 90°"],[10,10,"Maintenance Channel 4-6 Offset 100°"],[11,11,"Maintenance Channel 4-6 Offset 110°"],[12,12,"Maintenance Channel 4-6 Offset 120°"],[13,13,"Maintenance Channel 4-6 Offset 130°"],[14,14,"Maintenance Channel 4-6 Offset 140°"],[15,15,"Maintenance Channel 4-6 Offset 150°"],[16,16,"Maintenance Channel 4-6 Offset 160°"],[17,17,"Maintenance Channel 4-6 Offset 170°"],[18,18,"Maintenance Channel 4-6 Offset 180°"],[19,19,"Maintenance Channel 4-6 Offset 190°"],[20,20,"Maintenance Channel 4-6 Offset 200°"],[21,21,"Maintenance Channel 4-6 Offset 210°"],[22,22,"Maintenance Channel 4-6 Offset 220°"],[23,23,"Maintenance Channel 4-6 Offset 230°"],[24,24,"Maintenance Channel 4-6 Offset 240°"],[25,25,"Maintenance Channel 4-6 Offset 250°"],[26,26,"Maintenance Channel 4-6 Offset 260°"],[27,27,"Maintenance Channel 4-6 Offset 270°"],[28,28,"Maintenance Channel 4-6 Offset 280°"],[29,29,"Maintenance Channel 4-6 Offset 290°"],[30,30,"Maintenance Channel 4-6 Offset 300°"],[31,31,"Maintenance Channel 4-6 Offset 310°"],[32,32,"Maintenance Channel 4-6 Offset 320°"],[33,33,"Maintenance Channel 4-6 Offset 330°"],[34,34,"Maintenance Channel 4-6 Offset 340°"],[35,35,"Maintenance Channel 4-6 Offset 350°"],[36,36,"Maintenance Channel 4-6 Offset 360°"],[37,39,"NoFunction"],[40,44,"Maintenance Position Feedback On"],[45,49,"Maintenance Position Feedback Off"],[50,54,"Maintenance FX/Pattern Color Priority On 3s"],[55,59,"Maintenance FX/Pattern Control Priority Off 3s"],[60,64,"Maintenance Pixel H"],[65,69,"Maintenance Pixel V"],[70,74,"Maintenance Normal Tilt Control"],[75,79,"Maintenance Inverse Tilt Control"],[80,84,"Maintenance Normal Pixel Orientation"],[85,89,"Maintenance Inverse Pixel Orientation"],[90,94,"Maintenance Normal Orientation, 2nd Pixel Line"],[95,99,"Maintenance Inverse Orientation, 2nd Pixel Line"],[100,102,"Maintenance PWM Frequency 582Hz"],[103,105,"Maintenance PWM Frequency 583Hz"],[106,107,"Maintenance PWM Frequency 584Hz"],[108,110,"Maintenance PWM Frequency 585Hz"],[111,112,"Maintenance PWM Frequency 586Hz"],[113,115,"Maintenance PWM Frequency 587Hz"],[116,118,"Maintenance PWM Frequency 588Hz"],[119,120,"Maintenance PWM Frequency 589Hz"],[121,123,"Maintenance PWM Frequency 590Hz"],[124,125,"Maintenance PWM Frequency 591Hz"],[126,128,"Maintenance PWM Frequency 592Hz"],[129,131,"Maintenance PWM Frequency 593Hz"],[132,133,"Maintenance PWM Frequency 594Hz"],[134,136,"Maintenance PWM Frequency 595Hz"],[137,138,"Maintenance PWM Frequency 596Hz"],[139,141,"Maintenance PWM Frequency 597Hz"],[142,144,"Maintenance PWM Frequency 598Hz"],[145,146,"Maintenance PWM Frequency 599Hz"],[147,149,"Maintenance PWM Frequency 600Hz"],[150,151,"Maintenance PWM Frequency 601Hz"],[152,154,"Maintenance PWM Frequency 602Hz"],[155,157,"Maintenance PWM Frequency 603Hz"],[158,159,"Maintenance PWM Frequency 604Hz"],[160,162,"Maintenance PWM Frequency 605Hz"],[163,164,"Maintenance PWM Frequency 606Hz"],[165,167,"Maintenance PWM Frequency 607Hz"],[168,170,"Maintenance PWM Frequency 608Hz"],[171,172,"Maintenance PWM Frequency 609Hz"],[173,175,"Maintenance PWM Frequency 610Hz"],[176,177,"Maintenance PWM Frequency 611Hz"],[178,180,"Maintenance PWM Frequency 612Hz"],[181,183,"Maintenance PWM Frequency 613Hz"],[184,185,"Maintenance PWM Frequency 614Hz"],[186,188,"Maintenance PWM Frequency 615Hz"],[189,190,"Maintenance PWM Frequency 616Hz"],[191,193,"Maintenance PWM Frequency 617Hz"],[194,194,"Maintenance PWM Frequency 618Hz"],[195,197,"Maintenance PWM Frequency 1200Hz"],[198,200,"Maintenance PWM Frequency 2400Hz"],[201,209,"NoFunction"],[210,214,"Maintenance Duration Percentage Mode On"],[215,219,"Maintenance Duration Percentage Mode Off"],[220,224,"Maintenance Dimmer Flash On"],[225,229,"Maintenance Dimmer Flash Off"],[230,234,"Maintenance FX/Plate Color Priority On"],[235,239,"Maintenance FX/Plate Color Priority Off"],[240,247,"NoFunction"],[248,255,"Maintenance Reset 5s"]]},
+      {"attr":"Dimmer (Color Plate)","name":"Color Plate Intensity"},
+      {"attr":"Strobe Duration (Color)","name":"Color Flash Duration"},
+      {"attr":"Strobe Rate (Color)","name":"Color Flash Rate"},
+      {"attr":"Shutter FX (Color)","name":"Color FX Shutter","ranges":[[0,0,"NoFunction"],[1,1,"Maintenance Color Plate Offset 10°"],[2,2,"Maintenance Color Plate Offset 20°"],[3,3,"Maintenance Color Plate Offset 30°"],[4,4,"Maintenance Color Plate Offset 40°"],[5,5,"Maintenance Color Plate Offset 50°"],[6,6,"Maintenance Color Plate Offset 60°"],[7,7,"Maintenance Color Plate Offset 70°"],[8,8,"Maintenance Color Plate Offset 80°"],[9,9,"Maintenance Color Plate Offset 90°"],[10,10,"Maintenance Color Plate Offset 100°"],[11,11,"Maintenance Color Plate Offset 110°"],[12,12,"Maintenance Color Plate Offset 120°"],[13,13,"Maintenance Color Plate Offset 130°"],[14,14,"Maintenance Color Plate Offset 140°"],[15,15,"Maintenance Color Plate Offset 150°"],[16,16,"Maintenance Color Plate Offset 160°"],[17,17,"Maintenance Color Plate Offset 170°"],[18,18,"Maintenance Color Plate Offset 180°"],[19,19,"Maintenance Color Plate Offset 190°"],[20,20,"Maintenance Color Plate Offset 200°"],[21,21,"Maintenance Color Plate Offset 210°"],[22,22,"Maintenance Color Plate Offset 220°"],[23,23,"Maintenance Color Plate Offset 230°"],[24,24,"Maintenance Color Plate Offset 240°"],[25,25,"Maintenance Color Plate Offset 250°"],[26,26,"Maintenance Color Plate Offset 260°"],[27,27,"Maintenance Color Plate Offset 270°"],[28,28,"Maintenance Color Plate Offset 280°"],[29,29,"Maintenance Color Plate Offset 290°"],[30,30,"Maintenance Color Plate Offset 300°"],[31,31,"Maintenance Color Plate Offset 310°"],[32,32,"Maintenance Color Plate Offset 320°"],[33,33,"Maintenance Color Plate Offset 330°"],[34,34,"Maintenance Color Plate Offset 340°"],[35,35,"Maintenance Color Plate Offset 350°"],[36,36,"Maintenance Color Plate Offset 360°"],[37,40,"Shutter RampUp"],[41,44,"Shutter RampUp"],[45,48,"Shutter RampDown"],[49,52,"Shutter RampDown"],[53,56,"Shutter RampUpDown"],[57,60,"Shutter RampUpDown"],[61,64,"Shutter Strobe Random white beam"],[65,68,"Shutter Strobe Random single pixel of the white beam"],[69,72,"Shutter Lightning"],[73,76,"Shutter Spikes flash over low light"],[77,179,"NoFunction"],[180,191,"Shutter Strobe Double flash"],[192,203,"Shutter Strobe Double flash, random"],[204,215,"Shutter Strobe Trriple flash"],[216,227,"Shutter Strobe Trriple flash, random"],[228,239,"Shutter Strobe Quad flash"],[240,251,"Shutter Strobe Quad flash, random"],[252,255,"NoFunction No effect"]]},
+      {"attr":"Color R [Plate]","name":"Plate Red Intensity"},
+      {"attr":"Color G [Plate]","name":"Plate Green Intensity"},
+      {"attr":"Color B [Plate]","name":"Plate Blue Intensity"}
+     ]
+    },
+    {
+     "name": "Normal 23-channel",
+     "channels": [
+      {"attr":"Tilt"},
+      {"attr":"Tilt fine"},
+      {"attr":"Dimmer (Beam)","name":"Beam Intensity"},
+      {"attr":"Strobe Duration (Beam)","name":"Beam Duration"},
+      {"attr":"Strobe Rate (Beam)","name":"Beam Rate"},
+      {"attr":"Shutter FX (Beam)","name":"Beam FX Shutter","ranges":[[0,36,"NoFunction"],[37,40,"Shutter RampUp"],[41,44,"Shutter RampUp"],[45,48,"Shutter RampDown"],[49,52,"Shutter RampDown"],[53,56,"Shutter RampUpDown"],[57,60,"Shutter RampUpDown"],[61,64,"Shutter Strobe Random white beam"],[65,68,"Shutter Strobe Random single pixel of the white beam"],[69,72,"Shutter Lightning"],[73,76,"Shutter Spikes flash over low light"],[77,80,"Shutter Strobe White beam, left to right"],[81,84,"Shutter Strobe White beam, left to right, random"],[85,88,"Shutter Strobe White beam, right to left"],[89,92,"Shutter Strobe White beam, right to left, random"],[93,96,"Shutter Strobe White beam, left to right, bounce"],[97,100,"Shutter Strobe White beam, left to right, bounce, random"],[101,104,"Shutter Strobe White beam, right to left, bounce"],[105,108,"Shutter Strobe White beam, right to left, bounce, random"],[109,112,"Shutter Strobe Zig, 6 steps"],[113,116,"Shutter Strobe Zig, 6 steps, random"],[117,120,"Shutter Strobe Zig, 6 steps, outer to center pixel"],[121,124,"Shutter Strobe Zig, 6 steps, outer to center pixel, random"],[125,128,"Shutter Strobe Zigzag, 10 steps"],[129,132,"Shutter Strobe Zigzag, 10 steps, random"],[133,179,"NoFunction"],[180,183,"Shutter Strobe Double flash"],[184,187,"Shutter Strobe Double flash, random"],[188,191,"Shutter Strobe Double flash, beam-color"],[192,195,"Shutter Strobe Double flash, beam-color, random"],[196,199,"Shutter Strobe Double flash, color-beam"],[200,203,"Shutter Strobe Double flash, color-beam, random"],[204,207,"Shutter Strobe Triple flash"],[208,211,"Shutter Strobe Triple flash, random"],[212,215,"Shutter Strobe Triple flash, beam-color-beam"],[216,219,"Shutter Strobe Triple flash, beam-color-beam, random"],[220,223,"Shutter Strobe Triple flash, color-beam-color"],[224,227,"Shutter Strobe Triple flash, color-beam-color, random"],[228,231,"Shutter Strobe Quad flash"],[232,235,"Shutter Strobe Quad flash, random"],[236,239,"Shutter Strobe Quad flash, beam-color-beam-color"],[240,243,"Shutter Strobe Quad flash, beam-color-beam-color, random"],[244,247,"Shutter Strobe Quad flash, color-beam-color-beam"],[248,251,"Shutter Strobe Quad flash, color-beam-color-beam, random"],[252,255,"NoFunction"]]},
+      {"attr":"Control","name":"Special / Control","ranges":[[0,0,"NoFunction"],[1,1,"Maintenance Channel 4-6 Offset 10°"],[2,2,"Maintenance Channel 4-6 Offset 20°"],[3,3,"Maintenance Channel 4-6 Offset 30°"],[4,4,"Maintenance Channel 4-6 Offset 40°"],[5,5,"Maintenance Channel 4-6 Offset 50°"],[6,6,"Maintenance Channel 4-6 Offset 60°"],[7,7,"Maintenance Channel 4-6 Offset 70°"],[8,8,"Maintenance Channel 4-6 Offset 80°"],[9,9,"Maintenance Channel 4-6 Offset 90°"],[10,10,"Maintenance Channel 4-6 Offset 100°"],[11,11,"Maintenance Channel 4-6 Offset 110°"],[12,12,"Maintenance Channel 4-6 Offset 120°"],[13,13,"Maintenance Channel 4-6 Offset 130°"],[14,14,"Maintenance Channel 4-6 Offset 140°"],[15,15,"Maintenance Channel 4-6 Offset 150°"],[16,16,"Maintenance Channel 4-6 Offset 160°"],[17,17,"Maintenance Channel 4-6 Offset 170°"],[18,18,"Maintenance Channel 4-6 Offset 180°"],[19,19,"Maintenance Channel 4-6 Offset 190°"],[20,20,"Maintenance Channel 4-6 Offset 200°"],[21,21,"Maintenance Channel 4-6 Offset 210°"],[22,22,"Maintenance Channel 4-6 Offset 220°"],[23,23,"Maintenance Channel 4-6 Offset 230°"],[24,24,"Maintenance Channel 4-6 Offset 240°"],[25,25,"Maintenance Channel 4-6 Offset 250°"],[26,26,"Maintenance Channel 4-6 Offset 260°"],[27,27,"Maintenance Channel 4-6 Offset 270°"],[28,28,"Maintenance Channel 4-6 Offset 280°"],[29,29,"Maintenance Channel 4-6 Offset 290°"],[30,30,"Maintenance Channel 4-6 Offset 300°"],[31,31,"Maintenance Channel 4-6 Offset 310°"],[32,32,"Maintenance Channel 4-6 Offset 320°"],[33,33,"Maintenance Channel 4-6 Offset 330°"],[34,34,"Maintenance Channel 4-6 Offset 340°"],[35,35,"Maintenance Channel 4-6 Offset 350°"],[36,36,"Maintenance Channel 4-6 Offset 360°"],[37,39,"NoFunction"],[40,44,"Maintenance Position Feedback On"],[45,49,"Maintenance Position Feedback Off"],[50,54,"Maintenance FX/Pattern Color Priority On 3s"],[55,59,"Maintenance FX/Pattern Control Priority Off 3s"],[60,64,"Maintenance Pixel H"],[65,69,"Maintenance Pixel V"],[70,74,"Maintenance Normal Tilt Control"],[75,79,"Maintenance Inverse Tilt Control"],[80,84,"Maintenance Normal Pixel Orientation"],[85,89,"Maintenance Inverse Pixel Orientation"],[90,94,"Maintenance Normal Orientation, 2nd Pixel Line"],[95,99,"Maintenance Inverse Orientation, 2nd Pixel Line"],[100,102,"Maintenance PWM Frequency 582Hz"],[103,105,"Maintenance PWM Frequency 583Hz"],[106,107,"Maintenance PWM Frequency 584Hz"],[108,110,"Maintenance PWM Frequency 585Hz"],[111,112,"Maintenance PWM Frequency 586Hz"],[113,115,"Maintenance PWM Frequency 587Hz"],[116,118,"Maintenance PWM Frequency 588Hz"],[119,120,"Maintenance PWM Frequency 589Hz"],[121,123,"Maintenance PWM Frequency 590Hz"],[124,125,"Maintenance PWM Frequency 591Hz"],[126,128,"Maintenance PWM Frequency 592Hz"],[129,131,"Maintenance PWM Frequency 593Hz"],[132,133,"Maintenance PWM Frequency 594Hz"],[134,136,"Maintenance PWM Frequency 595Hz"],[137,138,"Maintenance PWM Frequency 596Hz"],[139,141,"Maintenance PWM Frequency 597Hz"],[142,144,"Maintenance PWM Frequency 598Hz"],[145,146,"Maintenance PWM Frequency 599Hz"],[147,149,"Maintenance PWM Frequency 600Hz"],[150,151,"Maintenance PWM Frequency 601Hz"],[152,154,"Maintenance PWM Frequency 602Hz"],[155,157,"Maintenance PWM Frequency 603Hz"],[158,159,"Maintenance PWM Frequency 604Hz"],[160,162,"Maintenance PWM Frequency 605Hz"],[163,164,"Maintenance PWM Frequency 606Hz"],[165,167,"Maintenance PWM Frequency 607Hz"],[168,170,"Maintenance PWM Frequency 608Hz"],[171,172,"Maintenance PWM Frequency 609Hz"],[173,175,"Maintenance PWM Frequency 610Hz"],[176,177,"Maintenance PWM Frequency 611Hz"],[178,180,"Maintenance PWM Frequency 612Hz"],[181,183,"Maintenance PWM Frequency 613Hz"],[184,185,"Maintenance PWM Frequency 614Hz"],[186,188,"Maintenance PWM Frequency 615Hz"],[189,190,"Maintenance PWM Frequency 616Hz"],[191,193,"Maintenance PWM Frequency 617Hz"],[194,194,"Maintenance PWM Frequency 618Hz"],[195,197,"Maintenance PWM Frequency 1200Hz"],[198,200,"Maintenance PWM Frequency 2400Hz"],[201,209,"NoFunction"],[210,214,"Maintenance Duration Percentage Mode On"],[215,219,"Maintenance Duration Percentage Mode Off"],[220,224,"Maintenance Dimmer Flash On"],[225,229,"Maintenance Dimmer Flash Off"],[230,234,"Maintenance FX/Plate Color Priority On"],[235,239,"Maintenance FX/Plate Color Priority Off"],[240,247,"NoFunction"],[248,255,"Maintenance Reset 5s"]]},
+      {"attr":"Dimmer (Color Plate)","name":"Color Plate Intensity"},
+      {"attr":"Strobe Duration (Color)","name":"Color Flash Duration"},
+      {"attr":"Strobe Rate (Color)","name":"Color Flash Rate"},
+      {"attr":"Shutter FX (Color)","name":"Color FX Shutter","ranges":[[0,0,"NoFunction"],[1,1,"Maintenance Color Plate Offset 10°"],[2,2,"Maintenance Color Plate Offset 20°"],[3,3,"Maintenance Color Plate Offset 30°"],[4,4,"Maintenance Color Plate Offset 40°"],[5,5,"Maintenance Color Plate Offset 50°"],[6,6,"Maintenance Color Plate Offset 60°"],[7,7,"Maintenance Color Plate Offset 70°"],[8,8,"Maintenance Color Plate Offset 80°"],[9,9,"Maintenance Color Plate Offset 90°"],[10,10,"Maintenance Color Plate Offset 100°"],[11,11,"Maintenance Color Plate Offset 110°"],[12,12,"Maintenance Color Plate Offset 120°"],[13,13,"Maintenance Color Plate Offset 130°"],[14,14,"Maintenance Color Plate Offset 140°"],[15,15,"Maintenance Color Plate Offset 150°"],[16,16,"Maintenance Color Plate Offset 160°"],[17,17,"Maintenance Color Plate Offset 170°"],[18,18,"Maintenance Color Plate Offset 180°"],[19,19,"Maintenance Color Plate Offset 190°"],[20,20,"Maintenance Color Plate Offset 200°"],[21,21,"Maintenance Color Plate Offset 210°"],[22,22,"Maintenance Color Plate Offset 220°"],[23,23,"Maintenance Color Plate Offset 230°"],[24,24,"Maintenance Color Plate Offset 240°"],[25,25,"Maintenance Color Plate Offset 250°"],[26,26,"Maintenance Color Plate Offset 260°"],[27,27,"Maintenance Color Plate Offset 270°"],[28,28,"Maintenance Color Plate Offset 280°"],[29,29,"Maintenance Color Plate Offset 290°"],[30,30,"Maintenance Color Plate Offset 300°"],[31,31,"Maintenance Color Plate Offset 310°"],[32,32,"Maintenance Color Plate Offset 320°"],[33,33,"Maintenance Color Plate Offset 330°"],[34,34,"Maintenance Color Plate Offset 340°"],[35,35,"Maintenance Color Plate Offset 350°"],[36,36,"Maintenance Color Plate Offset 360°"],[37,40,"Shutter RampUp"],[41,44,"Shutter RampUp"],[45,48,"Shutter RampDown"],[49,52,"Shutter RampDown"],[53,56,"Shutter RampUpDown"],[57,60,"Shutter RampUpDown"],[61,64,"Shutter Strobe Random white beam"],[65,68,"Shutter Strobe Random single pixel of the white beam"],[69,72,"Shutter Lightning"],[73,76,"Shutter Spikes flash over low light"],[77,179,"NoFunction"],[180,191,"Shutter Strobe Double flash"],[192,203,"Shutter Strobe Double flash, random"],[204,215,"Shutter Strobe Trriple flash"],[216,227,"Shutter Strobe Trriple flash, random"],[228,239,"Shutter Strobe Quad flash"],[240,251,"Shutter Strobe Quad flash, random"],[252,255,"NoFunction No effect"]]},
+      {"attr":"Color R [Plate]","name":"Plate Red Intensity"},
+      {"attr":"Color G [Plate]","name":"Plate Green Intensity"},
+      {"attr":"Color B [Plate]","name":"Plate Blue Intensity"},
+      {"attr":"Effect","name":"FX Crossfade"},
+      {"attr":"Effect 2","name":"Pattern Color Movement"},
+      {"attr":"Effect 3","name":"Pattern Select Color"},
+      {"attr":"Effect 4","name":"Pattern Beam Movement"},
+      {"attr":"Effect 5","name":"Pattern Select Beam"},
+      {"attr":"Dimmer (Color Set 2 Master)","name":"Color Set 2 Master Intensity"},
+      {"attr":"Color R [Color Set 2]","name":"Color Set 2 Red Intensity"},
+      {"attr":"Color G [Color Set 2]","name":"Color Set 2 Green Intensity"},
+      {"attr":"Color B [Color Set 2]","name":"Color Set 2 Blue Intensity"}
+     ]
+    },
+    {
+     "name": "SPix 68-channel",
+     "channels": [
+      {"attr":"Tilt"},
+      {"attr":"Tilt fine"},
+      {"attr":"Dimmer (Beam)","name":"Beam Intensity"},
+      {"attr":"Strobe Duration (Beam)","name":"Beam Duration"},
+      {"attr":"Strobe Rate (Beam)","name":"Beam Rate"},
+      {"attr":"Shutter FX (Beam)","name":"Beam FX Shutter","ranges":[[0,36,"NoFunction"],[37,40,"Shutter RampUp"],[41,44,"Shutter RampUp"],[45,48,"Shutter RampDown"],[49,52,"Shutter RampDown"],[53,56,"Shutter RampUpDown"],[57,60,"Shutter RampUpDown"],[61,64,"Shutter Strobe Random white beam"],[65,68,"Shutter Strobe Random single pixel of the white beam"],[69,72,"Shutter Lightning"],[73,76,"Shutter Spikes flash over low light"],[77,80,"Shutter Strobe White beam, left to right"],[81,84,"Shutter Strobe White beam, left to right, random"],[85,88,"Shutter Strobe White beam, right to left"],[89,92,"Shutter Strobe White beam, right to left, random"],[93,96,"Shutter Strobe White beam, left to right, bounce"],[97,100,"Shutter Strobe White beam, left to right, bounce, random"],[101,104,"Shutter Strobe White beam, right to left, bounce"],[105,108,"Shutter Strobe White beam, right to left, bounce, random"],[109,112,"Shutter Strobe Zig, 6 steps"],[113,116,"Shutter Strobe Zig, 6 steps, random"],[117,120,"Shutter Strobe Zig, 6 steps, outer to center pixel"],[121,124,"Shutter Strobe Zig, 6 steps, outer to center pixel, random"],[125,128,"Shutter Strobe Zigzag, 10 steps"],[129,132,"Shutter Strobe Zigzag, 10 steps, random"],[133,179,"NoFunction"],[180,183,"Shutter Strobe Double flash"],[184,187,"Shutter Strobe Double flash, random"],[188,191,"Shutter Strobe Double flash, beam-color"],[192,195,"Shutter Strobe Double flash, beam-color, random"],[196,199,"Shutter Strobe Double flash, color-beam"],[200,203,"Shutter Strobe Double flash, color-beam, random"],[204,207,"Shutter Strobe Triple flash"],[208,211,"Shutter Strobe Triple flash, random"],[212,215,"Shutter Strobe Triple flash, beam-color-beam"],[216,219,"Shutter Strobe Triple flash, beam-color-beam, random"],[220,223,"Shutter Strobe Triple flash, color-beam-color"],[224,227,"Shutter Strobe Triple flash, color-beam-color, random"],[228,231,"Shutter Strobe Quad flash"],[232,235,"Shutter Strobe Quad flash, random"],[236,239,"Shutter Strobe Quad flash, beam-color-beam-color"],[240,243,"Shutter Strobe Quad flash, beam-color-beam-color, random"],[244,247,"Shutter Strobe Quad flash, color-beam-color-beam"],[248,251,"Shutter Strobe Quad flash, color-beam-color-beam, random"],[252,255,"NoFunction"]]},
+      {"attr":"Control","name":"Special / Control","ranges":[[0,0,"NoFunction"],[1,1,"Maintenance Channel 4-6 Offset 10°"],[2,2,"Maintenance Channel 4-6 Offset 20°"],[3,3,"Maintenance Channel 4-6 Offset 30°"],[4,4,"Maintenance Channel 4-6 Offset 40°"],[5,5,"Maintenance Channel 4-6 Offset 50°"],[6,6,"Maintenance Channel 4-6 Offset 60°"],[7,7,"Maintenance Channel 4-6 Offset 70°"],[8,8,"Maintenance Channel 4-6 Offset 80°"],[9,9,"Maintenance Channel 4-6 Offset 90°"],[10,10,"Maintenance Channel 4-6 Offset 100°"],[11,11,"Maintenance Channel 4-6 Offset 110°"],[12,12,"Maintenance Channel 4-6 Offset 120°"],[13,13,"Maintenance Channel 4-6 Offset 130°"],[14,14,"Maintenance Channel 4-6 Offset 140°"],[15,15,"Maintenance Channel 4-6 Offset 150°"],[16,16,"Maintenance Channel 4-6 Offset 160°"],[17,17,"Maintenance Channel 4-6 Offset 170°"],[18,18,"Maintenance Channel 4-6 Offset 180°"],[19,19,"Maintenance Channel 4-6 Offset 190°"],[20,20,"Maintenance Channel 4-6 Offset 200°"],[21,21,"Maintenance Channel 4-6 Offset 210°"],[22,22,"Maintenance Channel 4-6 Offset 220°"],[23,23,"Maintenance Channel 4-6 Offset 230°"],[24,24,"Maintenance Channel 4-6 Offset 240°"],[25,25,"Maintenance Channel 4-6 Offset 250°"],[26,26,"Maintenance Channel 4-6 Offset 260°"],[27,27,"Maintenance Channel 4-6 Offset 270°"],[28,28,"Maintenance Channel 4-6 Offset 280°"],[29,29,"Maintenance Channel 4-6 Offset 290°"],[30,30,"Maintenance Channel 4-6 Offset 300°"],[31,31,"Maintenance Channel 4-6 Offset 310°"],[32,32,"Maintenance Channel 4-6 Offset 320°"],[33,33,"Maintenance Channel 4-6 Offset 330°"],[34,34,"Maintenance Channel 4-6 Offset 340°"],[35,35,"Maintenance Channel 4-6 Offset 350°"],[36,36,"Maintenance Channel 4-6 Offset 360°"],[37,39,"NoFunction"],[40,44,"Maintenance Position Feedback On"],[45,49,"Maintenance Position Feedback Off"],[50,54,"Maintenance FX/Pattern Color Priority On 3s"],[55,59,"Maintenance FX/Pattern Control Priority Off 3s"],[60,64,"Maintenance Pixel H"],[65,69,"Maintenance Pixel V"],[70,74,"Maintenance Normal Tilt Control"],[75,79,"Maintenance Inverse Tilt Control"],[80,84,"Maintenance Normal Pixel Orientation"],[85,89,"Maintenance Inverse Pixel Orientation"],[90,94,"Maintenance Normal Orientation, 2nd Pixel Line"],[95,99,"Maintenance Inverse Orientation, 2nd Pixel Line"],[100,102,"Maintenance PWM Frequency 582Hz"],[103,105,"Maintenance PWM Frequency 583Hz"],[106,107,"Maintenance PWM Frequency 584Hz"],[108,110,"Maintenance PWM Frequency 585Hz"],[111,112,"Maintenance PWM Frequency 586Hz"],[113,115,"Maintenance PWM Frequency 587Hz"],[116,118,"Maintenance PWM Frequency 588Hz"],[119,120,"Maintenance PWM Frequency 589Hz"],[121,123,"Maintenance PWM Frequency 590Hz"],[124,125,"Maintenance PWM Frequency 591Hz"],[126,128,"Maintenance PWM Frequency 592Hz"],[129,131,"Maintenance PWM Frequency 593Hz"],[132,133,"Maintenance PWM Frequency 594Hz"],[134,136,"Maintenance PWM Frequency 595Hz"],[137,138,"Maintenance PWM Frequency 596Hz"],[139,141,"Maintenance PWM Frequency 597Hz"],[142,144,"Maintenance PWM Frequency 598Hz"],[145,146,"Maintenance PWM Frequency 599Hz"],[147,149,"Maintenance PWM Frequency 600Hz"],[150,151,"Maintenance PWM Frequency 601Hz"],[152,154,"Maintenance PWM Frequency 602Hz"],[155,157,"Maintenance PWM Frequency 603Hz"],[158,159,"Maintenance PWM Frequency 604Hz"],[160,162,"Maintenance PWM Frequency 605Hz"],[163,164,"Maintenance PWM Frequency 606Hz"],[165,167,"Maintenance PWM Frequency 607Hz"],[168,170,"Maintenance PWM Frequency 608Hz"],[171,172,"Maintenance PWM Frequency 609Hz"],[173,175,"Maintenance PWM Frequency 610Hz"],[176,177,"Maintenance PWM Frequency 611Hz"],[178,180,"Maintenance PWM Frequency 612Hz"],[181,183,"Maintenance PWM Frequency 613Hz"],[184,185,"Maintenance PWM Frequency 614Hz"],[186,188,"Maintenance PWM Frequency 615Hz"],[189,190,"Maintenance PWM Frequency 616Hz"],[191,193,"Maintenance PWM Frequency 617Hz"],[194,194,"Maintenance PWM Frequency 618Hz"],[195,197,"Maintenance PWM Frequency 1200Hz"],[198,200,"Maintenance PWM Frequency 2400Hz"],[201,209,"NoFunction"],[210,214,"Maintenance Duration Percentage Mode On"],[215,219,"Maintenance Duration Percentage Mode Off"],[220,224,"Maintenance Dimmer Flash On"],[225,229,"Maintenance Dimmer Flash Off"],[230,234,"Maintenance FX/Plate Color Priority On"],[235,239,"Maintenance FX/Plate Color Priority Off"],[240,247,"NoFunction"],[248,255,"Maintenance Reset 5s"]]},
+      {"attr":"Dimmer (Color Plate)","name":"Color Plate Intensity"},
+      {"attr":"Strobe Duration (Color)","name":"Color Flash Duration"},
+      {"attr":"Strobe Rate (Color)","name":"Color Flash Rate"},
+      {"attr":"Shutter FX (Color)","name":"Color FX Shutter","ranges":[[0,0,"NoFunction"],[1,1,"Maintenance Color Plate Offset 10°"],[2,2,"Maintenance Color Plate Offset 20°"],[3,3,"Maintenance Color Plate Offset 30°"],[4,4,"Maintenance Color Plate Offset 40°"],[5,5,"Maintenance Color Plate Offset 50°"],[6,6,"Maintenance Color Plate Offset 60°"],[7,7,"Maintenance Color Plate Offset 70°"],[8,8,"Maintenance Color Plate Offset 80°"],[9,9,"Maintenance Color Plate Offset 90°"],[10,10,"Maintenance Color Plate Offset 100°"],[11,11,"Maintenance Color Plate Offset 110°"],[12,12,"Maintenance Color Plate Offset 120°"],[13,13,"Maintenance Color Plate Offset 130°"],[14,14,"Maintenance Color Plate Offset 140°"],[15,15,"Maintenance Color Plate Offset 150°"],[16,16,"Maintenance Color Plate Offset 160°"],[17,17,"Maintenance Color Plate Offset 170°"],[18,18,"Maintenance Color Plate Offset 180°"],[19,19,"Maintenance Color Plate Offset 190°"],[20,20,"Maintenance Color Plate Offset 200°"],[21,21,"Maintenance Color Plate Offset 210°"],[22,22,"Maintenance Color Plate Offset 220°"],[23,23,"Maintenance Color Plate Offset 230°"],[24,24,"Maintenance Color Plate Offset 240°"],[25,25,"Maintenance Color Plate Offset 250°"],[26,26,"Maintenance Color Plate Offset 260°"],[27,27,"Maintenance Color Plate Offset 270°"],[28,28,"Maintenance Color Plate Offset 280°"],[29,29,"Maintenance Color Plate Offset 290°"],[30,30,"Maintenance Color Plate Offset 300°"],[31,31,"Maintenance Color Plate Offset 310°"],[32,32,"Maintenance Color Plate Offset 320°"],[33,33,"Maintenance Color Plate Offset 330°"],[34,34,"Maintenance Color Plate Offset 340°"],[35,35,"Maintenance Color Plate Offset 350°"],[36,36,"Maintenance Color Plate Offset 360°"],[37,40,"Shutter RampUp"],[41,44,"Shutter RampUp"],[45,48,"Shutter RampDown"],[49,52,"Shutter RampDown"],[53,56,"Shutter RampUpDown"],[57,60,"Shutter RampUpDown"],[61,64,"Shutter Strobe Random white beam"],[65,68,"Shutter Strobe Random single pixel of the white beam"],[69,72,"Shutter Lightning"],[73,76,"Shutter Spikes flash over low light"],[77,179,"NoFunction"],[180,191,"Shutter Strobe Double flash"],[192,203,"Shutter Strobe Double flash, random"],[204,215,"Shutter Strobe Trriple flash"],[216,227,"Shutter Strobe Trriple flash, random"],[228,239,"Shutter Strobe Quad flash"],[240,251,"Shutter Strobe Quad flash, random"],[252,255,"NoFunction No effect"]]},
+      {"attr":"Color R [Plate]","name":"Plate Red Intensity"},
+      {"attr":"Color G [Plate]","name":"Plate Green Intensity"},
+      {"attr":"Color B [Plate]","name":"Plate Blue Intensity"},
+      {"attr":"Effect","name":"FX Crossfade"},
+      {"attr":"Effect 2","name":"Pattern Color Movement"},
+      {"attr":"Effect 3","name":"Pattern Select Color"},
+      {"attr":"Effect 4","name":"Pattern Beam Movement"},
+      {"attr":"Effect 5","name":"Pattern Select Beam"},
+      {"attr":"Dimmer (Master Pix)","name":"Master Pix Intensity"},
+      {"attr":"Color R [Pixel 1]","name":"Pixel 1 Red Intensity"},
+      {"attr":"Color G [Pixel 1]","name":"Pixel 1 Green Intensity"},
+      {"attr":"Color B [Pixel 1]","name":"Pixel 1 Blue Intensity"},
+      {"attr":"Color R [Pixel 2]","name":"Pixel 2 Red Intensity"},
+      {"attr":"Color G [Pixel 2]","name":"Pixel 2 Green Intensity"},
+      {"attr":"Color B [Pixel 2]","name":"Pixel 2 Blue Intensity"},
+      {"attr":"Color R [Pixel 3]","name":"Pixel 3 Red Intensity"},
+      {"attr":"Color G [Pixel 3]","name":"Pixel 3 Green Intensity"},
+      {"attr":"Color B [Pixel 3]","name":"Pixel 3 Blue Intensity"},
+      {"attr":"Color R [Pixel 4]","name":"Pixel 4 Red Intensity"},
+      {"attr":"Color G [Pixel 4]","name":"Pixel 4 Green Intensity"},
+      {"attr":"Color B [Pixel 4]","name":"Pixel 4 Blue Intensity"},
+      {"attr":"Color R [Pixel 5]","name":"Pixel 5 Red Intensity"},
+      {"attr":"Color G [Pixel 5]","name":"Pixel 5 Green Intensity"},
+      {"attr":"Color B [Pixel 5]","name":"Pixel 5 Blue Intensity"},
+      {"attr":"Color R [Pixel 6]","name":"Pixel 6 Red Intensity"},
+      {"attr":"Color G [Pixel 6]","name":"Pixel 6 Green Intensity"},
+      {"attr":"Color B [Pixel 6]","name":"Pixel 6 Blue Intensity"},
+      {"attr":"Color R [Pixel 7]","name":"Pixel 7 Red Intensity"},
+      {"attr":"Color G [Pixel 7]","name":"Pixel 7 Green Intensity"},
+      {"attr":"Color B [Pixel 7]","name":"Pixel 7 Blue Intensity"},
+      {"attr":"Color R [Pixel 8]","name":"Pixel 8 Red Intensity"},
+      {"attr":"Color G [Pixel 8]","name":"Pixel 8 Green Intensity"},
+      {"attr":"Color B [Pixel 8]","name":"Pixel 8 Blue Intensity"},
+      {"attr":"Color R [Pixel 9]","name":"Pixel 9 Red Intensity"},
+      {"attr":"Color G [Pixel 9]","name":"Pixel 9 Green Intensity"},
+      {"attr":"Color B [Pixel 9]","name":"Pixel 9 Blue Intensity"},
+      {"attr":"Color R [Pixel 10]","name":"Pixel 10 Red Intensity"},
+      {"attr":"Color G [Pixel 10]","name":"Pixel 10 Green Intensity"},
+      {"attr":"Color B [Pixel 10]","name":"Pixel 10 Blue Intensity"},
+      {"attr":"Color R [Pixel 11]","name":"Pixel 11 Red Intensity"},
+      {"attr":"Color G [Pixel 11]","name":"Pixel 11 Green Intensity"},
+      {"attr":"Color B [Pixel 11]","name":"Pixel 11 Blue Intensity"},
+      {"attr":"Color R [Pixel 12]","name":"Pixel 12 Red Intensity"},
+      {"attr":"Color G [Pixel 12]","name":"Pixel 12 Green Intensity"},
+      {"attr":"Color B [Pixel 12]","name":"Pixel 12 Blue Intensity"},
+      {"attr":"Dimmer [White 1]","name":"White 1 Intensity"},
+      {"attr":"Dimmer [White 2]","name":"White 2 Intensity"},
+      {"attr":"Dimmer [White 3]","name":"White 3 Intensity"},
+      {"attr":"Dimmer [White 4]","name":"White 4 Intensity"},
+      {"attr":"Dimmer [White 5]","name":"White 5 Intensity"},
+      {"attr":"Dimmer [White 6]","name":"White 6 Intensity"},
+      {"attr":"Dimmer [White 7]","name":"White 7 Intensity"},
+      {"attr":"Dimmer [White 8]","name":"White 8 Intensity"},
+      {"attr":"Dimmer [White 9]","name":"White 9 Intensity"},
+      {"attr":"Dimmer [White 10]","name":"White 10 Intensity"},
+      {"attr":"Dimmer [White 11]","name":"White 11 Intensity"},
+      {"attr":"Dimmer [White 12]","name":"White 12 Intensity"}
+     ]
+    },
+    {
+     "name": "SPix Pro 62-channel",
+     "channels": [
+      {"attr":"Tilt"},
+      {"attr":"Tilt fine"},
+      {"attr":"Dimmer (Beam)","name":"Beam Intensity"},
+      {"attr":"Strobe Duration (Beam)","name":"Beam Duration"},
+      {"attr":"Strobe Rate (Beam)","name":"Beam Rate"},
+      {"attr":"Shutter FX (Beam)","name":"Beam FX Shutter","ranges":[[0,36,"NoFunction"],[37,40,"Shutter RampUp"],[41,44,"Shutter RampUp"],[45,48,"Shutter RampDown"],[49,52,"Shutter RampDown"],[53,56,"Shutter RampUpDown"],[57,60,"Shutter RampUpDown"],[61,64,"Shutter Strobe Random white beam"],[65,68,"Shutter Strobe Random single pixel of the white beam"],[69,72,"Shutter Lightning"],[73,76,"Shutter Spikes flash over low light"],[77,80,"Shutter Strobe White beam, left to right"],[81,84,"Shutter Strobe White beam, left to right, random"],[85,88,"Shutter Strobe White beam, right to left"],[89,92,"Shutter Strobe White beam, right to left, random"],[93,96,"Shutter Strobe White beam, left to right, bounce"],[97,100,"Shutter Strobe White beam, left to right, bounce, random"],[101,104,"Shutter Strobe White beam, right to left, bounce"],[105,108,"Shutter Strobe White beam, right to left, bounce, random"],[109,112,"Shutter Strobe Zig, 6 steps"],[113,116,"Shutter Strobe Zig, 6 steps, random"],[117,120,"Shutter Strobe Zig, 6 steps, outer to center pixel"],[121,124,"Shutter Strobe Zig, 6 steps, outer to center pixel, random"],[125,128,"Shutter Strobe Zigzag, 10 steps"],[129,132,"Shutter Strobe Zigzag, 10 steps, random"],[133,179,"NoFunction"],[180,183,"Shutter Strobe Double flash"],[184,187,"Shutter Strobe Double flash, random"],[188,191,"Shutter Strobe Double flash, beam-color"],[192,195,"Shutter Strobe Double flash, beam-color, random"],[196,199,"Shutter Strobe Double flash, color-beam"],[200,203,"Shutter Strobe Double flash, color-beam, random"],[204,207,"Shutter Strobe Triple flash"],[208,211,"Shutter Strobe Triple flash, random"],[212,215,"Shutter Strobe Triple flash, beam-color-beam"],[216,219,"Shutter Strobe Triple flash, beam-color-beam, random"],[220,223,"Shutter Strobe Triple flash, color-beam-color"],[224,227,"Shutter Strobe Triple flash, color-beam-color, random"],[228,231,"Shutter Strobe Quad flash"],[232,235,"Shutter Strobe Quad flash, random"],[236,239,"Shutter Strobe Quad flash, beam-color-beam-color"],[240,243,"Shutter Strobe Quad flash, beam-color-beam-color, random"],[244,247,"Shutter Strobe Quad flash, color-beam-color-beam"],[248,251,"Shutter Strobe Quad flash, color-beam-color-beam, random"],[252,255,"NoFunction"]]},
+      {"attr":"Control","name":"Special / Control","ranges":[[0,0,"NoFunction"],[1,1,"Maintenance Channel 4-6 Offset 10°"],[2,2,"Maintenance Channel 4-6 Offset 20°"],[3,3,"Maintenance Channel 4-6 Offset 30°"],[4,4,"Maintenance Channel 4-6 Offset 40°"],[5,5,"Maintenance Channel 4-6 Offset 50°"],[6,6,"Maintenance Channel 4-6 Offset 60°"],[7,7,"Maintenance Channel 4-6 Offset 70°"],[8,8,"Maintenance Channel 4-6 Offset 80°"],[9,9,"Maintenance Channel 4-6 Offset 90°"],[10,10,"Maintenance Channel 4-6 Offset 100°"],[11,11,"Maintenance Channel 4-6 Offset 110°"],[12,12,"Maintenance Channel 4-6 Offset 120°"],[13,13,"Maintenance Channel 4-6 Offset 130°"],[14,14,"Maintenance Channel 4-6 Offset 140°"],[15,15,"Maintenance Channel 4-6 Offset 150°"],[16,16,"Maintenance Channel 4-6 Offset 160°"],[17,17,"Maintenance Channel 4-6 Offset 170°"],[18,18,"Maintenance Channel 4-6 Offset 180°"],[19,19,"Maintenance Channel 4-6 Offset 190°"],[20,20,"Maintenance Channel 4-6 Offset 200°"],[21,21,"Maintenance Channel 4-6 Offset 210°"],[22,22,"Maintenance Channel 4-6 Offset 220°"],[23,23,"Maintenance Channel 4-6 Offset 230°"],[24,24,"Maintenance Channel 4-6 Offset 240°"],[25,25,"Maintenance Channel 4-6 Offset 250°"],[26,26,"Maintenance Channel 4-6 Offset 260°"],[27,27,"Maintenance Channel 4-6 Offset 270°"],[28,28,"Maintenance Channel 4-6 Offset 280°"],[29,29,"Maintenance Channel 4-6 Offset 290°"],[30,30,"Maintenance Channel 4-6 Offset 300°"],[31,31,"Maintenance Channel 4-6 Offset 310°"],[32,32,"Maintenance Channel 4-6 Offset 320°"],[33,33,"Maintenance Channel 4-6 Offset 330°"],[34,34,"Maintenance Channel 4-6 Offset 340°"],[35,35,"Maintenance Channel 4-6 Offset 350°"],[36,36,"Maintenance Channel 4-6 Offset 360°"],[37,39,"NoFunction"],[40,44,"Maintenance Position Feedback On"],[45,49,"Maintenance Position Feedback Off"],[50,54,"Maintenance FX/Pattern Color Priority On 3s"],[55,59,"Maintenance FX/Pattern Control Priority Off 3s"],[60,64,"Maintenance Pixel H"],[65,69,"Maintenance Pixel V"],[70,74,"Maintenance Normal Tilt Control"],[75,79,"Maintenance Inverse Tilt Control"],[80,84,"Maintenance Normal Pixel Orientation"],[85,89,"Maintenance Inverse Pixel Orientation"],[90,94,"Maintenance Normal Orientation, 2nd Pixel Line"],[95,99,"Maintenance Inverse Orientation, 2nd Pixel Line"],[100,102,"Maintenance PWM Frequency 582Hz"],[103,105,"Maintenance PWM Frequency 583Hz"],[106,107,"Maintenance PWM Frequency 584Hz"],[108,110,"Maintenance PWM Frequency 585Hz"],[111,112,"Maintenance PWM Frequency 586Hz"],[113,115,"Maintenance PWM Frequency 587Hz"],[116,118,"Maintenance PWM Frequency 588Hz"],[119,120,"Maintenance PWM Frequency 589Hz"],[121,123,"Maintenance PWM Frequency 590Hz"],[124,125,"Maintenance PWM Frequency 591Hz"],[126,128,"Maintenance PWM Frequency 592Hz"],[129,131,"Maintenance PWM Frequency 593Hz"],[132,133,"Maintenance PWM Frequency 594Hz"],[134,136,"Maintenance PWM Frequency 595Hz"],[137,138,"Maintenance PWM Frequency 596Hz"],[139,141,"Maintenance PWM Frequency 597Hz"],[142,144,"Maintenance PWM Frequency 598Hz"],[145,146,"Maintenance PWM Frequency 599Hz"],[147,149,"Maintenance PWM Frequency 600Hz"],[150,151,"Maintenance PWM Frequency 601Hz"],[152,154,"Maintenance PWM Frequency 602Hz"],[155,157,"Maintenance PWM Frequency 603Hz"],[158,159,"Maintenance PWM Frequency 604Hz"],[160,162,"Maintenance PWM Frequency 605Hz"],[163,164,"Maintenance PWM Frequency 606Hz"],[165,167,"Maintenance PWM Frequency 607Hz"],[168,170,"Maintenance PWM Frequency 608Hz"],[171,172,"Maintenance PWM Frequency 609Hz"],[173,175,"Maintenance PWM Frequency 610Hz"],[176,177,"Maintenance PWM Frequency 611Hz"],[178,180,"Maintenance PWM Frequency 612Hz"],[181,183,"Maintenance PWM Frequency 613Hz"],[184,185,"Maintenance PWM Frequency 614Hz"],[186,188,"Maintenance PWM Frequency 615Hz"],[189,190,"Maintenance PWM Frequency 616Hz"],[191,193,"Maintenance PWM Frequency 617Hz"],[194,194,"Maintenance PWM Frequency 618Hz"],[195,197,"Maintenance PWM Frequency 1200Hz"],[198,200,"Maintenance PWM Frequency 2400Hz"],[201,209,"NoFunction"],[210,214,"Maintenance Duration Percentage Mode On"],[215,219,"Maintenance Duration Percentage Mode Off"],[220,224,"Maintenance Dimmer Flash On"],[225,229,"Maintenance Dimmer Flash Off"],[230,234,"Maintenance FX/Plate Color Priority On"],[235,239,"Maintenance FX/Plate Color Priority Off"],[240,247,"NoFunction"],[248,255,"Maintenance Reset 5s"]]},
+      {"attr":"Dimmer (Color Plate)","name":"Color Plate Intensity"},
+      {"attr":"Strobe Duration (Color)","name":"Color Flash Duration"},
+      {"attr":"Strobe Rate (Color)","name":"Color Flash Rate"},
+      {"attr":"Shutter FX (Color)","name":"Color FX Shutter","ranges":[[0,0,"NoFunction"],[1,1,"Maintenance Color Plate Offset 10°"],[2,2,"Maintenance Color Plate Offset 20°"],[3,3,"Maintenance Color Plate Offset 30°"],[4,4,"Maintenance Color Plate Offset 40°"],[5,5,"Maintenance Color Plate Offset 50°"],[6,6,"Maintenance Color Plate Offset 60°"],[7,7,"Maintenance Color Plate Offset 70°"],[8,8,"Maintenance Color Plate Offset 80°"],[9,9,"Maintenance Color Plate Offset 90°"],[10,10,"Maintenance Color Plate Offset 100°"],[11,11,"Maintenance Color Plate Offset 110°"],[12,12,"Maintenance Color Plate Offset 120°"],[13,13,"Maintenance Color Plate Offset 130°"],[14,14,"Maintenance Color Plate Offset 140°"],[15,15,"Maintenance Color Plate Offset 150°"],[16,16,"Maintenance Color Plate Offset 160°"],[17,17,"Maintenance Color Plate Offset 170°"],[18,18,"Maintenance Color Plate Offset 180°"],[19,19,"Maintenance Color Plate Offset 190°"],[20,20,"Maintenance Color Plate Offset 200°"],[21,21,"Maintenance Color Plate Offset 210°"],[22,22,"Maintenance Color Plate Offset 220°"],[23,23,"Maintenance Color Plate Offset 230°"],[24,24,"Maintenance Color Plate Offset 240°"],[25,25,"Maintenance Color Plate Offset 250°"],[26,26,"Maintenance Color Plate Offset 260°"],[27,27,"Maintenance Color Plate Offset 270°"],[28,28,"Maintenance Color Plate Offset 280°"],[29,29,"Maintenance Color Plate Offset 290°"],[30,30,"Maintenance Color Plate Offset 300°"],[31,31,"Maintenance Color Plate Offset 310°"],[32,32,"Maintenance Color Plate Offset 320°"],[33,33,"Maintenance Color Plate Offset 330°"],[34,34,"Maintenance Color Plate Offset 340°"],[35,35,"Maintenance Color Plate Offset 350°"],[36,36,"Maintenance Color Plate Offset 360°"],[37,40,"Shutter RampUp"],[41,44,"Shutter RampUp"],[45,48,"Shutter RampDown"],[49,52,"Shutter RampDown"],[53,56,"Shutter RampUpDown"],[57,60,"Shutter RampUpDown"],[61,64,"Shutter Strobe Random white beam"],[65,68,"Shutter Strobe Random single pixel of the white beam"],[69,72,"Shutter Lightning"],[73,76,"Shutter Spikes flash over low light"],[77,179,"NoFunction"],[180,191,"Shutter Strobe Double flash"],[192,203,"Shutter Strobe Double flash, random"],[204,215,"Shutter Strobe Trriple flash"],[216,227,"Shutter Strobe Trriple flash, random"],[228,239,"Shutter Strobe Quad flash"],[240,251,"Shutter Strobe Quad flash, random"],[252,255,"NoFunction No effect"]]},
+      {"attr":"Color R [Plate]","name":"Plate Red Intensity"},
+      {"attr":"Color G [Plate]","name":"Plate Green Intensity"},
+      {"attr":"Color B [Plate]","name":"Plate Blue Intensity"},
+      {"attr":"Color R [Pixel 1]","name":"Pixel 1 Red Intensity"},
+      {"attr":"Color G [Pixel 1]","name":"Pixel 1 Green Intensity"},
+      {"attr":"Color B [Pixel 1]","name":"Pixel 1 Blue Intensity"},
+      {"attr":"Color R [Pixel 2]","name":"Pixel 2 Red Intensity"},
+      {"attr":"Color G [Pixel 2]","name":"Pixel 2 Green Intensity"},
+      {"attr":"Color B [Pixel 2]","name":"Pixel 2 Blue Intensity"},
+      {"attr":"Color R [Pixel 3]","name":"Pixel 3 Red Intensity"},
+      {"attr":"Color G [Pixel 3]","name":"Pixel 3 Green Intensity"},
+      {"attr":"Color B [Pixel 3]","name":"Pixel 3 Blue Intensity"},
+      {"attr":"Color R [Pixel 4]","name":"Pixel 4 Red Intensity"},
+      {"attr":"Color G [Pixel 4]","name":"Pixel 4 Green Intensity"},
+      {"attr":"Color B [Pixel 4]","name":"Pixel 4 Blue Intensity"},
+      {"attr":"Color R [Pixel 5]","name":"Pixel 5 Red Intensity"},
+      {"attr":"Color G [Pixel 5]","name":"Pixel 5 Green Intensity"},
+      {"attr":"Color B [Pixel 5]","name":"Pixel 5 Blue Intensity"},
+      {"attr":"Color R [Pixel 6]","name":"Pixel 6 Red Intensity"},
+      {"attr":"Color G [Pixel 6]","name":"Pixel 6 Green Intensity"},
+      {"attr":"Color B [Pixel 6]","name":"Pixel 6 Blue Intensity"},
+      {"attr":"Color R [Pixel 7]","name":"Pixel 7 Red Intensity"},
+      {"attr":"Color G [Pixel 7]","name":"Pixel 7 Green Intensity"},
+      {"attr":"Color B [Pixel 7]","name":"Pixel 7 Blue Intensity"},
+      {"attr":"Color R [Pixel 8]","name":"Pixel 8 Red Intensity"},
+      {"attr":"Color G [Pixel 8]","name":"Pixel 8 Green Intensity"},
+      {"attr":"Color B [Pixel 8]","name":"Pixel 8 Blue Intensity"},
+      {"attr":"Color R [Pixel 9]","name":"Pixel 9 Red Intensity"},
+      {"attr":"Color G [Pixel 9]","name":"Pixel 9 Green Intensity"},
+      {"attr":"Color B [Pixel 9]","name":"Pixel 9 Blue Intensity"},
+      {"attr":"Color R [Pixel 10]","name":"Pixel 10 Red Intensity"},
+      {"attr":"Color G [Pixel 10]","name":"Pixel 10 Green Intensity"},
+      {"attr":"Color B [Pixel 10]","name":"Pixel 10 Blue Intensity"},
+      {"attr":"Color R [Pixel 11]","name":"Pixel 11 Red Intensity"},
+      {"attr":"Color G [Pixel 11]","name":"Pixel 11 Green Intensity"},
+      {"attr":"Color B [Pixel 11]","name":"Pixel 11 Blue Intensity"},
+      {"attr":"Color R [Pixel 12]","name":"Pixel 12 Red Intensity"},
+      {"attr":"Color G [Pixel 12]","name":"Pixel 12 Green Intensity"},
+      {"attr":"Color B [Pixel 12]","name":"Pixel 12 Blue Intensity"},
+      {"attr":"Dimmer [White 1]","name":"White 1 Intensity"},
+      {"attr":"Dimmer [White 2]","name":"White 2 Intensity"},
+      {"attr":"Dimmer [White 3]","name":"White 3 Intensity"},
+      {"attr":"Dimmer [White 4]","name":"White 4 Intensity"},
+      {"attr":"Dimmer [White 5]","name":"White 5 Intensity"},
+      {"attr":"Dimmer [White 6]","name":"White 6 Intensity"},
+      {"attr":"Dimmer [White 7]","name":"White 7 Intensity"},
+      {"attr":"Dimmer [White 8]","name":"White 8 Intensity"},
+      {"attr":"Dimmer [White 9]","name":"White 9 Intensity"},
+      {"attr":"Dimmer [White 10]","name":"White 10 Intensity"},
+      {"attr":"Dimmer [White 11]","name":"White 11 Intensity"},
+      {"attr":"Dimmer [White 12]","name":"White 12 Intensity"}
+     ]
+    },
+    {
+     "name": "1Pix Pro 17-channel",
+     "channels": [
+      {"attr":"Tilt"},
+      {"attr":"Tilt fine"},
+      {"attr":"Dimmer (Beam)","name":"Beam Intensity"},
+      {"attr":"Strobe Duration (Beam)","name":"Beam Duration"},
+      {"attr":"Strobe Rate (Beam)","name":"Beam Rate"},
+      {"attr":"Shutter FX (Beam)","name":"Beam FX Shutter","ranges":[[0,36,"NoFunction"],[37,40,"Shutter RampUp"],[41,44,"Shutter RampUp"],[45,48,"Shutter RampDown"],[49,52,"Shutter RampDown"],[53,56,"Shutter RampUpDown"],[57,60,"Shutter RampUpDown"],[61,64,"Shutter Strobe Random white beam"],[65,68,"Shutter Strobe Random single pixel of the white beam"],[69,72,"Shutter Lightning"],[73,76,"Shutter Spikes flash over low light"],[77,80,"Shutter Strobe White beam, left to right"],[81,84,"Shutter Strobe White beam, left to right, random"],[85,88,"Shutter Strobe White beam, right to left"],[89,92,"Shutter Strobe White beam, right to left, random"],[93,96,"Shutter Strobe White beam, left to right, bounce"],[97,100,"Shutter Strobe White beam, left to right, bounce, random"],[101,104,"Shutter Strobe White beam, right to left, bounce"],[105,108,"Shutter Strobe White beam, right to left, bounce, random"],[109,112,"Shutter Strobe Zig, 6 steps"],[113,116,"Shutter Strobe Zig, 6 steps, random"],[117,120,"Shutter Strobe Zig, 6 steps, outer to center pixel"],[121,124,"Shutter Strobe Zig, 6 steps, outer to center pixel, random"],[125,128,"Shutter Strobe Zigzag, 10 steps"],[129,132,"Shutter Strobe Zigzag, 10 steps, random"],[133,179,"NoFunction"],[180,183,"Shutter Strobe Double flash"],[184,187,"Shutter Strobe Double flash, random"],[188,191,"Shutter Strobe Double flash, beam-color"],[192,195,"Shutter Strobe Double flash, beam-color, random"],[196,199,"Shutter Strobe Double flash, color-beam"],[200,203,"Shutter Strobe Double flash, color-beam, random"],[204,207,"Shutter Strobe Triple flash"],[208,211,"Shutter Strobe Triple flash, random"],[212,215,"Shutter Strobe Triple flash, beam-color-beam"],[216,219,"Shutter Strobe Triple flash, beam-color-beam, random"],[220,223,"Shutter Strobe Triple flash, color-beam-color"],[224,227,"Shutter Strobe Triple flash, color-beam-color, random"],[228,231,"Shutter Strobe Quad flash"],[232,235,"Shutter Strobe Quad flash, random"],[236,239,"Shutter Strobe Quad flash, beam-color-beam-color"],[240,243,"Shutter Strobe Quad flash, beam-color-beam-color, random"],[244,247,"Shutter Strobe Quad flash, color-beam-color-beam"],[248,251,"Shutter Strobe Quad flash, color-beam-color-beam, random"],[252,255,"NoFunction"]]},
+      {"attr":"Control","name":"Special / Control","ranges":[[0,0,"NoFunction"],[1,1,"Maintenance Channel 4-6 Offset 10°"],[2,2,"Maintenance Channel 4-6 Offset 20°"],[3,3,"Maintenance Channel 4-6 Offset 30°"],[4,4,"Maintenance Channel 4-6 Offset 40°"],[5,5,"Maintenance Channel 4-6 Offset 50°"],[6,6,"Maintenance Channel 4-6 Offset 60°"],[7,7,"Maintenance Channel 4-6 Offset 70°"],[8,8,"Maintenance Channel 4-6 Offset 80°"],[9,9,"Maintenance Channel 4-6 Offset 90°"],[10,10,"Maintenance Channel 4-6 Offset 100°"],[11,11,"Maintenance Channel 4-6 Offset 110°"],[12,12,"Maintenance Channel 4-6 Offset 120°"],[13,13,"Maintenance Channel 4-6 Offset 130°"],[14,14,"Maintenance Channel 4-6 Offset 140°"],[15,15,"Maintenance Channel 4-6 Offset 150°"],[16,16,"Maintenance Channel 4-6 Offset 160°"],[17,17,"Maintenance Channel 4-6 Offset 170°"],[18,18,"Maintenance Channel 4-6 Offset 180°"],[19,19,"Maintenance Channel 4-6 Offset 190°"],[20,20,"Maintenance Channel 4-6 Offset 200°"],[21,21,"Maintenance Channel 4-6 Offset 210°"],[22,22,"Maintenance Channel 4-6 Offset 220°"],[23,23,"Maintenance Channel 4-6 Offset 230°"],[24,24,"Maintenance Channel 4-6 Offset 240°"],[25,25,"Maintenance Channel 4-6 Offset 250°"],[26,26,"Maintenance Channel 4-6 Offset 260°"],[27,27,"Maintenance Channel 4-6 Offset 270°"],[28,28,"Maintenance Channel 4-6 Offset 280°"],[29,29,"Maintenance Channel 4-6 Offset 290°"],[30,30,"Maintenance Channel 4-6 Offset 300°"],[31,31,"Maintenance Channel 4-6 Offset 310°"],[32,32,"Maintenance Channel 4-6 Offset 320°"],[33,33,"Maintenance Channel 4-6 Offset 330°"],[34,34,"Maintenance Channel 4-6 Offset 340°"],[35,35,"Maintenance Channel 4-6 Offset 350°"],[36,36,"Maintenance Channel 4-6 Offset 360°"],[37,39,"NoFunction"],[40,44,"Maintenance Position Feedback On"],[45,49,"Maintenance Position Feedback Off"],[50,54,"Maintenance FX/Pattern Color Priority On 3s"],[55,59,"Maintenance FX/Pattern Control Priority Off 3s"],[60,64,"Maintenance Pixel H"],[65,69,"Maintenance Pixel V"],[70,74,"Maintenance Normal Tilt Control"],[75,79,"Maintenance Inverse Tilt Control"],[80,84,"Maintenance Normal Pixel Orientation"],[85,89,"Maintenance Inverse Pixel Orientation"],[90,94,"Maintenance Normal Orientation, 2nd Pixel Line"],[95,99,"Maintenance Inverse Orientation, 2nd Pixel Line"],[100,102,"Maintenance PWM Frequency 582Hz"],[103,105,"Maintenance PWM Frequency 583Hz"],[106,107,"Maintenance PWM Frequency 584Hz"],[108,110,"Maintenance PWM Frequency 585Hz"],[111,112,"Maintenance PWM Frequency 586Hz"],[113,115,"Maintenance PWM Frequency 587Hz"],[116,118,"Maintenance PWM Frequency 588Hz"],[119,120,"Maintenance PWM Frequency 589Hz"],[121,123,"Maintenance PWM Frequency 590Hz"],[124,125,"Maintenance PWM Frequency 591Hz"],[126,128,"Maintenance PWM Frequency 592Hz"],[129,131,"Maintenance PWM Frequency 593Hz"],[132,133,"Maintenance PWM Frequency 594Hz"],[134,136,"Maintenance PWM Frequency 595Hz"],[137,138,"Maintenance PWM Frequency 596Hz"],[139,141,"Maintenance PWM Frequency 597Hz"],[142,144,"Maintenance PWM Frequency 598Hz"],[145,146,"Maintenance PWM Frequency 599Hz"],[147,149,"Maintenance PWM Frequency 600Hz"],[150,151,"Maintenance PWM Frequency 601Hz"],[152,154,"Maintenance PWM Frequency 602Hz"],[155,157,"Maintenance PWM Frequency 603Hz"],[158,159,"Maintenance PWM Frequency 604Hz"],[160,162,"Maintenance PWM Frequency 605Hz"],[163,164,"Maintenance PWM Frequency 606Hz"],[165,167,"Maintenance PWM Frequency 607Hz"],[168,170,"Maintenance PWM Frequency 608Hz"],[171,172,"Maintenance PWM Frequency 609Hz"],[173,175,"Maintenance PWM Frequency 610Hz"],[176,177,"Maintenance PWM Frequency 611Hz"],[178,180,"Maintenance PWM Frequency 612Hz"],[181,183,"Maintenance PWM Frequency 613Hz"],[184,185,"Maintenance PWM Frequency 614Hz"],[186,188,"Maintenance PWM Frequency 615Hz"],[189,190,"Maintenance PWM Frequency 616Hz"],[191,193,"Maintenance PWM Frequency 617Hz"],[194,194,"Maintenance PWM Frequency 618Hz"],[195,197,"Maintenance PWM Frequency 1200Hz"],[198,200,"Maintenance PWM Frequency 2400Hz"],[201,209,"NoFunction"],[210,214,"Maintenance Duration Percentage Mode On"],[215,219,"Maintenance Duration Percentage Mode Off"],[220,224,"Maintenance Dimmer Flash On"],[225,229,"Maintenance Dimmer Flash Off"],[230,234,"Maintenance FX/Plate Color Priority On"],[235,239,"Maintenance FX/Plate Color Priority Off"],[240,247,"NoFunction"],[248,255,"Maintenance Reset 5s"]]},
+      {"attr":"Dimmer (Color Plate)","name":"Color Plate Intensity"},
+      {"attr":"Strobe Duration (Color)","name":"Color Flash Duration"},
+      {"attr":"Strobe Rate (Color)","name":"Color Flash Rate"},
+      {"attr":"Shutter FX (Color)","name":"Color FX Shutter","ranges":[[0,0,"NoFunction"],[1,1,"Maintenance Color Plate Offset 10°"],[2,2,"Maintenance Color Plate Offset 20°"],[3,3,"Maintenance Color Plate Offset 30°"],[4,4,"Maintenance Color Plate Offset 40°"],[5,5,"Maintenance Color Plate Offset 50°"],[6,6,"Maintenance Color Plate Offset 60°"],[7,7,"Maintenance Color Plate Offset 70°"],[8,8,"Maintenance Color Plate Offset 80°"],[9,9,"Maintenance Color Plate Offset 90°"],[10,10,"Maintenance Color Plate Offset 100°"],[11,11,"Maintenance Color Plate Offset 110°"],[12,12,"Maintenance Color Plate Offset 120°"],[13,13,"Maintenance Color Plate Offset 130°"],[14,14,"Maintenance Color Plate Offset 140°"],[15,15,"Maintenance Color Plate Offset 150°"],[16,16,"Maintenance Color Plate Offset 160°"],[17,17,"Maintenance Color Plate Offset 170°"],[18,18,"Maintenance Color Plate Offset 180°"],[19,19,"Maintenance Color Plate Offset 190°"],[20,20,"Maintenance Color Plate Offset 200°"],[21,21,"Maintenance Color Plate Offset 210°"],[22,22,"Maintenance Color Plate Offset 220°"],[23,23,"Maintenance Color Plate Offset 230°"],[24,24,"Maintenance Color Plate Offset 240°"],[25,25,"Maintenance Color Plate Offset 250°"],[26,26,"Maintenance Color Plate Offset 260°"],[27,27,"Maintenance Color Plate Offset 270°"],[28,28,"Maintenance Color Plate Offset 280°"],[29,29,"Maintenance Color Plate Offset 290°"],[30,30,"Maintenance Color Plate Offset 300°"],[31,31,"Maintenance Color Plate Offset 310°"],[32,32,"Maintenance Color Plate Offset 320°"],[33,33,"Maintenance Color Plate Offset 330°"],[34,34,"Maintenance Color Plate Offset 340°"],[35,35,"Maintenance Color Plate Offset 350°"],[36,36,"Maintenance Color Plate Offset 360°"],[37,40,"Shutter RampUp"],[41,44,"Shutter RampUp"],[45,48,"Shutter RampDown"],[49,52,"Shutter RampDown"],[53,56,"Shutter RampUpDown"],[57,60,"Shutter RampUpDown"],[61,64,"Shutter Strobe Random white beam"],[65,68,"Shutter Strobe Random single pixel of the white beam"],[69,72,"Shutter Lightning"],[73,76,"Shutter Spikes flash over low light"],[77,179,"NoFunction"],[180,191,"Shutter Strobe Double flash"],[192,203,"Shutter Strobe Double flash, random"],[204,215,"Shutter Strobe Trriple flash"],[216,227,"Shutter Strobe Trriple flash, random"],[228,239,"Shutter Strobe Quad flash"],[240,251,"Shutter Strobe Quad flash, random"],[252,255,"NoFunction No effect"]]},
+      {"attr":"Color R [Plate]","name":"Plate Red Intensity"},
+      {"attr":"Color G [Plate]","name":"Plate Green Intensity"},
+      {"attr":"Color B [Plate]","name":"Plate Blue Intensity"},
+      {"attr":"Color R [Color Set 2]","name":"Color Set 2 Red Intensity"},
+      {"attr":"Color G [Color Set 2]","name":"Color Set 2 Green Intensity"},
+      {"attr":"Color B [Color Set 2]","name":"Color Set 2 Blue Intensity"}
+     ]
+    },
+    {
+     "name": "Easy 11-channel",
+     "channels": [
+      {"attr":"Tilt"},
+      {"attr":"Tilt fine"},
+      {"attr":"Dimmer (Beam)","name":"Beam Intensity"},
+      {"attr":"Strobe Duration (Beam)","name":"Beam Duration"},
+      {"attr":"Strobe Rate (Beam)","name":"Beam Rate"},
+      {"attr":"Shutter FX (Beam)","name":"Beam FX Shutter","ranges":[[0,36,"NoFunction"],[37,40,"Shutter RampUp"],[41,44,"Shutter RampUp"],[45,48,"Shutter RampDown"],[49,52,"Shutter RampDown"],[53,56,"Shutter RampUpDown"],[57,60,"Shutter RampUpDown"],[61,64,"Shutter Strobe Random white beam"],[65,68,"Shutter Strobe Random single pixel of the white beam"],[69,72,"Shutter Lightning"],[73,76,"Shutter Spikes flash over low light"],[77,80,"Shutter Strobe White beam, left to right"],[81,84,"Shutter Strobe White beam, left to right, random"],[85,88,"Shutter Strobe White beam, right to left"],[89,92,"Shutter Strobe White beam, right to left, random"],[93,96,"Shutter Strobe White beam, left to right, bounce"],[97,100,"Shutter Strobe White beam, left to right, bounce, random"],[101,104,"Shutter Strobe White beam, right to left, bounce"],[105,108,"Shutter Strobe White beam, right to left, bounce, random"],[109,112,"Shutter Strobe Zig, 6 steps"],[113,116,"Shutter Strobe Zig, 6 steps, random"],[117,120,"Shutter Strobe Zig, 6 steps, outer to center pixel"],[121,124,"Shutter Strobe Zig, 6 steps, outer to center pixel, random"],[125,128,"Shutter Strobe Zigzag, 10 steps"],[129,132,"Shutter Strobe Zigzag, 10 steps, random"],[133,179,"NoFunction"],[180,183,"Shutter Strobe Double flash"],[184,187,"Shutter Strobe Double flash, random"],[188,191,"Shutter Strobe Double flash, beam-color"],[192,195,"Shutter Strobe Double flash, beam-color, random"],[196,199,"Shutter Strobe Double flash, color-beam"],[200,203,"Shutter Strobe Double flash, color-beam, random"],[204,207,"Shutter Strobe Triple flash"],[208,211,"Shutter Strobe Triple flash, random"],[212,215,"Shutter Strobe Triple flash, beam-color-beam"],[216,219,"Shutter Strobe Triple flash, beam-color-beam, random"],[220,223,"Shutter Strobe Triple flash, color-beam-color"],[224,227,"Shutter Strobe Triple flash, color-beam-color, random"],[228,231,"Shutter Strobe Quad flash"],[232,235,"Shutter Strobe Quad flash, random"],[236,239,"Shutter Strobe Quad flash, beam-color-beam-color"],[240,243,"Shutter Strobe Quad flash, beam-color-beam-color, random"],[244,247,"Shutter Strobe Quad flash, color-beam-color-beam"],[248,251,"Shutter Strobe Quad flash, color-beam-color-beam, random"],[252,255,"NoFunction"]]},
+      {"attr":"Control","name":"Special / Control","ranges":[[0,0,"NoFunction"],[1,1,"Maintenance Channel 4-6 Offset 10°"],[2,2,"Maintenance Channel 4-6 Offset 20°"],[3,3,"Maintenance Channel 4-6 Offset 30°"],[4,4,"Maintenance Channel 4-6 Offset 40°"],[5,5,"Maintenance Channel 4-6 Offset 50°"],[6,6,"Maintenance Channel 4-6 Offset 60°"],[7,7,"Maintenance Channel 4-6 Offset 70°"],[8,8,"Maintenance Channel 4-6 Offset 80°"],[9,9,"Maintenance Channel 4-6 Offset 90°"],[10,10,"Maintenance Channel 4-6 Offset 100°"],[11,11,"Maintenance Channel 4-6 Offset 110°"],[12,12,"Maintenance Channel 4-6 Offset 120°"],[13,13,"Maintenance Channel 4-6 Offset 130°"],[14,14,"Maintenance Channel 4-6 Offset 140°"],[15,15,"Maintenance Channel 4-6 Offset 150°"],[16,16,"Maintenance Channel 4-6 Offset 160°"],[17,17,"Maintenance Channel 4-6 Offset 170°"],[18,18,"Maintenance Channel 4-6 Offset 180°"],[19,19,"Maintenance Channel 4-6 Offset 190°"],[20,20,"Maintenance Channel 4-6 Offset 200°"],[21,21,"Maintenance Channel 4-6 Offset 210°"],[22,22,"Maintenance Channel 4-6 Offset 220°"],[23,23,"Maintenance Channel 4-6 Offset 230°"],[24,24,"Maintenance Channel 4-6 Offset 240°"],[25,25,"Maintenance Channel 4-6 Offset 250°"],[26,26,"Maintenance Channel 4-6 Offset 260°"],[27,27,"Maintenance Channel 4-6 Offset 270°"],[28,28,"Maintenance Channel 4-6 Offset 280°"],[29,29,"Maintenance Channel 4-6 Offset 290°"],[30,30,"Maintenance Channel 4-6 Offset 300°"],[31,31,"Maintenance Channel 4-6 Offset 310°"],[32,32,"Maintenance Channel 4-6 Offset 320°"],[33,33,"Maintenance Channel 4-6 Offset 330°"],[34,34,"Maintenance Channel 4-6 Offset 340°"],[35,35,"Maintenance Channel 4-6 Offset 350°"],[36,36,"Maintenance Channel 4-6 Offset 360°"],[37,39,"NoFunction"],[40,44,"Maintenance Position Feedback On"],[45,49,"Maintenance Position Feedback Off"],[50,54,"Maintenance FX/Pattern Color Priority On 3s"],[55,59,"Maintenance FX/Pattern Control Priority Off 3s"],[60,64,"Maintenance Pixel H"],[65,69,"Maintenance Pixel V"],[70,74,"Maintenance Normal Tilt Control"],[75,79,"Maintenance Inverse Tilt Control"],[80,84,"Maintenance Normal Pixel Orientation"],[85,89,"Maintenance Inverse Pixel Orientation"],[90,94,"Maintenance Normal Orientation, 2nd Pixel Line"],[95,99,"Maintenance Inverse Orientation, 2nd Pixel Line"],[100,102,"Maintenance PWM Frequency 582Hz"],[103,105,"Maintenance PWM Frequency 583Hz"],[106,107,"Maintenance PWM Frequency 584Hz"],[108,110,"Maintenance PWM Frequency 585Hz"],[111,112,"Maintenance PWM Frequency 586Hz"],[113,115,"Maintenance PWM Frequency 587Hz"],[116,118,"Maintenance PWM Frequency 588Hz"],[119,120,"Maintenance PWM Frequency 589Hz"],[121,123,"Maintenance PWM Frequency 590Hz"],[124,125,"Maintenance PWM Frequency 591Hz"],[126,128,"Maintenance PWM Frequency 592Hz"],[129,131,"Maintenance PWM Frequency 593Hz"],[132,133,"Maintenance PWM Frequency 594Hz"],[134,136,"Maintenance PWM Frequency 595Hz"],[137,138,"Maintenance PWM Frequency 596Hz"],[139,141,"Maintenance PWM Frequency 597Hz"],[142,144,"Maintenance PWM Frequency 598Hz"],[145,146,"Maintenance PWM Frequency 599Hz"],[147,149,"Maintenance PWM Frequency 600Hz"],[150,151,"Maintenance PWM Frequency 601Hz"],[152,154,"Maintenance PWM Frequency 602Hz"],[155,157,"Maintenance PWM Frequency 603Hz"],[158,159,"Maintenance PWM Frequency 604Hz"],[160,162,"Maintenance PWM Frequency 605Hz"],[163,164,"Maintenance PWM Frequency 606Hz"],[165,167,"Maintenance PWM Frequency 607Hz"],[168,170,"Maintenance PWM Frequency 608Hz"],[171,172,"Maintenance PWM Frequency 609Hz"],[173,175,"Maintenance PWM Frequency 610Hz"],[176,177,"Maintenance PWM Frequency 611Hz"],[178,180,"Maintenance PWM Frequency 612Hz"],[181,183,"Maintenance PWM Frequency 613Hz"],[184,185,"Maintenance PWM Frequency 614Hz"],[186,188,"Maintenance PWM Frequency 615Hz"],[189,190,"Maintenance PWM Frequency 616Hz"],[191,193,"Maintenance PWM Frequency 617Hz"],[194,194,"Maintenance PWM Frequency 618Hz"],[195,197,"Maintenance PWM Frequency 1200Hz"],[198,200,"Maintenance PWM Frequency 2400Hz"],[201,209,"NoFunction"],[210,214,"Maintenance Duration Percentage Mode On"],[215,219,"Maintenance Duration Percentage Mode Off"],[220,224,"Maintenance Dimmer Flash On"],[225,229,"Maintenance Dimmer Flash Off"],[230,234,"Maintenance FX/Plate Color Priority On"],[235,239,"Maintenance FX/Plate Color Priority Off"],[240,247,"NoFunction"],[248,255,"Maintenance Reset 5s"]]},
+      {"attr":"Color R [Plate]","name":"Plate Red Intensity"},
+      {"attr":"Color G [Plate]","name":"Plate Green Intensity"},
+      {"attr":"Color B [Plate]","name":"Plate Blue Intensity"},
+      {"attr":"Color W (Plate)","name":"Plate White Intensity"}
+     ]
+    }
+   ]
+  },
+  {
+   "id": "elation-cuepix-blinder-ww2",
+   "manufacturer": "Elation",
+   "model": "CUEPIX Blinder WW2",
+   "class": "Blinder",
+   "teaches": "עוצמה והבזק",
+   "verified": "ofl",
+   "source": "https://github.com/OpenLightingProject/open-fixture-library/blob/master/fixtures/elation/cuepix-blinder-ww2.json",
+   "manual": "https://cdb.s3.amazonaws.com/ItemRelatedFiles/9941/Elation%20Cuepix%20Blinder%20WW2%20-%20User%20Manual.pdf",
+   "modes": [
+    {
+     "name": "1-channel",
+     "channels": [
+      {"attr":"Dimmer","name":"Warm White Master"}
+     ]
+    },
+    {
+     "name": "2-channel",
+     "channels": [
+      {"attr":"Dimmer","name":"Warm White Master"},
+      {"attr":"Control","name":"Dimming Curve","ranges":[[0,41,"Maintenance Standard"],[42,84,"Maintenance Stage"],[85,127,"Maintenance TV"],[128,170,"Maintenance Architectural"],[171,213,"Maintenance Theatre"],[214,255,"Maintenance Default to unit setting"]]}
+     ]
+    },
+    {
+     "name": "3-channel",
+     "channels": [
+      {"attr":"Dimmer","name":"Warm White Master"},
+      {"attr":"Shutter","name":"Strobe","ranges":[[0,31,"Shutter Closed"],[32,63,"Shutter Open"],[64,95,"Shutter Strobe slow → fast"],[96,127,"Shutter Open"],[128,159,"Shutter Pulse slow → fast"],[160,191,"Shutter Open"],[192,223,"Shutter Strobe slow → fast"],[224,255,"Shutter Open"]],"def":32},
+      {"attr":"Control","name":"Dimming Curve","ranges":[[0,41,"Maintenance Standard"],[42,84,"Maintenance Stage"],[85,127,"Maintenance TV"],[128,170,"Maintenance Architectural"],[171,213,"Maintenance Theatre"],[214,255,"Maintenance Default to unit setting"]]}
+     ]
+    },
+    {
+     "name": "4-channel",
+     "channels": [
+      {"attr":"Dimmer","name":"Warm White Left"},
+      {"attr":"Dimmer 2","name":"Warm White Right"},
+      {"attr":"Shutter","name":"Strobe","ranges":[[0,31,"Shutter Closed"],[32,63,"Shutter Open"],[64,95,"Shutter Strobe slow → fast"],[96,127,"Shutter Open"],[128,159,"Shutter Pulse slow → fast"],[160,191,"Shutter Open"],[192,223,"Shutter Strobe slow → fast"],[224,255,"Shutter Open"]],"def":32},
+      {"attr":"Control","name":"Dimming Curve","ranges":[[0,41,"Maintenance Standard"],[42,84,"Maintenance Stage"],[85,127,"Maintenance TV"],[128,170,"Maintenance Architectural"],[171,213,"Maintenance Theatre"],[214,255,"Maintenance Default to unit setting"]]}
+     ]
+    }
+   ]
+  },
+  {
+   "id": "astera-ax3-lightdrop",
+   "manufacturer": "Astera",
+   "model": "AX3 Lightdrop",
+   "class": "Uplight",
+   "teaches": "Uplight, ו-16 Modes לבחור מהם",
+   "verified": "ofl",
+   "source": "https://github.com/OpenLightingProject/open-fixture-library/blob/master/fixtures/astera/ax3-lightdrop.json",
+   "manual": "https://www.astera-led.com/Downloads/manual/AX3%20Manual%20%28EN%29.pdf",
+   "modes": [
+    {
+     "name": "1: RGB",
+     "channels": [
+      {"attr":"Color R","name":"Red"},
+      {"attr":"Color G","name":"Green"},
+      {"attr":"Color B","name":"Blue"}
+     ]
+    },
+    {
+     "name": "2: RGBW",
+     "channels": [
+      {"attr":"Color R","name":"Red"},
+      {"attr":"Color G","name":"Green"},
+      {"attr":"Color B","name":"Blue"},
+      {"attr":"Color W","name":"White"}
+     ]
+    },
+    {
+     "name": "3: RGBAW",
+     "channels": [
+      {"attr":"Color R","name":"Red"},
+      {"attr":"Color G","name":"Green"},
+      {"attr":"Color B","name":"Blue"},
+      {"attr":"-","name":"(לא בשימוש)"},
+      {"attr":"Color W","name":"White"}
+     ]
+    },
+    {
+     "name": "4: DIM RGB",
+     "channels": [
+      {"attr":"Dimmer","name":"Master dimmer"},
+      {"attr":"Color R","name":"Red"},
+      {"attr":"Color G","name":"Green"},
+      {"attr":"Color B","name":"Blue"}
+     ]
+    },
+    {
+     "name": "5: DIM RGBW",
+     "channels": [
+      {"attr":"Dimmer","name":"Master dimmer"},
+      {"attr":"Color R","name":"Red"},
+      {"attr":"Color G","name":"Green"},
+      {"attr":"Color B","name":"Blue"},
+      {"attr":"Color W","name":"White"}
+     ]
+    },
+    {
+     "name": "6: DIM RGBAW",
+     "channels": [
+      {"attr":"Dimmer","name":"Master dimmer"},
+      {"attr":"Color R","name":"Red"},
+      {"attr":"Color G","name":"Green"},
+      {"attr":"Color B","name":"Blue"},
+      {"attr":"-","name":"(לא בשימוש)"},
+      {"attr":"Color W","name":"White"}
+     ]
+    },
+    {
+     "name": "7: DIM RGB CCT DIM IND",
+     "channels": [
+      {"attr":"Color R","name":"Red"},
+      {"attr":"Color G","name":"Green"},
+      {"attr":"Color B","name":"Blue"},
+      {"attr":"Color Temperature","name":"Color Temperature CCT","ranges":[[0,4,"ColorTemperature default"],[5,255,"ColorTemperature Color Temperature = 2000 + 20*DMX-Value 2100K → 7100K"]]},
+      {"attr":"Dimmer","name":"Master dimmer"},
+      {"attr":"Color Preset (gel)","name":"LEE Color Gel 1","ranges":[[0,1,"ColorPreset No effect"],[2,2,"ColorPreset Rose Pink"],[3,3,"ColorPreset Lavender Tint"],[4,6,"ColorPreset Medium Bastard Amber"],[7,7,"ColorPreset Pale Yellow"],[8,8,"ColorPreset Dark Salmon"],[9,9,"ColorPreset Pale Amber Gold"],[10,12,"ColorPreset Medium Yellow"],[13,14,"ColorPreset Straw Tint"],[15,16,"ColorPreset Deep Straw"],[17,18,"ColorPreset Surprise Peach"],[19,19,"ColorPreset Fire"],[20,20,"ColorPreset Medium Amber"],[21,21,"ColorPreset Gold Amber"],[22,23,"ColorPreset Dark Amber"],[24,24,"ColorPreset Scarlet"],[25,25,"ColorPreset Sunset Red"],[26,26,"ColorPreset Bright Red"],[27,28,"ColorPreset Medium Red"],[29,34,"ColorPreset Plasa Red"],[35,35,"ColorPreset Light Pink"],[36,45,"ColorPreset Medium Pink"],[46,47,"ColorPreset Dark Magenta"],[48,48,"ColorPreset Rose Purple"],[49,51,"ColorPreset Medium Purple"],[52,52,"ColorPreset Light Lavender"],[53,57,"ColorPreset Paler Lavender"],[58,60,"ColorPreset Lavender"],[61,62,"ColorPreset Mist Blue"],[63,67,"ColorPreset Pale Blue"],[68,70,"ColorPreset Sky Blue"],[71,74,"ColorPreset Tokyo Blue"],[75,78,"ColorPreset Evening Blue"],[79,84,"ColorPreset Just Blue"],[85,87,"ColorPreset Deeper Blue"],[88,88,"ColorPreset Lime Green"],[89,89,"ColorPreset Moss Green"],[90,99,"ColorPreset Dark Yellow Green"],[100,100,"ColorPreset Spring Yellow"],[101,101,"ColorPreset Yellow"],[102,102,"ColorPreset Light Amber"],[103,103,"ColorPreset Straw"],[104,104,"ColorPreset Deep Amber"],[105,105,"ColorPreset Orange"],[106,106,"ColorPreset Primary Red"],[107,107,"ColorPreset Light Rose"],[108,108,"ColorPreset English Rose"],[109,109,"ColorPreset Light Salmon"],[110,110,"ColorPreset Middle Rose"],[111,112,"ColorPreset Dark Pink"],[113,114,"ColorPreset Magenta"],[115,115,"ColorPreset Peacock Blue"],[116,116,"ColorPreset Medium Blue-Green"],[117,117,"ColorPreset Steel Blue"],[118,118,"ColorPreset Light Blue"],[119,119,"ColorPreset Dark Blue"],[120,120,"ColorPreset Deep Blue"],[121,121,"ColorPreset LEE Green"],[122,123,"ColorPreset Fern Green"],[124,125,"ColorPreset Dark Green"],[126,126,"ColorPreset Mauve"],[127,127,"ColorPreset Smokey Pink"],[128,128,"ColorPreset Bright Pink"],[129,129,"ColorPreset Heavy Frost"],[130,130,"ColorPreset Clear"],[131,131,"ColorPreset Marine Blue"],[132,133,"ColorPreset Medium Blue"],[134,134,"ColorPreset Golden Amber"],[135,135,"ColorPreset Deep Golden Amber"],[136,136,"ColorPreset Pale Lavender"],[137,137,"ColorPreset Special Lavender"],[138,138,"ColorPreset Pale Green"],[139,139,"ColorPreset Primary Green"],[140,140,"ColorPreset Summer Blue"],[141,141,"ColorPreset Bright Blue"],[142,142,"ColorPreset Pale Violet"],[143,143,"ColorPreset Pale Navy Blue"],[144,146,"ColorPreset No Colour Blue"],[147,147,"ColorPreset Apricot"],[148,150,"ColorPreset Bright Rose"],[151,151,"ColorPreset Gold Tint"],[152,152,"ColorPreset Pale Gold"],[153,153,"ColorPreset Pale Salmon"],[154,155,"ColorPreset Pale Rose"],[156,156,"ColorPreset Chocolate"],[157,157,"ColorPreset Pink"],[158,158,"ColorPreset Deep Orange"],[159,160,"ColorPreset No Colour Straw"],[161,161,"ColorPreset Slate Blue"],[162,163,"ColorPreset Bastard Amber"],[164,164,"ColorPreset Flame Red"],[165,168,"ColorPreset Daylight Blue"],[169,169,"ColorPreset Lilac Tint"],[170,171,"ColorPreset Deep Lavender"],[172,173,"ColorPreset Lagoon Blue"],[174,175,"ColorPreset Dark Steel Blue"],[176,178,"ColorPreset Loving Amber"],[179,179,"ColorPreset Chrome Orange"],[180,180,"ColorPreset Dark Lavender"],[181,181,"ColorPreset Congo Blue"],[182,182,"ColorPreset Light Red"],[183,183,"ColorPreset Moonlight Blue"],[184,185,"ColorPreset Cosmetic Peach"],[186,186,"ColorPreset Cosmetic Silver Rose"],[187,187,"ColorPreset Cosmetic Rouge"],[188,188,"ColorPreset Cosmetic Highlight"],[189,190,"ColorPreset Cosmetic Silver Moss"],[191,191,"ColorPreset Cosmetic Aqua Blue"],[192,193,"ColorPreset Flesh Pink"],[194,194,"ColorPreset Surprise Pink"],[195,195,"ColorPreset Zenith Blue"],[196,196,"ColorPreset True Blue"],[197,197,"ColorPreset Alice Blue"],[198,198,"ColorPreset Palace Blue"],[199,199,"ColorPreset Regal Blue"],[200,200,"ColorPreset Double CT Blue"],[201,201,"ColorPreset Full CT Blue"],[202,202,"ColorPreset 1/2 CT Blue"],[203,203,"ColorPreset 1/4 CT Blue"],[204,204,"ColorPreset Full CT Orange"],[205,205,"ColorPreset 1/2 CT Orange"],[206,206,"ColorPreset 1/4 CT Orange"],[207,207,"ColorPreset Full CT Orange +"],[208,208,"ColorPreset Full CT Orange +"],[209,209,"ColorPreset 0.3 Neutral Density"],[210,210,"ColorPreset 0.6 Neutral Density"],[211,211,"ColorPreset 0.9 Neutral Density"],[212,212,"ColorPreset LCT Yellow"],[213,215,"ColorPreset White Flame Green"],[216,216,"ColorPreset White Diffusion"],[217,217,"ColorPreset Blue Diffusion"],[218,218,"ColorPreset 1/8 CT Blue"],[219,219,"ColorPreset LEE Fluorescent Green"],[220,220,"ColorPreset White Frost"],[221,222,"ColorPreset Blue Frost"],[223,223,"ColorPreset 1/8 CT Orange"],[224,224,"ColorPreset Daylight Blue Frost"],[225,225,"ColorPreset LEE N.D. Frost"],[226,227,"ColorPreset LEE U.V."],[228,228,"ColorPreset Brushed Silk"],[229,229,"ColorPreset 1/4 Tough Spun"],[230,231,"ColorPreset Super Correction"],[232,235,"ColorPreset Super White Flame Green"],[236,236,"ColorPreset H.M.I (To Tungsten)"],[237,237,"ColorPreset C.I.D. (To Tungsten)"],[238,238,"ColorPreset C.S.I. (To Tungsten)"],[239,240,"ColorPreset Polariser"],[241,241,"ColorPreset LEE Fluorescent 5700 K"],[242,242,"ColorPreset LEE Fluorescent 4300 K"],[243,243,"ColorPreset LEE Fluorescent 3600 K"],[244,244,"ColorPreset LEE Plus Green"],[245,245,"ColorPreset 1/2 Plus Green"],[246,246,"ColorPreset 1/4 Plus Green"],[247,247,"ColorPreset LEE Minus Green"],[248,248,"ColorPreset 1/2 Minus Green"],[249,249,"ColorPreset 1/4 Minus Green"],[250,250,"ColorPreset 1/2 White Diffusion"],[251,251,"ColorPreset 1/4 White Diffusion"],[252,252,"ColorPreset 1/8 White Diffusion"],[253,253,"ColorPreset Hampshire Frost"],[254,254,"ColorPreset New Hampshire Frost"],[255,255,"ColorPreset Hollywood Frost"]]}
+     ]
+    },
+    {
+     "name": "8: RGBS",
+     "channels": [
+      {"attr":"Color R","name":"Red"},
+      {"attr":"Color G","name":"Green"},
+      {"attr":"Color B","name":"Blue"},
+      {"attr":"Shutter","name":"Strobe","ranges":[[0,3,"Shutter Open"],[4,4,"Shutter Strobe fast"],[5,5,"Shutter Strobe 50%"],[6,6,"Shutter Strobe slow"],[7,255,"Shutter Strobe 0.4Hz → 25Hz"]],"def":0}
+     ]
+    },
+    {
+     "name": "9: RGBWS",
+     "channels": [
+      {"attr":"Color R","name":"Red"},
+      {"attr":"Color G","name":"Green"},
+      {"attr":"Color B","name":"Blue"},
+      {"attr":"Color W","name":"White"},
+      {"attr":"Shutter","name":"Strobe","ranges":[[0,3,"Shutter Open"],[4,4,"Shutter Strobe fast"],[5,5,"Shutter Strobe 50%"],[6,6,"Shutter Strobe slow"],[7,255,"Shutter Strobe 0.4Hz → 25Hz"]],"def":0}
+     ]
+    },
+    {
+     "name": "10: RGBAWS",
+     "channels": [
+      {"attr":"Color R","name":"Red"},
+      {"attr":"Color G","name":"Green"},
+      {"attr":"Color B","name":"Blue"},
+      {"attr":"-","name":"(לא בשימוש)"},
+      {"attr":"Color W","name":"White"},
+      {"attr":"Shutter","name":"Strobe","ranges":[[0,3,"Shutter Open"],[4,4,"Shutter Strobe fast"],[5,5,"Shutter Strobe 50%"],[6,6,"Shutter Strobe slow"],[7,255,"Shutter Strobe 0.4Hz → 25Hz"]],"def":0}
+     ]
+    },
+    {
+     "name": "11: DIM RGBS",
+     "channels": [
+      {"attr":"Dimmer","name":"Master dimmer"},
+      {"attr":"Color R","name":"Red"},
+      {"attr":"Color G","name":"Green"},
+      {"attr":"Color B","name":"Blue"},
+      {"attr":"Shutter","name":"Strobe","ranges":[[0,3,"Shutter Open"],[4,4,"Shutter Strobe fast"],[5,5,"Shutter Strobe 50%"],[6,6,"Shutter Strobe slow"],[7,255,"Shutter Strobe 0.4Hz → 25Hz"]],"def":0}
+     ]
+    },
+    {
+     "name": "12: DIM RGBWS",
+     "channels": [
+      {"attr":"Dimmer","name":"Master dimmer"},
+      {"attr":"Color R","name":"Red"},
+      {"attr":"Color G","name":"Green"},
+      {"attr":"Color B","name":"Blue"},
+      {"attr":"Color W","name":"White"},
+      {"attr":"Shutter","name":"Strobe","ranges":[[0,3,"Shutter Open"],[4,4,"Shutter Strobe fast"],[5,5,"Shutter Strobe 50%"],[6,6,"Shutter Strobe slow"],[7,255,"Shutter Strobe 0.4Hz → 25Hz"]],"def":0}
+     ]
+    },
+    {
+     "name": "13: DIM RGBAWS",
+     "channels": [
+      {"attr":"Dimmer","name":"Master dimmer"},
+      {"attr":"Color R","name":"Red"},
+      {"attr":"Color G","name":"Green"},
+      {"attr":"Color B","name":"Blue"},
+      {"attr":"-","name":"(לא בשימוש)"},
+      {"attr":"Color W","name":"White"},
+      {"attr":"Shutter","name":"Strobe","ranges":[[0,3,"Shutter Open"],[4,4,"Shutter Strobe fast"],[5,5,"Shutter Strobe 50%"],[6,6,"Shutter Strobe slow"],[7,255,"Shutter Strobe 0.4Hz → 25Hz"]],"def":0}
+     ]
+    },
+    {
+     "name": "14: RGB CCT DIM IND S",
+     "channels": [
+      {"attr":"Color R","name":"Red"},
+      {"attr":"Color G","name":"Green"},
+      {"attr":"Color B","name":"Blue"},
+      {"attr":"Color Temperature","name":"Color Temperature CCT","ranges":[[0,4,"ColorTemperature default"],[5,255,"ColorTemperature Color Temperature = 2000 + 20*DMX-Value 2100K → 7100K"]]},
+      {"attr":"Dimmer","name":"Master dimmer"},
+      {"attr":"Color Preset (gel)","name":"LEE Color Gel 1","ranges":[[0,1,"ColorPreset No effect"],[2,2,"ColorPreset Rose Pink"],[3,3,"ColorPreset Lavender Tint"],[4,6,"ColorPreset Medium Bastard Amber"],[7,7,"ColorPreset Pale Yellow"],[8,8,"ColorPreset Dark Salmon"],[9,9,"ColorPreset Pale Amber Gold"],[10,12,"ColorPreset Medium Yellow"],[13,14,"ColorPreset Straw Tint"],[15,16,"ColorPreset Deep Straw"],[17,18,"ColorPreset Surprise Peach"],[19,19,"ColorPreset Fire"],[20,20,"ColorPreset Medium Amber"],[21,21,"ColorPreset Gold Amber"],[22,23,"ColorPreset Dark Amber"],[24,24,"ColorPreset Scarlet"],[25,25,"ColorPreset Sunset Red"],[26,26,"ColorPreset Bright Red"],[27,28,"ColorPreset Medium Red"],[29,34,"ColorPreset Plasa Red"],[35,35,"ColorPreset Light Pink"],[36,45,"ColorPreset Medium Pink"],[46,47,"ColorPreset Dark Magenta"],[48,48,"ColorPreset Rose Purple"],[49,51,"ColorPreset Medium Purple"],[52,52,"ColorPreset Light Lavender"],[53,57,"ColorPreset Paler Lavender"],[58,60,"ColorPreset Lavender"],[61,62,"ColorPreset Mist Blue"],[63,67,"ColorPreset Pale Blue"],[68,70,"ColorPreset Sky Blue"],[71,74,"ColorPreset Tokyo Blue"],[75,78,"ColorPreset Evening Blue"],[79,84,"ColorPreset Just Blue"],[85,87,"ColorPreset Deeper Blue"],[88,88,"ColorPreset Lime Green"],[89,89,"ColorPreset Moss Green"],[90,99,"ColorPreset Dark Yellow Green"],[100,100,"ColorPreset Spring Yellow"],[101,101,"ColorPreset Yellow"],[102,102,"ColorPreset Light Amber"],[103,103,"ColorPreset Straw"],[104,104,"ColorPreset Deep Amber"],[105,105,"ColorPreset Orange"],[106,106,"ColorPreset Primary Red"],[107,107,"ColorPreset Light Rose"],[108,108,"ColorPreset English Rose"],[109,109,"ColorPreset Light Salmon"],[110,110,"ColorPreset Middle Rose"],[111,112,"ColorPreset Dark Pink"],[113,114,"ColorPreset Magenta"],[115,115,"ColorPreset Peacock Blue"],[116,116,"ColorPreset Medium Blue-Green"],[117,117,"ColorPreset Steel Blue"],[118,118,"ColorPreset Light Blue"],[119,119,"ColorPreset Dark Blue"],[120,120,"ColorPreset Deep Blue"],[121,121,"ColorPreset LEE Green"],[122,123,"ColorPreset Fern Green"],[124,125,"ColorPreset Dark Green"],[126,126,"ColorPreset Mauve"],[127,127,"ColorPreset Smokey Pink"],[128,128,"ColorPreset Bright Pink"],[129,129,"ColorPreset Heavy Frost"],[130,130,"ColorPreset Clear"],[131,131,"ColorPreset Marine Blue"],[132,133,"ColorPreset Medium Blue"],[134,134,"ColorPreset Golden Amber"],[135,135,"ColorPreset Deep Golden Amber"],[136,136,"ColorPreset Pale Lavender"],[137,137,"ColorPreset Special Lavender"],[138,138,"ColorPreset Pale Green"],[139,139,"ColorPreset Primary Green"],[140,140,"ColorPreset Summer Blue"],[141,141,"ColorPreset Bright Blue"],[142,142,"ColorPreset Pale Violet"],[143,143,"ColorPreset Pale Navy Blue"],[144,146,"ColorPreset No Colour Blue"],[147,147,"ColorPreset Apricot"],[148,150,"ColorPreset Bright Rose"],[151,151,"ColorPreset Gold Tint"],[152,152,"ColorPreset Pale Gold"],[153,153,"ColorPreset Pale Salmon"],[154,155,"ColorPreset Pale Rose"],[156,156,"ColorPreset Chocolate"],[157,157,"ColorPreset Pink"],[158,158,"ColorPreset Deep Orange"],[159,160,"ColorPreset No Colour Straw"],[161,161,"ColorPreset Slate Blue"],[162,163,"ColorPreset Bastard Amber"],[164,164,"ColorPreset Flame Red"],[165,168,"ColorPreset Daylight Blue"],[169,169,"ColorPreset Lilac Tint"],[170,171,"ColorPreset Deep Lavender"],[172,173,"ColorPreset Lagoon Blue"],[174,175,"ColorPreset Dark Steel Blue"],[176,178,"ColorPreset Loving Amber"],[179,179,"ColorPreset Chrome Orange"],[180,180,"ColorPreset Dark Lavender"],[181,181,"ColorPreset Congo Blue"],[182,182,"ColorPreset Light Red"],[183,183,"ColorPreset Moonlight Blue"],[184,185,"ColorPreset Cosmetic Peach"],[186,186,"ColorPreset Cosmetic Silver Rose"],[187,187,"ColorPreset Cosmetic Rouge"],[188,188,"ColorPreset Cosmetic Highlight"],[189,190,"ColorPreset Cosmetic Silver Moss"],[191,191,"ColorPreset Cosmetic Aqua Blue"],[192,193,"ColorPreset Flesh Pink"],[194,194,"ColorPreset Surprise Pink"],[195,195,"ColorPreset Zenith Blue"],[196,196,"ColorPreset True Blue"],[197,197,"ColorPreset Alice Blue"],[198,198,"ColorPreset Palace Blue"],[199,199,"ColorPreset Regal Blue"],[200,200,"ColorPreset Double CT Blue"],[201,201,"ColorPreset Full CT Blue"],[202,202,"ColorPreset 1/2 CT Blue"],[203,203,"ColorPreset 1/4 CT Blue"],[204,204,"ColorPreset Full CT Orange"],[205,205,"ColorPreset 1/2 CT Orange"],[206,206,"ColorPreset 1/4 CT Orange"],[207,207,"ColorPreset Full CT Orange +"],[208,208,"ColorPreset Full CT Orange +"],[209,209,"ColorPreset 0.3 Neutral Density"],[210,210,"ColorPreset 0.6 Neutral Density"],[211,211,"ColorPreset 0.9 Neutral Density"],[212,212,"ColorPreset LCT Yellow"],[213,215,"ColorPreset White Flame Green"],[216,216,"ColorPreset White Diffusion"],[217,217,"ColorPreset Blue Diffusion"],[218,218,"ColorPreset 1/8 CT Blue"],[219,219,"ColorPreset LEE Fluorescent Green"],[220,220,"ColorPreset White Frost"],[221,222,"ColorPreset Blue Frost"],[223,223,"ColorPreset 1/8 CT Orange"],[224,224,"ColorPreset Daylight Blue Frost"],[225,225,"ColorPreset LEE N.D. Frost"],[226,227,"ColorPreset LEE U.V."],[228,228,"ColorPreset Brushed Silk"],[229,229,"ColorPreset 1/4 Tough Spun"],[230,231,"ColorPreset Super Correction"],[232,235,"ColorPreset Super White Flame Green"],[236,236,"ColorPreset H.M.I (To Tungsten)"],[237,237,"ColorPreset C.I.D. (To Tungsten)"],[238,238,"ColorPreset C.S.I. (To Tungsten)"],[239,240,"ColorPreset Polariser"],[241,241,"ColorPreset LEE Fluorescent 5700 K"],[242,242,"ColorPreset LEE Fluorescent 4300 K"],[243,243,"ColorPreset LEE Fluorescent 3600 K"],[244,244,"ColorPreset LEE Plus Green"],[245,245,"ColorPreset 1/2 Plus Green"],[246,246,"ColorPreset 1/4 Plus Green"],[247,247,"ColorPreset LEE Minus Green"],[248,248,"ColorPreset 1/2 Minus Green"],[249,249,"ColorPreset 1/4 Minus Green"],[250,250,"ColorPreset 1/2 White Diffusion"],[251,251,"ColorPreset 1/4 White Diffusion"],[252,252,"ColorPreset 1/8 White Diffusion"],[253,253,"ColorPreset Hampshire Frost"],[254,254,"ColorPreset New Hampshire Frost"],[255,255,"ColorPreset Hollywood Frost"]]},
+      {"attr":"Shutter","name":"Strobe","ranges":[[0,3,"Shutter Open"],[4,4,"Shutter Strobe fast"],[5,5,"Shutter Strobe 50%"],[6,6,"Shutter Strobe slow"],[7,255,"Shutter Strobe 0.4Hz → 25Hz"]],"def":0}
+     ]
+    },
+    {
+     "name": "15: EFFECT FIX",
+     "channels": [
+      {"attr":"Dimmer","name":"Master dimmer"},
+      {"attr":"Shutter","name":"Strobe","ranges":[[0,3,"Shutter Open"],[4,4,"Shutter Strobe fast"],[5,5,"Shutter Strobe 50%"],[6,6,"Shutter Strobe slow"],[7,255,"Shutter Strobe 0.4Hz → 25Hz"]],"def":0},
+      {"attr":"Effect","name":"Program","ranges":[[0,7,"Effect One Color Static"],[8,15,"Effect Two Color Static"],[16,23,"Effect Three Color Static"],[24,31,"Effect Four Color Static"],[32,39,"Effect One Color Fade"],[40,47,"Effect Two Color Fade"],[48,55,"Effect Three Color Fade"],[56,63,"Effect Four Color Fade"],[64,71,"Effect Simple Running"],[72,79,"Effect Double Running"],[80,87,"Effect Two Col Running"],[88,95,"Effect Flag Running"],[96,101,"Effect Double Flag Running"],[102,109,"Effect Spiral 4 Color"],[110,117,"Effect Spiral 2 Color"],[118,125,"Effect Rainbow"],[126,133,"Effect Fire"],[134,141,"Effect Rotor"],[142,149,"Effect Rotor Split 2"],[150,157,"Effect Rotor Split 4"],[158,255,"NoFunction"]]},
+      {"attr":"Speed/Time","name":"Program Speed"},
+      {"attr":"Effect 2","name":"Program Cross Fade"},
+      {"attr":"Effect 3","name":"Program Direction","ranges":[[0,63,"Maintenance Forward with loop"],[64,127,"Maintenance Forward one time and stop"],[128,190,"Maintenance Reverse one time and stop"],[191,255,"Maintenance Reverse with loop"]]},
+      {"attr":"Effect 4","name":"Program Group Size","ranges":[[0,63,"EffectParameter"],[64,127,"EffectParameter"],[128,190,"EffectParameter"],[191,255,"EffectParameter"]]},
+      {"attr":"Effect 5","name":"Program user Offset in Groups"},
+      {"attr":"Effect 6","name":"Program Restart"},
+      {"attr":"Color Preset (gel)","name":"LEE Color Gel 1","ranges":[[0,1,"ColorPreset No effect"],[2,2,"ColorPreset Rose Pink"],[3,3,"ColorPreset Lavender Tint"],[4,6,"ColorPreset Medium Bastard Amber"],[7,7,"ColorPreset Pale Yellow"],[8,8,"ColorPreset Dark Salmon"],[9,9,"ColorPreset Pale Amber Gold"],[10,12,"ColorPreset Medium Yellow"],[13,14,"ColorPreset Straw Tint"],[15,16,"ColorPreset Deep Straw"],[17,18,"ColorPreset Surprise Peach"],[19,19,"ColorPreset Fire"],[20,20,"ColorPreset Medium Amber"],[21,21,"ColorPreset Gold Amber"],[22,23,"ColorPreset Dark Amber"],[24,24,"ColorPreset Scarlet"],[25,25,"ColorPreset Sunset Red"],[26,26,"ColorPreset Bright Red"],[27,28,"ColorPreset Medium Red"],[29,34,"ColorPreset Plasa Red"],[35,35,"ColorPreset Light Pink"],[36,45,"ColorPreset Medium Pink"],[46,47,"ColorPreset Dark Magenta"],[48,48,"ColorPreset Rose Purple"],[49,51,"ColorPreset Medium Purple"],[52,52,"ColorPreset Light Lavender"],[53,57,"ColorPreset Paler Lavender"],[58,60,"ColorPreset Lavender"],[61,62,"ColorPreset Mist Blue"],[63,67,"ColorPreset Pale Blue"],[68,70,"ColorPreset Sky Blue"],[71,74,"ColorPreset Tokyo Blue"],[75,78,"ColorPreset Evening Blue"],[79,84,"ColorPreset Just Blue"],[85,87,"ColorPreset Deeper Blue"],[88,88,"ColorPreset Lime Green"],[89,89,"ColorPreset Moss Green"],[90,99,"ColorPreset Dark Yellow Green"],[100,100,"ColorPreset Spring Yellow"],[101,101,"ColorPreset Yellow"],[102,102,"ColorPreset Light Amber"],[103,103,"ColorPreset Straw"],[104,104,"ColorPreset Deep Amber"],[105,105,"ColorPreset Orange"],[106,106,"ColorPreset Primary Red"],[107,107,"ColorPreset Light Rose"],[108,108,"ColorPreset English Rose"],[109,109,"ColorPreset Light Salmon"],[110,110,"ColorPreset Middle Rose"],[111,112,"ColorPreset Dark Pink"],[113,114,"ColorPreset Magenta"],[115,115,"ColorPreset Peacock Blue"],[116,116,"ColorPreset Medium Blue-Green"],[117,117,"ColorPreset Steel Blue"],[118,118,"ColorPreset Light Blue"],[119,119,"ColorPreset Dark Blue"],[120,120,"ColorPreset Deep Blue"],[121,121,"ColorPreset LEE Green"],[122,123,"ColorPreset Fern Green"],[124,125,"ColorPreset Dark Green"],[126,126,"ColorPreset Mauve"],[127,127,"ColorPreset Smokey Pink"],[128,128,"ColorPreset Bright Pink"],[129,129,"ColorPreset Heavy Frost"],[130,130,"ColorPreset Clear"],[131,131,"ColorPreset Marine Blue"],[132,133,"ColorPreset Medium Blue"],[134,134,"ColorPreset Golden Amber"],[135,135,"ColorPreset Deep Golden Amber"],[136,136,"ColorPreset Pale Lavender"],[137,137,"ColorPreset Special Lavender"],[138,138,"ColorPreset Pale Green"],[139,139,"ColorPreset Primary Green"],[140,140,"ColorPreset Summer Blue"],[141,141,"ColorPreset Bright Blue"],[142,142,"ColorPreset Pale Violet"],[143,143,"ColorPreset Pale Navy Blue"],[144,146,"ColorPreset No Colour Blue"],[147,147,"ColorPreset Apricot"],[148,150,"ColorPreset Bright Rose"],[151,151,"ColorPreset Gold Tint"],[152,152,"ColorPreset Pale Gold"],[153,153,"ColorPreset Pale Salmon"],[154,155,"ColorPreset Pale Rose"],[156,156,"ColorPreset Chocolate"],[157,157,"ColorPreset Pink"],[158,158,"ColorPreset Deep Orange"],[159,160,"ColorPreset No Colour Straw"],[161,161,"ColorPreset Slate Blue"],[162,163,"ColorPreset Bastard Amber"],[164,164,"ColorPreset Flame Red"],[165,168,"ColorPreset Daylight Blue"],[169,169,"ColorPreset Lilac Tint"],[170,171,"ColorPreset Deep Lavender"],[172,173,"ColorPreset Lagoon Blue"],[174,175,"ColorPreset Dark Steel Blue"],[176,178,"ColorPreset Loving Amber"],[179,179,"ColorPreset Chrome Orange"],[180,180,"ColorPreset Dark Lavender"],[181,181,"ColorPreset Congo Blue"],[182,182,"ColorPreset Light Red"],[183,183,"ColorPreset Moonlight Blue"],[184,185,"ColorPreset Cosmetic Peach"],[186,186,"ColorPreset Cosmetic Silver Rose"],[187,187,"ColorPreset Cosmetic Rouge"],[188,188,"ColorPreset Cosmetic Highlight"],[189,190,"ColorPreset Cosmetic Silver Moss"],[191,191,"ColorPreset Cosmetic Aqua Blue"],[192,193,"ColorPreset Flesh Pink"],[194,194,"ColorPreset Surprise Pink"],[195,195,"ColorPreset Zenith Blue"],[196,196,"ColorPreset True Blue"],[197,197,"ColorPreset Alice Blue"],[198,198,"ColorPreset Palace Blue"],[199,199,"ColorPreset Regal Blue"],[200,200,"ColorPreset Double CT Blue"],[201,201,"ColorPreset Full CT Blue"],[202,202,"ColorPreset 1/2 CT Blue"],[203,203,"ColorPreset 1/4 CT Blue"],[204,204,"ColorPreset Full CT Orange"],[205,205,"ColorPreset 1/2 CT Orange"],[206,206,"ColorPreset 1/4 CT Orange"],[207,207,"ColorPreset Full CT Orange +"],[208,208,"ColorPreset Full CT Orange +"],[209,209,"ColorPreset 0.3 Neutral Density"],[210,210,"ColorPreset 0.6 Neutral Density"],[211,211,"ColorPreset 0.9 Neutral Density"],[212,212,"ColorPreset LCT Yellow"],[213,215,"ColorPreset White Flame Green"],[216,216,"ColorPreset White Diffusion"],[217,217,"ColorPreset Blue Diffusion"],[218,218,"ColorPreset 1/8 CT Blue"],[219,219,"ColorPreset LEE Fluorescent Green"],[220,220,"ColorPreset White Frost"],[221,222,"ColorPreset Blue Frost"],[223,223,"ColorPreset 1/8 CT Orange"],[224,224,"ColorPreset Daylight Blue Frost"],[225,225,"ColorPreset LEE N.D. Frost"],[226,227,"ColorPreset LEE U.V."],[228,228,"ColorPreset Brushed Silk"],[229,229,"ColorPreset 1/4 Tough Spun"],[230,231,"ColorPreset Super Correction"],[232,235,"ColorPreset Super White Flame Green"],[236,236,"ColorPreset H.M.I (To Tungsten)"],[237,237,"ColorPreset C.I.D. (To Tungsten)"],[238,238,"ColorPreset C.S.I. (To Tungsten)"],[239,240,"ColorPreset Polariser"],[241,241,"ColorPreset LEE Fluorescent 5700 K"],[242,242,"ColorPreset LEE Fluorescent 4300 K"],[243,243,"ColorPreset LEE Fluorescent 3600 K"],[244,244,"ColorPreset LEE Plus Green"],[245,245,"ColorPreset 1/2 Plus Green"],[246,246,"ColorPreset 1/4 Plus Green"],[247,247,"ColorPreset LEE Minus Green"],[248,248,"ColorPreset 1/2 Minus Green"],[249,249,"ColorPreset 1/4 Minus Green"],[250,250,"ColorPreset 1/2 White Diffusion"],[251,251,"ColorPreset 1/4 White Diffusion"],[252,252,"ColorPreset 1/8 White Diffusion"],[253,253,"ColorPreset Hampshire Frost"],[254,254,"ColorPreset New Hampshire Frost"],[255,255,"ColorPreset Hollywood Frost"]]},
+      {"attr":"Color Preset (gel) 2","name":"LEE Color Gel 2","ranges":[[0,1,"ColorPreset No effect"],[2,2,"ColorPreset Rose Pink"],[3,3,"ColorPreset Lavender Tint"],[4,6,"ColorPreset Medium Bastard Amber"],[7,7,"ColorPreset Pale Yellow"],[8,8,"ColorPreset Dark Salmon"],[9,9,"ColorPreset Pale Amber Gold"],[10,12,"ColorPreset Medium Yellow"],[13,14,"ColorPreset Straw Tint"],[15,16,"ColorPreset Deep Straw"],[17,18,"ColorPreset Surprise Peach"],[19,19,"ColorPreset Fire"],[20,20,"ColorPreset Medium Amber"],[21,21,"ColorPreset Gold Amber"],[22,23,"ColorPreset Dark Amber"],[24,24,"ColorPreset Scarlet"],[25,25,"ColorPreset Sunset Red"],[26,26,"ColorPreset Bright Red"],[27,28,"ColorPreset Medium Red"],[29,34,"ColorPreset Plasa Red"],[35,35,"ColorPreset Light Pink"],[36,45,"ColorPreset Medium Pink"],[46,47,"ColorPreset Dark Magenta"],[48,48,"ColorPreset Rose Purple"],[49,51,"ColorPreset Medium Purple"],[52,52,"ColorPreset Light Lavender"],[53,57,"ColorPreset Paler Lavender"],[58,60,"ColorPreset Lavender"],[61,62,"ColorPreset Mist Blue"],[63,67,"ColorPreset Pale Blue"],[68,70,"ColorPreset Sky Blue"],[71,74,"ColorPreset Tokyo Blue"],[75,78,"ColorPreset Evening Blue"],[79,84,"ColorPreset Just Blue"],[85,87,"ColorPreset Deeper Blue"],[88,88,"ColorPreset Lime Green"],[89,89,"ColorPreset Moss Green"],[90,99,"ColorPreset Dark Yellow Green"],[100,100,"ColorPreset Spring Yellow"],[101,101,"ColorPreset Yellow"],[102,102,"ColorPreset Light Amber"],[103,103,"ColorPreset Straw"],[104,104,"ColorPreset Deep Amber"],[105,105,"ColorPreset Orange"],[106,106,"ColorPreset Primary Red"],[107,107,"ColorPreset Light Rose"],[108,108,"ColorPreset English Rose"],[109,109,"ColorPreset Light Salmon"],[110,110,"ColorPreset Middle Rose"],[111,112,"ColorPreset Dark Pink"],[113,114,"ColorPreset Magenta"],[115,115,"ColorPreset Peacock Blue"],[116,116,"ColorPreset Medium Blue-Green"],[117,117,"ColorPreset Steel Blue"],[118,118,"ColorPreset Light Blue"],[119,119,"ColorPreset Dark Blue"],[120,120,"ColorPreset Deep Blue"],[121,121,"ColorPreset LEE Green"],[122,123,"ColorPreset Fern Green"],[124,125,"ColorPreset Dark Green"],[126,126,"ColorPreset Mauve"],[127,127,"ColorPreset Smokey Pink"],[128,128,"ColorPreset Bright Pink"],[129,129,"ColorPreset Heavy Frost"],[130,130,"ColorPreset Clear"],[131,131,"ColorPreset Marine Blue"],[132,133,"ColorPreset Medium Blue"],[134,134,"ColorPreset Golden Amber"],[135,135,"ColorPreset Deep Golden Amber"],[136,136,"ColorPreset Pale Lavender"],[137,137,"ColorPreset Special Lavender"],[138,138,"ColorPreset Pale Green"],[139,139,"ColorPreset Primary Green"],[140,140,"ColorPreset Summer Blue"],[141,141,"ColorPreset Bright Blue"],[142,142,"ColorPreset Pale Violet"],[143,143,"ColorPreset Pale Navy Blue"],[144,146,"ColorPreset No Colour Blue"],[147,147,"ColorPreset Apricot"],[148,150,"ColorPreset Bright Rose"],[151,151,"ColorPreset Gold Tint"],[152,152,"ColorPreset Pale Gold"],[153,153,"ColorPreset Pale Salmon"],[154,155,"ColorPreset Pale Rose"],[156,156,"ColorPreset Chocolate"],[157,157,"ColorPreset Pink"],[158,158,"ColorPreset Deep Orange"],[159,160,"ColorPreset No Colour Straw"],[161,161,"ColorPreset Slate Blue"],[162,163,"ColorPreset Bastard Amber"],[164,164,"ColorPreset Flame Red"],[165,168,"ColorPreset Daylight Blue"],[169,169,"ColorPreset Lilac Tint"],[170,171,"ColorPreset Deep Lavender"],[172,173,"ColorPreset Lagoon Blue"],[174,175,"ColorPreset Dark Steel Blue"],[176,178,"ColorPreset Loving Amber"],[179,179,"ColorPreset Chrome Orange"],[180,180,"ColorPreset Dark Lavender"],[181,181,"ColorPreset Congo Blue"],[182,182,"ColorPreset Light Red"],[183,183,"ColorPreset Moonlight Blue"],[184,185,"ColorPreset Cosmetic Peach"],[186,186,"ColorPreset Cosmetic Silver Rose"],[187,187,"ColorPreset Cosmetic Rouge"],[188,188,"ColorPreset Cosmetic Highlight"],[189,190,"ColorPreset Cosmetic Silver Moss"],[191,191,"ColorPreset Cosmetic Aqua Blue"],[192,193,"ColorPreset Flesh Pink"],[194,194,"ColorPreset Surprise Pink"],[195,195,"ColorPreset Zenith Blue"],[196,196,"ColorPreset True Blue"],[197,197,"ColorPreset Alice Blue"],[198,198,"ColorPreset Palace Blue"],[199,199,"ColorPreset Regal Blue"],[200,200,"ColorPreset Double CT Blue"],[201,201,"ColorPreset Full CT Blue"],[202,202,"ColorPreset 1/2 CT Blue"],[203,203,"ColorPreset 1/4 CT Blue"],[204,204,"ColorPreset Full CT Orange"],[205,205,"ColorPreset 1/2 CT Orange"],[206,206,"ColorPreset 1/4 CT Orange"],[207,207,"ColorPreset Full CT Orange +"],[208,208,"ColorPreset Full CT Orange +"],[209,209,"ColorPreset 0.3 Neutral Density"],[210,210,"ColorPreset 0.6 Neutral Density"],[211,211,"ColorPreset 0.9 Neutral Density"],[212,212,"ColorPreset LCT Yellow"],[213,215,"ColorPreset White Flame Green"],[216,216,"ColorPreset White Diffusion"],[217,217,"ColorPreset Blue Diffusion"],[218,218,"ColorPreset 1/8 CT Blue"],[219,219,"ColorPreset LEE Fluorescent Green"],[220,220,"ColorPreset White Frost"],[221,222,"ColorPreset Blue Frost"],[223,223,"ColorPreset 1/8 CT Orange"],[224,224,"ColorPreset Daylight Blue Frost"],[225,225,"ColorPreset LEE N.D. Frost"],[226,227,"ColorPreset LEE U.V."],[228,228,"ColorPreset Brushed Silk"],[229,229,"ColorPreset 1/4 Tough Spun"],[230,231,"ColorPreset Super Correction"],[232,235,"ColorPreset Super White Flame Green"],[236,236,"ColorPreset H.M.I (To Tungsten)"],[237,237,"ColorPreset C.I.D. (To Tungsten)"],[238,238,"ColorPreset C.S.I. (To Tungsten)"],[239,240,"ColorPreset Polariser"],[241,241,"ColorPreset LEE Fluorescent 5700 K"],[242,242,"ColorPreset LEE Fluorescent 4300 K"],[243,243,"ColorPreset LEE Fluorescent 3600 K"],[244,244,"ColorPreset LEE Plus Green"],[245,245,"ColorPreset 1/2 Plus Green"],[246,246,"ColorPreset 1/4 Plus Green"],[247,247,"ColorPreset LEE Minus Green"],[248,248,"ColorPreset 1/2 Minus Green"],[249,249,"ColorPreset 1/4 Minus Green"],[250,250,"ColorPreset 1/2 White Diffusion"],[251,251,"ColorPreset 1/4 White Diffusion"],[252,252,"ColorPreset 1/8 White Diffusion"],[253,253,"ColorPreset Hampshire Frost"],[254,254,"ColorPreset New Hampshire Frost"],[255,255,"ColorPreset Hollywood Frost"]]},
+      {"attr":"Color Preset (gel) 3","name":"LEE Color Gel 3","ranges":[[0,1,"ColorPreset No effect"],[2,2,"ColorPreset Rose Pink"],[3,3,"ColorPreset Lavender Tint"],[4,6,"ColorPreset Medium Bastard Amber"],[7,7,"ColorPreset Pale Yellow"],[8,8,"ColorPreset Dark Salmon"],[9,9,"ColorPreset Pale Amber Gold"],[10,12,"ColorPreset Medium Yellow"],[13,14,"ColorPreset Straw Tint"],[15,16,"ColorPreset Deep Straw"],[17,18,"ColorPreset Surprise Peach"],[19,19,"ColorPreset Fire"],[20,20,"ColorPreset Medium Amber"],[21,21,"ColorPreset Gold Amber"],[22,23,"ColorPreset Dark Amber"],[24,24,"ColorPreset Scarlet"],[25,25,"ColorPreset Sunset Red"],[26,26,"ColorPreset Bright Red"],[27,28,"ColorPreset Medium Red"],[29,34,"ColorPreset Plasa Red"],[35,35,"ColorPreset Light Pink"],[36,45,"ColorPreset Medium Pink"],[46,47,"ColorPreset Dark Magenta"],[48,48,"ColorPreset Rose Purple"],[49,51,"ColorPreset Medium Purple"],[52,52,"ColorPreset Light Lavender"],[53,57,"ColorPreset Paler Lavender"],[58,60,"ColorPreset Lavender"],[61,62,"ColorPreset Mist Blue"],[63,67,"ColorPreset Pale Blue"],[68,70,"ColorPreset Sky Blue"],[71,74,"ColorPreset Tokyo Blue"],[75,78,"ColorPreset Evening Blue"],[79,84,"ColorPreset Just Blue"],[85,87,"ColorPreset Deeper Blue"],[88,88,"ColorPreset Lime Green"],[89,89,"ColorPreset Moss Green"],[90,99,"ColorPreset Dark Yellow Green"],[100,100,"ColorPreset Spring Yellow"],[101,101,"ColorPreset Yellow"],[102,102,"ColorPreset Light Amber"],[103,103,"ColorPreset Straw"],[104,104,"ColorPreset Deep Amber"],[105,105,"ColorPreset Orange"],[106,106,"ColorPreset Primary Red"],[107,107,"ColorPreset Light Rose"],[108,108,"ColorPreset English Rose"],[109,109,"ColorPreset Light Salmon"],[110,110,"ColorPreset Middle Rose"],[111,112,"ColorPreset Dark Pink"],[113,114,"ColorPreset Magenta"],[115,115,"ColorPreset Peacock Blue"],[116,116,"ColorPreset Medium Blue-Green"],[117,117,"ColorPreset Steel Blue"],[118,118,"ColorPreset Light Blue"],[119,119,"ColorPreset Dark Blue"],[120,120,"ColorPreset Deep Blue"],[121,121,"ColorPreset LEE Green"],[122,123,"ColorPreset Fern Green"],[124,125,"ColorPreset Dark Green"],[126,126,"ColorPreset Mauve"],[127,127,"ColorPreset Smokey Pink"],[128,128,"ColorPreset Bright Pink"],[129,129,"ColorPreset Heavy Frost"],[130,130,"ColorPreset Clear"],[131,131,"ColorPreset Marine Blue"],[132,133,"ColorPreset Medium Blue"],[134,134,"ColorPreset Golden Amber"],[135,135,"ColorPreset Deep Golden Amber"],[136,136,"ColorPreset Pale Lavender"],[137,137,"ColorPreset Special Lavender"],[138,138,"ColorPreset Pale Green"],[139,139,"ColorPreset Primary Green"],[140,140,"ColorPreset Summer Blue"],[141,141,"ColorPreset Bright Blue"],[142,142,"ColorPreset Pale Violet"],[143,143,"ColorPreset Pale Navy Blue"],[144,146,"ColorPreset No Colour Blue"],[147,147,"ColorPreset Apricot"],[148,150,"ColorPreset Bright Rose"],[151,151,"ColorPreset Gold Tint"],[152,152,"ColorPreset Pale Gold"],[153,153,"ColorPreset Pale Salmon"],[154,155,"ColorPreset Pale Rose"],[156,156,"ColorPreset Chocolate"],[157,157,"ColorPreset Pink"],[158,158,"ColorPreset Deep Orange"],[159,160,"ColorPreset No Colour Straw"],[161,161,"ColorPreset Slate Blue"],[162,163,"ColorPreset Bastard Amber"],[164,164,"ColorPreset Flame Red"],[165,168,"ColorPreset Daylight Blue"],[169,169,"ColorPreset Lilac Tint"],[170,171,"ColorPreset Deep Lavender"],[172,173,"ColorPreset Lagoon Blue"],[174,175,"ColorPreset Dark Steel Blue"],[176,178,"ColorPreset Loving Amber"],[179,179,"ColorPreset Chrome Orange"],[180,180,"ColorPreset Dark Lavender"],[181,181,"ColorPreset Congo Blue"],[182,182,"ColorPreset Light Red"],[183,183,"ColorPreset Moonlight Blue"],[184,185,"ColorPreset Cosmetic Peach"],[186,186,"ColorPreset Cosmetic Silver Rose"],[187,187,"ColorPreset Cosmetic Rouge"],[188,188,"ColorPreset Cosmetic Highlight"],[189,190,"ColorPreset Cosmetic Silver Moss"],[191,191,"ColorPreset Cosmetic Aqua Blue"],[192,193,"ColorPreset Flesh Pink"],[194,194,"ColorPreset Surprise Pink"],[195,195,"ColorPreset Zenith Blue"],[196,196,"ColorPreset True Blue"],[197,197,"ColorPreset Alice Blue"],[198,198,"ColorPreset Palace Blue"],[199,199,"ColorPreset Regal Blue"],[200,200,"ColorPreset Double CT Blue"],[201,201,"ColorPreset Full CT Blue"],[202,202,"ColorPreset 1/2 CT Blue"],[203,203,"ColorPreset 1/4 CT Blue"],[204,204,"ColorPreset Full CT Orange"],[205,205,"ColorPreset 1/2 CT Orange"],[206,206,"ColorPreset 1/4 CT Orange"],[207,207,"ColorPreset Full CT Orange +"],[208,208,"ColorPreset Full CT Orange +"],[209,209,"ColorPreset 0.3 Neutral Density"],[210,210,"ColorPreset 0.6 Neutral Density"],[211,211,"ColorPreset 0.9 Neutral Density"],[212,212,"ColorPreset LCT Yellow"],[213,215,"ColorPreset White Flame Green"],[216,216,"ColorPreset White Diffusion"],[217,217,"ColorPreset Blue Diffusion"],[218,218,"ColorPreset 1/8 CT Blue"],[219,219,"ColorPreset LEE Fluorescent Green"],[220,220,"ColorPreset White Frost"],[221,222,"ColorPreset Blue Frost"],[223,223,"ColorPreset 1/8 CT Orange"],[224,224,"ColorPreset Daylight Blue Frost"],[225,225,"ColorPreset LEE N.D. Frost"],[226,227,"ColorPreset LEE U.V."],[228,228,"ColorPreset Brushed Silk"],[229,229,"ColorPreset 1/4 Tough Spun"],[230,231,"ColorPreset Super Correction"],[232,235,"ColorPreset Super White Flame Green"],[236,236,"ColorPreset H.M.I (To Tungsten)"],[237,237,"ColorPreset C.I.D. (To Tungsten)"],[238,238,"ColorPreset C.S.I. (To Tungsten)"],[239,240,"ColorPreset Polariser"],[241,241,"ColorPreset LEE Fluorescent 5700 K"],[242,242,"ColorPreset LEE Fluorescent 4300 K"],[243,243,"ColorPreset LEE Fluorescent 3600 K"],[244,244,"ColorPreset LEE Plus Green"],[245,245,"ColorPreset 1/2 Plus Green"],[246,246,"ColorPreset 1/4 Plus Green"],[247,247,"ColorPreset LEE Minus Green"],[248,248,"ColorPreset 1/2 Minus Green"],[249,249,"ColorPreset 1/4 Minus Green"],[250,250,"ColorPreset 1/2 White Diffusion"],[251,251,"ColorPreset 1/4 White Diffusion"],[252,252,"ColorPreset 1/8 White Diffusion"],[253,253,"ColorPreset Hampshire Frost"],[254,254,"ColorPreset New Hampshire Frost"],[255,255,"ColorPreset Hollywood Frost"]]},
+      {"attr":"Color Preset (gel) 4","name":"LEE Color Gel 4","ranges":[[0,1,"ColorPreset No effect"],[2,2,"ColorPreset Rose Pink"],[3,3,"ColorPreset Lavender Tint"],[4,6,"ColorPreset Medium Bastard Amber"],[7,7,"ColorPreset Pale Yellow"],[8,8,"ColorPreset Dark Salmon"],[9,9,"ColorPreset Pale Amber Gold"],[10,12,"ColorPreset Medium Yellow"],[13,14,"ColorPreset Straw Tint"],[15,16,"ColorPreset Deep Straw"],[17,18,"ColorPreset Surprise Peach"],[19,19,"ColorPreset Fire"],[20,20,"ColorPreset Medium Amber"],[21,21,"ColorPreset Gold Amber"],[22,23,"ColorPreset Dark Amber"],[24,24,"ColorPreset Scarlet"],[25,25,"ColorPreset Sunset Red"],[26,26,"ColorPreset Bright Red"],[27,28,"ColorPreset Medium Red"],[29,34,"ColorPreset Plasa Red"],[35,35,"ColorPreset Light Pink"],[36,45,"ColorPreset Medium Pink"],[46,47,"ColorPreset Dark Magenta"],[48,48,"ColorPreset Rose Purple"],[49,51,"ColorPreset Medium Purple"],[52,52,"ColorPreset Light Lavender"],[53,57,"ColorPreset Paler Lavender"],[58,60,"ColorPreset Lavender"],[61,62,"ColorPreset Mist Blue"],[63,67,"ColorPreset Pale Blue"],[68,70,"ColorPreset Sky Blue"],[71,74,"ColorPreset Tokyo Blue"],[75,78,"ColorPreset Evening Blue"],[79,84,"ColorPreset Just Blue"],[85,87,"ColorPreset Deeper Blue"],[88,88,"ColorPreset Lime Green"],[89,89,"ColorPreset Moss Green"],[90,99,"ColorPreset Dark Yellow Green"],[100,100,"ColorPreset Spring Yellow"],[101,101,"ColorPreset Yellow"],[102,102,"ColorPreset Light Amber"],[103,103,"ColorPreset Straw"],[104,104,"ColorPreset Deep Amber"],[105,105,"ColorPreset Orange"],[106,106,"ColorPreset Primary Red"],[107,107,"ColorPreset Light Rose"],[108,108,"ColorPreset English Rose"],[109,109,"ColorPreset Light Salmon"],[110,110,"ColorPreset Middle Rose"],[111,112,"ColorPreset Dark Pink"],[113,114,"ColorPreset Magenta"],[115,115,"ColorPreset Peacock Blue"],[116,116,"ColorPreset Medium Blue-Green"],[117,117,"ColorPreset Steel Blue"],[118,118,"ColorPreset Light Blue"],[119,119,"ColorPreset Dark Blue"],[120,120,"ColorPreset Deep Blue"],[121,121,"ColorPreset LEE Green"],[122,123,"ColorPreset Fern Green"],[124,125,"ColorPreset Dark Green"],[126,126,"ColorPreset Mauve"],[127,127,"ColorPreset Smokey Pink"],[128,128,"ColorPreset Bright Pink"],[129,129,"ColorPreset Heavy Frost"],[130,130,"ColorPreset Clear"],[131,131,"ColorPreset Marine Blue"],[132,133,"ColorPreset Medium Blue"],[134,134,"ColorPreset Golden Amber"],[135,135,"ColorPreset Deep Golden Amber"],[136,136,"ColorPreset Pale Lavender"],[137,137,"ColorPreset Special Lavender"],[138,138,"ColorPreset Pale Green"],[139,139,"ColorPreset Primary Green"],[140,140,"ColorPreset Summer Blue"],[141,141,"ColorPreset Bright Blue"],[142,142,"ColorPreset Pale Violet"],[143,143,"ColorPreset Pale Navy Blue"],[144,146,"ColorPreset No Colour Blue"],[147,147,"ColorPreset Apricot"],[148,150,"ColorPreset Bright Rose"],[151,151,"ColorPreset Gold Tint"],[152,152,"ColorPreset Pale Gold"],[153,153,"ColorPreset Pale Salmon"],[154,155,"ColorPreset Pale Rose"],[156,156,"ColorPreset Chocolate"],[157,157,"ColorPreset Pink"],[158,158,"ColorPreset Deep Orange"],[159,160,"ColorPreset No Colour Straw"],[161,161,"ColorPreset Slate Blue"],[162,163,"ColorPreset Bastard Amber"],[164,164,"ColorPreset Flame Red"],[165,168,"ColorPreset Daylight Blue"],[169,169,"ColorPreset Lilac Tint"],[170,171,"ColorPreset Deep Lavender"],[172,173,"ColorPreset Lagoon Blue"],[174,175,"ColorPreset Dark Steel Blue"],[176,178,"ColorPreset Loving Amber"],[179,179,"ColorPreset Chrome Orange"],[180,180,"ColorPreset Dark Lavender"],[181,181,"ColorPreset Congo Blue"],[182,182,"ColorPreset Light Red"],[183,183,"ColorPreset Moonlight Blue"],[184,185,"ColorPreset Cosmetic Peach"],[186,186,"ColorPreset Cosmetic Silver Rose"],[187,187,"ColorPreset Cosmetic Rouge"],[188,188,"ColorPreset Cosmetic Highlight"],[189,190,"ColorPreset Cosmetic Silver Moss"],[191,191,"ColorPreset Cosmetic Aqua Blue"],[192,193,"ColorPreset Flesh Pink"],[194,194,"ColorPreset Surprise Pink"],[195,195,"ColorPreset Zenith Blue"],[196,196,"ColorPreset True Blue"],[197,197,"ColorPreset Alice Blue"],[198,198,"ColorPreset Palace Blue"],[199,199,"ColorPreset Regal Blue"],[200,200,"ColorPreset Double CT Blue"],[201,201,"ColorPreset Full CT Blue"],[202,202,"ColorPreset 1/2 CT Blue"],[203,203,"ColorPreset 1/4 CT Blue"],[204,204,"ColorPreset Full CT Orange"],[205,205,"ColorPreset 1/2 CT Orange"],[206,206,"ColorPreset 1/4 CT Orange"],[207,207,"ColorPreset Full CT Orange +"],[208,208,"ColorPreset Full CT Orange +"],[209,209,"ColorPreset 0.3 Neutral Density"],[210,210,"ColorPreset 0.6 Neutral Density"],[211,211,"ColorPreset 0.9 Neutral Density"],[212,212,"ColorPreset LCT Yellow"],[213,215,"ColorPreset White Flame Green"],[216,216,"ColorPreset White Diffusion"],[217,217,"ColorPreset Blue Diffusion"],[218,218,"ColorPreset 1/8 CT Blue"],[219,219,"ColorPreset LEE Fluorescent Green"],[220,220,"ColorPreset White Frost"],[221,222,"ColorPreset Blue Frost"],[223,223,"ColorPreset 1/8 CT Orange"],[224,224,"ColorPreset Daylight Blue Frost"],[225,225,"ColorPreset LEE N.D. Frost"],[226,227,"ColorPreset LEE U.V."],[228,228,"ColorPreset Brushed Silk"],[229,229,"ColorPreset 1/4 Tough Spun"],[230,231,"ColorPreset Super Correction"],[232,235,"ColorPreset Super White Flame Green"],[236,236,"ColorPreset H.M.I (To Tungsten)"],[237,237,"ColorPreset C.I.D. (To Tungsten)"],[238,238,"ColorPreset C.S.I. (To Tungsten)"],[239,240,"ColorPreset Polariser"],[241,241,"ColorPreset LEE Fluorescent 5700 K"],[242,242,"ColorPreset LEE Fluorescent 4300 K"],[243,243,"ColorPreset LEE Fluorescent 3600 K"],[244,244,"ColorPreset LEE Plus Green"],[245,245,"ColorPreset 1/2 Plus Green"],[246,246,"ColorPreset 1/4 Plus Green"],[247,247,"ColorPreset LEE Minus Green"],[248,248,"ColorPreset 1/2 Minus Green"],[249,249,"ColorPreset 1/4 Minus Green"],[250,250,"ColorPreset 1/2 White Diffusion"],[251,251,"ColorPreset 1/4 White Diffusion"],[252,252,"ColorPreset 1/8 White Diffusion"],[253,253,"ColorPreset Hampshire Frost"],[254,254,"ColorPreset New Hampshire Frost"],[255,255,"ColorPreset Hollywood Frost"]]}
+     ]
+    },
+    {
+     "name": "16: EFFECT RGB",
+     "channels": [
+      {"attr":"Dimmer","name":"Master dimmer"},
+      {"attr":"Shutter","name":"Strobe","ranges":[[0,3,"Shutter Open"],[4,4,"Shutter Strobe fast"],[5,5,"Shutter Strobe 50%"],[6,6,"Shutter Strobe slow"],[7,255,"Shutter Strobe 0.4Hz → 25Hz"]],"def":0},
+      {"attr":"Effect","name":"Program","ranges":[[0,7,"Effect One Color Static"],[8,15,"Effect Two Color Static"],[16,23,"Effect Three Color Static"],[24,31,"Effect Four Color Static"],[32,39,"Effect One Color Fade"],[40,47,"Effect Two Color Fade"],[48,55,"Effect Three Color Fade"],[56,63,"Effect Four Color Fade"],[64,71,"Effect Simple Running"],[72,79,"Effect Double Running"],[80,87,"Effect Two Col Running"],[88,95,"Effect Flag Running"],[96,101,"Effect Double Flag Running"],[102,109,"Effect Spiral 4 Color"],[110,117,"Effect Spiral 2 Color"],[118,125,"Effect Rainbow"],[126,133,"Effect Fire"],[134,141,"Effect Rotor"],[142,149,"Effect Rotor Split 2"],[150,157,"Effect Rotor Split 4"],[158,255,"NoFunction"]]},
+      {"attr":"Speed/Time","name":"Program Speed"},
+      {"attr":"Effect 2","name":"Program Cross Fade"},
+      {"attr":"Effect 3","name":"Program Direction","ranges":[[0,63,"Maintenance Forward with loop"],[64,127,"Maintenance Forward one time and stop"],[128,190,"Maintenance Reverse one time and stop"],[191,255,"Maintenance Reverse with loop"]]},
+      {"attr":"Effect 4","name":"Program Group Size","ranges":[[0,63,"EffectParameter"],[64,127,"EffectParameter"],[128,190,"EffectParameter"],[191,255,"EffectParameter"]]},
+      {"attr":"Effect 5","name":"Program user Offset in Groups"},
+      {"attr":"Effect 6","name":"Program Restart"},
+      {"attr":"Color R (Color 1)","name":"Intensity Red of Color 1"},
+      {"attr":"Color G (Color 1)","name":"Intensity Green of Color 1"},
+      {"attr":"Color B (Color 1)","name":"Intensity Blue of Color 1"},
+      {"attr":"Color R (Color 2)","name":"Intensity Red of Color 2"},
+      {"attr":"Color G (Color 2)","name":"Intensity Green of Color 2"},
+      {"attr":"Color B (Color 2)","name":"Intensity Blue of Color 2"},
+      {"attr":"Color R (Color 3)","name":"Intensity Red of Color 3"},
+      {"attr":"Color G (Color 3)","name":"Intensity Green of Color 3"},
+      {"attr":"Color B (Color 3)","name":"Intensity Blue of Color 3"},
+      {"attr":"Color R (Color 4)","name":"Intensity Red of Color 4"},
+      {"attr":"Color G (Color 4)","name":"Intensity Green of Color 4"},
+      {"attr":"Color B (Color 4)","name":"Intensity Blue of Color 4"}
+     ]
+    }
+   ]
+  },
+  {
+   "id": "adj-pinspot-led-quad-dmx",
+   "manufacturer": "ADJ",
+   "model": "Pinspot LED Quad DMX",
+   "class": "Pin Spot",
+   "teaches": "Dimmer שלא נמצא בערוץ הראשון",
+   "verified": "manual",
+   "source": "https://www.adj.com/cdn/shop/files/ADJ_PINSPOT_LED_QUAD_DMX_-_USER_MANUAL_2023-05-15.pdf",
+   "manual": "https://www.adj.com/cdn/shop/files/ADJ_PINSPOT_LED_QUAD_DMX_-_USER_MANUAL_2023-05-15.pdf",
+   "modes": [
+    {
+     "name": "6 Channels",
+     "channels": [
+      {"attr":"Color R","name":"Red"},
+      {"attr":"Color G","name":"Green"},
+      {"attr":"Color B","name":"Blue"},
+      {"attr":"Color W","name":"White"},
+      {"attr":"Dimmer","name":"Master Dimmer"},
+      {"attr":"Shutter","name":"Strobing","ranges":[[0,7,"no strobing"],[8,255,"strobing slow - fast"]],"def":0}
+     ]
+    }
+   ]
+  },
+  {
+   "id": "farm-bambi-300",
+   "manufacturer": "Lightek",
+   "model": "Bambi 300",
+   "class": "Beam",
+   "teaches": "קרן צרה, Prism, הגבלת Tilt",
+   "verified": "standin",
+   "farm": true,
+   "fieldChecked": false,
+   "note": "לא נבדק בשטח. לא נמצא ספר הוראות. מספר הערוצים מנספח א' במדריך החווה, והטבלה חלופית: הועתקה מ-Clay Paky Sharpy, פנס Beam עם אותם מספרי ערוצים (16 ו-20).",
+   "modes": [
+    {
+     "name": "20ch",
+     "channels": [
+      {"attr":"Color Wheel","ranges":[[0,4,"WheelSlot slot 1"],[5,8,"WheelSlot slot 1 → 2"],[9,12,"WheelSlot slot 2"],[13,17,"WheelSlot slot 2 → 3"],[18,21,"WheelSlot slot 3"],[22,25,"WheelSlot slot 3 → 4"],[26,29,"WheelSlot slot 4"],[30,34,"WheelSlot slot 4 → 5"],[35,38,"WheelSlot slot 5"],[39,42,"WheelSlot slot 5 → 6"],[43,46,"WheelSlot slot 6"],[47,51,"WheelSlot slot 6 → 7"],[52,55,"WheelSlot slot 7"],[56,59,"WheelSlot slot 7 → 8"],[60,63,"WheelSlot slot 8"],[64,68,"WheelSlot slot 8 → 9"],[69,72,"WheelSlot slot 9"],[73,76,"WheelSlot slot 9 → 10"],[77,81,"WheelSlot slot 10"],[82,85,"WheelSlot slot 10 → 11"],[86,89,"WheelSlot slot 11"],[90,93,"WheelSlot slot 11 → 12"],[94,98,"WheelSlot slot 12"],[99,102,"WheelSlot slot 12 → 13"],[103,106,"WheelSlot slot 13"],[107,110,"WheelSlot slot 13 → 14"],[111,115,"WheelSlot slot 14"],[116,119,"WheelSlot slot 14 → 15"],[120,123,"WheelSlot slot 15"],[124,127,"WheelSlot slot 15 → 16"],[128,255,"WheelRotation 0.2rpm → 160rpm"]]},
+      {"attr":"Shutter","name":"Shutter / Strobe","ranges":[[0,3,"Shutter Closed"],[4,103,"Shutter Strobe 1Hz → 12Hz"],[104,107,"Shutter Open"],[108,207,"Shutter Pulse 30bpm → 360bpm"],[208,212,"Shutter Open"],[213,225,"Shutter Strobe slow"],[226,238,"Shutter Strobe 50%"],[239,251,"Shutter Strobe fast"],[252,255,"Shutter Open"]],"def":104},
+      {"attr":"Dimmer"},
+      {"attr":"Gobo","name":"Gobo Wheel","ranges":[[0,3,"WheelSlot slot 1"],[4,7,"WheelSlot slot 2"],[8,11,"WheelSlot slot 3"],[12,15,"WheelSlot slot 4"],[16,19,"WheelSlot slot 5"],[20,23,"WheelSlot slot 6"],[24,27,"WheelSlot slot 7"],[28,31,"WheelSlot slot 8"],[32,35,"WheelSlot slot 9"],[36,39,"WheelSlot slot 10"],[40,43,"WheelSlot slot 11"],[44,47,"WheelSlot slot 12"],[48,51,"WheelSlot slot 13"],[52,55,"WheelSlot slot 14"],[56,59,"WheelSlot slot 15"],[60,63,"WheelSlot slot 16"],[64,67,"WheelSlot slot 17"],[68,71,"WheelSlot slot 18"],[72,113,"WheelRotation -60rpm → -5rpm"],[114,117,"WheelRotation stop"],[118,159,"WheelRotation 5rpm → 60rpm"],[160,166,"WheelShake slot 3"],[167,172,"WheelShake slot 4"],[173,179,"WheelShake slot 5"],[180,185,"WheelShake slot 6"],[186,191,"WheelShake slot 7"],[192,198,"WheelShake slot 8"],[199,204,"WheelShake slot 9"],[205,211,"WheelShake slot 10"],[212,217,"WheelShake slot 11"],[218,223,"WheelShake slot 12"],[224,230,"WheelShake slot 13"],[231,236,"WheelShake slot 14"],[237,243,"WheelShake slot 15"],[244,249,"WheelShake slot 16"],[250,255,"WheelShake slot 17"]]},
+      {"attr":"Prism","name":"Prism Insertion","ranges":[[0,127,"NoFunction"],[128,255,"Prism"]]},
+      {"attr":"Prism Rotate","name":"Prism Rotation","ranges":[[0,20,"PrismRotation 0deg"],[21,41,"PrismRotation 90deg"],[42,62,"PrismRotation 180deg"],[63,83,"PrismRotation 270deg"],[84,104,"PrismRotation 360deg"],[105,126,"PrismRotation 450deg"],[127,127,"PrismRotation 540deg"],[128,190,"PrismRotation -43rpm → -0.183rpm"],[191,192,"PrismRotation stop"],[193,255,"PrismRotation 0.183rpm → 43rpm"]]},
+      {"attr":"Effect","name":"Effects Movement"},
+      {"attr":"Frost"},
+      {"attr":"Focus"},
+      {"attr":"Pan"},
+      {"attr":"Pan fine"},
+      {"attr":"Tilt"},
+      {"attr":"Tilt fine"},
+      {"attr":"Control","name":"Function","ranges":[[0,11,"NoFunction"],[12,24,"Maintenance Pan-Tilt Function (Fast - Default) 5s"],[25,37,"Maintenance Pan-Tilt Function (Normal) 5s"],[38,50,"Maintenance Dimmer Curve Function (Conventional) 5s"],[51,62,"Maintenance Dimmer Curve Function (Linear - Default) 5s"],[63,255,"NoFunction"]]},
+      {"attr":"Control 2","name":"Reset","ranges":[[0,25,"NoFunction"],[26,76,"Maintenance Effects Reset 5s"],[77,127,"Maintenance Pan/Tilt Reset 5s"],[128,255,"Maintenance Complete Reset 5s"]]},
+      {"attr":"Control 3","name":"Lamp Control","ranges":[[0,25,"NoFunction"],[26,100,"Maintenance Lamp off 5s"],[101,255,"Maintenance Lamp on 5s"]]},
+      {"attr":"Speed/Time","name":"Pan/Tilt Time"},
+      {"attr":"Speed/Time 2","name":"Color Wheel Time"},
+      {"attr":"Speed/Time 3","name":"Beam Time"},
+      {"attr":"Speed/Time 4","name":"Gobo Time"}
+     ]
+    },
+    {
+     "name": "16ch",
+     "channels": [
+      {"attr":"Color Wheel","ranges":[[0,4,"WheelSlot slot 1"],[5,8,"WheelSlot slot 1 → 2"],[9,12,"WheelSlot slot 2"],[13,17,"WheelSlot slot 2 → 3"],[18,21,"WheelSlot slot 3"],[22,25,"WheelSlot slot 3 → 4"],[26,29,"WheelSlot slot 4"],[30,34,"WheelSlot slot 4 → 5"],[35,38,"WheelSlot slot 5"],[39,42,"WheelSlot slot 5 → 6"],[43,46,"WheelSlot slot 6"],[47,51,"WheelSlot slot 6 → 7"],[52,55,"WheelSlot slot 7"],[56,59,"WheelSlot slot 7 → 8"],[60,63,"WheelSlot slot 8"],[64,68,"WheelSlot slot 8 → 9"],[69,72,"WheelSlot slot 9"],[73,76,"WheelSlot slot 9 → 10"],[77,81,"WheelSlot slot 10"],[82,85,"WheelSlot slot 10 → 11"],[86,89,"WheelSlot slot 11"],[90,93,"WheelSlot slot 11 → 12"],[94,98,"WheelSlot slot 12"],[99,102,"WheelSlot slot 12 → 13"],[103,106,"WheelSlot slot 13"],[107,110,"WheelSlot slot 13 → 14"],[111,115,"WheelSlot slot 14"],[116,119,"WheelSlot slot 14 → 15"],[120,123,"WheelSlot slot 15"],[124,127,"WheelSlot slot 15 → 16"],[128,255,"WheelRotation 0.2rpm → 160rpm"]]},
+      {"attr":"Shutter","name":"Shutter / Strobe","ranges":[[0,3,"Shutter Closed"],[4,103,"Shutter Strobe 1Hz → 12Hz"],[104,107,"Shutter Open"],[108,207,"Shutter Pulse 30bpm → 360bpm"],[208,212,"Shutter Open"],[213,225,"Shutter Strobe slow"],[226,238,"Shutter Strobe 50%"],[239,251,"Shutter Strobe fast"],[252,255,"Shutter Open"]],"def":104},
+      {"attr":"Dimmer"},
+      {"attr":"Gobo","name":"Gobo Wheel","ranges":[[0,3,"WheelSlot slot 1"],[4,7,"WheelSlot slot 2"],[8,11,"WheelSlot slot 3"],[12,15,"WheelSlot slot 4"],[16,19,"WheelSlot slot 5"],[20,23,"WheelSlot slot 6"],[24,27,"WheelSlot slot 7"],[28,31,"WheelSlot slot 8"],[32,35,"WheelSlot slot 9"],[36,39,"WheelSlot slot 10"],[40,43,"WheelSlot slot 11"],[44,47,"WheelSlot slot 12"],[48,51,"WheelSlot slot 13"],[52,55,"WheelSlot slot 14"],[56,59,"WheelSlot slot 15"],[60,63,"WheelSlot slot 16"],[64,67,"WheelSlot slot 17"],[68,71,"WheelSlot slot 18"],[72,113,"WheelRotation -60rpm → -5rpm"],[114,117,"WheelRotation stop"],[118,159,"WheelRotation 5rpm → 60rpm"],[160,166,"WheelShake slot 3"],[167,172,"WheelShake slot 4"],[173,179,"WheelShake slot 5"],[180,185,"WheelShake slot 6"],[186,191,"WheelShake slot 7"],[192,198,"WheelShake slot 8"],[199,204,"WheelShake slot 9"],[205,211,"WheelShake slot 10"],[212,217,"WheelShake slot 11"],[218,223,"WheelShake slot 12"],[224,230,"WheelShake slot 13"],[231,236,"WheelShake slot 14"],[237,243,"WheelShake slot 15"],[244,249,"WheelShake slot 16"],[250,255,"WheelShake slot 17"]]},
+      {"attr":"Prism","name":"Prism Insertion","ranges":[[0,127,"NoFunction"],[128,255,"Prism"]]},
+      {"attr":"Prism Rotate","name":"Prism Rotation","ranges":[[0,20,"PrismRotation 0deg"],[21,41,"PrismRotation 90deg"],[42,62,"PrismRotation 180deg"],[63,83,"PrismRotation 270deg"],[84,104,"PrismRotation 360deg"],[105,126,"PrismRotation 450deg"],[127,127,"PrismRotation 540deg"],[128,190,"PrismRotation -43rpm → -0.183rpm"],[191,192,"PrismRotation stop"],[193,255,"PrismRotation 0.183rpm → 43rpm"]]},
+      {"attr":"Effect","name":"Effects Movement"},
+      {"attr":"Frost"},
+      {"attr":"Focus"},
+      {"attr":"Pan"},
+      {"attr":"Pan fine"},
+      {"attr":"Tilt"},
+      {"attr":"Tilt fine"},
+      {"attr":"Control","name":"Function","ranges":[[0,11,"NoFunction"],[12,24,"Maintenance Pan-Tilt Function (Fast - Default) 5s"],[25,37,"Maintenance Pan-Tilt Function (Normal) 5s"],[38,50,"Maintenance Dimmer Curve Function (Conventional) 5s"],[51,62,"Maintenance Dimmer Curve Function (Linear - Default) 5s"],[63,255,"NoFunction"]]},
+      {"attr":"Control 2","name":"Reset","ranges":[[0,25,"NoFunction"],[26,76,"Maintenance Effects Reset 5s"],[77,127,"Maintenance Pan/Tilt Reset 5s"],[128,255,"Maintenance Complete Reset 5s"]]},
+      {"attr":"Control 3","name":"Lamp Control","ranges":[[0,25,"NoFunction"],[26,100,"Maintenance Lamp off 5s"],[101,255,"Maintenance Lamp on 5s"]]}
+     ]
+    }
+   ]
+  },
+  {
+   "id": "farm-wash",
+   "manufacturer": "Lightek",
+   "model": "Wash RGBW (דגם לא ידוע)",
+   "class": "Wash",
+   "teaches": "Position, Zoom, צבע",
+   "verified": "standin",
+   "farm": true,
+   "fieldChecked": false,
+   "note": "לא נבדק בשטח. לא נמצא ספר הוראות. מספר הערוצים מנספח א' במדריך החווה, והטבלה חלופית: הרכבה כללית של Wash נע.",
+   "modes": [
+    {
+     "name": "16ch",
+     "channels": [
+      {"attr":"Pan"},
+      {"attr":"Pan fine"},
+      {"attr":"Tilt"},
+      {"attr":"Tilt fine"},
+      {"attr":"Speed/Time"},
+      {"attr":"Dimmer"},
+      {"attr":"Shutter","def":0,"ranges":[[0,9,"Shutter Open"],[10,255,"Shutter Strobe slow → fast"]]},
+      {"attr":"Color R"},
+      {"attr":"Color G"},
+      {"attr":"Color B"},
+      {"attr":"Color W"},
+      {"attr":"Color Temperature"},
+      {"attr":"Zoom"},
+      {"attr":"Effect"},
+      {"attr":"Effect 2"},
+      {"attr":"Control"}
+     ]
+    },
+    {
+     "name": "8ch",
+     "channels": [
+      {"attr":"Pan"},
+      {"attr":"Tilt"},
+      {"attr":"Dimmer"},
+      {"attr":"Shutter","def":0,"ranges":[[0,9,"Shutter Open"],[10,255,"Shutter Strobe slow → fast"]]},
+      {"attr":"Color R"},
+      {"attr":"Color G"},
+      {"attr":"Color B"},
+      {"attr":"Color W"}
+     ]
+    }
+   ]
+  },
+  {
+   "id": "farm-cl54",
+   "manufacturer": "Lightek",
+   "model": "CL54 PAR",
+   "class": "LED PAR",
+   "teaches": "ערבוב צבע, ופנס בלי ערוץ Dimmer (4ch)",
+   "verified": "standin",
+   "farm": true,
+   "fieldChecked": false,
+   "note": "לא נבדק בשטח. לא נמצא ספר הוראות. מספר הערוצים מנספח א' במדריך החווה, והטבלה חלופית: הרכבה כללית של PAR RGBW.",
+   "modes": [
+    {
+     "name": "8ch",
+     "channels": [
+      {"attr":"Dimmer"},
+      {"attr":"Color R"},
+      {"attr":"Color G"},
+      {"attr":"Color B"},
+      {"attr":"Color W"},
+      {"attr":"Shutter","def":0,"ranges":[[0,9,"Shutter Open"],[10,255,"Shutter Strobe slow → fast"]]},
+      {"attr":"Effect"},
+      {"attr":"Speed/Time"}
+     ]
+    },
+    {
+     "name": "4ch",
+     "channels": [
+      {"attr":"Color R"},
+      {"attr":"Color G"},
+      {"attr":"Color B"},
+      {"attr":"Color W"}
+     ]
+    }
+   ]
+  },
+  {
+   "id": "farm-tmb4",
+   "manufacturer": "Lightek",
+   "model": "TMB-4",
+   "class": "LED Bar",
+   "teaches": "ארבעה תאים, עוצמה בלבד. עובד גם בלי קונסולה",
+   "verified": "claim",
+   "farm": true,
+   "fieldChecked": false,
+   "note": "לא נבדק בשטח. לפי המדריך: 4 ערוצי Dimmer, A321. לא נמצא ספר הוראות.",
+   "modes": [
+    {
+     "name": "4ch",
+     "channels": [
+      {"attr":"Dimmer [1]"},
+      {"attr":"Dimmer [2]"},
+      {"attr":"Dimmer [3]"},
+      {"attr":"Dimmer [4]"}
+     ]
+    }
+   ]
+  },
+  {
+   "id": "farm-6retro",
+   "manufacturer": "Lightek",
+   "model": "6RETRO",
+   "class": "Retro",
+   "teaches": "לבן חם בתאים ו-RGB בנפרד",
+   "verified": "standin",
+   "farm": true,
+   "fieldChecked": false,
+   "note": "לא נבדק בשטח. המדריך אומר \"לפי מצב הפנס\" ומקצה 20 כתובות לכל יחידה. הטבלה חלופית: שישה תאים חמים ו-RGB משותף.",
+   "modes": [
+    {
+     "name": "10ch",
+     "channels": [
+      {"attr":"Dimmer"},
+      {"attr":"Color R"},
+      {"attr":"Color G"},
+      {"attr":"Color B"},
+      {"attr":"Color W [1]"},
+      {"attr":"Color W [2]"},
+      {"attr":"Color W [3]"},
+      {"attr":"Color W [4]"},
+      {"attr":"Color W [5]"},
+      {"attr":"Color W [6]"}
+     ]
+    }
+   ]
+  },
+  {
+   "id": "farm-di640",
+   "manufacturer": "Lightek",
+   "model": "DI-640 וגרלנדה",
+   "class": "Dimmer",
+   "teaches": "עוצמה בלבד",
+   "verified": "dealer",
+   "farm": true,
+   "fieldChecked": false,
+   "note": "לא נבדק בשטח. 6 ערוצי דימר, אומת בעמוד המשווק. כל ערוץ הוא Fixture נפרד.",
+   "modes": [
+    {
+     "name": "1ch",
+     "channels": [
+      {"attr":"Dimmer"}
+     ]
+    }
+   ]
+  },
+  {
+   "id": "farm-phantom-f5",
+   "manufacturer": "Cameo",
+   "model": "Phantom F5",
+   "class": "Fog",
+   "teaches": "ערוצים שאינם אור",
+   "verified": "claim",
+   "farm": true,
+   "fieldChecked": false,
+   "note": "לא נבדק בשטח. לפי המדריך: משאבה, מאוורר, LED. תקציר חיפוש מציין תפקידים אחרים (פליטה, משך ומרווח טיימר). לבדוק בספר לפני שסומכים.",
+   "modes": [
+    {
+     "name": "3ch",
+     "channels": [
+      {"attr":"Fog"},
+      {"attr":"Fan"},
+      {"attr":"Control"}
+     ]
+    }
+   ]
+  },
+  {
+   "id": "farm-bl02",
+   "manufacturer": "לא ידוע",
+   "model": "BL02 (Two Light LED)",
+   "class": "Blinder",
+   "teaches": "Flash",
+   "verified": "standin",
+   "farm": true,
+   "fieldChecked": false,
+   "note": "לא נבדק בשטח. אין לו כתובת במדריך. הטבלה חלופית: שני תאי עוצמה ו-Strobe.",
+   "modes": [
+    {
+     "name": "3ch",
+     "channels": [
+      {"attr":"Dimmer [1]"},
+      {"attr":"Dimmer [2]"},
+      {"attr":"Shutter","def":0,"ranges":[[0,9,"Shutter Open"],[10,255,"Shutter Strobe slow → fast"]]}
+     ]
+    }
+   ]
+  }
+ ]
+}
