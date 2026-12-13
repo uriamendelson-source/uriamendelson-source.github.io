@@ -2,7 +2,7 @@
 import * as db from "./db.js";
 import { typeOf, sourceOf, toJpeg, newId, localStamp, extractUrl } from "./capture.js";
 import { orderedDomains, rememberDomains } from "./domains.js";
-import { chipRow, el, toast, imgUrl } from "./ui.js";
+import { chipRow, el, toast, imgUrl, keyFile } from "./ui.js";
 import { saveItem } from "./items.js";
 
 const $ = id => document.getElementById(id);
@@ -10,6 +10,7 @@ let cap = null, selected = new Set(), onDone = () => {}, wired = false;
 
 function wire() {
   if (wired) return; wired = true;
+  keyFile(document.querySelector("#sheet label.file"), $("pick"));
   $("pick").addEventListener("change", e => { const f = e.target.files && e.target.files[0]; if (f) { cap.file = f; showImage(f); } e.target.value = ""; });
   $("save").addEventListener("click", onSave);
   $("cancel").addEventListener("click", async () => { for (const pid of (cap ? cap.ids : [])) await db.del("pending", pid); close(); });
@@ -30,7 +31,7 @@ function showImage(file) {
 }
 function onSave() {
   const url = extractUrl($("url").value) || cap.url;
-  if (!url && !cap.file) { toast("אין קישור ואין תמונה"); return; }
+  if (!url && !cap.file) { toast("אין קישור ואין תמונה. להדביק קישור או להוסיף צילום"); return; }
   doSave();
 }
 async function doSave() {
@@ -50,6 +51,6 @@ async function doSave() {
     for (const pid of cap.ids) await db.del("pending", pid);
     rememberDomains([...selected]);
     close(); toast("נשמר"); onDone();
-  } catch (e) { toast("שגיאה בשמירה: " + e.message); }
+  } catch (e) { toast("שגיאה בשמירה: " + e.message + ". לנסות שוב"); }
   $("save").disabled = false;
 }

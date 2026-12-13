@@ -20,10 +20,12 @@ async function go(name, arg) {
   current = name;
   document.querySelectorAll(".tab").forEach(t => t.classList.toggle("on", t.dataset.v === name));
   window.scrollTo(0, 0);
-  if (name === "home") await renderHome(view, go);
-  else if (name === "shelf") await renderShelf(view);
-  else if (name === "sort") await renderSort(view, () => {});
-  else if (name === "sources") renderSources(view, arg);
+  // מסך חדש בכל מעבר: ציור ישן שעוד ממתין לנתונים נכתב למקום שכבר הוסר, ולא מכפיל את המסך
+  const box = el("div"); view.replaceChildren(box);
+  if (name === "home") await renderHome(box, go);
+  else if (name === "shelf") await renderShelf(box);
+  else if (name === "sort") await renderSort(box, () => {});
+  else if (name === "sources") renderSources(box, arg);
   if (new URLSearchParams(location.search).get("check") === "1") {
     const c = await import("./check.js");
     setTimeout(async () => c.showReport(await c.runCheck(await loadItems())), 300);
@@ -47,7 +49,7 @@ async function init() {
       const r = await saveShared(pending);
       await go("shelf");
       if (r) toast(r.kind === "joined" ? "צורף לפריט הקודם" : "נשמר", { label: "ערוך", fn: () => openItem(r.item, () => go("shelf")) });
-    } catch (e) { toast("שגיאה בשמירה: " + e.message); }
+    } catch (e) { toast("שגיאה בשמירה: " + e.message + ". לנסות לשתף שוב"); }
   }
   const resync = () => { if (getCfg()) syncNow().then(() => { if (current === "home" || current === "shelf") go(current); }).catch(() => {}); };
   resync();

@@ -34,5 +34,10 @@ export function toast(msg, action) {
   if (action) { const b = el("button", "toastbtn", action.label); b.type = "button"; b.addEventListener("click", () => { t.hidden = true; action.fn(); }); t.appendChild(b); }
   t.hidden = false; clearTimeout(tt); tt = setTimeout(() => { t.hidden = true; }, action ? 7000 : 2400);
 }
+// כפתור קובץ הוא <label>: כדי שאפשר יהיה להגיע אליו ולהפעיל אותו גם במקלדת
+export function keyFile(lab, inp) {
+  lab.tabIndex = 0; lab.setAttribute("role", "button");
+  lab.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); inp.click(); } });
+}
 const urls = new Map();
 export function imgUrl(id, blob) { if (!urls.has(id)) urls.set(id, URL.createObjectURL(blob)); return urls.get(id); }

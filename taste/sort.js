@@ -49,11 +49,12 @@ export async function renderSort(root, onChange) {
     handle.addEventListener("pointerdown", e => { sx = e.clientX; dx = 0; handle.setPointerCapture(e.pointerId); card.style.transition = "none"; });
     handle.addEventListener("pointermove", e => {
       if (sx == null) return; dx = e.clientX - sx;
-      card.style.transform = `translateX(${dx}px) rotate(${dx / 30}deg)`;
+      const tilt = matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : dx / 30;
+      card.style.transform = `translateX(${dx}px) rotate(${tilt}deg)`;
       stamp.textContent = dx > 40 ? "ממוין" : dx < -40 ? "דלג" : ""; stamp.style.opacity = Math.min(1, Math.abs(dx) / 120);
     });
     const end = () => {
-      if (sx == null) return; sx = null; card.style.transition = "transform .2s";
+      if (sx == null) return; sx = null; card.style.transition = "transform .2s ease-out";
       if (dx > 100) done(); else if (dx < -100) skip(); else { card.style.transform = ""; stamp.style.opacity = 0; }
     };
     handle.addEventListener("pointerup", end); handle.addEventListener("pointercancel", end);

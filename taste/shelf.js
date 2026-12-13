@@ -1,4 +1,4 @@
-import { el, chipRow, imgUrl, icon, toast } from "./ui.js";
+import { el, chipRow, imgUrl, icon, toast, keyFile } from "./ui.js";
 import { DOMAINS, FOR, PROJECTS } from "./domains.js";
 import { loadItems, imageOf, saveItem, deleteItem, attachImage } from "./items.js";
 import { toJpeg } from "./capture.js";
@@ -11,13 +11,16 @@ export async function renderShelf(root) {
   root.textContent = "";
   root.appendChild(el("h2", null, "מדף"));
   const grid = el("div", "grid");
+  let seq = 0; // סינון מהיר פעמיים: רק הציור האחרון ממשיך
   const draw = async () => {
-    grid.textContent = "";
+    const my = ++seq;
     const items = (await loadItems()).filter(i => i.status !== "ארכיון" && hit(f.domains, i.domains) && hit(f.for, i.for) && hit(f.projects, i.projects));
+    if (my !== seq) return;
+    grid.textContent = "";
     if (!items.length) grid.appendChild(el("p", "dim", "אין פריטים שמתאימים."));
     for (const it of items) {
       const t = el("button", "tile" + (it.image ? "" : " noimg")); t.type = "button";
-      if (it.image) { const b = await imageOf(it.id); if (b) { const im = el("img"); im.src = imgUrl(it.id, b); im.alt = it.why || ""; t.appendChild(im); } }
+      if (it.image) { const b = await imageOf(it.id); if (my !== seq) return; if (b) { const im = el("img"); im.src = imgUrl(it.id, b); im.alt = it.why || ""; t.appendChild(im); } }
       else t.appendChild(el("div", "meta", it.source));
       const m = [it.domains.join(" · "), it.why].filter(Boolean).join(" — ");
       if (m) t.appendChild(el("div", "meta", m));
@@ -47,8 +50,8 @@ export async function openItem(it, onClose) {
   if (it.image) { const b = await imageOf(it.id); if (b) { const im = el("img", "bigimg"); im.src = imgUrl(it.id, b); im.alt = ""; card.appendChild(im); } }
   else {
     const lab = el("label", "btn", "הוסף תמונה"); const inp = el("input"); inp.type = "file"; inp.accept = "image/*"; inp.hidden = true;
-    inp.addEventListener("change", async () => { const file = inp.files[0]; if (!file) return; await attachImage(it, await toJpeg(file)); toast("נוסף"); openItem(it, onClose); });
-    lab.appendChild(inp); card.appendChild(lab);
+    inp.addEventListener("change", async () => { const file = inp.files[0]; if (!file) return; try { await attachImage(it, await toJpeg(file)); toast("נוסף"); openItem(it, onClose); } catch (e) { toast("התמונה לא נקראה. לנסות קובץ אחר"); } });
+    lab.appendChild(inp); keyFile(lab, inp); card.appendChild(lab);
   }
   const why = el("input", "field"); why.placeholder = "למה? (לא חובה)"; why.value = it.why || "";
   why.addEventListener("change", () => { it.why = why.value.trim(); saveItem(it); });

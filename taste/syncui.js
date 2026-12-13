@@ -17,7 +17,7 @@ export function renderSyncBox(root, onSynced) {
   row.appendChild(toggle);
   if (getCfg()) {
     const now = el("button", "btn", "סנכרן עכשיו"); now.type = "button";
-    now.addEventListener("click", async () => { now.disabled = true; try { const r = await syncNow(); toast(`עלו ${r.up}, ירדו ${r.down}`); if (r.down) onSynced && onSynced(); } catch (e) { toast("שגיאה: " + e.message); } now.disabled = false; line(); });
+    now.addEventListener("click", async () => { now.disabled = true; try { const r = await syncNow(); toast(`עלו ${r.up}, ירדו ${r.down}`); if (r.down) onSynced && onSynced(); } catch (e) { toast("הסנכרון לא הצליח: " + e.message + ". לנסות שוב"); } now.disabled = false; line(); });
     row.appendChild(now);
   }
   box.appendChild(row);

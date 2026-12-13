@@ -1,4 +1,4 @@
-import { el, toast } from "./ui.js";
+import { el, toast, keyFile } from "./ui.js";
 import { themeOfDay } from "./themes.js";
 import { loadItems, isUnsorted, today } from "./items.js";
 import { doExport, doImport } from "./backup.js";
@@ -33,11 +33,11 @@ export async function renderHome(root, go) {
   const bk = el("div", "box"); bk.appendChild(el("p", "dim", "גיבוי ידני"));
   const row = el("div", "row");
   const ex = el("button", "btn", "ייצוא"); ex.type = "button";
-  ex.addEventListener("click", async () => { try { toast(await doExport()); } catch (e) { toast("שגיאה: " + e.message); } });
+  ex.addEventListener("click", async () => { try { toast(await doExport()); } catch (e) { toast("הייצוא לא הצליח: " + e.message + ". לנסות שוב"); } });
   const lab = el("label", "btn", "ייבוא"); const inp = el("input"); inp.type = "file"; inp.accept = ".zip,application/zip"; inp.hidden = true;
   inp.addEventListener("change", async () => {
     const f = inp.files[0]; inp.value = ""; if (!f) return;
-    try { const m = await doImport(f); toast(m); renderHome(root, go); } catch (e) { const w = el("p", "warnmsg", "הייבוא נעצר, לא נטען כלום:\n" + e.message); bk.appendChild(w); }
+    try { const m = await doImport(f); toast(m); renderHome(root, go); } catch (e) { const w = el("p", "warnmsg", "הייבוא נעצר, לא נטען כלום. לייצא קובץ חדש ולנסות שוב:\n" + e.message); bk.appendChild(w); }
   });
-  lab.appendChild(inp); row.appendChild(ex); row.appendChild(lab); bk.appendChild(row); root.appendChild(bk);
+  lab.appendChild(inp); keyFile(lab, inp); row.appendChild(ex); row.appendChild(lab); bk.appendChild(row); root.appendChild(bk);
 }
