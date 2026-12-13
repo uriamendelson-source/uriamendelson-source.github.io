@@ -190,25 +190,9 @@ select,textarea{border-radius:var(--r-sm)}
 .after .btn.primary{flex:1.3;background:var(--acc);color:var(--on-acc);box-shadow:0 3px 0 var(--acc-edge)}
 .ok,.no{color:var(--tx)}
 /* 13.12: הכללים של .after ו-.stbtns דרסו את מצב הלחיצה הכללי */
-.after .btn:active,.after .btn.down,.stbtns .btn:active:not([disabled]){transform:translateY(3px);background:var(--press)}
-.after .btn.primary:active,.after .btn.primary.down,.stbtns .btn.primary:active:not([disabled]){background:var(--acc-deep);box-shadow:0 0 0 var(--acc-edge)}
+.after .btn:active,.after .btn.down{transform:translateY(3px);background:var(--press)}
+.after .btn.primary:active,.after .btn.primary.down{background:var(--acc-deep);box-shadow:0 0 0 var(--acc-edge)}
 @media (prefers-reduced-motion:reduce){.ans{transition:none}}
-/* 4.12: מסך "הנתונים שלי" */
-.stw{padding-bottom:16px}
-.sth{font-size:20px;margin:22px 0 8px;color:var(--tx)}
-.stline{font-size:14px;color:var(--t2);margin:0 0 6px;line-height:1.5}
-.sk{display:flex;align-items:center;gap:10px;padding:9px 12px;background:var(--sf);border-radius:var(--r-sm);margin-bottom:6px}
-.sk .nm{flex:1;min-width:0;font-weight:700;font-size:15px}
-.sk .nm small{display:block;font-weight:400;font-size:12px;color:var(--t2)}
-.sk .bar{flex:0 0 84px;height:6px;background:var(--sf2);border-radius:var(--r-pill);overflow:hidden}
-.sk .bar i{display:block;height:100%;background:var(--fill)}
-.sk .pc{flex:0 0 42px;text-align:end;font-size:15px}
-.ins{background:var(--sf);border-radius:var(--r-sm);padding:10px 12px;margin-bottom:6px;font-size:14px;line-height:1.5}
-.ins b{display:block;font-size:13px;color:var(--t2);font-weight:400}
-.stbtns{display:flex;gap:8px;margin-top:16px}
-.stbtns .btn{flex:1;flex-direction:column;gap:4px;padding:14px;border-radius:var(--r-key);background:var(--sf2);text-align:center}
-.stbtns .btn.primary{background:var(--acc);color:var(--on-acc);box-shadow:0 3px 0 var(--acc-edge)}
-.stbtns .btn[disabled]{opacity:.4}
 /* 4.12 ערב (אוריה): "באוזן אפשר להגדיל את המקשים", "ההסברים ... יותר זמן לקרוא ויותר בגדול", "כמה שפחות שטחים מתים, בלי להעמיס".
    המקלדת לוקחת את המקום הפנוי במסך (עד 230px), וההסבר גדול יותר ובצבע הטקסט */
 .kb{flex:1 1 auto;height:auto;min-height:110px;max-height:230px}
@@ -297,6 +281,7 @@ select,textarea{border-radius:var(--r-sm)}
 <script src="icons.js"></script>
 <script src="modes.js"></script>
 <script src="sync.js"></script>
+<script src="shared.js"></script>
 <script>
 "use strict";
 /* =====================================================================
@@ -385,6 +370,7 @@ const KEY="ear.v1", DEF={xp:0, stars:{}, streak:0, lastDay:"", todayXp:0, lastUn
 // 4.12 ערב: settings (Uria: "חייבים תפריט הגדרות נגיש גם באוזן"). adv = after a right answer: "auto" moves on by itself after time to read, "tap" waits for "הבא"
 const ADV=["auto","slow","tap"], FREE_AREAS=["all","u1","u2","u3","u4","weak"];
 let S = load();
+SC.apply(S, "hap"); // volume and vibration are shared with beat
 function load(){ try{ const o=JSON.parse(localStorage.getItem(KEY)||"null"); if(o&&typeof o==="object"){ const s={...DEF};
   for(const k of ["xp","streak","todayXp"]) if(Number.isFinite(o[k])) s[k]=o[k];
   if(typeof o.lastDay==="string"&&o.lastDay.length<20) s.lastDay=o.lastDay;
@@ -710,16 +696,18 @@ $("sheet").addEventListener("click", e=>{
 /* 4.12 ערב: הגדרות (אוריה: "חייבים תפריט הגדרות נגיש גם באוזן") */
 function openSettings(){
   openSheet(`<h3><span class="tile">${icon("gear")}</span>הגדרות</h3>
-   <div class="field"><span>עוצמה</span><input type="range" id="setVol" min="0" max="1" step="0.05"></div>
-   <div class="field"><span>רטט<small>קצר בתשובה נכונה, כפול בטעות</small></span><input type="checkbox" id="setHap"></div>
+   ${SC.rows("אוזן", "קצר בתשובה נכונה, כפול בטעות")}
+   <h4 class="seth">רק באוזן</h4>
    <div class="field"><span>אחרי תשובה נכונה<small>בכל מצב אפשר ללחוץ "הבא" מוקדם</small></span><select id="setAdv"><option value="auto">ממשיך לבד</option><option value="slow">ממשיך לבד, לאט</option><option value="tap">מחכה ללחיצה</option></select></div>
    <div class="row"><button class="btn" id="sndTest">${icon("sound")}בדיקת צליל</button><button class="btn primary" data-act="close">סגור</button></div>`);
   const vol=$("setVol"), hap=$("setHap"), adv=$("setAdv");
   vol.value=S.vol; hap.checked=S.hap; adv.value=S.adv;
-  vol.oninput=()=>{ S.vol=+vol.value; if(master) master.gain.value=S.vol; save(); };
-  hap.onchange=()=>{ S.hap=hap.checked; save(); if(S.hap) buzz(15); };
+  vol.oninput=()=>{ S.vol=+vol.value; if(master) master.gain.value=S.vol; save(); SC.set(S.vol, S.hap); };
+  hap.onchange=()=>{ S.hap=hap.checked; save(); SC.set(S.vol, S.hap); if(S.hap) buzz(15); };
   adv.onchange=()=>{ S.adv=adv.value; save(); };
   $("sndTest").onclick=()=>playSeq([[60],[64],[67],[60,64,67]], .35);
+  // the answers log stays: it is the data itself
+  SC.bind(()=>{ S={...DEF, stars:{}, vol:S.vol, hap:S.hap, adv:S.adv}; save(); hideSheet(); renderHome(); });
 }
 /* 4.12 ערב: אימון חופשי, כמו בביט (אוריה: "חייב הלימה"). נושא לבחירה, 10 שאלות, בלי כוכבים. רק ממה שכבר נפתח */
 function freeLevels(area){

@@ -323,7 +323,7 @@ select,textarea{background:var(--ink-1)}
 .how{display:grid;gap:2px;padding:8px 12px;margin:10px 0}
 .how p{font-size:14px;line-height:1.55;margin:4px 0}
 .logbtn{margin:16px 0 0}
-.loglist{margin-top:14px;max-height:40dvh;overflow-y:auto;font-size:13px;line-height:1.45;color:var(--t2)}
+.loglist{margin-top:6px;font-size:13px;line-height:1.45;color:var(--t2)}
 .logrow{display:flex;gap:10px;padding:6px 0;border-bottom:1px solid var(--line)} .logrow .num{flex:none;color:var(--tx);direction:ltr}
 .card .grid{margin-top:10px}
 /* 4.12 (משוב מהצ'אט: "לא ברור מה קורה ומתי לוחצים"): בלי עמעום של כל הרשת. הצעד הנוכחי = קו מתחתיו,
@@ -352,7 +352,7 @@ select,textarea{background:var(--ink-1)}
   <div class="htiles">
     <button class="tl wide" id="btnFree"><span data-t="free"></span><span><b>אימון חופשי</b><small>תבנית וטמפו לבחירתך</small><small>בלי כוכבים</small></span></button>
     <button class="tl" id="btnLevels"><span data-t="levels"></span><span><b>שלבים</b><small id="tlStars"></small></span></button>
-    <button class="tl" id="btnLogTile"><span data-t="journal"></span><span><b>יומן</b><small id="tlToday"></small></span></button>
+    <button class="tl" id="btnStats"><span data-t="journal"></span><span><b>הנתונים שלי</b><small id="tlData"></small></span></button>
   </div>
 </section>
 
@@ -367,6 +367,11 @@ select,textarea{background:var(--ink-1)}
 </section>
 
 <!-- PLAY (מסך התרגיל, נבחר 3.12 בלילה: פרק ב, מד ג, כוכב ג, כפתור ג) -->
+<section class="screen" id="stats" hidden>
+  <div class="lvtop"><h2>הנתונים שלי</h2><button class="iconbtn" id="stBack" aria-label="לבית" data-icon="x"></button></div>
+  <div class="scroll stw" id="stBody"></div>
+</section>
+
 <section class="screen" id="play" hidden>
   <div class="truss" id="playTruss"></div>
   <div class="ptop">
@@ -415,6 +420,7 @@ select,textarea{background:var(--ink-1)}
 <script src="icons.js"></script>
 <script src="modes.js"></script>
 <script src="sync.js"></script>
+<script src="shared.js"></script>
 <script>
 "use strict";
 /* =====================================================================
@@ -538,6 +544,7 @@ const KEY = "beat.v1";
 const DEFAULT_STATE = {xp:0, stars:{}, best:{}, streak:0, lastDay:"", todayXp:0, latency:0, calibrated:false, vol:.8, haptics:true, plays:0,
   voiceOn:false, tapSnd:false, tapStyle:"soft", strict:false, sound:"click", freePat:"quarters", freeBpm:90, freeSilent:false, cue:true};
 let S = load();
+SC.apply(S, "haptics"); // volume and vibration are shared with ear
 function load(){
   try{ const raw = localStorage.getItem(KEY); if(raw){ return sanitize(JSON.parse(raw)); } }catch(e){}
   return {...DEFAULT_STATE};
@@ -1032,7 +1039,7 @@ function finishCalibration(){
 
 /* ---------- 5. SCREENS & UI ---------- */
 function $(id){ return document.getElementById(id); }
-function show(id){ for(const s of ["home","levels","play","results"]) $(s).hidden = s!==id; if(id==="home"||id==="levels") renderHome(); }
+function show(id){ for(const s of ["home","levels","stats","play","results"]) $(s).hidden = s!==id; if(id==="home"||id==="levels") renderHome(); if(id==="stats") renderStats(); }
 
 function buildTruss(el, n=8){
   el.innerHTML=""; const gels=[0,1,2,3,4,5,6,7].map(i=> i%2? "var(--lit-f4ead8)" : "var(--lit-ff3b2f)");
@@ -1124,7 +1131,7 @@ function renderHome(){
   $("xpFill").style.width = rk.to? ((S.xp-rk.from)/(rk.to-rk.from)*100)+"%" : "100%";
   // 4.12 ערב (אוריה): הבלוק = "ממשיכים" ואיפה (פרק ותרגיל), והתבנית בעיגולים. בלי מספר שלב, בלי BPM, בלי "נוגעים כדי להתחיל"
   setStreak($("stStreak"), S.streak);
-  $("tlToday").textContent = `${Math.min(S.todayXp,9999)}/${DAILY_GOAL} היום`;
+  const ng=doneGames().length; $("tlData").textContent = ng===1? "משחק אחד" : ng? `${ng} משחקים` : "עוד ריק";
   $("tlStars").textContent = Object.values(S.stars).reduce((a,b)=>a+b,0)+"/"+LEVELS.length*3+" כוכבים";
   const ni = nextLevelIndex(), L = LEVELS[ni], u0 = UNITS.find(u=>u.id===L.unit), fresh = !Object.keys(S.stars).length;
   $("hbSay").textContent = !S.calibrated? "כיול קצר" : fresh? "מתחילים" : "ממשיכים";
@@ -1190,25 +1197,21 @@ function openCalIntro(){
 }
 function openSettings(){
   openSheet(`<h3><span class="tile">${icon("gear")}</span>הגדרות</h3>
-   <div class="field"><span>עוצמה</span><input type="range" id="setVol" min="0" max="1" step="0.05"></div>
-   <div class="field"><span>טבעת מקדימה <span class="muted" style="font-size:12px">נסגרת על המשטח ברגע ההקשה</span></span><input type="checkbox" id="setCue"></div>
-   <div class="field"><span>רטט בהקשה טובה <span class="muted" style="font-size:12px">חזק יותר כשמושלם</span></span><input type="checkbox" id="setHap"></div>
-   <div class="field"><span>צליל בהקשה <span class="muted" style="font-size:12px">נשמע קצת אחרי האצבע</span></span><select id="setTap"><option value="off">כבוי</option><option value="soft">רך</option><option value="beat">כמו צליל הביט</option></select></div>
+   ${SC.rows("ביט", "בהקשה טובה, חזק יותר כשמושלם")}
+   <h4 class="seth">רק בביט</h4>
+   <div class="field"><span>טבעת מקדימה<small>נסגרת על המשטח ברגע ההקשה</small></span><input type="checkbox" id="setCue"></div>
+   <div class="field"><span>צליל בהקשה<small>נשמע קצת אחרי האצבע</small></span><select id="setTap"><option value="off">כבוי</option><option value="soft">רך</option><option value="beat">כמו צליל הביט</option></select></div>
    <div class="field"><span>צליל הביט</span><select id="setSound"></select></div>
-   <div class="field"><span>מצב מדויק <span class="muted" style="font-size:12px">"מושלם" רק עד 35ms</span></span><input type="checkbox" id="setStrict"></div>
-   <div class="field"><span>הוראות קוליות <span class="muted" style="font-size:12px" id="voiceNote"></span></span><input type="checkbox" id="setVoice"></div>
+   <div class="field"><span>מצב מדויק<small>"מושלם" רק עד 35ms</small></span><input type="checkbox" id="setStrict"></div>
+   <div class="field"><span>הוראות קוליות<small id="voiceNote"></small></span><input type="checkbox" id="setVoice"></div>
    <div class="field"><span>תיקון השהיה <span class="num muted" id="latVal"></span></span><input type="range" id="setLat" min="-250" max="250" step="5"></div>
-   <div class="row"><button class="btn" id="sndTest">${icon("sound")}בדיקת סאונד</button><button class="btn" data-act="cal">${icon("target")}כיול מחדש</button></div>
+   <div class="row"><button class="btn" id="sndTest">${icon("sound")}בדיקת צליל</button><button class="btn" data-act="cal">${icon("target")}כיול מחדש</button></div>
    <p class="muted" style="font-size:13px">לא שומע? הגבר את עוצמת <b>המדיה</b> בטלפון (לא את הצלצול), ובדוק שהאוזניות מחוברות.</p>
-   <button class="freebtn logbtn" id="btnLog"><span class="tile">${icon("list")}</span><span class="mid"><b>יומן משחקים</b><small>מה שיחקת, כיולים, ואיזה הגדרות פעלו</small></span><span class="end">${icon("chevron")}</span></button>
-   <p class="muted" style="margin-top:18px">גיבוי התקדמות: ההתקדמות נשמרת רק בטלפון הזה. העתק את הקוד ושמור אותו, או הדבק קוד כדי לשחזר.</p>
-   <textarea id="backup" spellcheck="false"></textarea>
-   <div class="row"><button class="btn" id="bkCopy">${icon("copy")}<span>העתק</span></button><button class="btn" id="bkLoad">${icon("load")}<span>שחזר מהקוד</span></button></div>
-   <div class="row"><button class="btn danger" id="bkReset">${icon("trash")}<span>איפוס התקדמות</span></button><button class="btn primary" data-act="close">סגור</button></div>`);
-  const vol=$("setVol"), hap=$("setHap"), lat=$("setLat"), lv=$("latVal"), bk=$("backup");
+   <div class="row"><button class="btn primary" data-act="close">סגור</button></div>`);
+  const vol=$("setVol"), hap=$("setHap"), lat=$("setLat"), lv=$("latVal");
   vol.value=S.vol; hap.checked=S.haptics; lat.value=Math.round(S.latency*1000); lv.textContent=lat.value+"ms";
-  vol.oninput=()=>{ S.vol=+vol.value; if(master) master.gain.value=S.vol; save(); };
-  hap.onchange=()=>{ S.haptics=hap.checked; save(); logEv({k:"s", key:"hap", val:S.haptics}); };
+  vol.oninput=()=>{ S.vol=+vol.value; if(master) master.gain.value=S.vol; save(); SC.set(S.vol, S.haptics); };
+  hap.onchange=()=>{ S.haptics=hap.checked; save(); SC.set(S.vol, S.haptics); logEv({k:"s", key:"hap", val:S.haptics}); };
   const cu=$("setCue"); cu.checked=S.cue; cu.onchange=()=>{ S.cue=cu.checked; save(); logEv({k:"s", key:"cue", val:S.cue}); };
   const sd=$("setSound"); SOUNDS.forEach(([k,l])=>{ const o=document.createElement("option"); o.value=k; o.textContent=l; sd.appendChild(o); });
   sd.value = SOUNDS.some(x=>x[0]===S.sound)? S.sound : "click";
@@ -1221,16 +1224,9 @@ function openSettings(){
   lat.oninput=()=>{ S.latency=(+lat.value)/1000; lv.textContent=lat.value+"ms"; S.calibrated=true; save(); };
   lat.onchange=()=>logEv({k:"s", key:"lat", val:+lat.value}); // once, when the finger lifts
   vol.onchange=()=>logEv({k:"s", key:"vol", val:Math.round(S.vol*100)});
-  bk.value = btoa(unescape(encodeURIComponent(JSON.stringify({...S, log:LOG})))); // the game log rides along (3.12)
-  $("bkCopy").onclick=async()=>{ try{ await navigator.clipboard.writeText(bk.value); $("bkCopy").lastChild.textContent="הועתק"; }catch(e){ bk.select(); } };
-  $("bkLoad").onclick=()=>{
-    try{ const o = JSON.parse(decodeURIComponent(escape(atob(bk.value.trim())))); S = sanitize(o); save(); if(Array.isArray(o.log)){ LOG = cleanLog(o.log); saveLog(); } $("bkLoad").lastChild.textContent="שוחזר"; renderHome(); }
-    catch(e){ $("bkLoad").lastChild.textContent="קוד לא תקין. הדבק שוב"; }
-  };
   $("sndTest").onclick=()=>{ ensureAudio(); const t=ctx.currentTime+0.1; for(let i=0;i<4;i++) beatSound(t+i*0.4, i===0); };
-  let armed=false;
-  $("bkReset").onclick=()=>{ if(!armed){ armed=true; $("bkReset").lastChild.textContent="בטוח? לחץ שוב"; return; } S={...DEFAULT_STATE}; save(); logEv({k:"r"}); hideSheet(); renderHome(); }; // the log stays: it is for finding problems
-  $("btnLog").onclick=openLog;
+  // the game log stays: it is for finding problems
+  SC.bind(()=>{ S=SC.apply({...DEFAULT_STATE, stars:{}, best:{}}, "haptics"); save(); logEv({k:"r"}); hideSheet(); renderHome(); });
 }
 /* Log screen: a comparison by tap sound, then the latest entries. "העתק כטקסט" gives one line per entry, to paste in a chat. */
 const SET_NAME = {tap:"צליל בהקשה", snd:"צליל הביט", cue:"טבעת מקדימה", hap:"רטט", strict:"מצב מדויק", voice:"הוראות קוליות", lat:"תיקון השהיה", vol:"עוצמה"};
@@ -1247,26 +1243,64 @@ function logLine(e){
   if(e.k==="r") return "איפוס התקדמות";
   return e.k;
 }
-function openLog(){
-  const games = LOG.filter(e=>e.k==="g" && e.mode!=="identify");
-  const grp = t=>games.filter(e=>t==="off"? e.tap==="off" : e.tap!=="off");
-  const avg = (a,f)=> a.length? Math.round(a.reduce((x,e)=>x+f(e),0)/a.length) : null;
-  const cmp = ["off","on"].map(t=>{ const g=grp(t); return `<div class="rst"><i>${icon(t==="off"?"mute":"sound")}</i><span>צליל בהקשה ${t==="off"?"כבוי":"דלוק"}, ${g.length===1? "משחק אחד" : g.length+" משחקים"}</span><b class="num">${g.length? `${avg(g,e=>e.acc)}%, ±${avg(g,e=>e.sd)}ms` : "–"}</b></div>`; }).join("");
-  openSheet(`<h3><span class="tile">${icon("list")}</span>יומן משחקים</h3>
-    <p class="muted">נשמר בטלפון הזה ונכנס לקוד הגיבוי. ${LOG.length===1? "רשומה אחת" : LOG.length+" רשומות"} (עד ${LOG_MAX}).</p>
-    <p><b>השוואה:</b> דיוק ממוצע ופיזור, לפי צליל בהקשה. פיזור קטן = הקשות עקביות.</p>
-    <div class="resstats">${cmp}</div>
-    <div class="loglist" id="logList"></div>
-    <div id="logSync"></div>
-    <div class="row"><button class="btn" id="logCopy">${icon("copy")}<span>העתק כטקסט</span></button><button class="btn primary" data-act="close">סגור</button></div>`);
-  SCSync.mount($("logSync"));
+/* 13.12 (אוריה: "לאחד הכל, גם נתונים בביט"): אותו מבנה כמו "הנתונים שלי" באוזן, והיומן בתוכו */
+const STAT_MIN=2, WEAK_UNDER=85;
+const avgOf=(a,f)=> a.length? Math.round(a.reduce((x,e)=>x+f(e),0)/a.length) : 0;
+const doneGames=()=>LOG.filter(e=>e.k==="g" && Number.isFinite(e.acc));
+function skillOf(e){ // what a finished game trained: a rhythm, or one of the two listening kinds
+  if(e.mode==="identify"||e.mode==="echo") return e.mode;
+  const key = e.pat || LEVELS.find(l=>l.id===e.id)?.pat;
+  return FREE.some(f=>f[0]===key)? key : null;
+}
+const skillLabel=k=> k==="identify"? "זיהוי תבניות" : k==="echo"? "הד: לשמוע ולהחזיר" : FREE.find(f=>f[0]===k)[1];
+function skillStats(){ const m={}; for(const e of doneGames()){ const k=skillOf(e); if(k) (m[k]=m[k]||[]).push(e); }
+  return Object.entries(m).map(([k,rows])=>({k, rows, n:rows.length, acc:avgOf(rows.slice(-10), e=>e.acc)})); } // the last 10, so progress shows
+const weakPats=()=>skillStats().filter(x=>x.n>=STAT_MIN && x.acc<WEAK_UNDER && x.k!=="identify" && x.k!=="echo").sort((a,b)=>a.acc-b.acc);
+function startWeak(){ // the weakest rhythm, as free practice at the tempo of the first level that teaches it
+  const w=weakPats()[0]; if(!w) return;
+  const [key,label,m]=FREE.find(f=>f[0]===w.k), lv=LEVELS.find(l=>l.pat===key);
+  startLevel({id:"free", free:true, name:"תרגול: "+label, mode:"play", bpm: lv? lv.bpm : 90, bars:8, m, pat:key, sub:P[key].some(s=>s%m.spb!==0), desc:"תרגול חולשות"});
+}
+function insights(){
+  const out=[], games=doneGames(), acc=a=>avgOf(a, e=>e.acc);
+  const slow=games.filter(e=>e.bpm<=90), fast=games.filter(e=>e.bpm>90);
+  if(slow.length>=3 && fast.length>=3 && Math.abs(acc(slow)-acc(fast))>=12)
+    out.push(["טמפו", `עד 90 BPM: ${acc(slow)}% דיוק. מעל: ${acc(fast)}%. ${acc(fast)<acc(slow)? "המהירות היא הקושי, לא התבנית. אפשר לעלות בהדרגה." : "דווקא מהר אתה יציב יותר."}`]);
+  const stuck=skillStats().filter(x=>x.n>=8).map(x=>{ const h=Math.floor(x.n/2), a1=acc(x.rows.slice(0,h)), a2=acc(x.rows.slice(h)); return {x,a1,a2}; })
+    .filter(s=>s.a2<75 && s.a2-s.a1<5).sort((a,b)=>a.a2-b.a2)[0];
+  if(stuck) out.push(["לא משתפר", `${skillLabel(stuck.x.k)}: ${stuck.x.n} משחקים, ${stuck.a1}% בהתחלה ו-${stuck.a2}% עכשיו. עוד מאותו דבר כנראה לא יעזור: נסה לאט יותר, או תרגיל אחר באותו מסלול.`]);
+  return out;
+}
+function renderStats(){
+  const b=$("stBody"), rk=rankOf(S.xp), games=doneGames(), n=games.length;
+  rollDay();
+  let h=`<p class="rankline">${rk.name}, <span class="num" dir="ltr">${rk.to? `${S.xp} / ${rk.to} XP` : `${S.xp} XP`}</span></p><div class="xpline"><i style="width:${rk.to? (S.xp-rk.from)/(rk.to-rk.from)*100 : 100}%"></i></div>`
+    +`<p class="stline">היום <span class="num" dir="ltr">${Math.min(S.todayXp,9999)}/${DAILY_GOAL} XP</span></p>`;
+  if(!LOG.length){ b.innerHTML=h+`<p class="stline">עוד אין נתונים. מהמשחק הבא כל תוצאה נשמרת כאן בטלפון, ואחרי כמה משחקים תראה איפה אתה חזק ואיפה חלש.</p><div id="stSync"></div>`; SCSync.mount($("stSync")); return; }
+  const wk=Date.now()-7*864e5, rec=games.filter(e=>e.ts>=wk), old=games.filter(e=>e.ts<wk);
+  if(n) h+=`<p class="stline">${n===1? "משחק אחד" : n+" משחקים"}, ${avgOf(games,e=>e.acc)}% דיוק בממוצע.${rec.length&&old.length? ` השבוע ${avgOf(rec,e=>e.acc)}%, לפני כן ${avgOf(old,e=>e.acc)}%.` : ""}</p>`;
+  const sk=skillStats().filter(x=>x.n>=STAT_MIN).sort((a,b)=>a.acc-b.acc);
+  h+=`<h3 class="sth">מהחלש לחזק</h3>`;
+  h+= sk.length? sk.slice(0,10).map(x=>`<div class="sk"><span class="nm">${skillLabel(x.k)}<small>${x.n} משחקים</small></span><span class="bar"><i style="width:${x.acc}%"></i></span><span class="pc num">${x.acc}%</span></div>`).join("") : `<p class="stline">צריך לפחות 2 משחקים באותה תבנית כדי להשוות.</p>`;
+  const timed=games.filter(e=>Number.isFinite(e.mean)&&Number.isFinite(e.sd)).slice(-10);
+  if(timed.length){ const mean=avgOf(timed,e=>e.mean), sd=avgOf(timed,e=>e.sd);
+    h+=`<h3 class="sth">מקדים או מאחר?</h3><div class="ins">${Math.abs(mean)<15? "הממוצע שלך כמעט על הביט." : mean<0? `אתה ממהר: בממוצע ${-mean}ms לפני הביט.` : `אתה מאחר: בממוצע ${mean}ms אחרי הביט.`}<b>פיזור ±${sd}ms. פיזור קטן = הקשות עקביות. מתוך המשחקים האחרונים (${timed.length})</b></div>`; }
+  const ins=insights();
+  const tapped=games.filter(e=>e.mode!=="identify");
+  const cmp=["off","on"].map(t=>{ const g=tapped.filter(e=>t==="off"? e.tap==="off" : e.tap!=="off"); return `<div class="rst"><i>${icon(t==="off"?"mute":"sound")}</i><span>צליל בהקשה ${t==="off"?"כבוי":"דלוק"}, ${g.length===1? "משחק אחד" : g.length+" משחקים"}</span><b class="num">${g.length? `${avgOf(g,e=>e.acc)}%, ±${avgOf(g,e=>e.sd||0)}ms` : "–"}</b></div>`; }).join("");
+  h+=`<h3 class="sth">המשחק או אני?</h3>`+ins.map(([t,x])=>`<div class="ins"><b>${t}</b>${x}</div>`).join("")+`<div class="resstats">${cmp}</div>`
+    +`<p class="stline">אלה רמזים מהנתונים שלך בלבד, לא אבחנה.</p>`;
+  const weak=weakPats();
+  h+=`<div class="stbtns"><button class="btn primary" id="stWeak" ${weak.length?"":"disabled"}>תרגול חולשות<small style="display:block;font-size:12px">${weak.length? skillLabel(weak[0].k) : "עוד אין חולשה ברורה"}</small></button><button class="btn" id="stCopy">העתק כטקסט</button></div>`;
+  h+=`<div id="stSync"></div><h3 class="sth">יומן משחקים</h3><p class="stline">${LOG.length===1? "רשומה אחת" : LOG.length+" רשומות"} (עד ${LOG_MAX}). כאן האחרונות.</p><div class="loglist" id="logList"></div>`;
+  b.innerHTML=h; SCSync.mount($("stSync"));
+  $("stWeak").onclick=startWeak;
   const box = $("logList");
-  if(!LOG.length){ box.textContent = "עוד אין רשומות. היומן מתחיל מהמשחק הבא."; }
   for(const e of LOG.slice(-60).reverse()){ const d=document.createElement("div"); d.className="logrow";
     const t=document.createElement("span"); t.className="num"; t.textContent=logDate(e.ts); const x=document.createElement("span"); x.textContent=logLine(e); d.append(t,x); box.appendChild(d); }
-  $("logCopy").onclick=async()=>{
+  $("stCopy").onclick=async()=>{
     const txt = LOG.map(e=>{ const d=new Date(e.ts), z=n=>String(n).padStart(2,"0"); return `${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())} ${z(d.getHours())}:${z(d.getMinutes())}\t`+Object.entries(e).filter(([k])=>k!=="ts").map(([k,v])=>`${k}=${v}`).join(" "); }).join("\n");
-    try{ await navigator.clipboard.writeText(txt); $("logCopy").lastChild.textContent="הועתק"; }catch(err){ $("logCopy").lastChild.textContent="לא הועתק. נסה שוב"; }
+    try{ await navigator.clipboard.writeText(txt); $("stCopy").textContent="הועתק"; }catch(err){ $("stCopy").textContent="לא הועתק. נסה שוב"; }
   };
 }
 function openSheet(html){ $("sheetCard").innerHTML = html; $("sheet").hidden=false; }
@@ -1282,7 +1316,7 @@ window.addEventListener("popstate", ()=>{
   if(exitAsk) return;
   if(!$("sheet").hidden){ hush(); hideSheet(); armBack(); return; }
   if(!$("play").hidden){ quitRun(); armBack(); return; }
-  if(!$("results").hidden || !$("levels").hidden){ show("home"); armBack(); return; }
+  if(!$("results").hidden || !$("levels").hidden || !$("stats").hidden){ show("home"); armBack(); return; }
   exitAsk=true;
   openSheet(`<h3>לצאת מסאונדצ'ק?</h3><p>אפשר גם להחליק אחורה עוד פעם.</p><div class="row"><button class="btn" data-act="exit">לצאת</button><button class="btn primary" data-act="close">להישאר</button></div>`);
 });
@@ -1380,13 +1414,15 @@ function openFree(){
   const sel=$("frPat"), bpm=$("frBpm"), bv=$("frBpmVal"), sil=$("frSil");
   FREE.forEach(([k,label])=>{ const o=document.createElement("option"); o.value=k; o.textContent=label; sel.appendChild(o); });
   sel.value = FREE.some(f=>f[0]===S.freePat)? S.freePat : "quarters";
+  const weak=weakPats()[0], keyOf=v=> v==="weak"? weak.k : v;
+  if(weak){ const o=document.createElement("option"); o.value="weak"; o.textContent="החולשה שלי: "+skillLabel(weak.k); sel.prepend(o); }
   bpm.value = Math.max(50, Math.min(160, S.freeBpm)); bv.textContent = bpmTxt(bpm.value); sil.checked = S.freeSilent;
-  const preview=()=>{ const f=FREE.find(x=>x[0]===sel.value); drawGrid(P[f[0]], f[2], $("frGrid"), $("frCounts"), false, true); $("frInfo").textContent = PAT_INFO[f[0]]||""; };
+  const preview=()=>{ const f=FREE.find(x=>x[0]===keyOf(sel.value)); drawGrid(P[f[0]], f[2], $("frGrid"), $("frCounts"), false, true); $("frInfo").textContent = PAT_INFO[f[0]]||""; };
   preview();
   sel.onchange=()=>{ preview(); };
   bpm.oninput=()=>{ bv.textContent = bpmTxt(bpm.value); };
   $("frGo").onclick=()=>{
-    const [key,label,m] = FREE.find(x=>x[0]===sel.value);
+    const [key,label,m] = FREE.find(x=>x[0]===keyOf(sel.value));
     S.freePat=key; S.freeBpm=+bpm.value; S.freeSilent=sil.checked; save();
     const sub = P[key].some(s=>s%m.spb!==0);
     startLevel({id:"free", free:true, name:label, mode: sil.checked?"silent":"play", bpm:+bpm.value, bars:8, m, pat:key, sub,
@@ -1418,7 +1454,7 @@ $("btnSettings").onclick = e=>{ e.stopPropagation(); openSettings(); };
 $("rsHome").onclick = ()=>show("home");
 $("btnFree").onclick = openFree;
 $("btnLevels").onclick = ()=>show("levels");
-$("btnLogTile").onclick = openLog;
+$("btnStats").onclick = ()=>show("stats"); $("stBack").onclick = ()=>show("home");
 $("lvBack").onclick = ()=>show("home");
 document.querySelectorAll("[data-t]").forEach(el=>{ if(window.ticon) el.outerHTML = ticon(el.dataset.t); });
 $("rsNext").onclick = ()=>{ currentIndex = Math.min(currentIndex+1, LEVELS.length-1); const l=LEVELS[currentIndex]; S.best[l.id]!=null? startLevel(l) : openLevel(currentIndex); };
