@@ -39,4 +39,7 @@ async function start() {
 }
 
 if (new URLSearchParams(location.search).get("test") === "1") runTestPage();
-else start().catch(e => { root.textContent = `האפליקציה לא נטענה: ${e.message}. נסה לרענן.`; });
+else {
+  if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => { /* בלי התקנה ובלי עבודה ללא רשת, אבל האפליקציה עובדת */ });
+  start().catch(e => { root.textContent = `האפליקציה לא נטענה: ${e.message}. נסה לרענן.`; });
+}
