@@ -1,5 +1,5 @@
 // Taste service worker. Own cache only (prefix "taste-"). Bump VERSION on every deploy.
-const VERSION = "taste-v9";
+const VERSION = "taste-v10";
 const FILES = ["./", "index.html", "app.js", "db.js", "capture.js", "capturesheet.js", "linkimage.js", "domains.js", "ui.js", "themes.js", "sources.js", "items.js", "shelf.js", "sort.js", "zip.js", "backup.js", "home.js", "check.js", "sync.js", "syncui.js", "shared.js", "taste.css", "../design.css", "../fonts/arimo.woff", "manifest.webmanifest", "icon-192.png", "icon-512.png"];
 
 const mine = () => caches.open(VERSION);
@@ -29,7 +29,7 @@ async function savePending(rec) {
 }
 
 self.addEventListener("install", e => {
-  e.waitUntil(mine().then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
+  e.waitUntil(mine().then(c => c.addAll(FILES.map(f => new Request(f, { cache: "reload" })))).then(() => self.skipWaiting()));
 });
 self.addEventListener("activate", e => {
   e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k.startsWith("taste-") && k !== VERSION).map(k => caches.delete(k)))).then(() => self.clients.claim()));
