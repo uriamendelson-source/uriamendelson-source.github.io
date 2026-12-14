@@ -49,10 +49,10 @@ function quizFrom(lib, text) {
   const [kind, type, mode, n, a, b] = words(text), channels = lib.mode(type, mode).channels, c = channels[n - 1], model = lib.type(type).model;
   if (kind === "channel") {
     const others = [...new Set(channels.map(x => x.attr).filter(x => x !== a && x !== "-" && !x.endsWith(" fine")))].slice(0, 3);
-    return { q: `${model}, Mode ${mode}: מה יושב בערוץ ${n}?`, ...shuffled(a, others) };
+    return { type, mode, q: `${model}, Mode ${mode}: מה יושב בערוץ ${n}?`, ...shuffled(a, others) };
   }
   const right = c.ranges.find(r => a >= r[0] && a <= r[1])[2], others = [...new Set(c.ranges.map(r => r[2]).filter(l => l !== right && !l.includes(b)))].slice(0, 3);
-  return { q: `${model}: ערוץ ${n} (${c.attr}) על ${a}. מה קורה?`, ...shuffled(right, others) };
+  return { type, mode, q: `${model}: ערוץ ${n} (${c.attr}) על ${a}. מה קורה?`, ...shuffled(right, others) };
 }
 function shuffled(right, others) { const options = [right, ...others].sort(); return { options, answer: options.indexOf(right) }; }
 
@@ -62,6 +62,7 @@ const patchRows = s => s.patch.ids().map(fid => { const f = s.patch.get(fid); re
 export class Session {
   constructor(lib, rigs, stage) {
     this.lib = lib; this.rigs = rigs; this.stage = stage; this.block = stage.block; this.isPatch = this.block.kind === "patch";
+    this.rig = rigs.rigs.find(r => r.id === this.block.rig); if (!this.rig) throw new Error(`${stage.id}: אין ריג ${this.block.rig}`);
     this.quiz = []; this.checkpoints = []; this.build(); this.resets = 0; this.restart();
   }
   restart() { this.show = newShow(this.lib, this.rigs, this.block); this.cp = 0; }
@@ -74,7 +75,7 @@ export class Session {
       if (checks.length && acts.length) {
         const last = acts.at(-1);
         this.checkpoints.push({
-          checks, acts, say: say.join(" "),
+          checks, acts, say: say.join("\n"),
           // נקודה שאחרי בחירה בלבד אפשר לדלג עליה: מי שכתב "Fixture 101 At 50" בשורה אחת לא טעה
           skippable: last.k === "cmd" && parse(last.cmd, "ma3").type === "select",
           groups: [...goal.groups.values()].filter(g => stored.has(g.id)).map(g => [g.id, [...g.fixtures]]),
@@ -151,6 +152,8 @@ export class Session {
   }
   act(item) { const r = apply(this.show, this.rigs, item); if (r.ok) r.advanced = this.advance(); return r; }
   exec(cmd, choice) { return this.act({ k: "cmd", cmd, choice }); }
+  /** מריץ את הפתרון עד הסוף: לשלב שכבר נענה, כשחוזרים אליו אחרי שהאפליקציה נסגרה */
+  solve() { this.restart(); for (const c of this.checkpoints) for (const a of c.acts) { const r = this.act({ ...a }); if (!r.ok) throw new Error(`${this.stage.id}: ${r.message}`); } }
   /** הפתרון של הנקודה הנוכחית, ומה שכבר בוצע ממנו לא מסומן: רק טקסט לרמז */
   hint() { return (this.current?.acts || []).map(describe); }
 }
@@ -160,7 +163,7 @@ export function describe(it) {
   if (it.k === "master") return `פיידר של Group ${it.id} ל-${it.value}%`;
   if (it.k === "invert") return `Patch: Invert ${it.axis} ל-Fixture ${it.fid}`;
   if (it.k === "remove") return `Patch: למחוק את Fixture ${it.fid}`;
-  if (it.k === "rig") return "Patch: כל הציוד של החווה, לפי הדף";
+  if (it.k === "rig") return "Patch: כל הציוד, לפי הרשימה";
   if (it.k === "add") return `Patch: Fixture ${it.fid}${it.count > 1 ? ` (Amount ${it.count})` : ""}, ${it.mode}, ${it.universe}.${String(it.address).padStart(3, "0")}`;
   return it.k;
 }

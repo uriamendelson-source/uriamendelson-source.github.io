@@ -28,7 +28,7 @@ export function runStageTests({ fixtures, rigs, units }) {
   test("Group בלי Store לא עובר (3.1)", () => { const s = find("3.1"); s.exec("Fixture 101 Thru 106"); s.exec("At 70"); must(!s.done, "עבר בלי קבוצה"); });
   test("פנס מיותר שדולק עוצר את השלב (2.2)", () => { const s = find("2.2"); s.exec("Fixture 201 At 30"); s.exec("Fixture 101 Thru 106 At 70"); must(!s.done, "עבר"); });
   test("שורה בטופס ה-Patch נכנסת כולה או בכלל לא", () => {
-    const s = find("1.2"), r = s.act({ k: "add", fid: 101, count: 6, type: "farm-bambi-300", mode: "20ch", universe: 1, address: 440 });
+    const s = find("1.2"), r = s.act({ k: "add", fid: 101, count: 6, type: "clay-paky-sharpy", mode: "Vector", universe: 1, address: 440 });
     must(!r.ok && !s.show.patch.ids().length, "נשארה חצי טבלה");
   });
   return results;

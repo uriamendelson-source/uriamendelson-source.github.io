@@ -5,7 +5,8 @@
   "ofl": "מ-Open Fixture Library, לא הושווה לספר היצרן",
   "dealer": "אומת בעמוד המשווק",
   "claim": "לפי מדריך החווה, לא אומת",
-  "standin": "טבלה חלופית, לא של הפנס האמיתי"
+  "standin": "טבלה חלופית, לא של הפנס האמיתי",
+  "generic": "ערוץ דימר כללי, לא דגם מסוים"
  },
  "note": "attr הוא מיפוי שלנו, לא שם רשמי מתוך Fixture Type של MA. נתוני OFL תחת MIT, ראו NOTICE.txt",
  "fixtures": [
@@ -958,6 +959,22 @@
       {"attr":"Color W","name":"White"},
       {"attr":"Dimmer","name":"Master Dimmer"},
       {"attr":"Shutter","name":"Strobing","ranges":[[0,7,"no strobing"],[8,255,"strobing slow - fast"]],"def":0}
+     ]
+    }
+   ]
+  },
+  {
+   "id": "generic-dimmer",
+   "manufacturer": "Generic",
+   "model": "Dimmer",
+   "class": "Dimmer",
+   "teaches": "עוצמה בלבד: ערוץ אחד לכל נורה או שרשרת",
+   "verified": "generic",
+   "modes": [
+    {
+     "name": "1-channel",
+     "channels": [
+      {"attr":"Dimmer"}
      ]
     }
    ]

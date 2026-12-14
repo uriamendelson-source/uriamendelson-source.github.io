@@ -1,9 +1,12 @@
 // חלון ה-Patch: טבלה, הוספה, שינוי כתובת ו-Mode, Invert ומחיקה.
 import { h, bidi } from "./dom.js";
 import { addr } from "./patch.js";
+import { help } from "./book.js";
 
 const parseAddr = text => { const m = String(text).trim().match(/^(?:(\d+)\.)?(\d+)$/); return m ? { universe: +(m[1] || 1), address: +m[2] } : null; };
-const field = (label, input) => h("label", null, h("span", null, label), input);
+// סימן השאלה יושב מחוץ ל-label, כדי שנגיעה בו לא תפתח את המקלדת
+let serial = 0;
+const field = (label, input, about) => { const id = `f${++serial}`; input.id = id; return h("div", { class: "field" }, h("div", null, h("label", { for: id }, label), about && help(about)), input); };
 const num = (value, extra) => h("input", { type: "text", inputmode: "decimal", value, dir: "ltr", autocomplete: "off", ...extra });
 
 /**
@@ -11,7 +14,7 @@ const num = (value, extra) => h("input", { type: "text", inputmode: "decimal", v
  * draft: מה שהוקלד בטופס, נשמר בין ציורים.
  */
 export function patchWindow({ session, editable, draft, redraw, act, edit }) {
-  const show = session.show, lib = session.lib, patch = show.patch, rig = session.rigs.rigs[0];
+  const show = session.show, lib = session.lib, patch = show.patch, rig = session.rig;
   const types = rig.positions.map(p => p.type), name = t => lib.type(t).model.replace(/ \(.*\)$/, ""), modes = type => lib.type(type).modes.map(m => m.name);
   const problems = new Map(); for (const p of patch.check()) for (const f of [p.at, p.fid]) if (f) problems.set(f, p.message);
 
@@ -29,12 +32,12 @@ export function patchWindow({ session, editable, draft, redraw, act, edit }) {
       redraw();
     };
     return h("form", { class: "patchform", dir: "ltr", onsubmit: e => { e.preventDefault(); submit(false); } },
-      field("Fixture Type", h("select", { dir: "ltr", onchange: e => { draft.type = e.target.value; draft.mode = null; redraw(); } }, types.map(t => h("option", { value: t, selected: t === draft.type }, name(t))))),
-      field("Mode", h("select", { dir: "ltr", onchange: e => { draft.mode = e.target.value; } }, modes(draft.type).map(m => h("option", { value: m, selected: m === draft.mode }, m)))),
-      field("Fixture ID", num(draft.fid || "", bind("fid"))),
-      field("Amount", num(draft.count || "1", bind("count"))),
-      field("Address", num(draft.address || "", { placeholder: "1.001", ...bind("address") })),
-      field("Address step", num(draft.step || "", { placeholder: "רצוף", ...bind("step") })),
+      field("Fixture Type", h("select", { dir: "ltr", onchange: e => { draft.type = e.target.value; draft.mode = null; redraw(); } }, types.map(t => h("option", { value: t, selected: t === draft.type }, name(t)))), "type"),
+      field("Mode", h("select", { dir: "ltr", onchange: e => { draft.mode = e.target.value; } }, modes(draft.type).map(m => h("option", { value: m, selected: m === draft.mode }, m))), "mode"),
+      field("Fixture ID", num(draft.fid || "", bind("fid")), "fid"),
+      field("Amount", num(draft.count || "1", bind("count")), "amount"),
+      field("Address", num(draft.address || "", { placeholder: "1.001", ...bind("address") }), "address"),
+      field("Address step", num(draft.step || "", { placeholder: "רצוף", ...bind("step") }), "step"),
       draft.error && h("p", { class: "error", role: "alert" }, bidi(draft.error.message), draft.error.force && h("button", { type: "button", onclick: () => submit(true) }, "להוסיף בכל זאת")),
       h("button", { type: "submit", class: "primary" }, "Add Fixtures"));
   };
@@ -44,12 +47,12 @@ export function patchWindow({ session, editable, draft, redraw, act, edit }) {
   const rowEditor = f => {
     const mode = patch.mode(f);
     return h("div", { class: "rowedit" },
-      mode.byName.Pan && toggle(f.fid, "Pan"), mode.byName.Tilt && toggle(f.fid, "Tilt"),
+      mode.byName.Pan && toggle(f.fid, "Pan"), mode.byName.Tilt && toggle(f.fid, "Tilt"), (mode.byName.Pan || mode.byName.Tilt) && help("invert"),
       editable && field("Address", num(addr(f.universe, f.address), { onchange: e => {
         const where = parseAddr(e.target.value);
         draft.error = where ? edit([f.fid], () => [{ ...f, ...where }]) : { message: "כתובת כותבים כמו 1.121" };
         redraw();
-      } })),
+      } }), "address"),
       editable && h("button", { type: "button", onclick: () => { draft.open = null; act({ k: "remove", fid: f.fid }); redraw(); } }, "Delete"),
       !editable && !mode.byName.Pan && h("p", null, "אין מה לשנות בפנס הזה."));
   };

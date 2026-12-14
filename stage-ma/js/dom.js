@@ -16,11 +16,13 @@ export const s = (tag, props, ...children) => fill(document.createElementNS(SVG,
 /** הודעה בעברית עם קטעים באנגלית ובמספרים: כל קטע כזה מבודד, כדי שלא יתהפך */
 export const bidi = text => String(text).split(/((?:Fixture |Group |Cue )?[A-Za-z0-9](?:[A-Za-z0-9 .=+\[\]\/"%-]*[A-Za-z0-9\]"%])?)/).map((part, i) => i % 2 ? h("bdi", { dir: "ltr" }, part) : part);
 
-/** **מודגש**, `קוד` ו-[קישור](https://...) */
+/** **מודגש**, `קוד`, [קישור](https://...) ו-[דף של פנס](book:מזהה) */
 export function inline(text) {
-  return text.split(/(\*\*[^*]+\*\*|`[^`]+`|\[[^\]]+\]\(https:\/\/[^)\s]+\))/).filter(Boolean).map(part => {
+  return text.split(/(\*\*[^*]+\*\*|`[^`]+`|\[[^\]]+\]\((?:https:\/\/|book:)[^)\s]+\))/).filter(Boolean).map(part => {
     if (part.startsWith("**")) return h("strong", null, inline(part.slice(2, -2)));
     if (part.startsWith("`")) return h("code", { dir: "ltr" }, part.slice(1, -1));
+    const page = part.match(/^\[([^\]]+)\]\(book:([\w-]+)\)$/);
+    if (page) return h("button", { type: "button", class: "inlink", onclick: () => document.dispatchEvent(new CustomEvent("open-book", { detail: { fixture: page[2] } })) }, inline(page[1]));
     const link = part.match(/^\[([^\]]+)\]\((https:\/\/[^)\s]+)\)$/);
     return link ? h("a", { href: link[2], target: "_blank", rel: "noopener noreferrer" }, link[1]) : part;
   });

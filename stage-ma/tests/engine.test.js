@@ -32,8 +32,8 @@ export function runTests({ fixtures, rigs }) {
       for (const [a, b] of c.ranges || []) { if (a <= last || b < a || b > 255) throw new Error(`${f.id} ${m.name} ${c.attr}: ${a}-${b}`); last = b; }
     }
   });
-  test("ריגים: שבעה, כולם נכנסים ל-Patch בלי חפיפה", () => {
-    eq(rigs.rigs.length, 7);
+  test("ריגים: שמונה, כולם נכנסים ל-Patch בלי חפיפה", () => {
+    eq(rigs.rigs.length, 8);
     for (const r of rigs.rigs) { const p = new Patch(lib); eq(p.loadRig(r), [], r.id); eq(p.check(), [], r.id); }
   });
   test("ריגים: מספר הפנסים והערוצים כמו במסמך המקורות", () => {

@@ -2,10 +2,11 @@
 import { FixtureLibrary } from "./fixtures.js";
 import { homeScreen } from "./home.js";
 import { playScreen } from "./play.js";
+import { initBook } from "./book.js";
 
 const root = document.getElementById("app");
 const load = async name => { const r = await fetch(`data/${name}.json`); if (!r.ok) throw new Error(`data/${name}.json: ${r.status}`); return r.json(); };
-const loadAll = async () => { const [fixtures, rigs, units] = await Promise.all(["fixtures", "rigs", "units"].map(load)); return { fixtures, rigs, units }; };
+const loadAll = async () => { const [fixtures, rigs, units, book] = await Promise.all(["fixtures", "rigs", "units", "book"].map(load)); return { fixtures, rigs, units, book }; };
 
 async function runTestPage() {
   const status = document.createElement("p"), list = document.createElement("ul");
@@ -24,15 +25,16 @@ async function runTestPage() {
 
 async function start() {
   const raw = await loadAll(), data = { ...raw, lib: new FixtureLibrary(raw.fixtures) };
+  initBook(data);
   const stages = data.units.units.flatMap(u => u.stages);
   const route = () => {
     const i = stages.findIndex(s => s.id === location.hash.slice(1));
-    document.querySelector("dialog")?.remove();
+    document.querySelectorAll("dialog").forEach(d => d.remove());
     document.querySelector(".toast")?.remove();
     delete root.dataset.stage;
     window.scrollTo(0, 0);
     if (i < 0) { root.className = "home"; homeScreen({ root, data }); }
-    else { root.className = "play"; playScreen({ root, data, stage: stages[i], next: stages[i + 1]?.id }); }
+    else { root.className = "play"; playScreen({ root, data, stage: stages[i], next: stages[i + 1]?.id, unit: data.units.units.find(u => u.stages.includes(stages[i])) }); }
   };
   addEventListener("hashchange", route);
   route();

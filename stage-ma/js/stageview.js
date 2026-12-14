@@ -4,8 +4,12 @@ import { s } from "./dom.js";
 const W = 360, H = 214, FLOOR = 196;
 // גובה על המסך של כל סוג. down = קרן כלפי מטה, up = פנס רצפה
 const ROWS = {
+  // ריג האימון
+  "martin-mac-250-krypton": { y: 20, beam: "down", moves: true }, "clay-paky-sharpy": { y: 48, beam: "down", moves: true }, "martin-mac-aura": { y: 78, beam: "down", moves: true },
+  "generic-dimmer": { y: 113, beam: null, r: 6 }, "chauvet-dj-colorband-pix": { y: 160, beam: "up" }, "astera-ax3-lightdrop": { y: 192, beam: "up" },
+  // ריג החווה
   "farm-tmb4": { y: 20, beam: "down" }, "farm-bambi-300": { y: 48, beam: "down", moves: true }, "farm-wash": { y: 78, beam: "down", moves: true },
-  "farm-di640": { y: 106, beam: null }, "farm-6retro": { y: 160, beam: "up" }, "farm-cl54": { y: 192, beam: "up" }, "farm-phantom-f5": { y: 130, beam: null }
+  "farm-di640": { y: 106, beam: null, r: 6 }, "farm-6retro": { y: 160, beam: "up" }, "farm-cl54": { y: 192, beam: "up" }, "farm-phantom-f5": { y: 130, beam: null }
 };
 const WARM = [255, 215, 154];
 
@@ -49,7 +53,7 @@ export function stageView({ show, rig, look, selected = [], onTap = null, captio
       }
       beams.append(s("polygon", { points: `${X - 3},${Y} ${X + 3},${Y} ${ex + 14},${ey} ${ex - 14},${ey}`, fill: color, opacity: (0.08 + 0.3 * d).toFixed(2) }));
     }
-    const sel = selected.includes(fid), r = type === "farm-di640" ? 6 : 9;
+    const sel = selected.includes(fid), r = spec.r || 9;
     const g = s("g", { class: "lamp" + (sel ? " sel" : "") + (bad.has(fid) ? " bad" : ""), "data-fid": fid, ...(onTap && { tabindex: 0, role: "button", "aria-label": `Fixture ${fid}`, "aria-pressed": String(sel) }) },
       s("circle", { cx: X, cy: Y, r: 14, class: "hit" }),
       s("circle", { cx: X, cy: Y, r, class: "body" }),

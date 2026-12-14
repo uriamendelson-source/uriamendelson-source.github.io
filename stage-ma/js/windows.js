@@ -1,6 +1,7 @@
 // החלון המתחלף: Fixture Sheet, Groups ו-DMX. חלון ה-Patch ב-patchwin.js.
 import { h } from "./dom.js";
 import { addr } from "./patch.js";
+import { help } from "./book.js";
 
 const COLS = [["Dim", "Dimmer"], ["Pan", "Pan"], ["Tilt", "Tilt"], ["R", "Color R"], ["G", "Color G"], ["B", "Color B"]];
 const attrsOf = (show, fid, base) => show.patch.mode(show.patch.get(fid)).attrs.filter(a => a.base === base);
@@ -27,12 +28,12 @@ export function sheetWindow({ show, onTap }) {
 export function groupsWindow({ show, onTap, onMaster }) {
   const groups = [...show.groups.values()].sort((a, b) => a.id - b.id);
   if (!groups.length) return h("p", { class: "empty" }, "אין עדיין Groups. בוחרים פנסים, ואז Store Group ומספר.");
-  return h("div", { class: "groups" }, groups.map(g => {
+  return h("div", { class: "groups" }, groups.map((g, i) => {
     const out = h("output", null, `${g.master}%`);
     return h("div", { class: "group" },
       h("button", { type: "button", dir: "ltr", onclick: () => onTap(g.id) }, h("b", null, `Group ${g.id}`), h("span", null, g.name || "בלי שם"), h("small", null, g.fixtures.join(" "))),
-      h("label", { class: "master" }, "Master",
-        h("input", { type: "range", min: 0, max: 100, step: 5, value: g.master, "aria-label": `Master של Group ${g.id}`, oninput: e => { out.textContent = `${e.target.value}%`; }, onchange: e => onMaster(g.id, +e.target.value) }),
+      h("div", { class: "master" }, h("div", null, "Master", i === 0 && help("master")),
+        h("input", { type: "range", dir: "ltr", min: 0, max: 100, step: 5, value: g.master, "aria-label": `Master של Group ${g.id}`, oninput: e => { out.textContent = `${e.target.value}%`; }, onchange: e => onMaster(g.id, +e.target.value) }),
         out));
   }));
 }

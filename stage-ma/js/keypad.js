@@ -2,6 +2,7 @@
 import { h } from "./dom.js";
 import { rangeOf } from "./fixtures.js";
 import { tokenize } from "./parser.js";
+import { help } from "./book.js";
 
 /* ---------- שורת הפקודה כרשימת מילים ---------- */
 export function push(tokens, key) {
@@ -62,7 +63,7 @@ export function encoder({ show, attr, choose, run }) {
   const cmd = v => base === "Dimmer" ? `At ${v}` : `Attribute "${base}" At ${v}`;
   const out = h("output", null, has ? String(value) : "–");
   return h("div", { class: "encoder", dir: "ltr" },
-    h("div", { class: "chips", role: "group", "aria-label": "תכונה" }, ENCODERS.map(([label, name]) => h("button", { type: "button", "aria-pressed": String(name === attr), onclick: () => choose(name) }, label))),
+    h("div", { class: "chips", role: "group", "aria-label": "תכונה" }, ENCODERS.map(([label, name]) => h("button", { type: "button", "aria-pressed": String(name === attr), onclick: () => choose(name) }, label)), help(base === "Dimmer" ? "at" : base.startsWith("Color") ? "color" : "pantilt")),
     h("div", { class: "fader" },
       h("input", { type: "range", min, max, step: 5, value, "aria-label": `ערך ${base}`, oninput: e => { out.textContent = e.target.value; }, onchange: e => run(cmd(+e.target.value)) }),
       out));
