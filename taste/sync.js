@@ -35,6 +35,7 @@ async function gh(path, { method = "GET", body, raw = false } = {}) {
   const c = getCfg(); if (!c) throw new Error("לא הוגדר סנכרון");
   return fetchImpl(`https://api.github.com/repos/${c.repo}${path}`, {
     method,
+    cache: "no-store", // GitHub lets the browser keep answers for a minute: an old list would undo a newer change
     headers: { Authorization: `Bearer ${c.token}`, Accept: raw ? "application/vnd.github.raw+json" : "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28", ...(body ? { "Content-Type": "application/json" } : {}) },
     body: body ? JSON.stringify(body) : undefined
   });
@@ -105,6 +106,7 @@ export async function pull() {
       const ir = await gh(`/contents/img/${id}.jpg`, { raw: true });
       if (ir.ok) { const b = new Uint8Array(await ir.arrayBuffer()); if (b[0] === 0xFF && b[1] === 0xD8) await db.put("images", { id, blob: new Blob([b], { type: "image/jpeg" }) }); }
     }
+    if (rd(K.dirty, {})[id]) continue; // changed here while it was downloading: the next push wins
     await db.put("items", it); setSha(t.path, t.sha); n++;
   }
   // removed on another device
