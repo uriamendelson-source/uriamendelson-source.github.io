@@ -31,14 +31,15 @@ export function typeOf(url, hasImage) {
   if (/\.(jpe?g|png|gif|webp)$/i.test(x.pathname)) return "תמונה";
   return "אתר או כלי";
 }
-export async function toJpeg(blob, maxW = 1280, q = 0.8) {
+export async function toJpeg(blob, maxW = 1280, q = 0.8, ratio = 0) {
   const bmp = await createImageBitmap(blob);
+  const h = ratio && bmp.width / bmp.height < ratio ? Math.round(bmp.width / ratio) : bmp.height;
   const k = Math.min(1, maxW / bmp.width);
   const c = document.createElement("canvas");
-  c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
+  c.width = Math.round(bmp.width * k); c.height = Math.round(h * k);
   const g = c.getContext("2d");
   g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height);
-  g.drawImage(bmp, 0, 0, c.width, c.height);
+  g.drawImage(bmp, 0, (bmp.height - h) / 2, bmp.width, h, 0, 0, c.width, c.height);
   bmp.close && bmp.close();
   return new Promise((res, rej) => c.toBlob(b => b ? res(b) : rej(new Error("toBlob")), "image/jpeg", q));
 }

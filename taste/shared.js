@@ -12,7 +12,7 @@ export async function saveShared(pending) {
   const at = Math.max(...pending.filter(p => g.ids.includes(p.id)).map(p => p.at));
   const recent = (await loadItems()).find(i => i.shared_at && at - i.shared_at >= 0 && at - i.shared_at <= WINDOW);
   let out;
-  if (recent && g.file && !g.url && !recent.image) {
+  if (recent && g.file && !g.url && (!recent.image || recent.image_auto)) {
     await attachImage(recent, await toJpeg(g.file)); out = { item: recent, kind: "joined" };
   } else if (recent && g.url && !g.file && !recent.url) {
     recent.url = g.url; recent.source = sourceOf(g.url); recent.type = typeOf(g.url, !!recent.image);

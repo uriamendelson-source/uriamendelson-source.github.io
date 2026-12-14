@@ -18,7 +18,7 @@ export const pendingCount = () => Object.keys(rd(K.dirty, {})).length + rd(K.del
 export const lastStatus = () => rd(K.status, null); // {ok, at, msg}
 
 export function markDirty(id, { img = false } = {}) {
-  const d = rd(K.dirty, {}); d[id] = { img: !!(img || (d[id] && d[id].img)) }; wr(K.dirty, d);
+  const d = rd(K.dirty, {}); d[id] = { img: !!(img || (d[id] && d[id].img)), v: Date.now() + Math.random() }; wr(K.dirty, d);
   wr(K.del, rd(K.del, []).filter(x => x !== id));
   schedule();
 }
@@ -69,21 +69,20 @@ export async function push() {
   let n = 0; const errs = [];
   const te = new TextEncoder();
   const dirty = rd(K.dirty, {});
+  // remove an entry only if it was not marked again since this push read it
+  const done = id => { const now = rd(K.dirty, {}); if (now[id] && now[id].v === dirty[id].v) { delete now[id]; wr(K.dirty, now); } };
   for (const id of Object.keys(dirty)) {
     try {
       const it = await db.get("items", id);
-      if (!it) { delete dirty[id]; continue; }
+      if (!it) { done(id); continue; }
       if (dirty[id].img && it.image) { const im = await db.get("images", id); if (im) await putFile(`img/${id}.jpg`, new Uint8Array(await im.blob.arrayBuffer()), "img " + id); }
       await putFile(`items/${id}.json`, te.encode(JSON.stringify(it, null, 2)), "item " + id);
-      delete dirty[id]; n++;
+      done(id); n++;
     } catch (e) { errs.push(e.message); }
-    wr(K.dirty, dirty);
   }
-  const del = rd(K.del, []), left = [];
-  for (const id of del) {
-    try { await delFile(`items/${id}.json`); await delFile(`img/${id}.jpg`); n++; } catch (e) { left.push(id); errs.push(e.message); }
+  for (const id of rd(K.del, [])) {
+    try { await delFile(`items/${id}.json`); await delFile(`img/${id}.jpg`); wr(K.del, rd(K.del, []).filter(x => x !== id)); n++; } catch (e) { errs.push(e.message); }
   }
-  wr(K.del, left);
   if (errs.length) throw new Error(errs[0]);
   return n;
 }
@@ -98,7 +97,7 @@ export async function pull() {
   for (const t of tree) {
     const m = /^items\/([0-9A-Za-z-]{6,40})\.json$/.exec(t.path); if (!m) continue;
     const id = m[1]; seen.add(t.path);
-    if (dirty[id] || del.includes(id) || known[t.path] === t.sha) continue;
+    if (rd(K.dirty, {})[id] || del.includes(id) || known[t.path] === t.sha) continue;
     const br = await gh(`/git/blobs/${t.sha}`); if (!br.ok) throw new Error(`GitHub ${br.status}`);
     let it; try { it = JSON.parse(new TextDecoder().decode(unb64((await br.json()).content))); } catch (e) { continue; }
     if (!it || it.id !== id || typeof it.url !== "string" || (it.url && !/^https?:\/\//.test(it.url))) continue;
@@ -125,6 +124,7 @@ export function syncNow() {
     try {
       const up = await push(), down = await pull();
       wr(K.status, { ok: true, at: Date.now(), msg: `עלו ${up}, ירדו ${down}` });
+      if (pendingCount()) setTimeout(schedule, 0); // changed while this run was busy
       return { up, down };
     } catch (e) { wr(K.status, { ok: false, at: Date.now(), msg: e.message }); throw e; }
     finally { running = null; }
