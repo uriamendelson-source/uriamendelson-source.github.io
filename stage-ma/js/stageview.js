@@ -43,7 +43,7 @@ export function stageView({ show, rig, look, selected = [], onTap = null, captio
     const type = show.patch.get(fid).type, spec = ROWS[type] || { y: 120 }, row = look[fid], X = x.get(fid), Y = spec.y;
     if (!row) continue;
     const d = level(row), rgb = colorOf(row), color = `rgb(${rgb.join(",")})`;
-    if (type === "farm-phantom-f5") { const fog = (row.Fog?.v || 0) / 100; if (fog) beams.append(s("ellipse", { cx: X, cy: Y + 30, rx: 90, ry: 22, fill: "#cfd3cf", opacity: fog * 0.3 })); }
+    if (type === "farm-phantom-f5") { const fog = (row.Fog?.v || 0) / 100; if (fog) beams.append(s("ellipse", { cx: X, cy: Y + 30, rx: 90, ry: 22, class: "fog", opacity: fog * 0.3 })); }
     if (d > 0.01 && spec.beam) {
       let ex = X, ey = spec.beam === "up" ? Y - 74 : FLOOR;
       if (spec.moves) {

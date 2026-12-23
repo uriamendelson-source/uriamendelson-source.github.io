@@ -7,7 +7,7 @@ export function runStageTests({ fixtures, rigs, units }) {
   const test = (name, fn) => { try { fn(); results.push({ name, ok: true }); } catch (e) { results.push({ name, ok: false, error: e.message }); } };
   const must = (ok, message) => { if (!ok) throw new Error(message); };
   // כל הפעולות של הפתרון, כולל ניסיונות שאמורים להידחות, לפי הסדר
-  const solution = st => st.block.steps.filter(x => !["say", "check", "ask", "reject"].includes(x.k) && !x.expect);
+  const solution = st => st.block.steps.filter(x => !["say", "look", "check", "ask", "reject"].includes(x.k) && !x.expect);
 
   for (const unit of units.units) for (const stage of unit.stages) {
     test(`שלב ${stage.id}: הפתרון מסיים את השלב`, () => {
@@ -18,6 +18,10 @@ export function runStageTests({ fixtures, rigs, units }) {
       must(s.done, `נתקע בנקודה ${s.cp + 1} מ-${s.checkpoints.length}: ${s.diff().join(" · ")}`);
       for (const q of s.quiz) must(q.answer >= 0 && q.options.length > 1, `שאלה בלי אפשרויות: ${q.q}`);
     });
+    test(`שלב ${stage.id}: לכל תחנה יש הוראה`, () => {
+      const s = new Session(lib, rigs, stage);
+      s.checkpoints.forEach((c, i) => must(c.say.trim(), `אין הוראה בתחנה ${i + 1} מ-${s.checkpoints.length}`));
+    });
     test(`שלב ${stage.id}: בלי לעשות כלום לא עוברים`, () => {
       const s = new Session(lib, rigs, stage);
       s.advance(); must(!s.checkpoints.length || !s.done, "עבר בלי פעולה");
@@ -27,6 +31,14 @@ export function runStageTests({ fixtures, rigs, units }) {
   test("שורה אחת במקום שתיים גם עוברת (2.1)", () => { const s = find("2.1"); s.exec("Fixture 101 At 50"); must(s.done, s.diff().join()); });
   test("Group בלי Store לא עובר (3.1)", () => { const s = find("3.1"); s.exec("Fixture 101 Thru 106"); s.exec("At 70"); must(!s.done, "עבר בלי קבוצה"); });
   test("פנס מיותר שדולק עוצר את השלב (2.2)", () => { const s = find("2.2"); s.exec("Fixture 201 At 30"); s.exec("Fixture 101 Thru 106 At 70"); must(!s.done, "עבר"); });
+  test("ההוראה נשארת אחרי החלק הראשון (0.6)", () => {
+    const s = find("0.6"), before = s.current.say, r = s.act({ k: "remove", fid: 201 });
+    must(r.ok && !s.done, "השלב נגמר אחרי המחיקה"); must(s.current.say === before && before.includes("MAC Aura"), `אחרי המחיקה כתוב: "${s.current.say}"`);
+  });
+  test("שלב שמבקש להסתכל מחזיק את הטקסט, ואומר באיזו לשונית (0.1, 0.4)", () => { for (const id of ["0.1", "0.4"]) must(/בלשונית `DMX`/.test(find(id).look), id); must(!find("0.2").look, "0.2"); });
+  test("גם מי שמתקן רק את הכתובת, בלי למחוק, עובר (0.6)", () => {
+    const s = find("0.6"), f = s.show.patch.get(201); s.show.patch.remove(201); must(s.show.patch.add({ ...f, address: 121 }).ok, "לא נכנס"); s.advance(); must(s.done, s.diff().join(" · "));
+  });
   test("שורה בטופס ה-Patch נכנסת כולה או בכלל לא", () => {
     const s = find("1.2"), r = s.act({ k: "add", fid: 101, count: 6, type: "clay-paky-sharpy", mode: "Vector", universe: 1, address: 440 });
     must(!r.ok && !s.show.patch.ids().length, "נשארה חצי טבלה");

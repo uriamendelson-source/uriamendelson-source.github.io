@@ -79,7 +79,7 @@ export function gapPanel({ lines, at, gap, pick, runLine }) {
     h("ol", { dir: "ltr", class: "script" }, lines.map((l, i) => h("li", { class: i < at ? "past" : i === at ? "now" : null },
       h("code", null, i < at ? l.text : l.cmd ? l.cmd.replace(re, "____") : l.text)))),
     !current ? h("p", null, "כל השורות רצו.") :
-      !current.cmd ? h("p", null, "את זה עושים ביד, בחלון Groups.") :
+      !current.cmd ? h("p", null, "את זה עושים ביד: לשונית Groups, הפיידר Master.") :
         blank ? h("div", { class: "chips big", dir: "ltr" }, options.map(w => h("button", { type: "button", onclick: () => pick(w) }, w))) :
           h("button", { type: "button", class: "primary", onclick: runLine }, "Please (בצע את השורה)"));
 }

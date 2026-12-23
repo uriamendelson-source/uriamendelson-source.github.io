@@ -24,10 +24,10 @@ function newVisit(data, stage, saved) {
   const session = new Session(data.lib, data.rigs, stage), unit = +stage.id.split(".")[0];
   const state = {
     phase: "brief", reached: 0, guess: null, tab: session.isPatch ? "Patch" : unit === 0 ? "DMX" : unit === 3 ? "Groups" : "Sheet",
-    tokens: [], attr: "Dimmer", last: null, target: false, more: false, stuck: false, misses: 0, hints: 0, line: 0, quiz: {}, hint: null, programmer: false, draft: {}, stars: null, solved: false
+    tokens: [], attr: "Dimmer", last: null, target: false, more: false, stuck: false, misses: 0, lost: [], line: 0, quiz: {}, hint: null, programmer: false, draft: {}, stars: null, solved: false
   };
   // נענה בפעם קודמת: מציגים את הפתרון, כי מה שנעשה אז לא נשמר
-  if (saved) { session.solve(); Object.assign(state, { reached: flowOf(session).length - 1, guess: saved.guess ?? null, stars: saved.stars, programmer: !!saved.programmer, solved: true, quiz: Object.fromEntries(session.quiz.map((q, i) => [i, q.answer])) }); }
+  if (saved) { session.solve(); Object.assign(state, { reached: flowOf(session).length - 1, guess: saved.guess ?? null, stars: saved.stars, lost: saved.lost || [], programmer: !!saved.programmer, solved: true, quiz: Object.fromEntries(session.quiz.map((q, i) => [i, q.answer])) }); }
   const visit = { session, state }; visits.set(stage.id, visit);
   return visit;
 }
@@ -69,7 +69,7 @@ export function playScreen({ root, data, stage, next, unit }) {
   function run(cmd, choice) {
     const r = session.exec(cmd, choice);
     if (r.ask) return ask(cmd, r.ask);
-    if (!r.ok) { miss(); toast(r.message, "bad"); draw(); return false; }
+    if (!r.ok) { miss({ what: "פקודה שלא עברה", cmd, detail: r.message }); toast(r.message, "bad"); draw(); return false; }
     state.tokens = [];
     state.last = { ma3: r.command, ma2: format(r.ast, "ma2") };
     if (/Group|Preset/.test(cmd) && !/^Store/.test(cmd)) state.programmer = true;
@@ -83,7 +83,9 @@ export function playScreen({ root, data, stage, next, unit }) {
     root.append(dialog); dialog.showModal();
     return false;
   }
-  const miss = () => { state.misses++; state.stuck = true; }; // אחרי טעות, כפתור הספר נצבע
+  // כל מה שמוריד כוכב נרשם כאן, והציון נספר מהרשימה: כך מסך הסיום תמיד יודע להגיד על מה ירד
+  const lose = why => state.lost.push(why);
+  const miss = why => { state.misses++; state.stuck = true; lose(why); }; // אחרי טעות, כפתור הספר נצבע
   const submit = () => { if (state.tokens.length) run(lineOf(state.tokens)); };
   const press = k => { state.tokens = push([...state.tokens], k); draw(); };
   const erase = () => { state.tokens = state.tokens.slice(0, -1); draw(); };
@@ -97,19 +99,20 @@ export function playScreen({ root, data, stage, next, unit }) {
   function check() {
     const diff = session.diff();
     if (!diff.length) { after({ advanced: session.advance() }); return draw(); }
-    miss();
+    miss({ what: "לחצת \"בדוק\" לפני שהכול התאים", detail: diff.slice(0, 2).join(" · ") + (diff.length > 2 ? ` · ועוד ${diff.length - 2}` : "") });
     state.hint = state.misses < 2 ? { title: `עוד לא. ${diff.length === 1 ? "דבר אחד לא תואם" : `${diff.length} דברים לא תואמים`}.`, rows: [] } : { title: "מה עוד לא תואם:", rows: diff.slice(0, 6) };
     draw();
   }
-  function showHint() { state.hints++; state.more = false; state.hint = { title: "הפתרון לנקודה הזו:", rows: session.hint(), code: true }; draw(); }
+  function showHint() { lose({ what: "פתחת רמז" }); state.more = false; state.hint = { title: "הפתרון לנקודה הזו:", rows: session.hint(), code: true }; draw(); }
   function restart() {
-    session.restart(); session.resets++;
+    session.restart(); lose({ what: "התחלת מהתחלה" });
     Object.assign(state, { tokens: [], last: null, line: 0, hint: null, draft: {}, target: false, more: false, stuck: false });
     draw();
   }
   const reach = phase => { state.phase = phase; state.reached = Math.max(state.reached, flow.indexOf(phase)); };
-  function finishDoing() { document.querySelector(".toast")?.remove(); state.hint = null; reach(flow[flow.indexOf("do") + 1]); }
-  function score() { const n = state.misses + state.hints + session.resets; return n === 0 ? 3 : n === 1 ? 2 : 1; }
+  // שלב שיש בו על מה להסתכל נשאר על המסך עד "להמשיך". אחרת הערכים מתחלפים ונעלמים באותה שנייה
+  function finishDoing() { document.querySelector(".toast")?.remove(); state.hint = null; reach(session.look ? "do" : flow[flow.indexOf("do") + 1]); }
+  function score() { const n = state.lost.length; return n === 0 ? 3 : n === 1 ? 2 : 1; }
   const go = phase => { document.querySelector(".toast")?.remove(); reach(phase); draw(); window.scrollTo(0, 0); };
   const forward1 = () => go(flow[flow.indexOf(state.phase) + 1]);
   const replay = () => { visits.delete(stage.id); newVisit(data, stage, null); playScreen({ root, data, stage, next, unit }); window.scrollTo(0, 0); };
@@ -157,7 +160,7 @@ export function playScreen({ root, data, stage, next, unit }) {
   function task() {
     const cp = session.current, total = session.checkpoints.length;
     return h("div", { class: "task" },
-      h("p", null, total > 1 && h("b", { dir: "ltr", class: "count" }, `${session.cp + 1}/${total}`), inline(cp?.say || stage.brief.split("\n")[0])),
+      h("p", null, total > 1 && h("b", { dir: "ltr", class: "count" }, `${session.cp + 1}/${total}`), inline(cp.say)),
       h("div", { class: "tools" },
         h("button", { type: "button", onclick: check }, "בדוק"),
         h("button", { type: "button", onclick: showHint }, "רמז"),
@@ -195,7 +198,7 @@ export function playScreen({ root, data, stage, next, unit }) {
     if (mode === "parts") return h("div", { class: "controls" }, cmd, partsPanel({ parts: partsOf(lines.filter(l => l.cmd).map(l => l.cmd)), press }));
     if (mode === "gap") return h("div", { class: "controls" }, cmd, gapPanel({
       lines, at: state.line, gap: stage.gap,
-      pick: w => { if (w !== stage.gap) { miss(); draw(); return toast("לא זו. מה השורה הזו צריכה לעשות?", "bad"); } runLine(); },
+      pick: w => { if (w !== stage.gap) { miss({ what: "מילה לא נכונה", detail: `בחרת ${w}, והנכונה ${stage.gap}` }); draw(); return toast("לא זו. מה השורה הזו צריכה לעשות?", "bad"); } runLine(); },
       runLine
     }));
     return h("div", { class: "controls" }, cmd,
@@ -210,10 +213,10 @@ export function playScreen({ root, data, stage, next, unit }) {
   }
 
   function doing() {
-    // חזרת לביצוע אחרי שסיימת: רק לראות
+    // סיימת ויש על מה להסתכל, או שחזרת לביצוע: רק לראות
     if (session.done) return h("section", { class: "do" + (isPatch ? " patching" : "") },
       h("div", { class: "stagebox" }, view(session.show, session.show.look(0), { selected: session.show.programmer.selection })),
-      h("div", { class: "task" }, h("p", null, state.solved ? "זה הפתרון." : "זה מה שעשית. כבר עברת את הביצוע.")), windowPane(),
+      h("div", { class: "task" }, session.look ? h("p", null, h("b", { class: "passed" }, "✓ עבר. "), inline(session.look)) : h("p", null, state.solved ? "זה הפתרון." : "זה מה שעשית. כבר עברת את הביצוע.")), windowPane(),
       h("div", { class: "controls" }, h("button", { type: "button", class: "primary wide", onclick: forward1 }, "להמשיך")));
     const cp = session.current;
     const showingTarget = state.target && cp && !isPatch;
@@ -231,7 +234,7 @@ export function playScreen({ root, data, stage, next, unit }) {
         (!i || session.quiz[i - 1].type !== q.type || session.quiz[i - 1].mode !== q.mode) && fixturePage(q.type, q.mode),
         h("div", { class: "options", dir: "ltr" }, q.options.map((o, j) => h("button", {
           type: "button", class: state.quiz[i] === j ? (j === q.answer ? "right" : "wrong") : null, disabled: state.quiz[i] === q.answer,
-          onclick: () => { if (j !== q.answer) miss(); state.quiz[i] = j; draw(); }
+          onclick: () => { if (j !== q.answer) miss({ what: "תשובה לא נכונה על הדף של הפנס", detail: `${q.q} ענית ${o}, והנכון ${q.options[q.answer]}` }); state.quiz[i] = j; draw(); }
         }, o, state.quiz[i] === j && (j === q.answer ? " ✓" : " ✗")))),
         wrong && h("p", { class: "error" }, "לא זה. פותחים את הדף, ומחפשים את הערוץ בטבלה.")); }),
       h("button", { type: "button", class: "primary wide", disabled: !all, onclick: forward1 }, "להשוואה"));
@@ -247,13 +250,23 @@ export function playScreen({ root, data, stage, next, unit }) {
         show.patch.ids().map(fid => { const f = show.patch.get(fid); return h("tr", null, [fid, data.lib.type(f.type).model, f.mode, addr(f.universe, f.address)].map(v => h("td", null, String(v)))); }))),
       stage.guess && h("div", { class: "guess" }, h("p", null, state.guess === stage.answer ? "ניחשת נכון: " : "התשובה: ", h("b", null, inline(stage.options[stage.answer]))),
         missed && [h("p", { class: "muted" }, "ניחשת: ", inline(stage.options[state.guess])), readMore(main)]),
-      h("button", { type: "button", class: "primary wide", onclick: () => { if (state.stars == null) { state.stars = score(); save(stage.id, state.stars, state.programmer, state.guess); } state.stuck = false; forward1(); } }, "להסבר"));
+      h("button", { type: "button", class: "primary wide", onclick: () => { if (state.stars == null) { state.stars = score(); save(stage.id, state.stars, state.programmer, state.guess, state.lost); } state.stuck = false; forward1(); } }, "להסבר"));
+  }
+
+  /** על מה ירדו הכוכבים. בשלב שנשמר לפני שהתחלנו לרשום את זה, אומרים שלא נשמר */
+  function lostStars() {
+    if (state.stars === 3) return null;
+    const shown = state.lost.slice(0, 5), rest = state.lost.length - shown.length;
+    return h("div", { class: "guess lost" }, h("h2", null, state.stars === 2 ? "על מה ירד כוכב" : "על מה ירדו שני כוכבים"),
+      shown.length ? h("ul", null, shown.map(l => h("li", null, h("b", null, l.what), l.cmd && [": ", h("code", { dir: "ltr" }, l.cmd)], l.detail && h("span", null, bidi(l.detail)))), rest > 0 && h("li", null, `ועוד ${rest}`))
+        : h("p", null, "שיחקת את השלב לפני שהאפליקציה התחילה לשמור את זה. מהפעם הבאה זה יופיע כאן."),
+      h("p", { class: "muted" }, "שלושה כוכבים: בלי טעות, בלי רמז ובלי להתחיל מהתחלה. דבר אחד כזה מוריד כוכב, ושניים או יותר מורידים שניים. הניחוש לא נספר."));
   }
 
   function explain() {
     const ma2 = isPatch ? [] : lines.filter(l => l.cmd).map(l => format(parse(l.cmd, "ma3"), "ma2"));
     return h("section", { class: "page" },
-      h("p", { class: "score" }, stars(state.stars), state.programmer && h("span", null, "• נקודת מתכנת: Group")),
+      h("p", { class: "score" }, stars(state.stars), state.programmer && h("span", null, "• נקודת מתכנת: Group")), lostStars(),
       h("h2", null, "ההסבר"), md(stage.explain),
       h("h2", null, "למה"), md(stage.why),
       h("div", { class: "reads" }, stage.book.map(readMore)),

@@ -63,7 +63,7 @@ export class Session {
   constructor(lib, rigs, stage) {
     this.lib = lib; this.rigs = rigs; this.stage = stage; this.block = stage.block; this.isPatch = this.block.kind === "patch";
     this.rig = rigs.rigs.find(r => r.id === this.block.rig); if (!this.rig) throw new Error(`${stage.id}: אין ריג ${this.block.rig}`);
-    this.quiz = []; this.checkpoints = []; this.build(); this.resets = 0; this.restart();
+    this.quiz = []; this.checkpoints = []; this.look = ""; this.build(); this.restart();
   }
   restart() { this.show = newShow(this.lib, this.rigs, this.block); this.cp = 0; }
 
@@ -72,10 +72,12 @@ export class Session {
     const given = new Set(groupList(goal).map(g => g[0]));
     let acts = [], checks = [], say = [], stored = new Set();
     const close = () => {
-      if (checks.length && acts.length) {
+      // בדיקה לפני הפעולה הראשונה מתארת את המצב ההתחלתי. היא לא תחנה, ולא נדבקת לפעולה שאחריה (0.6, 14.12)
+      if (!acts.length) { checks = []; return; }
+      if (checks.length) {
         const last = acts.at(-1);
         this.checkpoints.push({
-          checks, acts, say: say.join("\n"),
+          checks, acts, say: say.join("\n") || this.checkpoints.at(-1)?.say || "", // תחנה בלי הוראה משלה ממשיכה את הקודמת
           // נקודה שאחרי בחירה בלבד אפשר לדלג עליה: מי שכתב "Fixture 101 At 50" בשורה אחת לא טעה
           skippable: last.k === "cmd" && parse(last.cmd, "ma3").type === "select",
           groups: [...goal.groups.values()].filter(g => stored.has(g.id)).map(g => [g.id, [...g.fixtures]]),
@@ -92,6 +94,7 @@ export class Session {
       }
       close();
       if (it.k === "say") { say.push(it.text); continue; }
+      if (it.k === "look") { this.look = it.text; continue; } // אחרי הסיום: על מה להסתכל לפני שממשיכים
       if (it.expect || it.k === "reject" || it.k === "ask") continue; // ניסיון שאמור להידחות: לא חלק מהפתרון
       const r = apply(goal, this.rigs, it);
       if (!r.ok) throw new Error(`${this.stage.id}: ${r.message}`);
