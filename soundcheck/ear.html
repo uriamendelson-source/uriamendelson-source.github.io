@@ -555,31 +555,34 @@ const LOOPS=[
   ["fs705257","לופ גיטרה חשמלית","prodseh",4,"min"]
 ];
 const Songs=(()=>{
-  const opt=ms=>({referrerPolicy:"no-referrer",credentials:"omit",signal:AbortSignal.timeout(ms)}); // a network that never answers counts as no network
-  let bag={song:[],loop:[]}, last=null, pre=null, n=0, offline=false;
+  const opt=ms=>({referrerPolicy:"no-referrer",credentials:"omit",signal:AbortSignal.timeout(ms)}), wait=ms=>new Promise(r=>setTimeout(r,ms));
+  let bag={song:[],loop:[]}, last={}, n=0, coming=null, late=false; // coming = the next song, on its way or ready (.val)
   function draw(kind){ const all=kind==="loop"?LOOPS:SONGS; // every one once before repeats, and never the same one twice in a row
-    if(!bag[kind].length){ const b=bag[kind]=all.map((_,i)=>i).sort(()=>Math.random()-.5); if(b.length>1 && all[b[b.length-1]]===last) b.unshift(b.pop()); }
-    return last=all[bag[kind].pop()]; }
+    if(!bag[kind].length){ const b=bag[kind]=all.map((_,i)=>i).sort(()=>Math.random()-.5); if(b.length>1 && b[b.length-1]===last[kind]) b.unshift(b.pop()); }
+    return all[last[kind]=bag[kind].pop()]; }
   async function decode(r,[id,title,artist,tonic,mode]){ if(!r.ok) throw new Error("clip "+r.status);
     const a=await r.arrayBuffer(); ensureAudio(); return {buf:await ctx.decodeAudioData(a),title,artist,tonic,mode,id}; }
   async function loadSong(row){
-    const r=await fetch(`https://itunes.apple.com/lookup?id=${row[0]}&country=il`,opt(8000)); if(!r.ok) throw new Error("lookup "+r.status);
+    const r=await fetch(`https://itunes.apple.com/lookup?id=${row[0]}&country=il`,opt(15000)); if(!r.ok) throw new Error("lookup "+r.status);
     const t=((await r.json()).results||[])[0], url=t&&t.previewUrl;
     if(typeof url!=="string"||!/^https:\/\/[a-z0-9.-]+\.(apple|mzstatic)\.com\//i.test(url)) throw new Error("no preview");
-    return decode(await fetch(url,opt(12000)),row);
+    return decode(await fetch(url,opt(30000)),row);
   }
   const loadLoop=async row=>decode(await fetch(`loops/${row[0].slice(2)}.m4a`,opt(12000)),row);
-  async function one(){
-    const loop = LOOPS.length>0 && ++n%3===0; // every third question
-    let err; if(!loop && !offline) for(let i=0;i<3;i++){ try{ return await loadSong(draw("song")); }
-      catch(e){ err=e; if(LOOPS.length && ["TypeError","TimeoutError","AbortError"].includes(e.name)){ offline=true; break; } } } // no network: loops until the end of the round
-    if(LOOPS.length) return loadLoop(draw("loop"));
-    throw err;
-  }
-  const quiet=p=>{ p.catch(()=>{}); return p; };
+  function order(){ if(coming) return coming; // loads while you listen to the current question
+    const c=coming={val:null,err:null};
+    c.p=(async()=>{ for(let i=0;i<3;i++){ try{ c.val=await loadSong(draw("song")); return; }catch(e){ c.err=e; if(["TypeError","TimeoutError","AbortError"].includes(e.name)) break; } } if(coming===c) coming=null; })();
+    return c; }
   return {
-    async next(){ let s=null; if(pre){ try{ s=await pre; }catch(e){} } pre=null; if(!s) s=await one(); pre=quiet(one()); return s; }, // the next clip loads while you listen
-    reset(){ pre=null; n=0; offline=false; } };
+    // Every third question is a loop. A song that is not here within 4 seconds is replaced by a loop, and it plays when it does arrive.
+    // After one late song nobody waits again until a song has made it, so a slow network never means a silent screen.
+    async next(){
+      if(!LOOPS.length || ++n%3!==0){ const c=order();
+        if(!c.val) await (LOOPS.length? Promise.race([c.p,wait(late?0:4000)]) : c.p);
+        if(c.val){ coming=null; late=false; order(); return c.val; }
+        late=true; if(!LOOPS.length) throw c.err||new Error("no song"); }
+      order(); return loadLoop(draw("loop")); },
+    reset(){ coming=null; n=0; late=false; } };
 })();
 function songQuestion(s){ const q=songQ(s); q.sid=s.id; return q; }
 function songQ(s){

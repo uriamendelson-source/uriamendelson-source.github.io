@@ -1,6 +1,6 @@
 // Service worker: makes סאונדצ'ק (ביט + אוזן) work offline.
 // Bump VERSION on every deploy: since v15 the pages come from the cache too, so without a new VERSION a phone never sees the change.
-const VERSION = "soundcheck-v15";
+const VERSION = "soundcheck-v16";
 const FILES = ["./", "index.html", "beat.html", "ear.html", "modes.js", "sync.js", "shared.js", "icons.js", "ui.css", "manifest.webmanifest", "icon.svg", "icon-192.png", "icon-512.png", "../design.css", "../fonts/arimo.woff",
   ...[629173, 548260, 574346, 444443, 705257].map(n => `loops/${n}.m4a`)];
 
