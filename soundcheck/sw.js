@@ -1,6 +1,8 @@
-// Service worker: makes סאונדצ'ק (ביט + אוזן) work offline. Bump VERSION on every deploy so phones pick up the new files.
-const VERSION = "soundcheck-v14";
-const FILES = ["./", "index.html", "beat.html", "ear.html", "modes.js", "sync.js", "shared.js", "icons.js", "ui.css", "manifest.webmanifest", "icon.svg", "icon-192.png", "icon-512.png", "../design.css", "../fonts/arimo.woff"];
+// Service worker: makes סאונדצ'ק (ביט + אוזן) work offline.
+// Bump VERSION on every deploy: since v15 the pages come from the cache too, so without a new VERSION a phone never sees the change.
+const VERSION = "soundcheck-v15";
+const FILES = ["./", "index.html", "beat.html", "ear.html", "modes.js", "sync.js", "shared.js", "icons.js", "ui.css", "manifest.webmanifest", "icon.svg", "icon-192.png", "icon-512.png", "../design.css", "../fonts/arimo.woff",
+  ...[629173, 548260, 574346, 444443, 705257].map(n => `loops/${n}.m4a`)];
 
 self.addEventListener("install", e => {
   // cache:"reload" skips the browser's HTTP cache, so a fresh install never stores a stale copy of a shared file (design.css)
@@ -10,7 +12,9 @@ self.addEventListener("install", e => {
 self.addEventListener("activate", e => {
   e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k.startsWith("soundcheck-") && k !== VERSION).map(k => caches.delete(k)))).then(() => self.clients.claim()));
 });
-// Network first for pages (so updates arrive), cache fallback when offline. Cache first for everything else.
+// Cache first for everything, pages included (24.12). Before v15 pages waited for the network with no time limit, and a connection
+// that did not answer (captive WiFi, weak signal) left a blank screen. Updates still arrive: the browser checks sw.js by itself on every
+// visit, the new version installs in the background, and beat.html / ear.html reload once if you are still on the home screen.
 // Look only in OUR cache: /design.css and /fonts/ are shared, and caches.match() searches every app's cache on the site,
 // oldest first, so it returned the old design.css that /beat/ (beat-v12) had saved. (3.12)
 const mine = (req, opts) => caches.open(VERSION).then(c => c.match(req, opts));
@@ -20,8 +24,7 @@ self.addEventListener("fetch", e => {
   const url = new URL(req.url);
   if (req.mode === "navigate") {
     const key = url.origin + url.pathname; // beat.html and ear.html are cached separately (the old apps cached every page as index.html)
-    e.respondWith(fetch(req).then(res => { const copy = res.clone(); caches.open(VERSION).then(c => c.put(key, copy)); return res; })
-      .catch(() => mine(key).then(hit => hit || mine("index.html"))));
+    e.respondWith(mine(key).then(hit => hit || fetch(req).catch(() => mine("index.html"))));
     return;
   }
   if (url.origin === location.origin) {

@@ -351,12 +351,12 @@ const UNITS = [
    {id:"3-6", name:"גם הכי קטן", mode:"interval", ivals:[1,2,3,4,5,7,12], q:12},
    {id:"3-h2", name:"יחד, כל המרחקים", mode:"interval", harm:true, ivals:[1,2,3,4,5,7,12], q:12}
   ]},
- // 3.12: real songs (Uria: "אפשר גם ליישם את ההצעה לשילוב שירים באוזן"). 30-second previews from iTunes, see 5b.
+ // 3.12: real songs (Uria: "אפשר גם ליישם את ההצעה לשילוב שירים באוזן"). 30-second previews from iTunes, and since 24.12 five loops, see 5b.
  {id:"u4", name:"שירים אמיתיים", sub:"קטע של 30 שניות משיר מוכר: מז'ור או מינור?",
   theory:`<p>כאן שומעים קטע של 30 שניות משיר אמיתי, ומחליטים: <b>מז'ור</b> (שמח, בהיר) או <b>מינור</b> (עצוב, כהה)?</p>
   <p>הטריק: לחפש את ה"בית" של השיר, הצליל שהכול נח עליו, ולשאול אם האקורד שלו שמח או עצוב. מנגינה שמחה יכולה לשבת על מינור, אז מקשיבים להרמוניה ולא רק לקצב.</p>
   <p>אחרי התשובה, <b>"השווה"</b> מנגן את שני האקורדים על הצליל של הבית: מז'ור ואז מינור. נסה לשמוע איזה מהם יושב על השיר.</p>
-  <p>28 שירים מוכרים. נשארו רק כאלה שהסולם הידוע שלהם והחישוב מהקטע עצמו הסכימו. צריך אינטרנט: הקטעים מגיעים מ-iTunes.</p>`,
+  <p>28 שירים מוכרים וחמישה לופים (קטעים קצרים שהיוצרים מסרו לשימוש חופשי). נשארו רק כאלה שהסולם הידוע שלהם והחישוב מהקטע עצמו הסכימו. השירים מגיעים מ-iTunes וצריכים אינטרנט. בלי אינטרנט מתנגנים רק הלופים.</p>`,
   levels:[
    {id:"4-1", name:"שמח או עצוב בשיר", mode:"song", after:"2-1", q:6},
    {id:"4-2", name:"סבב ארוך של שירים", mode:"song", q:12}
@@ -543,24 +543,43 @@ const SONGS=[
   [204775636,"Crazy","Gnarls Barkley",0,"min"],
   [863835363,"Happy","Pharrell Williams",5,"min"]
 ];
+/* 24.12 (Uria: "כן"): five open-licence loops next to the songs, as a trial. They sit in loops/ and in the offline cache, so this level
+   also works without a network. Same double check as the songs: the author's key and the key-finding pass agree. Piano and guitar on both
+   sides, so the instrument does not give the answer away, and the names here leave out the key. Sources and licences: loops/SOURCES.txt.
+   To take them out: empty this list (the level then needs a network again) and remove the five files from sw.js. */
+const LOOPS=[
+  ["fs629173","לופ פסנתר","holizna",0,"maj"],
+  ["fs548260","לופ גיטרה","deadrobotmusic",7,"maj"],
+  ["fs574346","לופ פסנתר","deadrobotmusic",0,"min"],
+  ["fs444443","לופ גיטרה","Pax11",9,"min"],
+  ["fs705257","לופ גיטרה חשמלית","prodseh",4,"min"]
+];
 const Songs=(()=>{
-  const opt={referrerPolicy:"no-referrer",credentials:"omit"};
-  let bag=[], pre=null;
-  function draw(){ if(!bag.length) bag=SONGS.map((_,i)=>i).sort(()=>Math.random()-.5); return SONGS[bag.pop()]; } // every song once before repeats
-  async function load(row){
-    const [id,title,artist,tonic,mode]=row;
-    const r=await fetch(`https://itunes.apple.com/lookup?id=${id}&country=il`,opt); if(!r.ok) throw new Error("lookup "+r.status);
+  const opt=ms=>({referrerPolicy:"no-referrer",credentials:"omit",signal:AbortSignal.timeout(ms)}); // a network that never answers counts as no network
+  let bag={song:[],loop:[]}, last=null, pre=null, n=0, offline=false;
+  function draw(kind){ const all=kind==="loop"?LOOPS:SONGS; // every one once before repeats, and never the same one twice in a row
+    if(!bag[kind].length){ const b=bag[kind]=all.map((_,i)=>i).sort(()=>Math.random()-.5); if(b.length>1 && all[b[b.length-1]]===last) b.unshift(b.pop()); }
+    return last=all[bag[kind].pop()]; }
+  async function decode(r,[id,title,artist,tonic,mode]){ if(!r.ok) throw new Error("clip "+r.status);
+    const a=await r.arrayBuffer(); ensureAudio(); return {buf:await ctx.decodeAudioData(a),title,artist,tonic,mode,id}; }
+  async function loadSong(row){
+    const r=await fetch(`https://itunes.apple.com/lookup?id=${row[0]}&country=il`,opt(8000)); if(!r.ok) throw new Error("lookup "+r.status);
     const t=((await r.json()).results||[])[0], url=t&&t.previewUrl;
     if(typeof url!=="string"||!/^https:\/\/[a-z0-9.-]+\.(apple|mzstatic)\.com\//i.test(url)) throw new Error("no preview");
-    const a=await fetch(url,opt); if(!a.ok) throw new Error("preview "+a.status);
-    ensureAudio(); const buf=await ctx.decodeAudioData(await a.arrayBuffer());
-    return {buf,title,artist,tonic,mode,id};
+    return decode(await fetch(url,opt(12000)),row);
   }
-  async function one(){ let err; for(let i=0;i<3;i++){ try{ return await load(draw()); }catch(e){ err=e; } } throw err; }
+  const loadLoop=async row=>decode(await fetch(`loops/${row[0].slice(2)}.m4a`,opt(12000)),row);
+  async function one(){
+    const loop = LOOPS.length>0 && ++n%3===0; // every third question
+    let err; if(!loop && !offline) for(let i=0;i<3;i++){ try{ return await loadSong(draw("song")); }
+      catch(e){ err=e; if(LOOPS.length && ["TypeError","TimeoutError","AbortError"].includes(e.name)){ offline=true; break; } } } // no network: loops until the end of the round
+    if(LOOPS.length) return loadLoop(draw("loop"));
+    throw err;
+  }
   const quiet=p=>{ p.catch(()=>{}); return p; };
   return {
     async next(){ let s=null; if(pre){ try{ s=await pre; }catch(e){} } pre=null; if(!s) s=await one(); pre=quiet(one()); return s; }, // the next clip loads while you listen
-    reset(){ pre=null; } };
+    reset(){ pre=null; n=0; offline=false; } };
 })();
 function songQuestion(s){ const q=songQ(s); q.sid=s.id; return q; }
 function songQ(s){
@@ -573,7 +592,7 @@ function songQ(s){
 }
 function songFail(){
   G=null; Songs.reset(); show("home");
-  openSheet(`<h3>אין שיר כרגע</h3><p>לא הצלחתי להביא את הקטע. השלב הזה צריך אינטרנט, ושאר השלבים עובדים גם בלי.</p><div class="row"><button class="btn primary" data-act="close">הבנתי</button></div>`);
+  openSheet(`<h3>אין שיר כרגע</h3><p>לא הצלחתי להביא קטע. כדאי לבדוק את האינטרנט ולנסות שוב. שאר השלבים עובדים גם בלי.</p><div class="row"><button class="btn primary" data-act="close">הבנתי</button></div>`);
 }
 
 /* ---------- 6. SCREENS ---------- */
