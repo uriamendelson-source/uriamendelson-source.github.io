@@ -42,6 +42,14 @@ async function start() {
 
 if (new URLSearchParams(location.search).get("test") === "1") runTestPage();
 else {
+  // גרסה חדשה השתלטה: מרעננים פעם אחת, ורק מהבית ובלי חלון פתוח. באמצע שלב הגרסה החדשה תופיע בפתיחה הבאה.
+  if (navigator.serviceWorker?.controller) {
+    let done = false;
+    navigator.serviceWorker.addEventListener("controllerchange", () => {
+      if (done || root.className !== "home" || document.querySelector("dialog[open]")) return;
+      done = true; location.reload();
+    });
+  }
   if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => { /* בלי התקנה ובלי עבודה ללא רשת, אבל האפליקציה עובדת */ });
   start().catch(e => { root.textContent = `האפליקציה לא נטענה: ${e.message}. נסה לרענן.`; });
 }
