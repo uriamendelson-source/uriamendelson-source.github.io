@@ -37,6 +37,7 @@ export function validate(files) {
       if (typeof it.url !== "string" || (it.url && !/^https?:\/\//.test(it.url))) errors.push("כתובת לא תקינה: " + it.id);
       if (!STATUSES.includes(it.status)) errors.push("סטטוס לא מוכר: " + it.id);
       for (const k of ["domains", "for", "projects", "tags", "used_in"]) if (!Array.isArray(it[k]) || it[k].some(x => typeof x !== "string")) errors.push(`שדה ${k} לא תקין: ${it.id}`);
+      if (it.name !== undefined && typeof it.name !== "string") errors.push("שם לא תקין: " + it.id);
       if (typeof it.saved !== "string") errors.push("חסר תאריך שמירה: " + it.id);
       if (it.image) {
         const img = files.get(`img/${it.id}.jpg`);

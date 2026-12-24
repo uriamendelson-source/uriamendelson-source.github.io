@@ -14,6 +14,8 @@ h1{font-size:22px;margin:0}
 .tile img{width:100%;display:block}
 .tile.noimg{min-height:70px;border:1px dashed var(--ink-line)}
 .meta{padding:6px 8px;font-size:12px;color:var(--paper-dim)}
+.name{font-size:14px;font-weight:700;color:var(--paper);overflow-wrap:anywhere}
+.tile .name{padding:8px 8px 0}
 .sheet{position:fixed;inset:0;background:var(--scrim);display:flex;align-items:flex-end;justify-content:center;z-index:10}
 .sheet[hidden],.toast[hidden],.warn[hidden]{display:none}
 .card{background:var(--ink-2);border-radius:var(--r-xl) var(--r-xl) 0 0;padding:16px;width:100%;max-width:560px;box-sizing:border-box;max-height:92dvh;overflow:auto;padding-bottom:calc(16px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:12px}

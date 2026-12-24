@@ -19,6 +19,7 @@ export async function renderSort(root, onChange) {
     const stamp = el("div", "stamp"); card.appendChild(stamp);
     if (it.image) { const b = await imageOf(it.id); if (b) { const im = el("img", "bigimg"); im.src = imgUrl(it.id, b); im.alt = ""; im.draggable = false; card.appendChild(im); } }
     else card.appendChild(el("p", "dim url", it.url ? it.url.replace(/^https?:\/\/(www\.)?/, "").slice(0, 60) : ""));
+    if (it.name) card.appendChild(el("p", "name", it.name));
     if (it.why) card.appendChild(el("p", null, it.why));
     const sel = { d: new Set(it.domains), f: new Set(it.for), p: new Set(it.projects) };
     const persist = () => { it.domains = [...sel.d]; it.for = [...sel.f]; it.projects = [...sel.p]; return saveItem(it); };

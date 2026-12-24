@@ -1,6 +1,7 @@
 // Sync to a private GitHub repo (one file per item: items/<id>.json, img/<id>.jpg).
 // Config (repo + token) lives only on this device (localStorage). Never in code, never in the public site repo.
 import * as db from "./db.js";
+import { dropImgUrl } from "./ui.js";
 
 const K = { cfg: "taste-sync", dirty: "taste-dirty", del: "taste-deleted", shas: "taste-shas", status: "taste-sync-status" };
 const rd = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } };
@@ -94,17 +95,20 @@ export async function pull() {
   if (!res.ok) throw new Error(`GitHub ${res.status}`);
   const tree = (await res.json()).tree || [];
   const dirty = rd(K.dirty, {}), del = rd(K.del, []), known = shas(), seen = new Set();
+  const imgSha = new Map(tree.filter(t => /^img\/.+\.jpg$/.test(t.path)).map(t => [t.path, t.sha]));
   let n = 0;
   for (const t of tree) {
     const m = /^items\/([0-9A-Za-z-]{6,40})\.json$/.exec(t.path); if (!m) continue;
     const id = m[1]; seen.add(t.path);
-    if (rd(K.dirty, {})[id] || del.includes(id) || known[t.path] === t.sha) continue;
+    const ip = `img/${id}.jpg`, isha = imgSha.get(ip);
+    const newImg = !!isha && !!known[ip] && known[ip] !== isha; // replaced on another device, even if the item itself reads the same
+    if (rd(K.dirty, {})[id] || del.includes(id) || (known[t.path] === t.sha && !newImg)) continue;
     const br = await gh(`/git/blobs/${t.sha}`); if (!br.ok) throw new Error(`GitHub ${br.status}`);
     let it; try { it = JSON.parse(new TextDecoder().decode(unb64((await br.json()).content))); } catch (e) { continue; }
     if (!it || it.id !== id || typeof it.url !== "string" || (it.url && !/^https?:\/\//.test(it.url))) continue;
-    if (it.image && !(await db.get("images", id))) {
-      const ir = await gh(`/contents/img/${id}.jpg`, { raw: true });
-      if (ir.ok) { const b = new Uint8Array(await ir.arrayBuffer()); if (b[0] === 0xFF && b[1] === 0xD8) await db.put("images", { id, blob: new Blob([b], { type: "image/jpeg" }) }); }
+    if (it.image && ((isha && known[ip] !== isha) || !(await db.get("images", id)))) {
+      const ir = await gh(`/contents/${ip}`, { raw: true });
+      if (ir.ok) { const b = new Uint8Array(await ir.arrayBuffer()); if (b[0] === 0xFF && b[1] === 0xD8 && !rd(K.dirty, {})[id]) { await db.put("images", { id, blob: new Blob([b], { type: "image/jpeg" }) }); dropImgUrl(id); setSha(ip, isha); } }
     }
     if (rd(K.dirty, {})[id]) continue; // changed here while it was downloading: the next push wins
     await db.put("items", it); setSha(t.path, t.sha); n++;
@@ -112,7 +116,7 @@ export async function pull() {
   // removed on another device
   for (const p of Object.keys(known)) {
     const m = /^items\/(.+)\.json$/.exec(p);
-    if (m && !seen.has(p) && !dirty[m[1]]) { await db.del("items", m[1]); await db.del("images", m[1]); setSha(p, null); n++; }
+    if (m && !seen.has(p) && !dirty[m[1]]) { await db.del("items", m[1]); await db.del("images", m[1]); setSha(p, null); setSha(`img/${m[1]}.jpg`, null); n++; }
   }
   return n;
 }

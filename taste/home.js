@@ -3,9 +3,11 @@ import { themeOfDay } from "./themes.js";
 import { loadItems, isUnsorted, today } from "./items.js";
 import { doExport, doImport } from "./backup.js";
 import { renderSyncBox } from "./syncui.js";
+import { closeAll } from "./nav.js";
 
 const GOAL = 3;
 export async function renderHome(root, go) {
+  const again = () => { closeAll(); renderHome(root, go); }; // the open sync form goes away with the old drawing
   root.textContent = "";
   const items = await loadItems(), t = today();
   const doneToday = items.filter(i => i.saved.startsWith(t)).length + items.filter(i => (i.sorted_at || "").startsWith(t)).length;
@@ -29,7 +31,7 @@ export async function renderHome(root, go) {
   const c3 = el("button", "box count", ""); c3.type = "button"; c3.appendChild(el("b", null, String(items.length))); c3.appendChild(el("span", "dim", "סה״כ")); c3.addEventListener("click", () => go("shelf"));
   [c2, c3].forEach(c => counters.appendChild(c)); root.appendChild(counters);
 
-  renderSyncBox(root, () => renderHome(root, go));
+  renderSyncBox(root, again);
   const bk = el("div", "box"); bk.appendChild(el("p", "dim", "גיבוי ידני"));
   const row = el("div", "row");
   const ex = el("button", "btn", "ייצוא"); ex.type = "button";
@@ -37,7 +39,7 @@ export async function renderHome(root, go) {
   const lab = el("label", "btn", "ייבוא"); const inp = el("input"); inp.type = "file"; inp.accept = ".zip,application/zip"; inp.hidden = true;
   inp.addEventListener("change", async () => {
     const f = inp.files[0]; inp.value = ""; if (!f) return;
-    try { const m = await doImport(f); toast(m); renderHome(root, go); } catch (e) { const w = el("p", "warnmsg", "הייבוא נעצר, לא נטען כלום. לייצא קובץ חדש ולנסות שוב:\n" + e.message); bk.appendChild(w); }
+    try { const m = await doImport(f); toast(m); again(); } catch (e) { const w = el("p", "warnmsg", "הייבוא נעצר, לא נטען כלום. לייצא קובץ חדש ולנסות שוב:\n" + e.message); bk.appendChild(w); }
   });
   lab.appendChild(inp); keyFile(lab, inp); row.appendChild(ex); row.appendChild(lab); bk.appendChild(row); root.appendChild(bk);
 }
