@@ -1,5 +1,5 @@
 // Service worker: makes Make My Play work offline. Bump VERSION on every deploy (build-play.py <n>) so phones pick up the new files.
-const VERSION = "play-v8";
+const VERSION = "play-v9";
 const FILES = ["./", "index.html", "manifest.webmanifest", "icon.svg", "icon-192.png", "icon-512.png", "fonts/arimo.woff"];
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
