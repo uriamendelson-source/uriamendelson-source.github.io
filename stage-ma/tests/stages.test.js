@@ -1,4 +1,4 @@
-// "שחקן": עובר כל שלב ביחידות 0–3 מההתחלה ועד הסוף דרך ה-Session, כמו שהמסך עושה.
+// "שחקן": עובר כל שלב ביחידות 0–6 מההתחלה ועד הסוף דרך ה-Session, כמו שהמסך עושה.
 import { FixtureLibrary } from "../js/fixtures.js";
 import { Session } from "../js/session.js";
 
@@ -24,7 +24,11 @@ export function runStageTests({ fixtures, rigs, units }) {
     });
     test(`שלב ${stage.id}: בלי לעשות כלום לא עוברים`, () => {
       const s = new Session(lib, rigs, stage);
-      s.advance(); must(!s.checkpoints.length || !s.done, "עבר בלי פעולה");
+      s.advance(); must(s.cp === 0, "חלק מהשלב עבר בלי פעולה (לחיצה על \"בדוק\")");
+    });
+    test(`שלב ${stage.id}: אי אפשר לדלג על שמירה או הרצה`, () => { // 5.8 עבר לפני שנשמר קיו אחד
+      const s = new Session(lib, rigs, stage);
+      s.checkpoints.forEach((c, i) => c.acts.forEach((a, k) => { s.act({ ...a }); const left = c.acts.slice(k + 1).find(x => /^(Store Cue|Go|Block|Off)/.test(x.cmd)); if (s.cp > i && left) must(false, `תחנה ${i + 1} עברה לפני ${left.cmd}`); }));
     });
   }
   const find = id => new Session(lib, rigs, units.units.flatMap(u => u.stages).find(s => s.id === id));
@@ -39,6 +43,14 @@ export function runStageTests({ fixtures, rigs, units }) {
   test("גם מי שמתקן רק את הכתובת, בלי למחוק, עובר (0.6)", () => {
     const s = find("0.6"), f = s.show.patch.get(201); s.show.patch.remove(201); must(s.show.patch.add({ ...f, address: 121 }).ok, "לא נכנס"); s.advance(); must(s.done, s.diff().join(" · "));
   });
+  test("Fade: המספרים באמצע המעבר, והזמן מתקדם עם השעון (5.3)", () => {
+    let clock = 0; const s = new Session(lib, rigs, units.units[5].stages.find(x => x.id === "5.3"), () => clock);
+    for (const it of solution(s.stage)) { must(s.act({ ...it }).ok, it.cmd); clock += it.t ? 0 : 1; }
+    must(s.done && s.moving(), "השלב לא נגמר באמצע המעבר"); clock += 2; const v = s.show.look(s.now())[101].Dimmer.v; must(Math.abs(v - 60) < 1, `אחרי 2 שניות ${v}, ורצינו 60`);
+    clock += 3; must(!s.moving() && s.show.look(s.now())[101].Dimmer.v === 40, "המעבר לא נגמר");
+  });
+  test("כל שלב יודע על איזה פנס הוא, ומה הסוג שלו", () => { for (const st of units.units.flatMap(u => u.stages)) { const s = new Session(lib, rigs, st); must(s.types.length && s.types.every(t => lib.type(t).class), st.id); if (!s.isPatch) for (const c of s.checkpoints) must(c.fid && s.goal.patch.get(c.fid), `${st.id}: תחנה בלי פנס`); } });
+  test("שלב על קיו בלי להריץ אותו מראה את הקיו, ולא במה חשוכה (6.2)", () => { const c = find("6.2").checkpoints.at(-1); must(c.cue === 3 && c.view[101].Dimmer.v === 70, JSON.stringify(c.cue)); });
   test("שורה בטופס ה-Patch נכנסת כולה או בכלל לא", () => {
     const s = find("1.2"), r = s.act({ k: "add", fid: 101, count: 6, type: "clay-paky-sharpy", mode: "Vector", universe: 1, address: 440 });
     must(!r.ok && !s.show.patch.ids().length, "נשארה חצי טבלה");

@@ -12,6 +12,19 @@ const ROWS = {
   "farm-di640": { y: 106, beam: null, r: 6 }, "farm-6retro": { y: 160, beam: "up" }, "farm-cl54": { y: 192, beam: "up" }, "farm-phantom-f5": { y: 130, beam: null }
 };
 const WARM = [255, 215, 154];
+// בשאר הריגים אותו סוג תלוי בכמה מקומות, אז השורה נקבעת לפי המקום: רחוק למעלה, קרוב למטה, רצפה בתחתית
+const CLASS = {
+  Beam: { beam: "down", moves: true }, Wash: { beam: "down", moves: true }, Spot: { beam: "down", moves: true }, Profile: { beam: "down" }, "Pin Spot": { beam: "down", end: 5, r: 6 },
+  Uplight: { beam: "up" }, "Pixel Bar": { beam: "up" }, Strobe: { beam: null, glow: true }, Blinder: { beam: null, glow: true }, Dimmer: { beam: null, r: 6 }
+};
+const byType = rig => rig.positions.every(p => ROWS[p.type]); // ריג האימון והחווה: שורה לכל סוג
+const placeOf = (rig, type, fid) => rig.positions.find(p => p.type === type && fid >= p.fid && fid < p.fid + p.count);
+function rows(show, rig) {
+  if (byType(rig)) return fid => ROWS[show.patch.get(fid).type] || { y: 120 };
+  const far = list => list.sort((a, b) => b.line[2] - a.line[2]), hung = far(rig.positions.filter(p => p.line[3] > 0.2)), floor = far(rig.positions.filter(p => p.line[3] <= 0.2));
+  const step = Math.min(34, ((floor.length ? 132 : 160) - 20) / Math.max(1, hung.length - 1)), y = new Map([...hung.map((p, i) => [p, 20 + i * step]), ...floor.map((p, i) => [p, 192 - (floor.length - 1 - i) * 30])]);
+  return fid => { const type = show.patch.get(fid).type; return { ...CLASS[show.lib.type(type).class], ...(step < 29 && { r: 7, side: true }), y: y.get(placeOf(rig, type, fid)) ?? 120, hit: Math.min(14, Math.max(9, step / 2)) }; };
+}
 
 function colorOf(row) {
   const get = n => Object.entries(row).filter(([k]) => k === n || k.startsWith(n + " [")).map(([, c]) => c.v);
@@ -23,9 +36,13 @@ const level = row => Math.max(0, ...Object.entries(row).filter(([k]) => k === "D
 
 /** מקום לכל פנס לפי הסוג שלו: מה שב-Patch מתפרס על הקו של הסוג בריג */
 function places(show, rig) {
-  const byType = new Map(), out = new Map();
-  for (const fid of show.patch.ids()) { const t = show.patch.get(fid).type; byType.set(t, [...(byType.get(t) || []), fid]); }
-  for (const [type, fids] of byType) {
+  const groups = new Map(), out = new Map();
+  for (const fid of show.patch.ids()) {
+    const t = show.patch.get(fid).type, p = byType(rig) ? null : placeOf(rig, t, fid);
+    if (p) out.set(fid, 14 + (p.count > 1 ? p.line[0] + (p.line[1] - p.line[0]) * (fid - p.fid) / (p.count - 1) : (p.line[0] + p.line[1]) / 2) * (W - 28));
+    else groups.set(t, [...(groups.get(t) || []), fid]);
+  }
+  for (const [type, fids] of groups) {
     const line = rig.positions.find(p => p.type === type)?.line || [0.1, 0.9];
     fids.forEach((fid, i) => out.set(fid, 14 + (fids.length > 1 ? line[0] + (line[1] - line[0]) * i / (fids.length - 1) : (line[0] + line[1]) / 2) * (W - 28)));
   }
@@ -34,16 +51,17 @@ function places(show, rig) {
 
 export function stageView({ show, rig, look, selected = [], onTap = null, caption = "" }) {
   const svg = s("svg", { viewBox: `0 0 ${W} ${H}`, class: "stageview", role: "img", "aria-label": caption || "הבמה", direction: "ltr" });
-  const beams = s("g"), lamps = s("g");
+  const beams = s("g"), lamps = s("g"), left = X => X > W - 26; // בריג צפוף המספר ליד הפנס ולא מעליו, כדי ששורה אחת לא תכסה את המספרים של השנייה
   svg.append(
     s("line", { x1: 6, x2: W - 6, y1: 34, y2: 34, class: "truss" }),
     s("line", { x1: 6, x2: W - 6, y1: FLOOR + 8, y2: FLOOR + 8, class: "floor" }), beams, lamps);
-  const x = places(show, rig), bad = new Set(show.patch.check().flatMap(p => [p.at, p.fid]));
+  const x = places(show, rig), rowOf = rows(show, rig), bad = new Set(show.patch.check().flatMap(p => [p.at, p.fid]));
   for (const fid of show.patch.ids()) {
-    const type = show.patch.get(fid).type, spec = ROWS[type] || { y: 120 }, row = look[fid], X = x.get(fid), Y = spec.y;
+    const type = show.patch.get(fid).type, spec = rowOf(fid), row = look[fid], X = x.get(fid), Y = spec.y;
     if (!row) continue;
     const d = level(row), rgb = colorOf(row), color = `rgb(${rgb.join(",")})`;
     if (type === "farm-phantom-f5") { const fog = (row.Fog?.v || 0) / 100; if (fog) beams.append(s("ellipse", { cx: X, cy: Y + 30, rx: 90, ry: 22, class: "fog", opacity: fog * 0.3 })); }
+    if (d > 0.01 && spec.glow) beams.append(s("circle", { cx: X, cy: Y, r: 20, fill: color, opacity: (0.35 * d).toFixed(2) }));
     if (d > 0.01 && spec.beam) {
       let ex = X, ey = spec.beam === "up" ? Y - 74 : FLOOR;
       if (spec.moves) {
@@ -51,14 +69,14 @@ export function stageView({ show, rig, look, selected = [], onTap = null, captio
         ex = X + Math.sin(pan) * (0.3 + 0.7 * Math.abs(Math.sin(tilt))) * len * 0.9;
         ey = Y + Math.max(0.35, Math.abs(Math.cos(tilt))) * len;
       }
-      beams.append(s("polygon", { points: `${X - 3},${Y} ${X + 3},${Y} ${ex + 14},${ey} ${ex - 14},${ey}`, fill: color, opacity: (0.08 + 0.3 * d).toFixed(2) }));
+      beams.append(s("polygon", { points: `${X - 3},${Y} ${X + 3},${Y} ${ex + (spec.end || 14)},${ey} ${ex - (spec.end || 14)},${ey}`, fill: color, opacity: (0.08 + 0.3 * d).toFixed(2) }));
     }
     const sel = selected.includes(fid), r = spec.r || 9;
-    const g = s("g", { class: "lamp" + (sel ? " sel" : "") + (bad.has(fid) ? " bad" : ""), "data-fid": fid, ...(onTap && { tabindex: 0, role: "button", "aria-label": `Fixture ${fid}`, "aria-pressed": String(sel) }) },
-      s("circle", { cx: X, cy: Y, r: 14, class: "hit" }),
+    const g = s("g", { class: "lamp" + (sel ? " sel" : "") + (bad.has(fid) ? " bad" : ""), "data-fid": fid, ...(onTap && { tabindex: 0, role: "button", "aria-label": `Fixture ${fid}, ${show.lib.type(type).class}`, "aria-pressed": String(sel) }) },
+      s("circle", { cx: X, cy: Y, r: spec.hit || 14, class: "hit" }),
       s("circle", { cx: X, cy: Y, r, class: "body" }),
       s("circle", { cx: X, cy: Y, r: r - 2, fill: color, opacity: d.toFixed(2) }),
-      s("text", { x: X, y: spec.beam === "up" ? Y + 18 : Y - 12, class: "fid" }, String(fid)));
+      s("text", spec.side && spec.beam !== "up" ? { x: left(X) ? X - 9 : X + 9, y: Y + 3, class: "fid side" + (left(X) ? " left" : "") } : { x: X, y: spec.beam === "up" ? Y + 18 : Y - 12, class: "fid" }, String(fid)));
     if (onTap) {
       g.addEventListener("click", () => onTap(fid));
       g.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onTap(fid); } });

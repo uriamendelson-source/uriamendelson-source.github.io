@@ -4,6 +4,7 @@
   --bg:#1E221E; --sf:#2B302B; --sf2:#363C36; --tx:#E6DFCC; --t2:#B9B3A2; --line:#3A403A;
   --acc:#D98D30; --on-acc:#1E221E; --dock:#141714;
   --sel:#E8C547; --active:#FF8F7A; --good:#8FD694; --beam-bg:#101310;
+  --metal:#565E56; --yoke:#7B8379; --bulb:#FFD79A;
   --star:#D4A247; --lamp:#000; --fog:#CFD3CF; --shade:rgba(0,0,0,.6);
   --font:"Arimo",Arial,system-ui,sans-serif; --r:4px;
   color-scheme:dark;
@@ -119,8 +120,39 @@ figcaption{padding:2px 8px;font-size:13px;color:var(--t2)}
 .lamp.bad .body{stroke:var(--active);stroke-width:3;stroke-dasharray:3 2}
 .lamp[role="button"]{cursor:pointer;touch-action:manipulation}
 .lamp .fid{fill:var(--t2);font-size:9px;text-anchor:middle}
+.lamp .side{font-size:8px;text-anchor:start;paint-order:stroke;stroke:var(--lamp);stroke-width:2.5}
+.lamp .left{text-anchor:end}
 .lamp.sel .fid{fill:var(--sel);font-weight:700}
 .stageview .empty{fill:var(--t2);font-size:14px;text-anchor:middle}
+
+/* ---------- הפנס: ציור קו ליד השאלה, וכרטיס גדול כשאין ריג ---------- */
+.fxart{stroke-linecap:butt;stroke-linejoin:miter}
+.fxart path{fill:none}
+.line path{stroke:var(--tx);stroke-width:2;vector-effect:non-scaling-stroke}
+.line .l{stroke:var(--acc)}
+.solid .b{fill:var(--metal)}
+.solid .y{stroke:var(--yoke);stroke-width:5}
+.solid .d{stroke:var(--sf);stroke-width:2}
+.solid .l{fill:var(--bulb)}
+.glow{fill:var(--bulb);opacity:.22}
+.fxart .arr{stroke:var(--acc);stroke-width:2.5}
+.arrt{fill:var(--acc);font-size:13px;font-weight:700}
+.fxbadge{flex:none;width:84px;display:flex;flex-direction:column;align-items:center;text-align:center;line-height:1.2;overflow-wrap:normal}
+.fxbadge svg{width:52px;height:52px}
+.fxbadge b{font-size:13px}
+.fxbadge small{font-size:12px;color:var(--t2)}
+.asked{display:flex;gap:12px;align-items:center}
+.asked>div:first-child{flex:1}
+.fxstrip{display:flex;flex-wrap:wrap;gap:10px 6px;justify-content:center;background:var(--beam-bg);border-radius:var(--r);padding:10px 6px}
+.fxcard{display:flex;background:var(--beam-bg);border-radius:var(--r);overflow:hidden;min-height:170px}
+.fxcard>div{flex:1 1 130px;min-width:0;padding:12px;display:flex;flex-direction:column;justify-content:center;gap:4px}
+.fxcard b{font-size:22px;line-height:1.15}
+.fxcard strong{color:var(--sel)}
+.fxcard span{color:var(--t2);font-size:15px;line-height:1.35}
+.fxcard svg{flex:1 1 180px;min-width:0;max-width:240px;height:190px}
+.rigtext{margin-top:10px}
+.rigtext h3{font-size:14px;color:var(--t2)}
+.brief .rigtext p{font-size:16px}
 
 /* ---------- ביצוע: במה, משימה, חלון, שליטה ---------- */
 .play[data-phase="do"]{display:flex;flex-direction:column;height:100dvh}
@@ -129,9 +161,11 @@ figcaption{padding:2px 8px;font-size:13px;color:var(--t2)}
 .stagebox.target{outline:2px dashed var(--acc);outline-offset:-2px}
 .tag{position:absolute;top:2px;inset-inline-start:8px;font-size:12px;color:var(--acc)}
 .patching .stagebox{height:min(46vw,20dvh,200px)}
-.task{position:relative;flex:0 0 auto;padding:6px 10px;display:flex;flex-direction:column;gap:4px;border-bottom:1px solid var(--line)}
+.task{position:relative;flex:0 0 auto;padding:6px 10px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 8px;border-bottom:1px solid var(--line)}
 .task .passed{color:var(--good)}
 .task p{white-space:pre-line;font-size:15px;line-height:1.35;max-height:8.2em;overflow-y:auto}
+.task .fxbadge{grid-column:2;grid-row:1/3;align-self:center}
+.task>p,.task>.tools{grid-column:1}
 .tools{display:flex;gap:4px}
 .count{margin-left:8px;unicode-bidi:isolate}
 .tools button{flex:1 0 auto;min-height:30px;font-size:13px;padding-inline:2px;white-space:nowrap}
@@ -157,6 +191,27 @@ figcaption{padding:2px 8px;font-size:13px;color:var(--t2)}
 .sheet tr.sel th button{background:var(--sel);color:var(--on-acc);font-weight:700}
 .sheet tr.sel td{background:var(--sf)}
 .sheet td.active{color:var(--active);font-weight:700}
+
+.sheet th button small{display:block;font-size:10px;line-height:1;font-weight:400;opacity:.85}
+.swatch{width:16px;height:16px;flex:none;border-radius:2px;align-self:center}
+.group strong{color:var(--tx)}
+.cues section{margin-top:6px}
+.cues header{display:flex;align-items:center;gap:8px;min-height:40px}
+.cues header small{color:var(--t2)}
+.cues header input{flex:1;min-width:40px}
+.cues table{text-align:center}
+.cues th,.cues td{text-align:center;padding:2px 4px}
+.cues tr:first-child th{font-size:12px;color:var(--t2);font-weight:400}
+.cues th button{width:100%;min-height:36px;padding:2px 6px;text-align:start;font-size:14px;background:var(--sf)}
+.cues th button[aria-pressed="true"]{background:var(--acc)}
+.cues .running th button{outline:2px solid var(--good);outline-offset:-2px}
+.cues .written{color:var(--sel);font-weight:700}
+.cues .tracked{color:var(--t2)}
+.cues td span{display:inline-block;margin-inline-start:4px;padding:1px;border:1px dashed transparent;line-height:0;vertical-align:middle}
+.cues td .own{border:1px solid var(--sel)}
+.cues td .swatch{width:12px;height:12px}
+.words{display:flex;flex-wrap:wrap;gap:4px}
+.words button{flex:1 0 auto;min-height:32px;padding:2px 7px;font-size:13px}
 
 .groups{display:flex;flex-direction:column;gap:6px;padding-top:6px}
 .group{display:flex;gap:8px;align-items:center;background:var(--sf);border-radius:var(--r);padding:4px}
@@ -253,8 +308,8 @@ dialog.book{background:var(--bg);color:var(--tx);border:0;padding:0;width:100%;m
 dialog.book[open]{display:flex;flex-direction:column}
 .book>header{display:flex;align-items:center;justify-content:space-between;padding:calc(2px + env(safe-area-inset-top)) 16px 2px;padding-inline-end:4px}
 .book>header b{font-size:20px}
-.booktabs{display:flex;gap:2px;padding:0 8px 6px;border-bottom:1px solid var(--line)}
-.booktabs button{flex:1;min-width:0;min-height:40px;padding-inline:2px;font-size:14px;background:var(--sf)}
+.booktabs{display:flex;flex-wrap:wrap;gap:2px;padding:0 8px 6px;border-bottom:1px solid var(--line)}
+.booktabs button{flex:1 0 23%;min-width:0;min-height:40px;padding-inline:2px;font-size:14px;background:var(--sf)}
 .booktabs button[aria-pressed="true"]{background:var(--acc)}
 .bookbody{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:12px 16px calc(32px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:12px;outline-offset:-2px}
 .bookbody>*{flex:none}

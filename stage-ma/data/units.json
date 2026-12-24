@@ -2033,6 +2033,2735 @@
      }
     }
    ]
+  },
+  {
+   "n": 4,
+   "title": "יחידה 4 · Presets",
+   "draft": true,
+   "short": "Preset הוא ערך ששמרת עם שם: \"כחול\", \"מרכז הבמה\". הכוח שלו: קיו שהשתמש ב-Preset לא שומר את המספרים אלא **הפניה**, \"תסתכל ב-4.1\". משנים את ה-Preset פעם אחת, וכל הקיוז מתעדכנים. המספר הראשון הוא המשפחה: ‏2 זה Position, ‏4 זה Color.",
+   "onpc": "**לא נוסה ב-onPC.** ב-grandMA2 onPC, בערך 25 דקות. [Presets במדריך](https://help.malighting.com/grandMA2/en/help/key_presets_create.html) · [Update](https://help.malighting.com/grandMA2/en/help/key_presets_update.html)\n1. להוסיף למופע 4 פנסי Wash עם RGB מהספרייה (למשל Martin MAC Aura), ‏Fixture ID מ-201, ב-Universe 2.\n2. לבחור אותם, לתת כחול בחלון הצבע, ולהקליד `Store Preset 4.1 \"Blue\"`.\n3. ‏`ClearAll`, ואז `Fixture 201 Thru 204 At 100`, ואז `Preset 4.1`. ב-MA2, כשיש פנסים נבחרים, זה מספיק כדי להחיל.\n4. `Store Cue 1`, ו-`ClearAll`.\n5. לשנות את ה-Preset: לבחור את הפנסים, להחיל אותו, לשנות גוון, וללחוץ Update.\n\n**הצלחת אם:** קיו 1 השתנה בלי שנגעת בו. **לרשום:** אחרי `Store Preset`, מה כתוב בטבלה במקום הצבע? ואיזו אות (S, ‏G או U) מופיעה על ה-Preset? זה סוגר לנו שאלה פתוחה.",
+   "stages": [
+    {
+     "id": "4.1",
+     "title": "הכחול הראשון",
+     "type": "שכפל מראה",
+     "brief": "\"זה הכחול של הערב. תזכור אותו.\"",
+     "rig": "רחבה קטנה. ‏Group 2 הוא ה-Wash.",
+     "guess": "אחרי ה-Store, מה יהיה כתוב בטבלה במקום המספרים של הצבע?",
+     "options": [
+      "`4.1`",
+      "המספרים 0, 0, 100",
+      "כלום"
+     ],
+     "answer": 0,
+     "how": "",
+     "gap": "Preset",
+     "explain": "במקום המספרים יופיע `4.1`. הערכים הפכו להפניה, והם כבר לא פעילים ב-Programmer. ה-Preset שמר רק צבע, כי ב-Pool מספר 4 נכנס רק צבע. העוצמה נשארת בידיים שלך.",
+     "why": "\"הכחול של הערב\" צריך להיות אותו כחול בכל הרגעים. גוון שזז קצת בין קיוז נראה כמו טעות.",
+     "book": [
+      "preset",
+      "pools"
+     ],
+     "block": {
+      "kind": "ma",
+      "rig": "floor-small",
+      "given": [],
+      "steps": [
+       {
+        "k": "say",
+        "text": "תבחר את ה-Wash (Group 2), תן לו כחול מלא, ותשמור אותו כ-Preset 4.1."
+       },
+       {
+        "k": "cmd",
+        "cmd": "Group 2"
+       },
+       {
+        "k": "cmd",
+        "cmd": "Attribute \"Color R\" At 0"
+       },
+       {
+        "k": "cmd",
+        "cmd": "Attribute \"Color G\" At 0"
+       },
+       {
+        "k": "cmd",
+        "cmd": "Attribute \"Color B\" At 100"
+       },
+       {
+        "k": "check",
+        "text": "active 12"
+       },
+       {
+        "k": "cmd",
+        "cmd": "Store Preset 4.1 \"Blue\""
+       },
+       {
+        "k": "check",
+        "text": "active 0"
+       },
+       {
+        "k": "say",
+        "text": "עכשיו תנקה, תדליק את ה-Wash ב-80, ותחיל עליו את הכחול ששמרת."
+       },
+       {
+        "k": "cmd",
+        "cmd": "ClearAll"
+       },
+       {
+        "k": "cmd",
+        "cmd": "Group 2 At 80"
+       },
+       {
+        "k": "cmd",
+        "cmd": "At Preset 4.1"
+       },
+       {
+        "k": "check",
+        "text": "201 Thru 204 \"Color B\" 100"
+       },
+       {
+        "k": "check",
+        "text": "201 Thru 204 \"Color R\" 0"
+       },
+       {
+        "k": "check",
+        "text": "201 Thru 204 Dimmer 80"
+       }
+      ]
+     }
+    },
+    {
+     "id": "4.2",
+     "title": "הפניה מול מספרים",
+     "type": "מצא את הבאג",
+     "brief": "\"ביקשתי כחול יותר טורקיז. בקיו הראשון זה השתנה, ובשני לא.\"",
+     "rig": "במה קטנה. ‏Group 4 הוא האור האחורי.",
+     "guess": "שני הקיוז נראים זהים. איך הם נשמרו?",
+     "options": [
+      "קיו 1 שמר הפניה ל-4.1, וקיו 2 שמר מספרים",
+      "שניהם שמרו מספרים",
+      "שניהם שמרו הפניה"
+     ],
+     "answer": 0,
+     "how": "",
+     "gap": "Preset",
+     "explain": "קיו 1 שמר \"4.1\", וקיו 2 שמר מספרים. על הבמה אי אפשר לראות את ההבדל, עד היום שבו משנים. התיקון: להחליף בקיו 2 את המספרים בהפניה. זו הסיבה לנקודת \"מתכנת\" על Preset.",
+     "why": "לקוחות משנים צבע. השאלה היא רק אם זה עולה לך דקה או שעה.",
+     "book": [
+      "reference",
+      "preset"
+     ],
+     "block": {
+      "kind": "ma",
+      "rig": "show-small",
+      "given": [
+       {
+        "k": "cmd",
+        "cmd": "Group 4"
+       },
+       {
+        "k": "cmd",
+        "cmd": "Attribute \"Color R\" At 0"
+       },
+       {
+        "k": "cmd",
+        "cmd": "Attribute \"Color G\" At 0"
+       },
+       {
+        "k": "cmd",
+        "cmd": "Attribute \"Color B\" At 100"
+       },
+       {
+        "k": "cmd",
+        "cmd": "Store Preset 4.1 \"Blue\""
+       },
+       {
+        "k": "cmd",
+        "cmd": "ClearAll"
+       },
+       {
+        "k": "cmd",
+        "cmd": "Group 4 At 70"
+       },
+       {
+        "k": "cmd",
+        "cmd": "At Preset 4.1"
+       },
+       {
+        "k": "cmd",
+        "cmd": "Store Cue 1 \"Song\""
+       },
+       {
+        "k": "cmd",
+        "cmd": "ClearAll"
+       },
+       {
+        "k": "cmd",
+        "cmd": "Group 4"
+       },
+       {
+        "k": "cmd",
+        "cmd": "Attribute \"Color R\" At 0"
+       },
+       {
+        "k": "cmd",
+        "cmd": "Attribute \"Color G\" At 0"
+       },
+       {
+        "k": "cmd",
+        "cmd": "Attribute \"Color B\" At 100"
+       },
+       {
+        "k": "cmd",
+        "cmd": "Store Cue 2 \"Ballad\""
+       }
+      ],
+      "steps": [
+       {
+        "k": "check",
+        "text": "cue 1 201 \"Color G\" 0"
+       },
+       {
+        "k": "check",
+        "text": "cue 2 201 \"Color G\" 0"
+       },
+       {
+        "k": "say",
+        "text": "תשנה את Preset 4.1 לטורקיז: Green 50. בלשונית `Cues` רואים איזה קיו השתנה יחד איתו."
+       },
+       {
+        "k": "cmd",
+        "cmd": "Group 4"
+       },
+       {
+        "k": "cmd",
+        "cmd": "At Preset 4.1"
+       },
+       {
+        "k": "cmd",
+        "cmd": "Attribute \"Color G\" At 50"
+       },
+       {
+        "k": "cmd",
+        "cmd": "Store Preset 4.1 /Merge"
+       },
+       {
+        "k": "cmd",
+        "cmd": "ClearAll"
+       },
+       {
+        "k": "check",
+        "text": "cue 1 201 \"Color G\" 50"
+       },
+       {
+        "k": "check",
+        "text": "cue 2 201 \"Color G\" 0"
+       },
+       {
+        "k": "say",
+        "text": "קיו 2 נשאר בכחול הישן. תחליף בו את המספרים ב-Preset 4.1, ותשמור לתוכו עם Merge."
+       },
+       {
+        "k": "cmd",
+        "cmd": "Group 4 At Preset 4.1"
+       },
+       {
+        "k": "cmd",
+        "cmd": "Store Cue 2 /Merge"
+       },
+       {
+        "k": "cmd",
+        "cmd": "ClearAll"
+       },
+       {
+        "k": "check",
+        "text": "active 0"
+       },
+       {
+        "k": "check",
+        "text": "cue 2 201 \"Color G\" 50"
+       }
+      ]
+     }
+    },
+    {
+     "id": "4.3",
+     "title": "פוזישן: לכל פנס ערך משלו",
+     "type": "שכפל מראה",
+     "brief": "\"תשמור את המניפה הזאת, אני ארצה לחזור אליה.\"",
+     "rig": "רחבה בינונית. ‏Group 1 הוא ה-Beam, שמונה פנסים.",
+     "guess": "לכל פנס Pan אחר. כמה Presets צריך?",
+     "options": [
+      "אחד",
+      "שמונה, אחד לכל פנס",
+      "שניים, אחד לכל צד"
+     ],
+     "answer": 0,
+     "how": "",
+     "gap": "2.1",
+     "explain": "אחד. ‏Preset של Position זוכר לכל פנס את הערך שלו, כי \"מרכז הבמה\" הוא זווית אחרת מכל מקום על הטראס. גם כשקוראים לו רק לשניים, כל אחד מקבל את שלו.",
+     "why": "במקום חדש עם תקרה אחרת, מתקנים חמישה פוזישנים ולא חמישים קיוז.",
+     "book": [
+      "universal",
+      "spread"
+     ],
+     "block": {
+      "kind": "ma",
+      "rig": "floor-mid",
+      "given": [],
+      "steps": [
+       {
+        "k": "say",
+        "text": "תפתח את ה-Beam (Group 1) במניפה: Pan מ-35- עד 35, ו-Tilt 30. תשמור כ-Preset 2.1."
+       },
+       {
+        "k": "cmd",
+        "cmd": "Group 1"
+       },
+       {
+        "k": "cmd",
+        "cmd": "Attribute \"Pan\" At -35 Thru 35"
+       },
+       {
+        "k": "cmd",
+        "cmd": "Attribute \"Tilt\" At 30"
+       },
+       {
+        "k": "cmd",
+        "cmd": "Store Preset 2.1 \"Fan\""
+       },
+       {
+        "k": "say",
+        "text": "עכשיו תנקה, תדליק רק את שני הקצוות, 301 ו-308, ותחיל עליהם את המניפה."
+       },
+       {
+        "k": "cmd",
+        "cmd": "ClearAll"
+       },
+       {
+        "k": "cmd",
+        "cmd": "Fixture 301 + 308 At 100"
+       },
+       {
+        "k": "cmd",
+        "cmd": "At Preset 2.1"
+       },
+       {
+        "k": "check",
+        "text": "301 + 308 Pan -35 35"
+       },
+       {
+        "k": "check",
+        "text": "301 + 308 Tilt 30"
+       },
+       {
+        "k": "check",
+        "text": "302 Pan 0"
+       }
+      ]
+     }
+    },
+    {
+     "id": "4.4",
+     "title": "מסיבה ל-150",
+     "type": "תכנן ריג",
+     "brief": "\"חצר, 150 איש, DJ. יש Universe אחד ושלושה מקומות לתלות. מה מביאים?\"",
+     "rig": "רחבה קטנה. בגרסה הזו הציוד כבר תלוי, לפי הפתרון של ישראל. ‏Groups: ‏1 Beam, ‏2 Wash, ‏3 Booth, ‏4 Strobe. לבחור ולתלות לבד יגיע בהמשך.\n**המלאי:** ‏4 Sharpy (16 ערוצים), ‏4 MAC Aura (14), ‏2 פסי פיקסלים (12), ‏2 JDC1 (14), ‏4 בליינדרים (2).",
+     "guess": "מה תולים ראשון: את ה-Beam שכולם מצלמים, או את ה-Wash?",
+     "options": [
+      "את ה-Wash",
+      "את ה-Beam",
+      "את הסטרובים"
+     ],
+     "answer": 0,
+     "how": "",
+     "gap": "Group",
+     "explain": "הפתרון של ישראל: ‏Aura בארבע הפינות, ‏Sharpy מעל הרחבה, פסים מאחורי ה-DJ, ‏JDC1 מעל העמדה. ‏172 ערוצים. הבליינדרים נשארו בבית: לחצר קטנה יש מספיק הבזק ב-JDC1. זו הצעה, ויש יותר מתשובה אחת נכונה. השאלה היא אם יש לך סיבה לכל פנס.",
+     "why": "‏Beam בלי Wash נותן קרניים יפות מעל קהל שחור. קל יותר לרקוד כשרואים אחד את השני.",
+     "book": [
+      "group",
+      "plan"
+     ],
+     "block": {
+      "kind": "ma",
+      "rig": "floor-small",
+      "given": [],
+      "steps": [
+       {
+        "k": "say",
+        "text": "תדליק את החצר: Wash ב-60, Beam ב-100 במניפה, ומאחורי ה-DJ פסים ב-50. הסטרובים נשארים כבויים."
+       },
+       {
+        "k": "cmd",
+        "cmd": "Group 2 At 60"
+       },
+       {
+        "k": "cmd",
+        "cmd": "Group 1 At 100"
+       },
+       {
+        "k": "cmd",
+        "cmd": "Attribute \"Pan\" At -30 Thru 30"
+       },
+       {
+        "k": "cmd",
+        "cmd": "Attribute \"Tilt\" At 35"
+       },
+       {
+        "k": "cmd",
+        "cmd": "Group 3 At 50"
+       },
+       {
+        "k": "check",
+        "text": "201 Thru 204 Dimmer 60"
+       },
+       {
+        "k": "check",
+        "text": "301 Thru 304 Pan -30 -10 10 30"
+       },
+       {
+        "k": "check",
+        "text": "501 Thru 502 Dimmer 50"
+       },
+       {
+        "k": "check",
+        "text": "411 Thru 412 Dimmer 0"
+       }
+      ]
+     }
+    },
+    {
+     "id": "4.5",
+     "title": "ה-Preset לא עובד על הפנסים החדשים",
+     "type": "מצא את הבאג",
+     "brief": "\"אני לוחץ Crowd. ה-Beam הולכים לקהל, והצדדים לא זזים.\"",
+     "rig": "להקה על טראסים. ‏Group 4 Beam, ‏Group 5 Side.",
+     "guess": "מי היה נבחר ביום ששמרו את ה-Preset הזה?",
+     "options": [
+      "רק ה-Beam",
+      "כל הריג",
+      "רק הצדדים"
+     ],
+     "answer": 0,
+     "how": "",
+     "gap": "/Merge",
+     "explain": "רק ה-Beam. ‏Position נשמר כברירת מחדל Selective: רק לפנסים שהיו שם. צבע נשמר Universal: לכל פנס שיש לו צבע. לכן \"כחול\" היה עובד גם על פנסים חדשים, ו-\"Crowd\" לא. ‏Merge מוסיף את הצדדים ל-Preset בלי למחוק את ה-Beam. ‏Overwrite היה מוחק. (ברירות המחדל לפי ה-Quick Start של MA3.)",
+     "why": "כשכל הקרניים מגיעות לקהל יחד, האולם מרגיש אחד. חצי מהן במקום אחר נראה כמו תקלה.\nגם ב-MA2 יש Selective, ‏Global ו-Universal. ברירת המחדל נקבעת בהגדרות של כל Pool, ואת זו של הצבע שם לא אימתנו.",
+     "book": [
+      "universal",
+      "merge"
+     ],
+     "block": {
+      "kind": "ma",
+      "rig": "show-band",
+      "given": [
+       {
+        "k": "cmd",
+        "cmd": "Group 4"
+       },
+       {
+        "k": "cmd",
+        "cmd": "Attribute \"Pan\" At -30 Thru 30"
+       },
+       {
+        "k": "cmd",
+        "cmd": "Attribute \"Tilt\" At 20"
+       },
+       {
+        "k": "cmd",
+        "cmd": "Store Preset 2.1 \"Crowd\""
+       }
+      ],
+      "steps": [
+       {
+        "k": "reject",
+        "code": "preset-empty",
+        "cmd": "Group 5 At Preset 2.1"
+       },
+       {
+        "k": "say",
+        "text": "ה-Preset ‏Crowd ‏(2.1) לא מכיר את הצדדים. תבחר את Group 5, תכוון אותו לקהל, ותוסיף אותו לאותו Preset עם Merge."
+       },
+       {
+        "k": "cmd",
+        "cmd": "Group 5"
+       },
+       {
+        "k": "cmd",
+        "cmd": "Attribute \"Pan\" At 45 Thru -45"
+       },
+       {
+        "k": "cmd",
+        "cmd": "Attribute \"Tilt\" At 35"
+       },
+       {
+        "k": "cmd",
+        "cmd": "Store Preset 2.1 /Merge"
+       },
+       {
+        "k": "cmd",
+        "cmd": "ClearAll"
+       },
+       {
+        "k": "say",
+        "text": "עכשיו תחיל את Preset 2.1 על ה-Beam ועל הצדדים ביחד."
+       },
+       {
+        "k": "cmd",
+        "cmd": "Group 4 + 5 At Preset 2.1"
+       },
+       {
+        "k": "check",
+        "text": "301 + 306 Pan -30 30"
+       },
+       {
+        "k": "check",
+        "text": "311 + 314 Pan 45 -45"
+       }
+      ]
+     }
+    },
+    {
+     "id": "4.6",
+     "title": "צבע אחד, ארבעה סוגי פנסים",
+     "type": "תסריט",
+     "brief": "\"ערב רגוע. האבן, העמודים, התקרה והשולחנות באותו חום של נר, והעוצמה לפי מה שחשוב.\"",
+     "rig": "אולם עם קיר אבן ועמודים. ‏Groups: ‏1 Stone, ‏2 Columns, ‏3 Art, ‏4 Ceiling, ‏5 Pins.",
+     "guess": "שמרת את הצבע מהעמודים. הוא יתאים גם לפסים שעל האבן?",
+     "options": [
+      "כן",
+      "לא, צריך Preset נפרד לכל סוג פנס",
+      "רק אם שניהם מאותו יצרן"
+     ],
+     "answer": 0,
+     "how": "",
+     "gap": "At",
+     "explain": "כן, כי צבע הוא Universal. באפליקציה המספרים מועתקים כמו שהם. ב-MA3 הקונסולה גם מתאימה את הצבע לסוג הפנס. **במציאות** שני דגמים שונים לא תמיד נראים אותו דבר באותם מספרים, אז בודקים בעין, ומתקנים בתוך אותו Preset.",
+     "why": "צבע אחד הופך אולם למקום. העוצמות אומרות לעין לאן ללכת: קודם השולחנות, אחר כך האבן.",
+     "book": [
+      "universal",
+      "color"
+     ],
+     "block": {
+      "kind": "ma",
+      "rig": "decor-stone",
+      "given": [],
+      "steps": [
+       {
+        "k": "say",
+        "text": "תבנה חום של נר על העמודים (Group 2), ותשמור אותו כ-Preset 4.1."
+       },
+       {
+        "k": "cmd",
+        "cmd": "Group 2"
+       },
+       {
+        "k": "cmd",
+        "cmd": "Attribute \"Color R\" At 100"
+       },
+       {
+        "k": "cmd",
+        "cmd": "Attribute \"Color G\" At 70"
+       },
+       {
+        "k": "cmd",
+        "cmd": "Attribute \"Color B\" At 35"
+       },
+       {
+        "k": "cmd",
+        "cmd": "Store Preset 4.1 \"Candle\""
+       },
+       {
+        "k": "say",
+        "text": "עכשיו תנקה, תחיל את Preset 4.1 על האבן, העמודים, התקרה והשולחנות, ותן לכל אחד עוצמה: אבן 70, עמודים 45, תקרה 20, שולחנות 80."
+       },
+       {
+        "k": "cmd",
+        "cmd": "ClearAll"
+       },
+       {
+        "k": "cmd",
+        "cmd": "Group 1 + 2 + 4 + 5 At Preset 4.1"
+       },
+       {
+        "k": "cmd",
+        "cmd": "Group 1 At 70"
+       },
+       {
+        "k": "cmd",
+        "cmd": "Group 2 At 45"
+       },
+       {
+        "k": "cmd",
+        "cmd": "Group 4 At 20"
+       },
+       {
+        "k": "cmd",
+        "cmd": "Group 5 At 80"
+       },
+       {
+        "k": "check",
+        "text": "501 Thru 508 \"Color G\" 70"
+       },
+       {
+        "k": "check",
+        "text": "201 Thru 204 \"Color B\" 35"
+       },
+       {
+        "k": "check",
+        "text": "701 Thru 708 \"Color G\" 70"
+       },
+       {
+        "k": "check",
+        "text": "501 Thru 508 Dimmer 70"
+       },
+       {
+        "k": "check",
+        "text": "601 Thru 606 Dimmer 45"
+       },
+       {
+        "k": "check",
+        "text": "201 Thru 204 Dimmer 20"
+       },
+       {
+        "k": "check",
+        "text": "701 Thru 708 Dimmer 80"
+       }
+      ]
+     }
+    },
+    {
+     "id": "4.7",
+     "title": "\"הלקוח רוצה כחול אחר\"",
+     "type": "מבחן היחידה",
+     "brief": "\"חמש דקות לפתיחת דלתות: הכחול של הלוגו שלנו הוא יותר טורקיז. בכל השירים.\"",
+     "rig": "להקה על טראסים. ‏Group 2 Wash Front, ‏Group 3 Wash Back, ‏Group 8 Floor.",
+     "guess": "כמה פעולות Store? ושים לב: קיו אחד לא ישתנה עד הסוף.",
+     "options": [
+      "שתיים",
+      "אחת",
+      "שלוש, אחת לכל קיו"
+     ],
+     "answer": 0,
+     "how": "",
+     "gap": "Preset",
+     "explain": "שתיים. ‏Store אחד ל-Preset תיקן את ה-Wash בכל שלושת הקיוז. הפסים שעל הרצפה בשיר 3 נשמרו במספרים, ולכן נשארו בכחול הישן. מחליפים אותם פעם אחת להפניה, ובפעם הבאה גם הם יתעדכנו. בקונסולה הדרך הרגילה היא מקש Update, שנגיע אליו ביחידה 8.",
+     "why": "ללקוח זה נראה כמו קסם. בשבילך זו הכנה.",
+     "book": [
+      "reference",
+      "preset"
+     ],
+     "block": {
+      "kind": "ma",
+      "rig": "show-band",
+      "given": [
+       {
+        "k": "cmd",
+        "cmd": "Group 3"
+       },
+       {
+        "k": "cmd",
+        "cmd": "Attribute \"Color R\" At 0"
+       },
+       {
+        "k": "cmd",
+        "cmd": "Attribute \"Color G\" At 0"
+       },
+       {
+        "k": "cmd",
+        "cmd": "Attribute \"Color B\" At 100"
+       },
+       {
+        "k": "cmd",
+        "cmd": "Store Preset 4.1 \"Blue\""
+       },
+       {
+        "k": "cmd",
+        "cmd": "ClearAll"
+       },
+       {
+        "k": "cmd",
+        "cmd": "Group 3 At 80"
+       },
+       {
+        "k": "cmd",
+        "cmd": "At Preset 4.1"
+       },
+       {
+        "k": "cmd",
+        "cmd": "Store Cue 1 \"Song 1\""
+       },
+       {
+        "k": "cmd",
+        "cmd": "ClearAll"
+       },
+       {
+        "k": "cmd",
+        "cmd": "Group 2 At 50"
+       },
+       {
+        "k": "cmd",
+        "cmd": "At Preset 4.1"
+       },
+       {
+        "k": "cmd",
+        "cmd": "Store Cue 2 \"Song 2\""
+       },
+       {
+        "k": "cmd",
+        "cmd": "ClearAll"
+       },
+       {
+        "k": "cmd",
+        "cmd": "Group 8 At 60"
+       },
+       {
+        "k": "cmd",
+        "cmd": "Attribute \"Color R\" At 0"
+       },
+       {
+        "k": "cmd",
+        "cmd": "Attribute \"Color G\" At 0"
+       },
+       {
+        "k": "cmd",
+        "cmd": "Attribute \"Color B\" At 100"
+       },
+       {
+        "k": "cmd",
+        "cmd": "Store Cue 3 \"Song 3\""
+       }
+      ],
+      "steps": [
+       {
+        "k": "say",
+        "text": "תעביר את Preset 4.1 לטורקיז: Green 55. הקיוז שמשתמשים בו ישתנו לבד."
+       },
+       {
+        "k": "cmd",
+        "cmd": "Group 3 At Preset 4.1"
+       },
+       {
+        "k": "cmd",
+        "cmd": "Attribute \"Color G\" At 55"
+       },
+       {
+        "k": "cmd",
+        "cmd": "Store Preset 4.1 /Merge"
+       },
+       {
+        "k": "cmd",
+        "cmd": "ClearAll"
+       },
+       {
+        "k": "check",
+        "text": "cue 1 205 \"Color G\" 55"
+       },
+       {
+        "k": "check",
+        "text": "cue 2 201 \"Color G\" 55"
+       },
+       {
+        "k": "check",
+        "text": "cue 3 205 \"Color G\" 55"
+       },
+       {
+        "k": "check",
+        "text": "cue 3 501 \"Color G\" 0"
+       },
+       {
+        "k": "say",
+        "text": "הפסים שעל הרצפה בקיו 3 נשמרו במספרים. תחליף אותם ב-Preset 4.1, ותשמור לקיו 3 עם Merge."
+       },
+       {
+        "k": "cmd",
+        "cmd": "Group 8 At Preset 4.1"
+       },
+       {
+        "k": "cmd",
+        "cmd": "Store Cue 3 /Merge"
+       },
+       {
+        "k": "cmd",
+        "cmd": "ClearAll"
+       },
+       {
+        "k": "check",
+        "text": "active 0"
+       },
+       {
+        "k": "check",
+        "text": "cue 3 501 \"Color G\" 55"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "n": 5,
+   "title": "יחידה 5 · Store, Cue, Go",
+   "draft": true,
+   "short": "Cue הוא רגע שמור. ‏Sequence היא רשימת הקיוז, לפי הסדר. ‏Executor הוא הידית, כפתור ופיידר, שמפעילה את הרשימה. הסבב: בונים ב-Programmer, ‏Store, ‏Clear, ‏Go.",
+   "onpc": "**לא נוסה ב-onPC.** ב-grandMA2 onPC, בערך 25 דקות. [Storing cues](https://help.malighting.com/grandMA2/en/help/key_cs_store.html)\n1. לפתוח חלון שמראה את ה-Sequence, ולראות אותו מתמלא.\n2. לבנות שלושה קיוז על המופע שלך. בשני לכתוב `Store Cue 2 Fade 4`. ‏`ClearAll` אחרי כל Store.\n3. להריץ במקש Go הגדול, ואז `Goto Cue 1`.\n4. לשמור שוב על קיו 2, ולקרוא את החלון: Merge, ‏Overwrite ועוד אפשרויות.\n5. **ניסוי:** לתת ערך, `Store Cue 4`, ו**לא** ללחוץ Clear. להסתכל ב-Fixture Sheet: הסימון נשאר אדום (פעיל) או הפך ללבן?\n\n**הצלחת אם:** שלושת הקיוז רצים מהידית, כשה-Programmer ריק. **לרשום:** התשובה לסעיף 5. לא מצאנו אותה במדריך, והאפליקציה מניחה שהערכים נשארים פעילים.",
+   "stages": [
+    {
+     "id": "5.1",
+     "title": "הקיו הראשון",
+     "type": "שכפל מראה",
+     "brief": "\"כשהמנחה עולה, אור עליו. 80 אחוז.\"",
+     "rig": "במה קטנה. ‏Group 1 הוא האור על הפנים.",
+     "guess": "אחרי Store ו-Clear, האור נשאר או נכבה?",
+     "options": [
+      "נכבה",
+      "נשאר על 80",
+      "יורד לחצי"
+     ],
+     "answer": 0,
+     "how": "",
+     "gap": "Store",
+     "explain": "נכבה. ‏Store רק שמר. כדי שהקיו ייצא לבמה צריך להריץ אותו. ה-Clear חשוב כאן: הוא מוכיח שהאור בא עכשיו מהקיו, ולא מהידיים שלך.",
+     "why": "קיו הוא הבטחה: באותו רגע, בכל ערב, אותו אור.",
+     "ma2": "הפקודה היא `Go`, בלי פלוס.",
+     "book": [
+      "cue",
+      "store"
+     ],
+     "block": {
+      "kind": "ma",
+      "rig": "show-small",
+      "given": [],
+      "steps": [
+       {
+        "k": "say",
+        "text": "תדליק את אור הפנים (Group 1) ב-80, תשמור כ-Cue 1, ותנקה."
+       },
+       {
+        "k": "cmd",
+        "cmd": "Group 1 At 80"
+       },
+       {
+        "k": "cmd",
+        "cmd": "Store Cue 1 \"Speech\""
+       },
+       {
+        "k": "cmd",
+        "cmd": "ClearAll"
+       },
+       {
+        "k": "check",
+        "text": "cue 1 101 Thru 104 Dimmer 80"
+       },
+       {
+        "k": "check",
+        "text": "101 Thru 104 Dimmer 0"
+       },
+       {
+        "k": "say",
+        "text": "הבמה חשוכה, והקיו שמור. עכשיו תריץ אותו."
+       },
+       {
+        "k": "cmd",
+        "cmd": "Go+"
+       },
+       {
+        "k": "check",
+        "text": "101 Thru 104 Dimmer 80"
+       }
+      ]
+     }
+    },
+    {
+     "id": "5.2",
+     "title": "השולחן מסתיר את המופע",
+     "type": "מצא את הבאג",
+     "brief": "\"הקיו רץ והאור חלש. בחזרות זה היה בסדר!\"",
+     "rig": "במה קטנה.",
+     "guess": "הקיו שומר 80, ועל הבמה 20. מי מחזיק את ה-20?",
+     "options": [
+      "ה-Programmer",
+      "הקיו",
+      "ה-Group Master"
+     ],
+     "answer": 0,
+     "how": "",
+     "gap": "ClearAll",
+     "explain": "ה-Programmer. מישהו שינה משהו ושכח לנקות, והערך יושב מעל הקיו. הקיו עצמו תקין. כשמה שעל הבמה לא תואם לרשימה, קודם כול Clear.",
+     "why": "זה ההבדל בין \"הקונסולה התקלקלה\" לבין שתי שניות של תיקון, כשכולם מסתכלים עליך.\nהבדל בין הגרסאות: ב-MA2 ה-Programmer תמיד גובר על הקיוז. ב-MA3, אם מריצים `Go+` **אחרי** השינוי, הקיו גובר.",
+     "book": [
+      "programmer",
+      "clear"
+     ],
+     "block": {
+      "kind": "ma",
+      "rig": "show-small",
+      "given": [
+       {
+        "k": "cmd",
+        "cmd": "Group 1 At 80"
+       },
+       {
+        "k": "cmd",
+        "cmd": "Store Cue 1 \"Speech\""
+       }
+      ],
+      "steps": [
+       {
+        "k": "say",
+        "text": "תריץ את הקיו. אחר כך תן ל-Group 1 ‏20, כמו מישהו שנגע ושכח."
+       },
+       {
+        "k": "cmd",
+        "cmd": "Go+"
+       },
+       {
+        "k": "cmd",
+        "cmd": "Group 1 At 20",
+        "t": 1
+       },
+       {
+        "k": "check",
+        "text": "101 Thru 104 Dimmer 20",
+        "t": 1
+       },
+       {
+        "k": "check",
+        "text": "cue 1 101 Thru 104 Dimmer 80",
+        "t": 1
+       },
+       {
+        "k": "say",
+        "text": "הקיו שומר 80, ויוצא 20. תנקה את ה-Programmer.",
+        "t": 1
+       },
+       {
+        "k": "cmd",
+        "cmd": "ClearAll",
+        "t": 2
+       },
+       {
+        "k": "check",
+        "text": "101 Thru 104 Dimmer 80",
+        "t": 2
+       }
+      ]
+     }
+    },
+    {
+     "id": "5.3",
+     "title": "מעבר, לא קפיצה",
+     "type": "תסריט",
+     "brief": "\"המנחה מסיים, והזמר נכנס. שזה יתחלף לאט, ארבע שניות.\"",
+     "rig": "במה קטנה. ‏Group 4 הוא האור האחורי.",
+     "guess": "הקדמי יורד מ-80 ל-40. כמה הוא יהיה אחרי שתי שניות?",
+     "options": [
+      "60",
+      "40",
+      "80"
+     ],
+     "answer": 0,
+     "how": "",
+     "gap": "CueFade",
+     "explain": "60, בדיוק באמצע. ‏CueFade הוא הזמן שלוקח להגיע לקיו, והוא שייך לקיו שאליו **נכנסים**. בלעדיו, אצלנו, הקיו קופץ מיד.",
+     "why": "בארבע שניות הקהל מרגיש שמשהו השתנה, בלי לראות מתי. בקפיצה הוא רואה את התאורן.",
+     "ma2": "כותבים `Store Cue 2 \"Singer\" Fade 4`.",
+     "book": [
+      "cuefade",
+      "cue"
+     ],
+     "block": {
+      "kind": "ma",
+      "rig": "show-small",
+      "given": [
+       {
+        "k": "cmd",
+        "cmd": "Group 1 At 80"
+       },
+       {
+        "k": "cmd",
+        "cmd": "Store Cue 1 \"Speech\""
+       }
+      ],
+      "steps": [
+       {
+        "k": "say",
+        "text": "תבנה את הרגע של הזמר: אור פנים 40, אור אחורי 70. תשמור כ-Cue 2 עם מעבר של 4 שניות, ותנקה."
+       },
+       {
+        "k": "say",
+        "text": "אחר כך תריץ את Cue 1, ואז את Cue 2."
+       },
+       {
+        "k": "cmd",
+        "cmd": "Group 1 At 40"
+       },
+       {
+        "k": "cmd",
+        "cmd": "Group 4 At 70"
+       },
+       {
+        "k": "cmd",
+        "cmd": "Store Cue 2 \"Singer\" CueFade 4"
+       },
+       {
+        "k": "cmd",
+        "cmd": "ClearAll"
+       },
+       {
+        "k": "cmd",
+        "cmd": "Go+"
+       },
+       {
+        "k": "cmd",
+        "cmd": "Go+",
+        "t": 10
+       },
+       {
+        "k": "check",
+        "text": "101 Dimmer 60",
+        "t": 12
+       },
+       {
+        "k": "check",
+        "text": "201 Dimmer 35",
+        "t": 12
+       },
+       {
+        "k": "check",
+        "text": "101 Dimmer 40",
+        "t": 14
+       },
+       {
+        "k": "check",
+        "text": "201 Dimmer 70",
+        "t": 14
+       },
+       {
+        "k": "look",
+        "text": "עכשיו תסתכל על הבמה: האור הקדמי יורד והאחורי עולה, במשך ארבע שניות. את המספרים שזזים רואים בלשונית `Sheet`.",
+        "t": 14
+       }
+      ]
+     }
+    },
+    {
+     "id": "5.4",
+     "title": "לקפוץ ולעצור",
+     "type": "שינוי של הרגע האחרון",
+     "brief": "\"רגע, המנחה חוזר! טוב, זהו, תודה לכולם, תכבה.\"",
+     "rig": "במה קטנה.",
+     "guess": "מה ההבדל בין `Go+` לבין `Goto Cue 1`?",
+     "options": [
+      "‏`Go+` הולך לקיו הבא, ו-`Goto` קופץ לקיו שאמרת",
+      "אין הבדל",
+      "‏`Goto` תמיד חוזר להתחלה"
+     ],
+     "answer": 0,
+     "how": "",
+     "gap": "Goto",
+     "explain": "‏`Go+` הולך לקיו הבא ברשימה. ‏`Goto` קופץ לקיו שאמרת. ‏`Off` עוצר את הרשימה ומשחרר את הפנסים שהיא החזיקה. שים לב: ב-Goto האור האחורי כבה לבד, כי הקונסולה מחשבת איך הבמה צריכה להיראות בקיו 1.",
+     "why": "הלו\"ז ישתנה. הרשימה צריכה לעבוד גם כשקופצים בה.",
+     "book": [
+      "goto",
+      "off"
+     ],
+     "block": {
+      "kind": "ma",
+      "rig": "show-small",
+      "given": [
+       {
+        "k": "cmd",
+        "cmd": "Group 1 At 80"
+       },
+       {
+        "k": "cmd",
+        "cmd": "Store Cue 1 \"Speech\""
+       },
+       {
+        "k": "cmd",
+        "cmd": "ClearAll"
+       },
+       {
+        "k": "cmd",
+        "cmd": "Group 1 At 40"
+       },
+       {
+        "k": "cmd",
+        "cmd": "Group 4 At 70"
+       },
+       {
+        "k": "cmd",
+        "cmd": "Store Cue 2 \"Singer\""
+       }
+      ],
+      "steps": [
+       {
+        "k": "say",
+        "text": "תריץ את שני הקיוז, אחד אחרי השני."
+       },
+       {
+        "k": "cmd",
+        "cmd": "Go+"
+       },
+       {
+        "k": "cmd",
+        "cmd": "Go+",
+        "t": 5
+       },
+       {
+        "k": "check",
+        "text": "101 Dimmer 40",
+        "t": 5
+       },
+       {
+        "k": "say",
+        "text": "המנחה חוזר. תקפוץ ישר ל-Cue 1.",
+        "t": 5
+       },
+       {
+        "k": "cmd",
+        "cmd": "Goto Cue 1",
+        "t": 10
+       },
+       {
+        "k": "check",
+        "text": "101 Dimmer 80",
+        "t": 10
+       },
+       {
+        "k": "check",
+        "text": "201 Dimmer 0",
+        "t": 10
+       },
+       {
+        "k": "say",
+        "text": "זהו, נגמר. תעצור את הרשימה.",
+        "t": 10
+       },
+       {
+        "k": "cmd",
+        "cmd": "Off Sequence 1",
+        "t": 20
+       },
+       {
+        "k": "check",
+        "text": "101 Dimmer 0",
+        "t": 20
+       }
+      ]
+     }
+    },
+    {
+     "id": "5.5",
+     "title": "הקיו כבר קיים",
+     "type": "שינוי של הרגע האחרון",
+     "brief": "\"בזמר, יותר אור מאחור. תשעים. כל השאר מעולה.\"",
+     "rig": "במה קטנה.",
+     "guess": "הקונסולה תשאל: Merge או Overwrite? מה יקרה בכל אחד?",
+     "options": [
+      "‏Merge מוסיף למה ששמור, ו-Overwrite מוחק ושומר רק את מה שביד",
+      "‏Merge מוחק, ו-Overwrite מוסיף",
+      "אין הבדל"
+     ],
+     "answer": 0,
+     "how": "",
+     "gap": "Merge",
+     "explain": "‏Merge מוסיף את השינוי למה שכבר שמור. ‏Overwrite מוחק הכול ושומר רק את מה שביד. אחרי Overwrite הקיו איבד את ה-40 של הקדמי, ולכן האור חזר ל-80 מקיו 1. \"כל השאר מעולה\" = Merge.",
+     "why": "‏Overwrite בטעות לא נראה מיד. הוא נראה בהופעה, כשחסר משהו ואתה לא זוכר מה.",
+     "book": [
+      "merge",
+      "cue"
+     ],
+     "block": {
+      "kind": "ma",
+      "rig": "show-small",
+      "given": [
+       {
+        "k": "cmd",
+        "cmd": "Group 1 At 80"
+       },
+       {
+        "k": "cmd",
+        "cmd": "Store Cue 1 \"Speech\""
+       },
+       {
+        "k": "cmd",
+        "cmd": "ClearAll"
+       },
+       {
+        "k": "cmd",
+        "cmd": "Group 1 At 40"
+       },
+       {
+        "k": "cmd",
+        "cmd": "Group 4 At 70"
+       },
+       {
+        "k": "cmd",
+        "cmd": "Store Cue 2 \"Singer\""
+       }
+      ],
+      "steps": [
+       {
+        "k": "say",
+        "text": "תן לאור האחורי 90, ותשמור על Cue 2. כשהחלון נפתח, תבחר מה שישאיר את כל השאר."
+       },
+       {
+        "k": "cmd",
+        "cmd": "Group 4 At 90"
+       },
+       {
+        "k": "ask",
+        "code": "cue-exists",
+        "cmd": "Store Cue 2"
+       },
+       {
+        "k": "cmd",
+        "cmd": "Store Cue 2",
+        "choice": "Merge"
+       },
+       {
+        "k": "cmd",
+        "cmd": "ClearAll"
+       },
+       {
+        "k": "check",
+        "text": "active 0"
+       },
+       {
+        "k": "check",
+        "text": "cue 2 201 Dimmer 90"
+       },
+       {
+        "k": "check",
+        "text": "cue 2 101 Dimmer 40"
+       },
+       {
+        "k": "say",
+        "text": "עכשיו ניסוי: אותה שמירה, והפעם תבחר Overwrite. ה-40 של אור הפנים נעלם מהקיו."
+       },
+       {
+        "k": "cmd",
+        "cmd": "Group 4 At 90"
+       },
+       {
+        "k": "cmd",
+        "cmd": "Store Cue 2",
+        "choice": "Overwrite"
+       },
+       {
+        "k": "cmd",
+        "cmd": "ClearAll"
+       },
+       {
+        "k": "check",
+        "text": "active 0"
+       },
+       {
+        "k": "check",
+        "text": "written 2 101 Dimmer no"
+       },
+       {
+        "k": "check",
+        "text": "cue 2 101 Dimmer 80"
+       }
+      ]
+     }
+    },
+    {
+     "id": "5.6",
+     "title": "הידית: Executor ופיידר",
+     "type": "שכפל מראה",
+     "brief": "\"תן לי את הרשימה על פיידר, שאוכל להוריד הכול ביד.\"",
+     "rig": "במה קטנה.",
+     "guess": "הפיידר באמצע. מה קורה לעוצמה? ומה קורה לצבע?",
+     "options": [
+      "העוצמה יורדת לחצי, והצבע לא משתנה",
+      "שניהם יורדים לחצי",
+      "הצבע דוהה, והעוצמה נשארת"
+     ],
+     "answer": 0,
+     "how": "",
+     "gap": "Executor",
+     "explain": "העוצמה יורדת לחצי, והצבע לא זז. הקיוז יושבים ב-Sequence. ה-Executor הוא רק ידית שמצביעה עליה, ואפשר להזיז את הרשימה לידית אחרת בלי לשנות אף קיו. ב-MA3, במופע חדש, ‏Sequence 1 כבר יושבת על Executor 201. (שים לב: זה לא Fixture 201. אותו מספר, שני דברים.)",
+     "why": "יד על פיידר היא הדרך לנשום עם המוזיקה, גם כשהכול מתוכנת.",
+     "ma2": "המספור אחר, למשל `Go Executor 1`.",
+     "book": [
+      "executor",
+      "sequence"
+     ],
+     "block": {
+      "kind": "ma",
+      "rig": "show-small",
+      "ma3": true,
+      "given": [
+       {
+        "k": "cmd",
+        "cmd": "Group 4 At 80"
+       },
+       {
+        "k": "cmd",
+        "cmd": "Attribute \"Color R\" At 0"
+       },
+       {
+        "k": "cmd",
+        "cmd": "Store Cue 1 \"Look\""
+       }
+      ],
+      "steps": [
+       {
+        "k": "say",
+        "text": "תריץ את הרשימה מהידית שלה, Executor 201."
+       },
+       {
+        "k": "cmd",
+        "cmd": "Go+ Executor 201"
+       },
+       {
+        "k": "check",
+        "text": "201 Dimmer 80"
+       },
+       {
+        "k": "say",
+        "text": "עכשיו תוריד את הפיידר של Executor 201 ל-50%: בלשונית `Cues`, ליד השם של הרשימה."
+       },
+       {
+        "k": "fader",
+        "id": 1,
+        "value": 50
+       },
+       {
+        "k": "check",
+        "text": "201 Dimmer 40"
+       },
+       {
+        "k": "check",
+        "text": "201 \"Color R\" 0"
+       }
+      ]
+     }
+    },
+    {
+     "id": "5.7",
+     "title": "מה יקרה בקיו 3?",
+     "type": "מצא את הבאג",
+     "brief": "\"בפזמון נתת בליינדרים, מעולה. למה הם דולקים גם בבית?\"",
+     "rig": "במה קטנה. ‏Group 5 הם הבליינדרים.",
+     "guess": "בקיו 3 שמרת רק אור אחורי. מה יעשו הבליינדרים?",
+     "options": [
+      "יישארו דולקים על 100",
+      "ייכבו לבד",
+      "יירדו ל-50"
+     ],
+     "answer": 0,
+     "how": "",
+     "gap": "Cue",
+     "explain": "קיו שומר רק את **מה ששינית**, לא תמונה שלמה. מה שלא נגעת בו ממשיך מהקיו הקודם. זה נקרא Tracking, וזו הקפיצה הכי גדולה למי שבא מאפקטים. כדי לכבות, צריך להגיד \"כבה\". יחידה 6 כולה על זה.",
+     "why": "בליינדר שנשאר דולק בשיר שקט הורס את הרגע. הקהל לא יידע למה, רק ירגיש.",
+     "book": [
+      "tracking",
+      "cue"
+     ],
+     "block": {
+      "kind": "ma",
+      "rig": "show-small",
+      "given": [
+       {
+        "k": "cmd",
+        "cmd": "Group 1 At 80"
+       },
+       {
+        "k": "cmd",
+        "cmd": "Store Cue 1 \"Verse\""
+       },
+       {
+        "k": "cmd",
+        "cmd": "ClearAll"
+       },
+       {
+        "k": "cmd",
+        "cmd": "Group 5 At 100"
+       },
+       {
+        "k": "cmd",
+        "cmd": "Store Cue 2 \"Chorus\""
+       },
+       {
+        "k": "cmd",
+        "cmd": "ClearAll"
+       },
+       {
+        "k": "cmd",
+        "cmd": "Group 4 At 50"
+       },
+       {
+        "k": "cmd",
+        "cmd": "Store Cue 3 \"Verse 2\""
+       }
+      ],
+      "steps": [
+       {
+        "k": "check",
+        "text": "cue 3 401 Dimmer 100"
+       },
+       {
+        "k": "check",
+        "text": "written 3 401 Dimmer no"
+       },
+       {
+        "k": "say",
+        "text": "הבליינדרים ממשיכים מהפזמון לתוך Cue 3. תן להם 0, ותשמור לתוך Cue 3 עם Merge."
+       },
+       {
+        "k": "cmd",
+        "cmd": "Group 5 At 0"
+       },
+       {
+        "k": "cmd",
+        "cmd": "Store Cue 3 /Merge"
+       },
+       {
+        "k": "cmd",
+        "cmd": "ClearAll"
+       },
+       {
+        "k": "check",
+        "text": "active 0"
+       },
+       {
+        "k": "check",
+        "text": "cue 3 401 Dimmer 0"
+       },
+       {
+        "k": "check",
+        "text": "cue 3 201 Dimmer 50"
+       },
+       {
+        "k": "check",
+        "text": "cue 3 101 Dimmer 80"
+       }
+      ]
+     }
+    },
+    {
+     "id": "5.8",
+     "title": "חמישה קיוז לחתונה",
+     "type": "מבחן היחידה",
+     "brief": "\"אורחים נכנסים לאולם חם. בכניסת הזוג הקירות יורדים והאור עליהם. ארוחה. ריקוד ראשון, ורוד ואינטימי, בלי אור על מרכזי השולחנות. ואז מסיבה, הכול למעלה.\"",
+     "rig": "אולם אירועים. ‏Groups: ‏1 Walls, ‏2 Head Table, ‏3 Key, ‏4 Pins. ‏Presets: ‏4.1 Warm, ‏4.2 Rose.",
+     "guess": "בארוחה כבר לא צריך את האור על הזוג. מה קל לשכוח?",
+     "about": 101,
+     "options": [
+      "לכבות את האור על הזוג",
+      "להדליק את הקירות",
+      "לשמור את ה-Presets"
+     ],
+     "answer": 0,
+     "how": "",
+     "gap": "Store",
+     "explain": "‏`Group 3 At 0` בארוחה הוא הדבר ששוכחים. ושים לב למסיבה: הקירות נשארו ורודים, כי בקיו 5 לא נתת צבע, והוא המשיך מהריקוד. אם זה לא מה שרצית, זה Tracking. אם זה מה שרצית, זה גם Tracking.",
+     "why": "כל קיו כאן עושה דבר אחד לקהל: מזמין, מפנה מבט, מרגיע, מקרב, משחרר.",
+     "book": [
+      "cue",
+      "cuefade"
+     ],
+     "block": {
+      "kind": "ma",
+      "rig": "decor-hall",
+      "given": [
+       {
+        "k": "cmd",
+        "cmd": "Group 1"
+       },
+       {
+        "k": "cmd",
+        "cmd": "Attribute \"Color G\" At 70"
+       },
+       {
+        "k": "cmd",
+        "cmd": "Attribute \"Color B\" At 35"
+       },
+       {
+        "k": "cmd",
+        "cmd": "Attribute \"Color R\" At 100"
+       },
+       {
+        "k": "cmd",
+        "cmd": "Store Preset 4.1 \"Warm\""
+       },
+       {
+        "k": "cmd",
+        "cmd": "ClearAll"
+       },
+       {
+        "k": "cmd",
+        "cmd": "Group 1"
+       },
+       {
+        "k": "cmd",
+        "cmd": "Attribute \"Color R\" At 100"
+       },
+       {
+        "k": "cmd",
+        "cmd": "Attribute \"Color G\" At 25"
+       },
+       {
+        "k": "cmd",
+        "cmd": "Attribute \"Color B\" At 50"
+       },
+       {
+        "k": "cmd",
+        "cmd": "Store Preset 4.2 \"Rose\""
+       }
+      ],
+      "steps": [
+       {
+        "k": "say",
+        "text": "תבנה חמישה קיוז, ו-ClearAll אחרי כל אחד. ‏`1 Doors`: קירות 50 בצבע החם, ומרכזי שולחנות 60."
+       },
+       {
+        "k": "cmd",
+        "cmd": "Group 1 At 50"
+       },
+       {
+        "k": "cmd",
+        "cmd": "At Preset 4.1"
+       },
+       {
+        "k": "cmd",
+        "cmd": "Group 4 At 60"
+       },
+       {
+        "k": "cmd",
+        "cmd": "Store Cue 1 \"Doors\""
+       },
+       {
+        "k": "cmd",
+        "cmd": "ClearAll"
+       },
+       {
+        "k": "check",
+        "text": "active 0"
+       },
+       {
+        "k": "check",
+        "text": "cue 1 601 Dimmer 50"
+       },
+       {
+        "k": "say",
+        "text": "`2 Entrance`, מעבר 4 שניות: הקירות יורדים ל-20, והאור על הזוג 90."
+       },
+       {
+        "k": "cmd",
+        "cmd": "Group 1 At 20"
+       },
+       {
+        "k": "cmd",
+        "cmd": "Group 3 At 90"
+       },
+       {
+        "k": "cmd",
+        "cmd": "Store Cue 2 \"Entrance\" CueFade 4"
+       },
+       {
+        "k": "cmd",
+        "cmd": "ClearAll"
+       },
+       {
+        "k": "check",
+        "text": "active 0"
+       },
+       {
+        "k": "check",
+        "text": "cue 2 101 Dimmer 90"
+       },
+       {
+        "k": "say",
+        "text": "`3 Dinner`, מעבר 6 שניות: קירות 40, האור על הזוג נכבה, ושולחן ראשי 50 בצבע החם."
+       },
+       {
+        "k": "cmd",
+        "cmd": "Group 1 At 40"
+       },
+       {
+        "k": "cmd",
+        "cmd": "Group 3 At 0"
+       },
+       {
+        "k": "cmd",
+        "cmd": "Group 2 At 50"
+       },
+       {
+        "k": "cmd",
+        "cmd": "At Preset 4.1"
+       },
+       {
+        "k": "cmd",
+        "cmd": "Store Cue 3 \"Dinner\" CueFade 6"
+       },
+       {
+        "k": "cmd",
+        "cmd": "ClearAll"
+       },
+       {
+        "k": "check",
+        "text": "active 0"
+       },
+       {
+        "k": "check",
+        "text": "cue 3 101 Dimmer 0"
+       },
+       {
+        "k": "check",
+        "text": "cue 3 621 Dimmer 50"
+       },
+       {
+        "k": "say",
+        "text": "`4 First Dance`, מעבר 4 שניות: קירות 15 בוורוד, ומרכזי השולחנות נכבים."
+       },
+       {
+        "k": "cmd",
+        "cmd": "Group 1 At 15"
+       },
+       {
+        "k": "cmd",
+        "cmd": "At Preset 4.2"
+       },
+       {
+        "k": "cmd",
+        "cmd": "Group 4 At 0"
+       },
+       {
+        "k": "cmd",
+        "cmd": "Store Cue 4 \"First Dance\" CueFade 4"
+       },
+       {
+        "k": "cmd",
+        "cmd": "ClearAll"
+       },
+       {
+        "k": "check",
+        "text": "active 0"
+       },
+       {
+        "k": "check",
+        "text": "cue 4 701 Dimmer 0"
+       },
+       {
+        "k": "say",
+        "text": "`5 Party`, מעבר של שנייה: קירות 100, ומרכזי שולחנות 60."
+       },
+       {
+        "k": "cmd",
+        "cmd": "Group 1 At 100"
+       },
+       {
+        "k": "cmd",
+        "cmd": "Group 4 At 60"
+       },
+       {
+        "k": "cmd",
+        "cmd": "Store Cue 5 \"Party\" CueFade 1"
+       },
+       {
+        "k": "cmd",
+        "cmd": "ClearAll"
+       },
+       {
+        "k": "check",
+        "text": "active 0"
+       },
+       {
+        "k": "check",
+        "text": "cue 5 601 Dimmer 100"
+       },
+       {
+        "k": "say",
+        "text": "הכול מוכן. תריץ את Cue 1."
+       },
+       {
+        "k": "cmd",
+        "cmd": "Go+"
+       },
+       {
+        "k": "check",
+        "text": "601 Thru 614 Dimmer 50"
+       },
+       {
+        "k": "check",
+        "text": "601 Thru 614 \"Color G\" 70"
+       },
+       {
+        "k": "check",
+        "text": "701 Thru 710 Dimmer 60"
+       },
+       {
+        "k": "say",
+        "text": "כניסת הזוג: תריץ את Cue 2."
+       },
+       {
+        "k": "cmd",
+        "cmd": "Go+",
+        "t": 10
+       },
+       {
+        "k": "check",
+        "text": "101 Dimmer 45",
+        "t": 12
+       },
+       {
+        "k": "check",
+        "text": "101 Dimmer 90",
+        "t": 20
+       },
+       {
+        "k": "check",
+        "text": "601 Dimmer 20",
+        "t": 20
+       },
+       {
+        "k": "say",
+        "text": "ארוחה: Cue 3.",
+        "t": 20
+       },
+       {
+        "k": "cmd",
+        "cmd": "Go+",
+        "t": 30
+       },
+       {
+        "k": "check",
+        "text": "101 Dimmer 0",
+        "t": 40
+       },
+       {
+        "k": "check",
+        "text": "621 Dimmer 50",
+        "t": 40
+       },
+       {
+        "k": "say",
+        "text": "ריקוד ראשון: Cue 4.",
+        "t": 40
+       },
+       {
+        "k": "cmd",
+        "cmd": "Go+",
+        "t": 50
+       },
+       {
+        "k": "check",
+        "text": "601 Dimmer 15",
+        "t": 60
+       },
+       {
+        "k": "check",
+        "text": "601 \"Color G\" 25",
+        "t": 60
+       },
+       {
+        "k": "check",
+        "text": "701 Dimmer 0",
+        "t": 60
+       },
+       {
+        "k": "check",
+        "text": "621 Dimmer 50",
+        "t": 60
+       },
+       {
+        "k": "say",
+        "text": "ומסיבה: Cue 5.",
+        "t": 60
+       },
+       {
+        "k": "cmd",
+        "cmd": "Go+",
+        "t": 70
+       },
+       {
+        "k": "check",
+        "text": "601 Dimmer 100",
+        "t": 80
+       },
+       {
+        "k": "check",
+        "text": "601 \"Color G\" 25",
+        "t": 80
+       },
+       {
+        "k": "check",
+        "text": "701 Dimmer 60",
+        "t": 80
+       },
+       {
+        "k": "look",
+        "text": "עכשיו תסתכל על הבמה בזמן שהמסיבה נפתחת. בלשונית `Cues` אפשר לגעת בכל קיו ולראות אותו שוב.",
+        "t": 80
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "n": 6,
+   "title": "יחידה 6 · Tracking",
+   "draft": true,
+   "short": "קיו שומר רק מה שהשתנה, וכל ערך ממשיך קדימה עד שמישהו משנה או משחרר אותו. זה חוסך עבודה: שינוי אחד בהתחלה מתקן את כל הערב. זה גם מקור הבאגים: משהו שהדלקת ושכחת ימשיך לדלוק. כאן לומדים לשלוט בזה.\n**מכאן מקלידים** בלוחית המקשים של MA. **הריג:** להקה על טראסים, ואז רחבה בינונית.",
+   "onpc": "**לא נוסה ב-onPC.** ב-grandMA2 onPC, בערך 30 דקות. [What is Tracking](https://help.malighting.com/grandMA2/en/help/key_cs_what_is_tracking.html)\n1. לבנות ארבעה קיוז: אחד מדליק Wash, שני מדליק Sharpy, שלישי ורביעי משנים רק Wash.\n2. לנבא על נייר באילו קיוז ה-Sharpy דולק.\n3. לפתוח Tracking Sheet ולבדוק. לפי המדריך: ורוד (Magenta) = הגיע ב-Tracking, תכלת (Cyan) = ערך חדש, לבן = נכתב שוב באותו ערך (Blocked).\n4. לכבות את ה-Sharpy בקיו 3 בלבד: לתת 0 ולהקליד `Store Cue 3 /merge /cueonly`. לבדוק שקיו 4 לא השתנה.\n5. ‏`Block Cue 4`, ולראות אילו תאים הפכו ללבן.\n\n**הצלחת אם:** הניבוי שלך תאם את הטבלה, ותיקנת בלי לשבור את קיו 4.",
+   "stages": [
+    {
+     "id": "6.1",
+     "title": "מה יש בקיו 3?",
+     "type": "ניבוי",
+     "brief": "\"בקיו 1 כחול מאחור על 80. בקיו 2 הורדת אותו ל-40. בקיו 3 הדלקת רק Beam.\"",
+     "rig": "להקה. ‏Groups: ‏3 Wash Back, ‏4 Beam.",
+     "guess": "בקיו 3, באיזה צבע האור האחורי ובאיזו עוצמה?",
+     "options": [
+      "כחול, 40",
+      "כחול, 80",
+      "לבן, 40"
+     ],
+     "answer": 0,
+     "how": "",
+     "gap": "",
+     "explain": "כחול, 40. הצבע הגיע מקיו 1, והעוצמה מקיו 2. כל **תכונה** ממשיכה לבד, ולא הפנס כולו. כדי לדעת מה יש בקיו, הולכים אחורה ברשימה עד שמוצאים מי כתב אחרון.",
+     "why": "מי שמנבא נכון יודע מה יקרה עוד לפני שלחץ Go.",
+     "book": [
+      "tracking",
+      "cuesheet"
+     ],
+     "block": {
+      "kind": "ma",
+      "rig": "show-band",
+      "given": [
+       {
+        "k": "cmd",
+        "cmd": "Group 3 At 80"
+       },
+       {
+        "k": "cmd",
+        "cmd": "Attribute \"Color R\" At 0"
+       },
+       {
+        "k": "cmd",
+        "cmd": "Attribute \"Color G\" At 0"
+       },
+       {
+        "k": "cmd",
+        "cmd": "Store Cue 1 \"Intro\""
+       },
+       {
+        "k": "cmd",
+        "cmd": "ClearAll"
+       },
+       {
+        "k": "cmd",
+        "cmd": "Group 3 At 40"
+       },
+       {
+        "k": "cmd",
+        "cmd": "Store Cue 2 \"Verse\""
+       },
+       {
+        "k": "cmd",
+        "cmd": "ClearAll"
+       },
+       {
+        "k": "cmd",
+        "cmd": "Group 4 At 100"
+       },
+       {
+        "k": "cmd",
+        "cmd": "Store Cue 3 \"Chorus\""
+       }
+      ],
+      "steps": [
+       {
+        "k": "say",
+        "text": "תבדוק את הניחוש: תקפוץ ל-Cue 3. מקלידים `Goto` `Cue` `3`, ואז `Please`."
+       },
+       {
+        "k": "cmd",
+        "cmd": "Goto Cue 3"
+       },
+       {
+        "k": "check",
+        "text": "205 Thru 212 Dimmer 40"
+       },
+       {
+        "k": "check",
+        "text": "205 Thru 212 \"Color R\" 0"
+       },
+       {
+        "k": "check",
+        "text": "205 Thru 212 \"Color B\" 100"
+       },
+       {
+        "k": "check",
+        "text": "written 2 205 \"Color R\" no"
+       },
+       {
+        "k": "check",
+        "text": "written 3 205 Dimmer no"
+       },
+       {
+        "k": "look",
+        "text": "עכשיו תסתכל בלשונית `Cues`, בעמודה Wash Back. בקיו 3 כתוב ‹40: הסימן ‹ אומר שהערך הגיע מקיו קודם."
+       }
+      ]
+     }
+    },
+    {
+     "id": "6.2",
+     "title": "הפנס נתקע",
+     "type": "מצא את הבאג",
+     "brief": "\"מהפזמון ועד סוף השיר הבליינדרים לא כבים.\"",
+     "rig": "להקה. ‏Group 6 הם הבליינדרים.",
+     "guess": "באיזה קיו צריך לתקן: בזה שהדליק אותם, או בזה שאחריו?",
+     "options": [
+      "בזה שאחריו, קיו 3",
+      "בזה שהדליק, קיו 2",
+      "בכל הקיוז"
+     ],
+     "answer": 0,
+     "how": "",
+     "gap": "",
+     "explain": "בקיו 3, המקום הראשון שבו הם היו צריכים להיות כבויים. תיקון אחד שם, וגם קיו 4 הסתדר, כי עכשיו ה-0 הוא זה שממשיך. אין טעם לתקן בכל קיו בנפרד.",
+     "why": "בליינדר הוא סימן קריאה. אם הוא דולק כל השיר, הוא כבר סתם אור בעיניים.",
+     "book": [
+      "tracking",
+      "merge"
+     ],
+     "block": {
+      "kind": "ma",
+      "rig": "show-band",
+      "given": [
+       {
+        "k": "cmd",
+        "cmd": "Group 1 At 70"
+       },
+       {
+        "k": "cmd",
+        "cmd": "Store Cue 1 \"Verse\""
+       },
+       {
+        "k": "cmd",
+        "cmd": "ClearAll"
+       },
+       {
+        "k": "cmd",
+        "cmd": "Group 6 At 100"
+       },
+       {
+        "k": "cmd",
+        "cmd": "Store Cue 2 \"Chorus\""
+       },
+       {
+        "k": "cmd",
+        "cmd": "ClearAll"
+       },
+       {
+        "k": "cmd",
+        "cmd": "Group 3 At 50"
+       },
+       {
+        "k": "cmd",
+        "cmd": "Store Cue 3 \"Verse 2\""
+       },
+       {
+        "k": "cmd",
+        "cmd": "ClearAll"
+       },
+       {
+        "k": "cmd",
+        "cmd": "Group 4 At 80"
+       },
+       {
+        "k": "cmd",
+        "cmd": "Store Cue 4 \"Bridge\""
+       }
+      ],
+      "steps": [
+       {
+        "k": "check",
+        "text": "cue 4 401 Dimmer 100"
+       },
+       {
+        "k": "say",
+        "text": "תכבה את הבליינדרים (Group 6) מ-Cue 3 והלאה: תן להם 0, תשמור לתוך Cue 3 עם `/Merge`, ותנקה בלחיצה ארוכה על `Clear`."
+       },
+       {
+        "k": "cmd",
+        "cmd": "Group 6 At 0"
+       },
+       {
+        "k": "cmd",
+        "cmd": "Store Cue 3 /Merge"
+       },
+       {
+        "k": "cmd",
+        "cmd": "ClearAll"
+       },
+       {
+        "k": "check",
+        "text": "active 0"
+       },
+       {
+        "k": "check",
+        "text": "cue 2 401 Dimmer 100"
+       },
+       {
+        "k": "check",
+        "text": "cue 3 401 Dimmer 0"
+       },
+       {
+        "k": "check",
+        "text": "cue 4 401 Dimmer 0"
+       },
+       {
+        "k": "check",
+        "text": "written 4 401 Dimmer no"
+       }
+      ]
+     }
+    },
+    {
+     "id": "6.3",
+     "title": "שינוי אחד זולג קדימה",
+     "type": "שינוי של הרגע האחרון",
+     "brief": "\"הצלם מבקש יותר אור על הפנים, 75, בפתיחה ובשיר הראשון. הסולו מושלם, אל תיגע.\"",
+     "rig": "להקה. ‏Group 1 הוא האור על הפנים.",
+     "guess": "בכמה קיוז צריך לגעת?",
+     "options": [
+      "באחד",
+      "בשניים",
+      "בשלושה"
+     ],
+     "answer": 0,
+     "how": "",
+     "gap": "",
+     "explain": "באחד. ה-75 זורם מקיו 1 לקיו 2, ונעצר בסולו, כי שם כתוב 90. ושים לב לקיו 4: הוא ממשיך עם ה-90 של הסולו, ולא חוזר ל-75. אם הצלם ירצה 75 גם שם, צריך לכתוב את זה בקיו 4.",
+     "why": "‏Tracking הוא הסיבה שמתכנת MA משנה הופעה שלמה בשורה אחת.",
+     "book": [
+      "tracking",
+      "cuesheet"
+     ],
+     "block": {
+      "kind": "ma",
+      "rig": "show-band",
+      "given": [
+       {
+        "k": "cmd",
+        "cmd": "Group 1 At 60"
+       },
+       {
+        "k": "cmd",
+        "cmd": "Store Cue 1 \"Open\""
+       },
+       {
+        "k": "cmd",
+        "cmd": "ClearAll"
+       },
+       {
+        "k": "cmd",
+        "cmd": "Group 3 At 40"
+       },
+       {
+        "k": "cmd",
+        "cmd": "Store Cue 2 \"Song 1\""
+       },
+       {
+        "k": "cmd",
+        "cmd": "ClearAll"
+       },
+       {
+        "k": "cmd",
+        "cmd": "Group 1 At 90"
+       },
+       {
+        "k": "cmd",
+        "cmd": "Store Cue 3 \"Solo\""
+       },
+       {
+        "k": "cmd",
+        "cmd": "ClearAll"
+       },
+       {
+        "k": "cmd",
+        "cmd": "Group 4 At 70"
+       },
+       {
+        "k": "cmd",
+        "cmd": "Store Cue 4 \"Song 2\""
+       }
+      ],
+      "steps": [
+       {
+        "k": "say",
+        "text": "תעלה את אור הפנים (Group 1) ל-75 כבר מהפתיחה: לתוך Cue 1, עם `/Merge`. בסוף לחיצה ארוכה על `Clear`."
+       },
+       {
+        "k": "cmd",
+        "cmd": "Group 1 At 75"
+       },
+       {
+        "k": "cmd",
+        "cmd": "Store Cue 1 /Merge"
+       },
+       {
+        "k": "cmd",
+        "cmd": "ClearAll"
+       },
+       {
+        "k": "check",
+        "text": "active 0"
+       },
+       {
+        "k": "check",
+        "text": "cue 1 101 Dimmer 75"
+       },
+       {
+        "k": "check",
+        "text": "cue 2 101 Dimmer 75"
+       },
+       {
+        "k": "check",
+        "text": "cue 3 101 Dimmer 90"
+       },
+       {
+        "k": "check",
+        "text": "cue 4 101 Dimmer 90"
+       }
+      ]
+     }
+    },
+    {
+     "id": "6.4",
+     "title": "רק כאן: Cue Only",
+     "type": "שינוי של הרגע האחרון",
+     "brief": "\"בבלדה, ורק בבלדה, הזמר רוצה כמעט חושך על הפנים.\"",
+     "rig": "להקה.",
+     "guess": "מה יקרה לשיר שאחריה אם תשמור רגיל?",
+     "options": [
+      "גם הוא ייחשך",
+      "כלום",
+      "הוא ייכבה לגמרי"
+     ],
+     "answer": 0,
+     "how": "",
+     "gap": "",
+     "explain": "בשמירה רגילה ה-25 היה זולג גם לשיר 3. ‏Cue Only אומר: \"השינוי נשאר כאן\". הקונסולה עושה את זה בדרך פשוטה: היא כותבת את הערך הישן, 75, בקיו הבא.",
+     "why": "רגע אינטימי עובד כי הוא רגע. אם גם השיר הבא חשוך, זו כבר סתם הופעה חשוכה.",
+     "book": [
+      "cueonly",
+      "tracking"
+     ],
+     "block": {
+      "kind": "ma",
+      "rig": "show-band",
+      "given": [
+       {
+        "k": "cmd",
+        "cmd": "Group 1 At 75"
+       },
+       {
+        "k": "cmd",
+        "cmd": "Store Cue 1 \"Open\""
+       },
+       {
+        "k": "cmd",
+        "cmd": "ClearAll"
+       },
+       {
+        "k": "cmd",
+        "cmd": "Group 3 At 40"
+       },
+       {
+        "k": "cmd",
+        "cmd": "Store Cue 2 \"Ballad\""
+       },
+       {
+        "k": "cmd",
+        "cmd": "ClearAll"
+       },
+       {
+        "k": "cmd",
+        "cmd": "Group 4 At 70"
+       },
+       {
+        "k": "cmd",
+        "cmd": "Store Cue 3 \"Song 3\""
+       }
+      ],
+      "steps": [
+       {
+        "k": "say",
+        "text": "תוריד את אור הפנים (Group 1) ל-25 רק ב-Cue 2: בסוף השמירה מוסיפים `/Merge` וגם `/CueOnly`. ואז לחיצה ארוכה על `Clear`."
+       },
+       {
+        "k": "cmd",
+        "cmd": "Group 1 At 25"
+       },
+       {
+        "k": "cmd",
+        "cmd": "Store Cue 2 /Merge /CueOnly"
+       },
+       {
+        "k": "cmd",
+        "cmd": "ClearAll"
+       },
+       {
+        "k": "check",
+        "text": "active 0"
+       },
+       {
+        "k": "check",
+        "text": "cue 2 101 Dimmer 25"
+       },
+       {
+        "k": "check",
+        "text": "cue 3 101 Dimmer 75"
+       },
+       {
+        "k": "check",
+        "text": "written 3 101 Dimmer yes"
+       }
+      ]
+     }
+    },
+    {
+     "id": "6.5",
+     "title": "לנעול קיו: Block",
+     "type": "תסריט",
+     "brief": "\"את הפינאלה אישר הבמאי. לא משנה מה תשנה לפניה, היא לא זזה.\"",
+     "rig": "להקה.",
+     "guess": "הפנים בפינאלה מגיעות בכלל מקיו 1. מה יקרה אם תשנה שם?",
+     "options": [
+      "גם הפינאלה תשתנה",
+      "הפינאלה תישאר כמו שהיא",
+      "הפינאלה תימחק"
+     ],
+     "answer": 0,
+     "how": "",
+     "gap": "",
+     "explain": "בלי נעילה, גם הפינאלה הייתה משתנה. ‏Block לוקח את כל מה שזרם לקיו, וכותב אותו בתוכו. מעכשיו הוא עומד בפני עצמו. המחיר: גם שינויים שכן תרצה לא יגיעו אליו. לכן נועלים מעט: פתיחה של כל חלק, ורגעים שאושרו. ‏Unblock עושה את ההפך: מוחק ערכים שזהים למה שהיה מגיע ממילא.",
+     "why": "הפינאלה היא מה שהקהל לוקח הביתה. שווה לנעול אותה.",
+     "book": [
+      "block",
+      "tracking"
+     ],
+     "block": {
+      "kind": "ma",
+      "rig": "show-band",
+      "given": [
+       {
+        "k": "cmd",
+        "cmd": "Group 1 At 80"
+       },
+       {
+        "k": "cmd",
+        "cmd": "Store Cue 1 \"Open\""
+       },
+       {
+        "k": "cmd",
+        "cmd": "ClearAll"
+       },
+       {
+        "k": "cmd",
+        "cmd": "Group 3 At 40"
+       },
+       {
+        "k": "cmd",
+        "cmd": "Store Cue 2 \"Song\""
+       },
+       {
+        "k": "cmd",
+        "cmd": "ClearAll"
+       },
+       {
+        "k": "cmd",
+        "cmd": "Group 4 At 100"
+       },
+       {
+        "k": "cmd",
+        "cmd": "Store Cue 3 \"Finale\""
+       }
+      ],
+      "steps": [
+       {
+        "k": "check",
+        "text": "written 3 101 Dimmer no"
+       },
+       {
+        "k": "say",
+        "text": "תנעל את הפינאלה, Cue 3: `Block` `Cue` `3`."
+       },
+       {
+        "k": "cmd",
+        "cmd": "Block Cue 3"
+       },
+       {
+        "k": "check",
+        "text": "written 3 101 Dimmer yes"
+       },
+       {
+        "k": "say",
+        "text": "עכשיו תשנה את אור הפנים (Group 1) ל-50 ב-Cue 1, עם `/Merge`, ותנקה. הפינאלה לא אמורה לזוז."
+       },
+       {
+        "k": "cmd",
+        "cmd": "Group 1 At 50"
+       },
+       {
+        "k": "cmd",
+        "cmd": "Store Cue 1 /Merge"
+       },
+       {
+        "k": "cmd",
+        "cmd": "ClearAll"
+       },
+       {
+        "k": "check",
+        "text": "active 0"
+       },
+       {
+        "k": "check",
+        "text": "cue 2 101 Dimmer 50"
+       },
+       {
+        "k": "check",
+        "text": "cue 3 101 Dimmer 80"
+       }
+      ]
+     }
+    },
+    {
+     "id": "6.6",
+     "title": "לשחרר, לא לכבות",
+     "type": "מצא את הבאג",
+     "brief": "\"אחרי הדרופ קיר ה-DJ נשאר שחור. הוא אמור לחזור לרקע השקט שלו.\"",
+     "rig": "רחבה בינונית. ‏Group 4 Wall, קיר העמדה. ברקע רצה Sequence 2 שמחזיקה אותו על 40.",
+     "guess": "בקיו שאחרי הדרופ כתוב `At 0`. מי מנצח: ה-0, או הרקע?",
+     "options": [
+      "ה-0",
+      "הרקע, 40",
+      "הממוצע, 20"
+     ],
+     "answer": 0,
+     "how": "",
+     "gap": "",
+     "explain": "ה-0. ‏`At 0` הוא ערך לכל דבר: הרשימה **מחזיקה** את הקיר על אפס. ‏Release אומר \"אני כבר לא מחזיקה אותו\", ומי שרץ מתחת מקבל אותו בחזרה. אם אף אחד לא מחזיק, הפנס חוזר לברירת המחדל שלו.",
+     "why": "עמדה שנופלת לשחור אחרי דרופ נראית כמו תקלה. עמדה שחוזרת לרקע שלה נראית כמו תכנון.",
+     "book": [
+      "release",
+      "tracking"
+     ],
+     "block": {
+      "kind": "ma",
+      "rig": "floor-mid",
+      "given": [
+       {
+        "k": "cmd",
+        "cmd": "Group 4 At 40"
+       },
+       {
+        "k": "cmd",
+        "cmd": "Store Sequence 2 Cue 1 \"Booth\""
+       },
+       {
+        "k": "cmd",
+        "cmd": "ClearAll"
+       },
+       {
+        "k": "cmd",
+        "cmd": "Group 1 At 50"
+       },
+       {
+        "k": "cmd",
+        "cmd": "Store Cue 1 \"Groove\""
+       },
+       {
+        "k": "cmd",
+        "cmd": "ClearAll"
+       },
+       {
+        "k": "cmd",
+        "cmd": "Group 4 At 100"
+       },
+       {
+        "k": "cmd",
+        "cmd": "Store Cue 2 \"Drop\""
+       },
+       {
+        "k": "cmd",
+        "cmd": "ClearAll"
+       },
+       {
+        "k": "cmd",
+        "cmd": "Group 4 At 0"
+       },
+       {
+        "k": "cmd",
+        "cmd": "Store Cue 3 \"After\""
+       }
+      ],
+      "steps": [
+       {
+        "k": "say",
+        "text": "תריץ את הרקע (`Go+` `Sequence` `2`), ואז `Go+` לקיו הראשון."
+       },
+       {
+        "k": "cmd",
+        "cmd": "Go+ Sequence 2"
+       },
+       {
+        "k": "cmd",
+        "cmd": "Go+",
+        "t": 1
+       },
+       {
+        "k": "check",
+        "text": "501 Thru 504 Dimmer 40",
+        "t": 1
+       },
+       {
+        "k": "check",
+        "text": "301 Dimmer 50",
+        "t": 1
+       },
+       {
+        "k": "say",
+        "text": "עוד `Go+`: הדרופ.",
+        "t": 1
+       },
+       {
+        "k": "cmd",
+        "cmd": "Go+",
+        "t": 2
+       },
+       {
+        "k": "check",
+        "text": "501 Thru 504 Dimmer 100",
+        "t": 2
+       },
+       {
+        "k": "say",
+        "text": "ועוד `Go+`. הקיר נשאר שחור.",
+        "t": 2
+       },
+       {
+        "k": "cmd",
+        "cmd": "Go+",
+        "t": 3
+       },
+       {
+        "k": "check",
+        "text": "501 Thru 504 Dimmer 0",
+        "t": 3
+       },
+       {
+        "k": "say",
+        "text": "תתקן את Cue 3: תבחר את Group 4, תן לו `Release` `Dimmer`, ותשמור לתוך Cue 3 עם `/Overwrite`. בסוף לחיצה ארוכה על `Clear`.",
+        "t": 3
+       },
+       {
+        "k": "cmd",
+        "cmd": "Group 4",
+        "t": 3
+       },
+       {
+        "k": "cmd",
+        "cmd": "Release Attribute \"Dimmer\"",
+        "t": 3
+       },
+       {
+        "k": "cmd",
+        "cmd": "Store Cue 3 /Overwrite",
+        "t": 3
+       },
+       {
+        "k": "cmd",
+        "cmd": "ClearAll",
+        "t": 3
+       },
+       {
+        "k": "check",
+        "text": "written 3 501 Dimmer release",
+        "t": 3
+       },
+       {
+        "k": "check",
+        "text": "active 0",
+        "t": 3
+       },
+       {
+        "k": "say",
+        "text": "עכשיו תחזור לדרופ: `Goto` `Cue` `2`.",
+        "t": 3
+       },
+       {
+        "k": "cmd",
+        "cmd": "Goto Cue 2",
+        "t": 4
+       },
+       {
+        "k": "check",
+        "text": "501 Thru 504 Dimmer 100",
+        "t": 4
+       },
+       {
+        "k": "say",
+        "text": "עכשיו `Goto` `Cue` `3`. הקיר אמור לחזור ל-40.",
+        "t": 4
+       },
+       {
+        "k": "cmd",
+        "cmd": "Goto Cue 3",
+        "t": 5
+       },
+       {
+        "k": "check",
+        "text": "501 Thru 504 Dimmer 40",
+        "t": 5
+       },
+       {
+        "k": "check",
+        "text": "301 Dimmer 50",
+        "t": 5
+       }
+      ]
+     }
+    },
+    {
+     "id": "6.7",
+     "title": "הברייק שלא נרגע",
+     "type": "מבחן היחידה",
+     "brief": "\"בברייק, קיו 4, אני רוצה כחול שקט, ובפועל קיבלתי סטרובים ואדום. תתקן. ואל תיגע בדרופ השני, קיו 5, הוא בדיוק כמו שאני אוהב.\"",
+     "rig": "רחבה בינונית. ‏Groups: ‏1 Beam, ‏3 Wash, ‏5 Strobe, ‏6 Blind. ‏Presets: ‏4.1 Blue, ‏4.2 Red.",
+     "guess": "הדרופ השני שמר רק עוצמה של Wash. מאיפה הסטרובים שלו? ומה יקרה לו אם תתקן את קיו 4 רגיל?",
+     "about": 401,
+     "options": [
+      "הם הגיעו ב-Tracking מקיו 3, ותיקון רגיל יכבה גם אותם",
+      "הם כתובים בקיו 5, ולא יקרה כלום",
+      "הם מגיעים מ-Sequence אחרת"
+     ],
+     "answer": 0,
+     "how": "",
+     "gap": "",
+     "explain": "הסטרובים והאדום של הדרופ השני הגיעו בכלל ב-Tracking מהדרופ הראשון, דרך הברייק. תיקון רגיל בקיו 4 היה מכבה גם אותם. ‏Cue Only מתקן את הברייק, ורושם לקיו 5 את מה שהיה לו. זה מבחן של שלוש שאלות: מי כתב את זה, עד איפה זה זורם, ומה יישבר אם אשנה.",
+     "why": "דרופ בלי ברייק שקט לפניו הוא סתם עוד רעש. השקט עושה את ההבדל.",
+     "book": [
+      "cueonly",
+      "tracking"
+     ],
+     "block": {
+      "kind": "ma",
+      "rig": "floor-mid",
+      "given": [
+       {
+        "k": "cmd",
+        "cmd": "Group 3"
+       },
+       {
+        "k": "cmd",
+        "cmd": "Attribute \"Color R\" At 0"
+       },
+       {
+        "k": "cmd",
+        "cmd": "Attribute \"Color G\" At 0"
+       },
+       {
+        "k": "cmd",
+        "cmd": "Attribute \"Color B\" At 100"
+       },
+       {
+        "k": "cmd",
+        "cmd": "Store Preset 4.1 \"Blue\""
+       },
+       {
+        "k": "cmd",
+        "cmd": "ClearAll"
+       },
+       {
+        "k": "cmd",
+        "cmd": "Group 3"
+       },
+       {
+        "k": "cmd",
+        "cmd": "Attribute \"Color R\" At 100"
+       },
+       {
+        "k": "cmd",
+        "cmd": "Attribute \"Color G\" At 0"
+       },
+       {
+        "k": "cmd",
+        "cmd": "Attribute \"Color B\" At 0"
+       },
+       {
+        "k": "cmd",
+        "cmd": "Store Preset 4.2 \"Red\""
+       },
+       {
+        "k": "cmd",
+        "cmd": "ClearAll"
+       },
+       {
+        "k": "cmd",
+        "cmd": "Group 3 At 60"
+       },
+       {
+        "k": "cmd",
+        "cmd": "At Preset 4.1"
+       },
+       {
+        "k": "cmd",
+        "cmd": "Store Cue 1 \"Warm Up\""
+       },
+       {
+        "k": "cmd",
+        "cmd": "ClearAll"
+       },
+       {
+        "k": "cmd",
+        "cmd": "Group 1 At 80"
+       },
+       {
+        "k": "cmd",
+        "cmd": "Store Cue 2 \"Build\""
+       },
+       {
+        "k": "cmd",
+        "cmd": "ClearAll"
+       },
+       {
+        "k": "cmd",
+        "cmd": "Group 5 + 6 At 100"
+       },
+       {
+        "k": "cmd",
+        "cmd": "Group 3 At 100"
+       },
+       {
+        "k": "cmd",
+        "cmd": "At Preset 4.2"
+       },
+       {
+        "k": "cmd",
+        "cmd": "Store Cue 3 \"Drop\""
+       },
+       {
+        "k": "cmd",
+        "cmd": "ClearAll"
+       },
+       {
+        "k": "cmd",
+        "cmd": "Group 3 At 20"
+       },
+       {
+        "k": "cmd",
+        "cmd": "Store Cue 4 \"Break\""
+       },
+       {
+        "k": "cmd",
+        "cmd": "ClearAll"
+       },
+       {
+        "k": "cmd",
+        "cmd": "Group 3 At 100"
+       },
+       {
+        "k": "cmd",
+        "cmd": "Store Cue 5 \"Drop 2\""
+       }
+      ],
+      "steps": [
+       {
+        "k": "check",
+        "text": "cue 4 411 Dimmer 100"
+       },
+       {
+        "k": "check",
+        "text": "cue 4 201 \"Color R\" 100"
+       },
+       {
+        "k": "check",
+        "text": "cue 5 411 Dimmer 100"
+       },
+       {
+        "k": "say",
+        "text": "תרגיע את Cue 4: ה-Beam, הסטרובים והבליינדרים (1, 5, 6) ל-0, וה-Wash (Group 3) ל-Preset 4.1 הכחול."
+       },
+       {
+        "k": "say",
+        "text": "תשמור כך ש-Cue 5 לא ישתנה, ותנקה."
+       },
+       {
+        "k": "cmd",
+        "cmd": "Group 1 + 5 + 6 At 0"
+       },
+       {
+        "k": "cmd",
+        "cmd": "Group 3 At Preset 4.1"
+       },
+       {
+        "k": "cmd",
+        "cmd": "Store Cue 4 /Merge /CueOnly"
+       },
+       {
+        "k": "cmd",
+        "cmd": "ClearAll"
+       },
+       {
+        "k": "check",
+        "text": "active 0"
+       },
+       {
+        "k": "check",
+        "text": "cue 4 301 Dimmer 0"
+       },
+       {
+        "k": "check",
+        "text": "cue 4 401 + 402 + 411 + 414 Dimmer 0"
+       },
+       {
+        "k": "check",
+        "text": "cue 4 201 Dimmer 20"
+       },
+       {
+        "k": "check",
+        "text": "cue 4 201 \"Color B\" 100"
+       },
+       {
+        "k": "check",
+        "text": "cue 4 201 \"Color R\" 0"
+       },
+       {
+        "k": "check",
+        "text": "cue 5 411 Dimmer 100"
+       },
+       {
+        "k": "check",
+        "text": "cue 5 401 Dimmer 100"
+       },
+       {
+        "k": "check",
+        "text": "cue 5 301 Dimmer 80"
+       },
+       {
+        "k": "check",
+        "text": "cue 5 201 \"Color R\" 100"
+       },
+       {
+        "k": "check",
+        "text": "cue 5 201 Dimmer 100"
+       }
+      ]
+     }
+    }
+   ]
   }
  ]
 }

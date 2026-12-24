@@ -23,7 +23,9 @@ export function checkShow(s, line, t = 0) {
     const attrs = findAttrs(s.patch.mode(s.patch.get(fid)), name); must(attrs.length, `ל-${fid} אין ${name}`);
     for (const a of attrs) {
       const w1 = want[want.length === 1 ? 0 : i];
-      if (written) { const has = !!s.sequences.get(s.selectedSequence).cue(cue).data[fid]?.[a.attr]; must((w1 === "yes") === has, `${fid} ${a.attr} ${has ? "כתוב" : "לא כתוב"} ב-Cue ${cue}`); continue; }
+      if (written) { const e = s.sequences.get(s.selectedSequence).cue(cue).data[fid]?.[a.attr], has = !!e;
+        if (w1 === "release") { must(e?.val.release, `${fid} ${a.attr} עוד לא משוחרר ב-Cue ${cue}`); continue; }
+        must((w1 === "yes") === has, `${fid} ${a.attr} ${has ? "כתוב" : "לא כתוב"} ב-Cue ${cue}`); continue; }
       const v = cue == null ? look[fid][a.attr].v : look[fid][a.attr]; must(near(v, +w1), `${fid} ${a.attr} = ${Math.round(v * 10) / 10}, ורצינו ${w1}`);
     }
   });

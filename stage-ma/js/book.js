@@ -2,6 +2,7 @@
 // סימן שאלה (help) מראה את השורה הקצרה של ערך, ומשם אפשר לעבור להרחבה.
 import { h, md, inline } from "./dom.js";
 import { icon } from "./icons.js";
+import { fixtureCard } from "./fixart.js";
 
 let data = null, entries = new Map();
 export function initBook(d) {
@@ -39,7 +40,7 @@ export const readMore = id => h("button", { type: "button", class: "readmore", o
 export const fixturePage = (id, mode) => h("button", { type: "button", class: "readmore", onclick: () => openBook({ fixture: id, mode }) }, icon("book"), h("span", null, "הדף של ", h("bdi", null, data.lib.type(id).model)));
 
 /* ---------- הספר ---------- */
-const TABS = [["0", "DMX"], ["1", "Patch"], ["2", "Select"], ["3", "Groups"], ["fixtures", "פנסים"]];
+const TABS = [["0", "DMX"], ["1", "Patch"], ["2", "Select"], ["3", "Groups"], ["4", "Presets"], ["5", "Cues"], ["6", "Tracking"], ["fixtures", "פנסים"]];
 
 /** { entry } ערך מסוים · { chapter } פרק · { fixture, mode } דף של פנס · { fixtures: true } רשימת הפנסים */
 export function openBook(where = {}) {
@@ -91,7 +92,7 @@ function fixtureView(at, go) {
   });
   return [
     h("button", { type: "button", class: "up", onclick: () => go({ tab: "fixtures" }) }, icon("back"), "כל הפנסים"),
-    h("h2", null, h("bdi", null, label(f))), h("p", { class: "muted" }, h("bdi", null, f.class)),
+    h("h2", null, h("bdi", null, label(f))), fixtureCard(f),
     f.farm && h("p", { class: "warn" }, "לא מאומת. ", f.note),
     words && md(words),
     f.modes.length > 1 ? h("label", { class: "modepick" }, h("span", null, "Mode"), h("select", { dir: "ltr", onchange: e => go({ tab: "fixtures", fixture: f.id, mode: e.target.value }) }, f.modes.map(m => h("option", { value: m.name, selected: m === mode }, /^\d+-?ch/i.test(m.name) ? m.name : `${m.name} (${m.channels.length}ch)`)))) : null,

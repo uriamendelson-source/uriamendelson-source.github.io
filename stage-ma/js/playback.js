@@ -6,6 +6,8 @@ export class Player {
   /** env.num(val, fid, attr) = הערך המספרי (גם דרך Preset) · env.home(fid, attr) = ברירת המחדל של הפנס */
   constructor(seq, env) { this.seq = seq; this.env = env; this.current = null; this.fader = 100; this.tracks = {}; }
   get on() { return this.current != null; }
+  /** מתי המעבר האחרון נגמר */
+  get until() { return Math.max(0, ...Object.values(this.tracks).flatMap(r => Object.values(r)).map(k => k.t0 + k.delay + k.fade)); }
 
   /** Go: הקיו הבא. אחרי האחרון חוזרים לראשון. */
   go(t) {

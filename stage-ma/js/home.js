@@ -16,7 +16,7 @@ export function homeScreen({ root, data }) {
       h("small", null, next ? `נוגעים כדי ${count(all) ? "להמשיך" : "להתחיל"}` : "סיימת הכול. נוגעים כדי לחזור להתחלה")),
     h("button", { type: "button", class: "bookrow", onclick: () => openBook({ chapter: here.id.split(".")[0] }) }, icon("book"), "הספר"),
     ...data.units.units.map(u => h("details", { class: "unit", open: u.stages.includes(here), name: "units" },
-      h("summary", null, h("h2", null, inline(u.title)), h("small", null, h("bdi", null, `${count(u.stages)}/${u.stages.length}`))),
+      h("summary", null, h("h2", null, inline(u.title)), h("small", null, u.draft && "גרסה ראשונה · ", h("bdi", null, `${count(u.stages)}/${u.stages.length}`))),
       h("ul", null, u.stages.map(s => {
         const r = done[s.id];
         return h("li", null, h("a", { href: `#${s.id}`, class: s === next ? "next" : null },

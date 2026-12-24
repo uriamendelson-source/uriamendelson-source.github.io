@@ -15,7 +15,7 @@ const num = (value, extra) => h("input", { type: "text", inputmode: "decimal", v
  */
 export function patchWindow({ session, editable, draft, redraw, act, edit }) {
   const show = session.show, lib = session.lib, patch = show.patch, rig = session.rig;
-  const types = rig.positions.map(p => p.type), name = t => lib.type(t).model.replace(/ \(.*\)$/, ""), modes = type => lib.type(type).modes.map(m => m.name);
+  const types = rig.positions.map(p => p.type), name = t => `${lib.type(t).model.replace(/ \(.*\)$/, "")} (${lib.type(t).class})`, modes = type => lib.type(type).modes.map(m => m.name);
   const problems = new Map(); for (const p of patch.check()) for (const f of [p.at, p.fid]) if (f) problems.set(f, p.message);
 
   const form = () => {

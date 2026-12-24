@@ -56,10 +56,14 @@ export function keypad({ press, run }) {
 
 /* ---------- Encoder: בוחרים תכונה ומגלגלים ---------- */
 const ENCODERS = [["Dim", "Dimmer"], ["Pan", "Pan"], ["Tilt", "Tilt"], ["R", "Color R"], ["G", "Color G"], ["B", "Color B"]];
-export function encoder({ show, attr, choose, run }) {
+/* ---------- יחידה 6: שאר המילים של MA, מעל לוחית המקשים ---------- */
+const WORDS = ["Cue", "Preset", "Sequence", "Go+", "Goto", "Off", "Block", "Release", ["Dimmer", 'Attribute "Dimmer"'], "/Merge", "/CueOnly", "/Overwrite"];
+export const wordsPanel = ({ press }) => h("div", { class: "words", dir: "ltr" }, WORDS.map(w => { const [label, word] = Array.isArray(w) ? w : [w, w]; return h("button", { type: "button", onclick: () => press(word) }, label); }));
+
+export function encoder({ show, attr, choose, run, t = 0 }) {
   const fid = show.programmer.selection[0], base = attr, [min, max] = rangeOf(base);
   const has = fid && show.patch.mode(show.patch.get(fid)).attrs.find(a => a.base === base);
-  const value = has ? Math.round(show.look(0)[fid][has.attr].v) : 0;
+  const value = has ? Math.round(show.look(t)[fid][has.attr].v) : 0;
   const cmd = v => base === "Dimmer" ? `At ${v}` : `Attribute "${base}" At ${v}`;
   const out = h("output", null, has ? String(value) : "–");
   return h("div", { class: "encoder", dir: "ltr" },
@@ -69,17 +73,22 @@ export function encoder({ show, attr, choose, run }) {
       out));
 }
 
-/* ---------- יחידה 3: משלימים מילה חסרה ---------- */
+/* ---------- יחידות 3–5: משלימים מילה חסרה ---------- */
 const DISTRACTORS = ["Fixture", "Group", "Store", "At", "Thru", "Full", "Clear", "Please"];
-export function gapPanel({ lines, at, gap, pick, runLine }) {
-  const re = new RegExp(`\\b${gap}\\b`, "g"), options = [gap, ...DISTRACTORS.filter(w => w !== gap).slice(0, 3)].sort();
+// ביחידות 4–5 האפשרויות הן מילים שבאמת מתבלבלים ביניהן
+const NEAR = {
+  Preset: ["Cue", "Group", "Sequence"], "2.1": ["1.1", "4.1", "5.1"], "/Merge": ["/CueOnly", "/Overwrite"], At: ["Store", "Thru", "+"], Group: ["Fixture", "Preset", "Store"],
+  Store: ["ClearAll", "Go+", "Goto"], ClearAll: ["Go+", "Off", "Store"], CueFade: ["CueDelay", "Fade"], Goto: ["Go+", "Off", "Store"], Executor: ["Cue", "Fixture", "Group"], Cue: ["Group", "Preset", "Sequence"]
+};
+export function gapPanel({ lines, at, gap, pick, runLine, near }) {
+  const re = new RegExp(`(?<![\\w.])${gap.replace(/[.\/+]/g, "\\$&")}(?![\\w.])`, "g"), options = [gap, ...((near && NEAR[gap]) || DISTRACTORS.filter(w => w !== gap).slice(0, 3))].sort();
   const current = lines[at];
   const blank = current?.cmd?.match(re);
   return h("div", { class: "gap" },
     h("ol", { dir: "ltr", class: "script" }, lines.map((l, i) => h("li", { class: i < at ? "past" : i === at ? "now" : null },
       h("code", null, i < at ? l.text : l.cmd ? l.cmd.replace(re, "____") : l.text)))),
     !current ? h("p", null, "כל השורות רצו.") :
-      !current.cmd ? h("p", null, "את זה עושים ביד: לשונית Groups, הפיידר Master.") :
+      !current.cmd ? h("p", null, current.k === "fader" ? "את זה עושים ביד: לשונית Cues, הפיידר של Executor 201." : "את זה עושים ביד: לשונית Groups, הפיידר Master.") :
         blank ? h("div", { class: "chips big", dir: "ltr" }, options.map(w => h("button", { type: "button", onclick: () => pick(w) }, w))) :
           h("button", { type: "button", class: "primary", onclick: runLine }, "Please (בצע את השורה)"));
 }
