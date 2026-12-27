@@ -1,5 +1,6 @@
 // מסך של שלב: תדריך וניחוש → ביצוע → שאלות על הדף → השוואה → הסבר.
 // בכל מסך אפשר לחזור אחורה, וקדימה רק עד המקום שכבר ענית עליו (בתוך אותה יחידה).
+import { STAGE_NAMES } from "./home.js";
 import { h, md, inline, toast, bidi } from "./dom.js";
 import { Session, asLook } from "./session.js";
 import { stageView } from "./stageview.js";
@@ -159,8 +160,9 @@ export function playScreen({ root, data, stage, next, unit }) {
       h("a", { href: "#", class: "iconbtn", "aria-label": "לכל השלבים" }, icon("home")),
       h("button", { type: "button", class: "iconbtn", "aria-label": "אחורה", disabled: !back, onclick: back }, icon("back")),
       h("div", null,
-        h("small", null, h("bdi", null, stage.id), h("span", { class: "phases", role: "img", "aria-label": `מסך ${i + 1} מתוך ${flow.length}` }, flow.map((p, k) => h("i", { class: k === i ? "now" : k <= state.reached ? "past" : null })))),
-        h("h1", null, inline(stage.title))),
+        !STAGE_NAMES && h("h1", null, "שלב ", h("bdi", null, stage.id)),
+        h("small", null, STAGE_NAMES && h("bdi", null, stage.id), h("span", { class: "phases", role: "img", "aria-label": `מסך ${i + 1} מתוך ${flow.length}` }, flow.map((p, k) => h("i", { class: k === i ? "now" : k <= state.reached ? "past" : null })))),
+        STAGE_NAMES && h("h1", null, inline(stage.title))),
       h("button", { type: "button", class: "iconbtn", "aria-label": "קדימה", disabled: !forward, onclick: forward }, icon("next")),
       h("button", { type: "button", class: "iconbtn" + (state.stuck ? " call" : ""), "aria-label": "הספר", onclick: () => openBook({ entry: main }) }, icon("book")));
   };

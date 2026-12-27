@@ -33,6 +33,15 @@ export function runStageTests({ fixtures, rigs, units }) {
   }
   const find = id => new Session(lib, rigs, units.units.flatMap(u => u.stages).find(s => s.id === id));
   test("שורה אחת במקום שתיים גם עוברת (2.1)", () => { const s = find("2.1"); s.exec("Fixture 101 At 50"); must(s.done, s.diff().join()); });
+  test("כחול נקי: בלי להוריד את הירוק לא עוברים (2.5)", () => {
+    const s = find("2.5"); s.exec("Fixture 201 Thru 206 At 100"); s.exec('Attribute "Color R" At 0'); must(!s.done, "עבר עם ירוק על 100"); s.exec('Attribute "Color G" At 0'); must(s.done, s.diff().join());
+  });
+  test("שש קבוצות: שתי תחנות, ואפשר לשמור בכל סדר (3.7)", () => {
+    const s = find("3.7"), sets = [["104 Thru 106", 12, "Beam R"], ["501 Thru 506", 5, "Festoon"], ["103 Thru 101", 11, "Beam L"], ["301 Thru 308", 3, "Uplight"], ["101 Thru 106", 1, "Beam"], ["201 Thru 206", 2, "Wash"]];
+    must(s.checkpoints.length === 2, s.checkpoints.length + " תחנות"); must(s.goal.patch.get(s.current.fid).type === "clay-paky-sharpy", "הציור לא של הקבוצה הראשונה"); must(!s.current.say.includes("Festoon ב-40"), "ההוראה השנייה כבר בראשונה");
+    for (const [f, g, name] of sets) { must(s.cp === 0, "עבר לפני קבוצה " + g); s.exec("Fixture " + f); s.exec(`Store Group ${g} "${name}"`); s.exec("ClearAll"); }
+    must(s.cp === 1 && s.current.say.includes("Festoon ב-40"), "אחרי שש קבוצות לא עברנו לחלק השני: " + s.diff().join());
+  });
   test("Group בלי Store לא עובר (3.1)", () => { const s = find("3.1"); s.exec("Fixture 101 Thru 106"); s.exec("At 70"); must(!s.done, "עבר בלי קבוצה"); });
   test("פנס מיותר שדולק עוצר את השלב (2.2)", () => { const s = find("2.2"); s.exec("Fixture 201 At 30"); s.exec("Fixture 101 Thru 106 At 70"); must(!s.done, "עבר"); });
   test("ההוראה נשארת אחרי החלק הראשון (0.6)", () => {

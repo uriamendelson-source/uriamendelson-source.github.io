@@ -1218,6 +1218,10 @@
        },
        {
         "k": "check",
+        "text": "201 Thru 206 \"Color G\" 0"
+       },
+       {
+        "k": "check",
         "text": "201 Thru 206 Dimmer 100"
        }
       ]
@@ -1901,19 +1905,23 @@
       "steps": [
        {
         "k": "say",
-        "text": "שמור שש קבוצות:"
+        "text": "שמור שש קבוצות: `1 Beam` · `2 Wash`"
        },
        {
         "k": "say",
-        "text": "`1 Beam` · `2 Wash` · `3 Uplight` (301 עד 308) · `5 Festoon` (501 עד 506)"
+        "text": "`3 Uplight` (301 עד 308)"
        },
        {
         "k": "say",
-        "text": "`11 Beam L` (103 עד 101) · `12 Beam R` (104 עד 106)"
+        "text": "`5 Festoon` (501 עד 506)"
        },
        {
         "k": "say",
-        "text": "אחר כך בלי מספרי פנסים: Wash ו-Uplight ב-60, Festoon ב-40, ו-Beam L ו-Beam R מ-100 במרכז ל-20 בקצוות."
+        "text": "`11 Beam L` (103 עד 101)"
+       },
+       {
+        "k": "say",
+        "text": "`12 Beam R` (104 עד 106)"
        },
        {
         "k": "cmd",
@@ -1986,6 +1994,14 @@
        {
         "k": "cmd",
         "cmd": "ClearAll"
+       },
+       {
+        "k": "check",
+        "text": "active 0"
+       },
+       {
+        "k": "say",
+        "text": "עכשיו בלי מספרי פנסים: Wash ו-Uplight ב-60, Festoon ב-40, ו-Beam L ו-Beam R מ-100 במרכז ל-20 בקצוות."
        },
        {
         "k": "cmd",
