@@ -13,8 +13,11 @@ function fill(node, props, children) {
 export const h = (tag, props, ...children) => fill(document.createElement(tag), props, children);
 export const s = (tag, props, ...children) => fill(document.createElementNS(SVG, tag), props, children);
 
-/** הודעה בעברית עם קטעים באנגלית ובמספרים: כל קטע כזה מבודד, כדי שלא יתהפך */
-export const bidi = text => String(text).split(/((?:Fixture |Group |Cue )?[A-Za-z0-9](?:[A-Za-z0-9 .=+\[\]\/"%-]*[A-Za-z0-9\]"%])?)/).map((part, i) => i % 2 ? h("bdi", { dir: "ltr" }, part) : part);
+/** טקסט בעברית עם קטעים באנגלית ובמספרים. כל קטע מבודד, אחרת "Store, Cue, Go" בתוך משפט בעברית נקרא הפוך.
+ *  קטע = מילים רצופות ("Fixture 101 At 50", "Group 1 - Fixture 103"), שם של Mode ("5: DIM RGBW") או מילה במירכאות. פסיק, נקודה וסוגריים מפרידים */
+const WORD = String.raw`(?:"[A-Za-z0-9][^"א-ת]*"|\/?[A-Za-z0-9]+(?:[.\/'&=:+-][A-Za-z0-9]+)*(?:\[\d+\]|[+%])?|\[\d+\])`;
+const RUN = new RegExp(String.raw`((?:Mode )?\d+: [A-Z]+(?: [A-Z]+)*|${WORD}(?: (?:[-+=] )?${WORD})*)`);
+export const bidi = text => String(text).split(RUN).map((part, i) => i % 2 ? h("bdi", { dir: "ltr" }, part) : part);
 
 /** **מודגש**, `קוד`, [קישור](https://...) ו-[דף של פנס](book:מזהה) */
 export function inline(text) {
@@ -24,7 +27,7 @@ export function inline(text) {
     const page = part.match(/^\[([^\]]+)\]\(book:([\w-]+)\)$/);
     if (page) return h("button", { type: "button", class: "inlink", onclick: () => document.dispatchEvent(new CustomEvent("open-book", { detail: { fixture: page[2] } })) }, inline(page[1]));
     const link = part.match(/^\[([^\]]+)\]\((https:\/\/[^)\s]+)\)$/);
-    return link ? h("a", { href: link[2], target: "_blank", rel: "noopener noreferrer" }, link[1]) : part;
+    return link ? h("a", { href: link[2], target: "_blank", rel: "noopener noreferrer" }, link[1]) : bidi(part);
   });
 }
 

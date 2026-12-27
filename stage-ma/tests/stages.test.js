@@ -51,6 +51,19 @@ export function runStageTests({ fixtures, rigs, units }) {
   });
   test("כל שלב יודע על איזה פנס הוא, ומה הסוג שלו", () => { for (const st of units.units.flatMap(u => u.stages)) { const s = new Session(lib, rigs, st); must(s.types.length && s.types.every(t => lib.type(t).class), st.id); if (!s.isPatch) for (const c of s.checkpoints) must(c.fid && s.goal.patch.get(c.fid), `${st.id}: תחנה בלי פנס`); } });
   test("שלב על קיו בלי להריץ אותו מראה את הקיו, ולא במה חשוכה (6.2)", () => { const c = find("6.2").checkpoints.at(-1); must(c.cue === 3 && c.view[101].Dimmer.v === 70, JSON.stringify(c.cue)); });
+  test("דף הציוד: מה צריך בסוף, ומה כבר נכנס תקין (0.7, 1.6)", () => {
+    const a = find("0.7").kit, b = find("1.6").kit, line = r => `${r.type} ${r.count} ${r.channels} ${r.from}-${r.to} ${r.ready}`;
+    must(a.length === 6 && a.reduce((n, r) => n + r.count * r.channels, 0) === 286, a.map(line).join(" · ")); must(a.find(r => r.from === 401).ready === 0, "פנסים חופפים נספרו כתקינים");
+    must(b.length === 7 && b.reduce((n, r) => n + r.ready, 0) === 30, b.map(line).join(" · ")); must(b.find(r => r.from === 211).count === 8, "השמונה החדשים לא בשורה משלהם");
+    for (const st of units.units.flatMap(u => u.stages)) if (!["0.7", "1.6"].includes(st.id)) must(!find(st.id).kit, `${st.id}: דף ציוד בשלב שהכתובת בו היא התשובה`);
+  });
+  test("גם מי שמוחק הכול ובונה מחדש לפי דף הציוד עובר (1.6)", () => {
+    const s = find("1.6"), rows = s.kit; for (const f of s.show.patch.ids()) must(s.act({ k: "remove", fid: f }).ok, f); must(!s.done && s.kit.every(r => !r.ready), "נשאר משהו");
+    let u = 1, at = 1; for (const r of rows) { if (at + r.count * r.channels - 1 > 512) { u++; at = 1; } const x = s.act({ k: "add", fid: r.from, count: r.count, type: r.type, mode: r.mode, universe: u, address: at }); must(x.ok, x.message); at += r.count * r.channels; }
+    must(s.done, s.diff().join(" · "));
+  });
+  test("הציור הוא של הפנס שהשאלה עליו (0.6, 0.7, 1.3, 1.6)", () => { for (const [id, type] of [["0.6", "martin-mac-aura"], ["0.7", "chauvet-dj-colorband-pix"], ["1.3", "martin-mac-aura"], ["1.6", "martin-mac-aura"]]) must(find(id).types[0] === type, `${id}: ${find(id).types[0]}`); });
+  test("הרמז של ריג שלם נותן כתובות (0.7, 1.7)", () => { for (const id of ["0.7", "1.7"]) must(find(id).hint().filter(x => /\d\.\d{3}/.test(x)).length >= 6, find(id).hint().join(" · ")); });
   test("שורה בטופס ה-Patch נכנסת כולה או בכלל לא", () => {
     const s = find("1.2"), r = s.act({ k: "add", fid: 101, count: 6, type: "clay-paky-sharpy", mode: "Vector", universe: 1, address: 440 });
     must(!r.ok && !s.show.patch.ids().length, "נשארה חצי טבלה");

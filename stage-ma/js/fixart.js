@@ -22,7 +22,7 @@ const KINDS = {
     art: [["y", "M30 88h40M38 88l6-10M62 88l-6-10"], ["b", "M26 52h48v26H26z"], ["d", "M26 68h48"], ["l", "M32 44h36v8H32z"]] },
   "Pin Spot": { name: "Pin Spot", he: "קרן קטנה וצרה למוקד אחד, כמו מרכז שולחן.", out: "down", from: 9, wide: 16, bottom: 74,
     art: [["y", "M50 6v8M30 44V14h40v30"], ["b", "M36 28h28v38H36z"], ["d", "M36 37h28M36 45h28"], ["l", "M39 66h22v8H39z"]] },
-  Dimmer: { name: "נורות על Dimmer", he: "נורות רגילות. יש להן רק עוצמה, ערוץ אחד לכל שרשרת.", out: "face",
+  Dimmer: { name: "String Lights", he: "שרשרת נורות. יש לה רק עוצמה: ערוץ אחד לכל גרילנדה.", out: "face",
     art: [["y", "M2 26q48 34 96 0"], ["b", "M16 36h10v10H16zM45 44h10v10H45zM74 36h10v10H74z"], ["l", ball(21, 55, 9)], ["l", ball(50, 63, 9)], ["l", ball(79, 55, 9)]] },
   "LED PAR": { name: "LED PAR", he: "פנס קבוע ופשוט, שצובע שטח.", out: "down", from: 24, wide: 66, bottom: 76,
     art: [["y", "M50 4v8M20 48V12h60v36"], ["b", "M34 24h32l8 44H26z"], ["d", "M31 40h38M29 52h42"], ["l", "M24 68h52v8H24z"]] },
@@ -34,7 +34,9 @@ const KINDS = {
     art: [["b", "M10 44h54v34H10z"], ["d", "M18 54h30M18 62h30"], ["y", "M64 56h12v10H64zM16 78v8M58 78v8"], ["l", "M82 60q6-10 0-18M90 62q10-14 0-28"]] }
 };
 export const kindOf = type => KINDS[type.class] || { name: type.class, he: "", out: null, art: [] };
-export const shortName = type => type.manufacturer === "Generic" ? "נורות" : type.model.replace(/ \(.*\)$/, "").replace(/ LED Series 2| Blinder| LED Quad DMX/, "").replace("ColorBand", "COLORband");
+/** השם בטופס ובטבלאות: הדגם, ובסוגריים מה הוא עושה. לגרילנדה מספיק השם שלה (אוריה, 27.12) */
+export const fullName = type => type.class === "Dimmer" ? shortName(type) : `${type.model.replace(/ \(.*\)$/, "")} (${type.class})`;
+export const shortName = type => type.model.replace(/ \(.*\)$/, "").replace(/ LED Series 2| Blinder| LED Quad DMX/, "").replace("ColorBand", "COLORband");
 const has = (type, attr) => type.modes.some(m => m.channels.some(c => c.attr === attr));
 const paths = kind => kind.art.map(([c, d]) => s("path", { class: c, d }));
 

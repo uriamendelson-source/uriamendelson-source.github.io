@@ -1,7 +1,9 @@
 // חלון ה-Patch: טבלה, הוספה, שינוי כתובת ו-Mode, Invert ומחיקה.
 import { h, bidi } from "./dom.js";
 import { addr } from "./patch.js";
-import { help } from "./book.js";
+import { help, readMore } from "./book.js";
+import { icon } from "./icons.js";
+import { shortName, fullName } from "./fixart.js";
 
 const parseAddr = text => { const m = String(text).trim().match(/^(?:(\d+)\.)?(\d+)$/); return m ? { universe: +(m[1] || 1), address: +m[2] } : null; };
 // סימן השאלה יושב מחוץ ל-label, כדי שנגיעה בו לא תפתח את המקלדת
@@ -9,13 +11,33 @@ let serial = 0;
 const field = (label, input, about) => { const id = `f${++serial}`; input.id = id; return h("div", { class: "field" }, h("div", null, h("label", { for: id }, label), about && help(about)), input); };
 const num = (value, extra) => h("input", { type: "text", inputmode: "decimal", value, dir: "ltr", autocomplete: "off", ...extra });
 
+/** דף הציוד: מה צריך להיות ב-Patch בסוף. בתדריך, ותחת ההוראה בזמן הביצוע (שם גם כמה כבר נכנס תקין) */
+export function kitTable(session, progress) {
+  const cell = v => h("td", null, h("bdi", { dir: "ltr" }, String(v)));
+  return h("table", { class: "kit" },
+    h("tr", null, ["פנס", "כמות", "ערוצים לפנס", "Mode", "Fixture", progress && "נכנסו"].filter(Boolean).map(t => h("th", null, t))),
+    session.kit.map(r => h("tr", { class: progress && r.ready === r.count ? "in" : null },
+      cell(shortName(session.lib.type(r.type))), cell(r.count), cell(r.channels), cell(r.mode), cell(r.count > 1 ? `${r.from}–${r.to}` : r.from),
+      progress && h("td", null, h("bdi", { dir: "ltr" }, r.ready === r.count ? `✓ ${r.ready}` : String(r.ready))))));
+}
+/** שורה שנפתחת מתחת להוראה */
+export function kitPanel(session, open, toggle) {
+  const rows = session.kit, sum = key => rows.reduce((n, r) => n + r[key], 0);
+  return h("div", { class: "kitbox" },
+    h("button", { type: "button", class: "fold", "aria-expanded": String(open), onclick: toggle }, icon(open ? "less" : "more"), h("b", null, "דף הציוד"), h("span", null, `נכנסו ${sum("ready")} מתוך ${sum("count")}`)),
+    open && [kitTable(session, true), readMore("layout")]);
+}
+
+/** מספרים רצופים כטווח: 201–206, 211–218 */
+const ranges = list => list.reduce((out, n) => { const r = out.at(-1); if (r && r[1] === n - 1) r[1] = n; else out.push([n, n]); return out; }, []).map(([a, b]) => a === b ? `${a}` : `${a}–${b}`);
+
 /**
  * editable: בשלבי Patch אפשר להוסיף ולמחוק. בשאר השלבים רק Invert.
  * draft: מה שהוקלד בטופס, נשמר בין ציורים.
  */
 export function patchWindow({ session, editable, draft, redraw, act, edit }) {
   const show = session.show, lib = session.lib, patch = show.patch, rig = session.rig;
-  const types = rig.positions.map(p => p.type), name = t => `${lib.type(t).model.replace(/ \(.*\)$/, "")} (${lib.type(t).class})`, modes = type => lib.type(type).modes.map(m => m.name);
+  const types = rig.positions.map(p => p.type), name = t => fullName(lib.type(t)), modes = type => lib.type(type).modes.map(m => m.name);
   const problems = new Map(); for (const p of patch.check()) for (const f of [p.at, p.fid]) if (f) problems.set(f, p.message);
 
   const form = () => {
@@ -32,7 +54,7 @@ export function patchWindow({ session, editable, draft, redraw, act, edit }) {
       redraw();
     };
     return h("form", { class: "patchform", dir: "ltr", onsubmit: e => { e.preventDefault(); submit(false); } },
-      field("Fixture Type", h("select", { dir: "ltr", onchange: e => { draft.type = e.target.value; draft.mode = null; redraw(); } }, types.map(t => h("option", { value: t, selected: t === draft.type }, name(t)))), "type"),
+      field("Fixture Type", h("select", { dir: "ltr", onchange: e => { draft.type = e.target.value; draft.mode = null; draft.picked = true; redraw(); } }, types.map(t => h("option", { value: t, selected: t === draft.type }, name(t)))), "type"),
       field("Mode", h("select", { dir: "ltr", onchange: e => { draft.mode = e.target.value; } }, modes(draft.type).map(m => h("option", { value: m, selected: m === draft.mode }, m))), "mode"),
       field("Fixture ID", num(draft.fid || "", bind("fid")), "fid"),
       field("Amount", num(draft.count || "1", bind("count")), "amount"),
@@ -65,10 +87,17 @@ export function patchWindow({ session, editable, draft, redraw, act, edit }) {
     redraw();
   };
 
+  // כמה סוגים בטבלה: כל סוג בשורה אחת, כדי שהטופס לא יברח למטה. סוג עם בעיה פתוח, ומה שפתחת או סגרת נשאר ככה
+  draft.fold ||= {};
+  const isOpen = (type, fids) => fids.length === 1 || !editable || (draft.fold[type] ?? (groups.length === 1 || fids.some(f => problems.has(f))));
+  const where = fids => [...new Set(fids.map(f => patch.get(f).universe))].sort((a, b) => a - b).map(u => { const on = fids.map(f => patch.get(f)).filter(f => f.universe === u); return `${addr(u, Math.min(...on.map(f => f.address)))}–${Math.max(...on.map(f => f.address + patch.mode(f).footprint - 1))}`; });
+  const fold = (type, fids, open) => h("button", { type: "button", class: "fold" + (!open && fids.some(f => problems.has(f)) ? " bad" : ""), "aria-expanded": String(open), onclick: () => { draft.fold[type] = !open; redraw(); } },
+    icon(open ? "less" : "more"), h("b", null, `${name(type)} ×${fids.length}`), !open && [h("span", null, ranges(fids).join(", ")), h("span", null, where(fids).join(", "))]);
+
   return h("div", { class: "patch" },
     !groups.length && h("p", { class: "empty" }, "ה-Patch ריק."),
-    groups.map(([type, fids]) => h("section", null,
-      h("header", { dir: "ltr" }, h("b", null, `${name(type)} ×${fids.length}`),
+    groups.map(([type, fids]) => !isOpen(type, fids) ? h("section", { dir: "ltr" }, fold(type, fids, false)) : h("section", null,
+      h("header", { dir: "ltr" }, editable && fids.length > 1 && groups.length > 1 ? fold(type, fids, true) : h("b", null, `${name(type)} ×${fids.length}`),
         editable && modes(type).length > 1 && h("select", { "aria-label": "Mode לכולם", onchange: e => setMode(fids, e.target.value) }, modes(type).map(m => h("option", { value: m, selected: m === patch.get(fids[0]).mode }, m))),
         editable && h("button", { type: "button", onclick: () => { for (const fid of fids) act({ k: "remove", fid }); redraw(); } }, "Delete all")),
       fids.map(fid => {
@@ -79,6 +108,6 @@ export function patchWindow({ session, editable, draft, redraw, act, edit }) {
       }))),
     problems.size > 0 && h("p", { class: "error" }, bidi([...new Set(problems.values())].join(" · "))),
     editable && draft.error && !draft.error.force && h("p", { class: "error", role: "alert" }, bidi(draft.error.message)),
-    editable && h("h3", null, "Add Fixtures"),
+    editable && h("h3", { dir: "ltr" }, "Add Fixtures"),
     editable && form());
 }

@@ -33,7 +33,7 @@
   }
  },
  "rigs": [
-  {"id":"training","name":"ריג האימון: אולם קטן","world":null,"units":[0,1,2,3],"note":"הצעה של ישראל, 14.12. פנסים אמיתיים לפי Open Fixture Library. ההרכב והמיקומים לא נבדקו בשטח.","positions":[{"id":"beam","name":"Beam","layer":"motion","type":"clay-paky-sharpy","mode":"Vector","count":6,"fid":101,"universe":1,"address":1,"line":[0.1,0.9,0.7,1]},{"id":"wash","name":"Wash","layer":"wash","type":"martin-mac-aura","mode":"Standard","count":6,"fid":201,"universe":1,"address":121,"spacing":20,"line":[0.15,0.85,0.4,1]},{"id":"uplight","name":"Uplight","layer":"wash","type":"astera-ax3-lightdrop","mode":"5: DIM RGBW","count":8,"fid":301,"universe":1,"address":241,"line":[0.05,0.95,0.95,0]},{"id":"bar","name":"Bar","layer":"accent","type":"chauvet-dj-colorband-pix","mode":"4-channel","count":2,"fid":401,"universe":1,"address":321,"line":[0.3,0.7,0.9,0]},{"id":"spot","name":"Spot","layer":"motion","type":"martin-mac-250-krypton","mode":"16-Bit","count":2,"fid":601,"universe":1,"address":351,"spacing":20,"line":[0.35,0.65,0.8,1]},{"id":"festoon","name":"שרשראות נורות","layer":"brilliants","type":"generic-dimmer","mode":"1-channel","count":6,"fid":501,"universe":1,"address":401,"line":[0.1,0.9,0.1,1]}]},
+  {"id":"training","name":"ריג האימון: אולם קטן","world":null,"units":[0,1,2,3],"note":"הצעה של ישראל, 14.12. פנסים אמיתיים לפי Open Fixture Library. ההרכב והמיקומים לא נבדקו בשטח.","positions":[{"id":"beam","name":"Beam","layer":"motion","type":"clay-paky-sharpy","mode":"Vector","count":6,"fid":101,"universe":1,"address":1,"line":[0.1,0.9,0.7,1]},{"id":"wash","name":"Wash","layer":"wash","type":"martin-mac-aura","mode":"Standard","count":6,"fid":201,"universe":1,"address":121,"spacing":20,"line":[0.15,0.85,0.4,1]},{"id":"uplight","name":"Uplight","layer":"wash","type":"astera-ax3-lightdrop","mode":"5: DIM RGBW","count":8,"fid":301,"universe":1,"address":241,"line":[0.05,0.95,0.95,0]},{"id":"bar","name":"Bar","layer":"accent","type":"chauvet-dj-colorband-pix","mode":"4-channel","count":2,"fid":401,"universe":1,"address":321,"line":[0.3,0.7,0.9,0]},{"id":"spot","name":"Spot","layer":"motion","type":"martin-mac-250-krypton","mode":"16-Bit","count":2,"fid":601,"universe":1,"address":351,"spacing":20,"line":[0.35,0.65,0.8,1]},{"id":"festoon","name":"גרילנדות","layer":"brilliants","type":"generic-dimmer","mode":"1-channel","count":6,"fid":501,"universe":1,"address":401,"line":[0.1,0.9,0.1,1]}]},
   {
    "id": "farm",
    "name": "ריג החווה",
@@ -51,7 +51,7 @@
     {"id":"par","name":"CL54","layer":"wash","type":"farm-cl54","mode":"8ch","count":8,"fid":301,"universe":1,"address":241,"line":[0.05,0.95,0.95,0]},
     {"id":"bar","name":"TMB-4","layer":"accent","type":"farm-tmb4","mode":"4ch","count":2,"fid":401,"universe":1,"address":321,"line":[0.3,0.7,0.9,1]},
     {"id":"retro","name":"6RETRO","layer":"booth","type":"farm-6retro","mode":"10ch","count":2,"fid":451,"universe":1,"address":351,"spacing":20,"line":[0.25,0.75,0.85,0]},
-    {"id":"garland","name":"גרלנדה (DI-640)","layer":"brilliants","type":"farm-di640","mode":"1ch","count":6,"fid":501,"universe":1,"address":401,"line":[0.1,0.9,0.1,1]},
+    {"id":"garland","name":"גרילנדה (DI-640)","layer":"brilliants","type":"farm-di640","mode":"1ch","count":6,"fid":501,"universe":1,"address":401,"line":[0.1,0.9,0.1,1]},
     {"id":"fog","name":"עשן","layer":"air","type":"farm-phantom-f5","mode":"3ch","count":1,"fid":509,"universe":1,"address":509,"line":[0.5,0.5,1,0]}
    ],
    "unpatched": [

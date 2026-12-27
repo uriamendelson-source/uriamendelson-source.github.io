@@ -966,9 +966,9 @@
   {
    "id": "generic-dimmer",
    "manufacturer": "Generic",
-   "model": "Dimmer",
+   "model": "גרילנדה",
    "class": "Dimmer",
-   "teaches": "עוצמה בלבד: ערוץ אחד לכל נורה או שרשרת",
+   "teaches": "עוצמה בלבד: ערוץ אחד לכל גרילנדה",
    "verified": "generic",
    "modes": [
     {
@@ -1173,7 +1173,7 @@
   {
    "id": "farm-di640",
    "manufacturer": "Lightek",
-   "model": "DI-640 וגרלנדה",
+   "model": "גרילנדה (DI-640)",
    "class": "Dimmer",
    "teaches": "עוצמה בלבד",
    "verified": "dealer",

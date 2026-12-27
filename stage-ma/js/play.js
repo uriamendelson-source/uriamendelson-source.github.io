@@ -4,7 +4,7 @@ import { h, md, inline, toast, bidi } from "./dom.js";
 import { Session, asLook } from "./session.js";
 import { stageView } from "./stageview.js";
 import { sheetWindow, groupsWindow, presetsWindow, cuesWindow, dmxWindow } from "./windows.js";
-import { patchWindow } from "./patchwin.js";
+import { patchWindow, kitTable, kitPanel } from "./patchwin.js";
 import { keypad, encoder, wordsPanel, gapPanel, partsPanel, partsOf, lineKeys, push, lineOf, tap } from "./keypad.js";
 import { parse } from "./parser.js";
 import { format } from "./format.js";
@@ -12,7 +12,7 @@ import { addr } from "./patch.js";
 import { load, save } from "./store.js";
 import { icon } from "./icons.js";
 import { openBook, help, readMore, fixturePage } from "./book.js";
-import { fixtureBadge, fixtureCard, fixtureStrip } from "./fixart.js";
+import { fixtureBadge, fixtureCard, fixtureStrip, fullName } from "./fixart.js";
 
 const stars = n => h("span", { class: "stars", role: "img", "aria-label": `${n} מתוך 3 כוכבים` }, [1, 2, 3].map(i => h("i", { class: i <= n ? "on" : null }, "★")));
 
@@ -127,6 +127,11 @@ export function playScreen({ root, data, stage, next, unit }) {
     Object.assign(state, { tokens: [], last: null, line: 0, hint: null, draft: {}, target: false, more: false, stuck: false, peek: null, fid: null });
     draw();
   }
+  /** טבלה ריקה, ודף הציוד פתוח. לא טעות, אז לא מוריד כוכב */
+  function rebuild() {
+    for (const fid of session.show.patch.ids()) act({ k: "remove", fid });
+    Object.assign(state, { draft: {}, hint: null, more: false, kitOpen: true }); draw();
+  }
   const reach = phase => { state.phase = phase; state.reached = Math.max(state.reached, flow.indexOf(phase)); };
   // שלב שיש בו על מה להסתכל נשאר על המסך עד "להמשיך". אחרת הערכים מתחלפים ונעלמים באותה שנייה
   function finishDoing() { document.querySelector(".toast")?.remove(); state.hint = null; reach(session.look || session.moving() ? "do" : flow[flow.indexOf("do") + 1]); }
@@ -169,7 +174,7 @@ export function playScreen({ root, data, stage, next, unit }) {
 
   /** הפנס שליד השאלה: מה שבחור עכשיו, ואם לא בחור כלום, האחרון שהיה בחור */
   function currentFixture() {
-    if (isPatch) { const open = session.show.patch.get(state.draft.open); return fixtureBadge(open ? data.lib.type(open.type) : state.draft.type ? data.lib.type(state.draft.type) : types[0]); }
+    if (isPatch) { const open = session.show.patch.get(state.draft.open); return fixtureBadge(open ? data.lib.type(open.type) : state.draft.picked ? data.lib.type(state.draft.type) : types[0]); } // ברירת המחדל של הטופס היא לא בחירה
     const sel = session.show.programmer.selection; if (sel.length) state.fid = sel.at(-1);
     const type = typeOf(state.fid ?? session.current?.fid ?? session.touched[0]); if (!type) return null;
     return fixtureBadge(type, sel.length ? new Set(sel.map(f => typeOf(f).id)).size - 1 : 0);
@@ -183,6 +188,7 @@ export function playScreen({ root, data, stage, next, unit }) {
     return h("section", { class: "page" },
       h("div", { class: "brief" }, h("h2", null, "תדריך"), md(stage.brief), stage.rig && h("div", { class: "rigtext" }, h("h3", null, "הריג"), stage.rig.split("\n").map(l => h("p", null, bidi(l.replace(/\*\*/g, ""))))), stage.how && [h("h3", null, "איך"), md(stage.how)]),
       session.single ? types.length > 1 ? fixtureStrip(types) : types[0] && fixtureCard(types[0]) : final && goalView(final, "המטרה"),
+      session.kit && h("div", { class: "kitbox" }, h("h2", null, "דף הציוד"), kitTable(session)),
       stage.guess && h("div", { class: "guess" }, h("h2", null, done ? "הניחוש" : "נחש קודם"), session.single ? md(stage.guess) : asked(md(stage.guess), stage.about ? typeOf(stage.about) : types[0]),
         h("div", { class: "options", role: "group" }, stage.options.map((o, i) => h("button", { type: "button", class: mark(i), disabled: locked, "aria-pressed": String(state.guess === i && !done), onclick: () => { state.guess = i; draw(); } }, inline(o), mark(i) && (mark(i) === "right" ? " ✓" : " ✗"))))),
       done ? h("button", { type: "button", class: "primary wide", onclick: replay }, "לשחק שוב")
@@ -199,10 +205,11 @@ export function playScreen({ root, data, stage, next, unit }) {
         h("button", { type: "button", "aria-expanded": String(state.more), onclick: () => { state.more = !state.more; state.hint = null; draw(); } }, "עוד")),
       state.more && h("div", { class: "hint menu" },
         !isPatch && h("button", { type: "button", onclick: () => { state.target = !state.target; state.more = false; draw(); } }, state.target ? "לחזור לבמה שלי" : "להראות את המטרה"),
+        session.kit && h("button", { type: "button", onclick: rebuild }, "למחוק הכול ולבנות מחדש"),
         h("button", { type: "button", onclick: restart }, "להתחיל מהתחלה")),
       state.hint && h("div", { class: "hint", role: "status" },
         h("button", { type: "button", class: "iconbtn", "aria-label": "לסגור", onclick: () => { state.hint = null; draw(); } }, icon("close")),
-        h("b", null, state.hint.title), state.hint.rows.map(r => state.hint.code ? h("code", { dir: "ltr" }, r) : h("span", null, bidi(r))),
+        h("b", null, state.hint.title), state.hint.rows.map(r => state.hint.code && !/[א-ת]/.test(r) ? h("code", { dir: "ltr" }, r) : h("span", null, bidi(r))),
         readMore(main)));
   }
 
@@ -278,7 +285,7 @@ export function playScreen({ root, data, stage, next, unit }) {
       h("div", { class: "controls" }, h("button", { type: "button", class: "primary wide", onclick: forward1 }, "להמשיך")));
     return h("section", { class: "do" + (isPatch ? " patching" : "") },
       stagebox(isPatch ? null : tapFixture),
-      task(), windowPane(), controls());
+      task(), session.kit && kitPanel(session, !!state.kitOpen, () => { state.kitOpen = !state.kitOpen; draw(); }), windowPane(), controls());
   }
 
   function quiz() {
@@ -301,7 +308,7 @@ export function playScreen({ root, data, stage, next, unit }) {
       final && !isPatch && (state.solved ? goalView(final, "הפתרון") : h("div", { class: "pair" }, goalView(final, "המטרה"), h("figure", null, view(show, mine(final), { caption: "שלך" }), h("figcaption", null, bidi(about(final, "שלך")))))),
       final && isPatch && h("div", { class: "scroll" }, h("table", { dir: "ltr" },
         h("tr", null, ["Fixture", "Type", "Mode", "Address"].map(t => h("th", null, t))),
-        show.patch.ids().map(fid => { const f = show.patch.get(fid); return h("tr", null, [fid, `${data.lib.type(f.type).model} (${data.lib.type(f.type).class})`, f.mode, addr(f.universe, f.address)].map(v => h("td", null, String(v)))); }))),
+        show.patch.ids().map(fid => { const f = show.patch.get(fid); return h("tr", null, [fid, fullName(data.lib.type(f.type)), f.mode, addr(f.universe, f.address)].map(v => h("td", null, String(v)))); }))),
       stage.guess && h("div", { class: "guess" }, h("p", null, state.guess === stage.answer ? "ניחשת נכון: " : "התשובה: ", h("b", null, inline(stage.options[stage.answer]))),
         missed && [h("p", { class: "muted" }, "ניחשת: ", inline(stage.options[state.guess])), readMore(main)]),
       h("button", { type: "button", class: "primary wide", onclick: () => { if (state.stars == null) { state.stars = score(); save(stage.id, state.stars, state.programmer, state.guess, state.lost); } state.stuck = false; forward1(); } }, "להסבר"));

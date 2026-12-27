@@ -2,6 +2,7 @@
 // ובודק אחרי כל פעולה אילו נקודות ביקורת (checkpoints) כבר עברו.
 import { Show } from "./show.js";
 import { parse } from "./parser.js";
+import { addr } from "./patch.js";
 import { checkShow, checkPatch, words } from "./checks.js";
 
 export function newShow(lib, rigs, block, dialect = "ma3") {
@@ -123,10 +124,26 @@ export class Session {
     if (!this.isPatch && !this.touched.length) this.touched = this.checkpoints.flatMap(c => c.checks).map(k => +k.text.match(/\b(\d{3})\b/)?.[1]).filter(f => goal.patch.get(f)).slice(0, 1);
     for (const c of this.checkpoints) c.fid ??= this.touched[0] ?? null;
   }
-  /** סוגי הפנסים שהשלב עוסק בהם, לפי הסדר */
+  /** בשלב Patch: הפנס שהפתרון נוגע בו ראשון. ב-1.6 זה ה-MAC Aura שמוסיפים, ולא ה-Sharpy שכבר בטבלה */
+  get subject() {
+    const a = this.isPatch && this.checkpoints[0]?.acts[0]; if (!a) return null;
+    return a.k === "add" ? a.type : a.k === "remove" ? this.block.given.find(g => g.k === "add" && a.fid >= g.fid && a.fid < g.fid + g.count)?.type : null;
+  }
+  /** דף הציוד: מה צריך להיות ב-Patch בסוף, שורה לכל רצף של פנסים זהים. רק כשהכתובות לבחירתך, אז אין בו תשובה */
+  get kit() {
+    if (!this.block.free) return null;
+    const rows = [], broken = new Set(this.show.patch.check().flatMap(p => [p.at, p.fid]));
+    for (const w of this.checkpoints.at(-1).patch) {
+      const f = this.show.patch.get(w.fid), ready = f && f.type === w.type && f.mode === w.mode && !broken.has(w.fid) ? 1 : 0, last = rows.at(-1);
+      if (last && last.type === w.type && last.mode === w.mode && last.to === w.fid - 1) { last.to = w.fid; last.count++; last.ready += ready; }
+      else rows.push({ type: w.type, mode: w.mode, channels: this.lib.mode(w.type, w.mode).footprint, from: w.fid, to: w.fid, count: 1, ready });
+    }
+    return rows;
+  }
+  /** סוגי הפנסים שהשלב עוסק בהם. ראשון: זה שהשאלה עליו */
   get types() {
     const all = this.isPatch ? [...this.block.given, ...this.block.steps].flatMap(x => x.k === "add" ? [x.type] : x.k === "rig" ? this.rigs.rigs.find(r => r.id === x.rig).positions.map(p => p.type) : []) : this.touched.map(f => this.goal.patch.get(f).type);
-    return [...new Set([...all, ...this.quiz.map(q => q.type)])];
+    return [...new Set([this.subject, ...all, ...this.quiz.map(q => q.type)].filter(Boolean))];
   }
   /** שאלה על פנס אחד, או על דף של פנס: אין טעם להראות את כל הריג */
   get single() { return this.isPatch || this.touched.length === 1; }
@@ -190,7 +207,7 @@ export class Session {
   /** מריץ את הפתרון עד הסוף: לשלב שכבר נענה, כשחוזרים אליו אחרי שהאפליקציה נסגרה */
   solve() { this.restart(); for (const c of this.checkpoints) for (const a of c.acts) { const r = this.act({ ...a }); if (!r.ok) throw new Error(`${this.stage.id}: ${r.message}`); this.skip += 60; } }
   /** הפתרון של הנקודה הנוכחית, ומה שכבר בוצע ממנו לא מסומן: רק טקסט לרמז */
-  hint() { return (this.current?.acts || []).map(describe); }
+  hint() { return (this.current?.acts || []).flatMap(a => a.k === "rig" ? this.rigs.rigs.find(r => r.id === a.rig).positions.map(p => describe({ ...p, k: "add", step: p.spacing })) : describe(a)); }
 }
 
 export function describe(it) {
@@ -199,7 +216,6 @@ export function describe(it) {
   if (it.k === "fader") return `לשונית Cues: הפיידר של Sequence ${it.id} ל-${it.value}%`;
   if (it.k === "invert") return `Patch: Invert ${it.axis} ל-Fixture ${it.fid}`;
   if (it.k === "remove") return `Patch: למחוק את Fixture ${it.fid}`;
-  if (it.k === "rig") return "Patch: כל הציוד, לפי הרשימה";
-  if (it.k === "add") return `Patch: Fixture ${it.fid}${it.count > 1 ? ` (Amount ${it.count})` : ""}, ${it.mode}, ${it.universe}.${String(it.address).padStart(3, "0")}`;
+  if (it.k === "add") return `Patch: Fixture ${it.fid}${it.count > 1 ? ` (Amount ${it.count})` : ""}, ${it.mode}, ${addr(it.universe, it.address)}${it.step ? `, Address step ${it.step}` : ""}`;
   return it.k;
 }
