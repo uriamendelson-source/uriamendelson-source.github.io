@@ -137,6 +137,7 @@
   }
   function labels(){
     $("go").textContent = playing? "עצור" : "נגן";
+    document.body.classList.toggle("playing", playing); // בזמן נגינה הלשוניות מוסתרות, כדי שלא ילחצו עליהן בטעות
     $("mode").textContent = ["מנגן לבד","עם טבעות","באוזן בלבד"][opt.mode];
     $("level").textContent = "שלב "+(opt.stage+1)+": "+STAGES[opt.stage];
     $("speed").textContent = opt.speed+"%";
@@ -148,8 +149,6 @@
   }
   // שינוי בהגדרה עוצר את הנגינה, כדי שלא יישארו צלילים מתוזמנים בקצב הישן
   function change(fn){ return ()=>{ stop(); fn(); save(); build(); labels(); }; }
-  // חזרה לביט: אחורה בהיסטוריה כשבאנו משם, אחרת ניווט ישיר
-  $("back").onclick = ()=> document.referrer && history.length>1 ? history.back() : location.replace("beat.html");
   $("go").onclick = ()=> playing? stop() : start();
   $("mode").onclick  = change(()=>opt.mode=(opt.mode+1)%3);
   $("level").onclick = change(()=>opt.stage=(opt.stage+1)%STAGES.length);

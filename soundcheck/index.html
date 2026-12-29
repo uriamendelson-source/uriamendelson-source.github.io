@@ -11,9 +11,9 @@
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <style>:root{--bg:#0e0f11}html,body{margin:0;height:100%;background:var(--bg)}</style>
 <script>
-// סאונדצ'ק: פותח את המצב האחרון (ביט או אוזן). ההתקדמות של שניהם נשמרת באותו מקום כמו באפליקציות הנפרדות.
-(function(){ let m = "beat"; try{ if(localStorage.getItem("soundcheck.mode")==="ear") m = "ear"; }catch(e){} location.replace(m + ".html"); })();
+// סאונדצ'ק נפתח על התופים, הפונקציה הראשית (אוריה, 29.12). ביט ואוזן בלשוניות למטה.
+location.replace("drums.html");
 </script>
 </head>
-<body><noscript>סאונדצ'ק צריך JavaScript. <a href="beat.html">ביט</a> · <a href="ear.html">אוזן</a></noscript></body>
+<body><noscript>סאונדצ'ק צריך JavaScript. <a href="drums.html">תופים</a> · <a href="beat.html">ביט</a> · <a href="ear.html">אוזן</a></noscript></body>
 </html>

@@ -351,7 +351,6 @@ select,textarea{background:var(--ink-1)}
   </div>
   <div class="htiles">
     <button class="tl wide" id="btnFree"><span data-t="free"></span><span><b>אימון חופשי</b><small>תבנית וטמפו לבחירתך</small><small>בלי כוכבים</small></span></button>
-    <button class="tl wide" id="btnDrums"><span data-t="free"></span><span><b>תופים</b><small>ליין התופים ביד אחת</small><small>גרסה ראשונה</small></span></button>
     <button class="tl" id="btnLevels"><span data-t="levels"></span><span><b>שלבים</b><small id="tlStars"></small></span></button>
     <button class="tl" id="btnStats"><span data-t="journal"></span><span><b>הנתונים שלי</b><small id="tlData"></small></span></button>
   </div>
@@ -1454,7 +1453,6 @@ $("btnQuit").onclick = ()=>quitRun();
 $("btnSettings").onclick = e=>{ e.stopPropagation(); openSettings(); };
 $("rsHome").onclick = ()=>show("home");
 $("btnFree").onclick = openFree;
-$("btnDrums").onclick = ()=>{ location.href = "drums.html"; };
 $("btnLevels").onclick = ()=>show("levels");
 $("btnStats").onclick = ()=>show("stats"); $("stBack").onclick = ()=>show("home");
 $("lvBack").onclick = ()=>show("home");
