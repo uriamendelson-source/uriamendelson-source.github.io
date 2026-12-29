@@ -256,3 +256,6 @@ html[data-app="beat"] .btn.primary,html[data-app="beat"] .hblock{box-shadow:inse
 .card textarea{width:100%;height:64px;padding:8px;font-family:var(--f-data);font-size:16px;direction:ltr}
 .card textarea:placeholder-shown{direction:rtl}
 .card textarea::placeholder{color:var(--t2);opacity:1}
+
+/* ביט לפי שיטת הפלטה (אוריה, 29.12): גוון אחד לכל הרקעים (OKLCH 35), רק הבהירות משתנה. צבע הפעולה לא השתנה */
+[data-app="beat"]{--bg:#140E0C; --sf:#281A17; --sf2:#3A2925; --line:#30231F; --dock:#0E0907}

@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="he" dir="rtl" data-app="beat">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="theme-color" content="#140E0C">
+<title>סאונדצ'ק: תופים</title>
+<link rel="stylesheet" href="../design.css">
+<link rel="stylesheet" href="ui.css">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none}
+body{height:100dvh;display:flex;flex-direction:column;padding:8px max(16px,env(safe-area-inset-right,0px)) 8px max(16px,env(safe-area-inset-left,0px))}
+.bar{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+.bar button{min-height:40px;padding:0 12px;border:0;border-radius:var(--r-sm);background:var(--sf2);color:var(--tx);font:400 14px var(--f-body);touch-action:manipulation}
+.bar button:active{opacity:.7}
+.bar button:focus-visible,.dkey:focus-visible{outline:2px solid var(--tx);outline-offset:2px}
+.bar button.go{box-shadow:inset 0 0 0 1px var(--ring);background:var(--acc);color:var(--on-acc);font-weight:700;min-width:96px}
+.note{text-align:center;color:var(--t2);font-size:13px;margin:6px 0 0;min-height:18px}
+.keys{flex:1;min-height:0;display:flex;direction:ltr;align-items:center;justify-content:space-evenly;padding-inline:8px}
+.keys.right{flex-direction:row}
+.keys.left{flex-direction:row-reverse}
+.slot{position:relative;width:min(18vw,42vh);aspect-ratio:1}
+.ring,.dkey{position:absolute;inset:0;border-radius:50%}
+.ring{border:3px solid var(--fill);opacity:0;pointer-events:none}
+.dkey{border:0;background:var(--sf2);color:var(--tx);font:700 16px var(--f-body);touch-action:none;user-select:none;-webkit-tap-highlight-color:transparent}
+.dkey small{display:block;color:var(--t2);font-weight:400;font-size:12px}
+.dkey.hit{background:var(--acc);color:var(--on-acc)}
+.dkey.hit small{color:var(--on-acc)}
+.dkey.off{opacity:.4}
+@media (orientation:portrait){
+  .keys{align-items:flex-end;padding:0 0 22vh}
+  .keys .slot{width:21vw}
+  .keys.three .slot{width:27vw}
+  .dkey{font-size:14px}
+}
+@media (prefers-reduced-motion:reduce){.ring{transform:none!important}}
+</style>
+</head>
+<body>
+<div class="bar">
+  <button class="go" id="go">נגן</button>
+  <button id="back">לביט</button>
+  <button id="mode"></button>
+  <button id="level"></button>
+  <button id="speed"></button>
+  <button id="hand"></button>
+  <button id="hat"></button>
+  <button id="backing"></button>
+  <button id="orient"></button>
+  <button id="buzz"></button>
+</div>
+<div class="keys" id="keys"></div>
+<p class="note" id="note" aria-live="polite">גרסה ראשונה: גרוב אחד, צלילים מסונתזים, בלי ניקוד</p>
+<script src="drums.js"></script>
+</body>
+</html>
