@@ -2,6 +2,7 @@
 import { findAttrs } from "./fixtures.js";
 import { addr } from "./patch.js";
 import { parse } from "./parser.js";
+import { shortName } from "./fixart.js";
 
 export const words = s => [...s.matchAll(/"([^"]*)"|(\S+)/g)].map(m => m[1] ?? m[2]);
 const must = (ok, message) => { if (!ok) throw new Error(message); };
@@ -13,6 +14,11 @@ export function checkShow(s, line, t = 0) {
   if (w[0] === "selected") { const want = w.slice(1).map(Number); return must(JSON.stringify(s.programmer.selection) === JSON.stringify(want), `נבחרו: ${s.programmer.selection.join(" ") || "אף אחד"}${want.length ? `, ורצינו ${want.join(" ")}` : ""}`); }
   if (w[0] === "active") { const n = Object.values(s.programmer.active()).reduce((a, x) => a + Object.keys(x).length, 0); return must(n === +w[1], `ערכים פעילים: ${n}, ורצינו ${w[1]}`); }
   if (w[0] === "dmx") { const [u, a] = w[1].split(".").map(Number), v = s.dmx(t).get(u)?.[a - 1]; return must(v === +w[2], `בערוץ ${w[1]} יש ${v ?? 0}, ורצינו ${w[2]}`); }
+  if (w[0] === "fade") { const c = s.sequences.get(s.selectedSequence).cue(+w[1]); must(c, `עוד אין Cue ${w[1]}`); return must((c.fade || 0) === +w[2], `ל-Cue ${w[1]} יש מעבר של ${c.fade || 0} שניות, וצריך ${w[2]}`); }
+  if (w[0] === "ref") { // = ref 3 501 4.1: בקיו 3 הצבע של 501 הוא הפניה ל-Preset, ולא מספרים
+    const c = s.sequences.get(s.selectedSequence).cue(+w[1]), row = Object.values(c?.data[w[2]] || {});
+    return must(row.some(e => e.val.preset === w[3]), `ב-Cue ${w[1]} ‏${w[2]} לא מחובר ל-Preset ${w[3]}`);
+  }
   let cue = null, written = false;
   if (w[0] === "cue" || w[0] === "written") { written = w[0] === "written"; cue = +w[1]; line = line.replace(/^\S+\s+\S+\s+/, ""); }
   const m = line.match(/^((?:\d+|Thru|[+-]|\s)+?)\s+("[^"]+"|(?!Thru\b)[A-Za-z]+)\s+(.+)$/); must(m, "לא הבנתי את הבדיקה");
@@ -26,7 +32,7 @@ export function checkShow(s, line, t = 0) {
       if (written) { const e = s.sequences.get(s.selectedSequence).cue(cue).data[fid]?.[a.attr], has = !!e;
         if (w1 === "release") { must(e?.val.release, `${fid} ${a.attr} עוד לא משוחרר ב-Cue ${cue}`); continue; }
         must((w1 === "yes") === has, `${fid} ${a.attr} ${has ? "כתוב" : "לא כתוב"} ב-Cue ${cue}`); continue; }
-      const v = cue == null ? look[fid][a.attr].v : look[fid][a.attr]; must(near(v, +w1), `${fid} ${a.attr} = ${Math.round(v * 10) / 10}, ורצינו ${w1}`);
+      const v = cue == null ? look[fid][a.attr].v : look[fid][a.attr]; must(near(v, +w1), `${shortName(s.lib.type(s.patch.get(fid).type))} ${fid}: ${a.attr} = ${Math.round(v * 10) / 10}, וצריך ${w1}`);
     }
   });
 }

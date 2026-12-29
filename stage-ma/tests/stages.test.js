@@ -1,6 +1,9 @@
 // "שחקן": עובר כל שלב ביחידות 0–6 מההתחלה ועד הסוף דרך ה-Session, כמו שהמסך עושה.
 import { FixtureLibrary } from "../js/fixtures.js";
-import { Session } from "../js/session.js";
+import { Session, layerOf } from "../js/session.js";
+import { layersOf } from "../js/briefsheet.js";
+import { push, hundred, fullLine, fieldsOf, lineOf } from "../js/keypad.js";
+import { parse } from "../js/parser.js";
 
 export function runStageTests({ fixtures, rigs, units }) {
   const lib = new FixtureLibrary(fixtures), results = [];
@@ -31,16 +34,62 @@ export function runStageTests({ fixtures, rigs, units }) {
       s.checkpoints.forEach((c, i) => c.acts.forEach((a, k) => { s.act({ ...a }); const left = c.acts.slice(k + 1).find(x => /^(Store Cue|Go|Block|Off)/.test(x.cmd)); if (s.cp > i && left) must(false, `תחנה ${i + 1} עברה לפני ${left.cmd}`); }));
     });
   }
+  // דף תדריך: כל שורה נבדקת, כל בדיקה מופיעה בשורה, ולבד אי אפשר לדלג על אף תחנה
+  for (const stage of units.units.flatMap(u => u.stages).filter(s => s.sheet)) test(`שלב ${stage.id}: דף התדריך והמצב "לבד"`, () => {
+    const layers = layersOf(stage.sheet), s = new Session(lib, rigs, stage), last = s.checkpoints.at(-1); s.setSolo(true);
+    must(!layers.some(l => s.ready(l)), "שורה מסומנת עוד לפני שעשו משהו");
+    for (const k of last.checks) must(/^active /.test(k.text) || layers.some(l => layerOf(k.text, l)), `אין בדף התדריך: ${k.text}`);
+    for (const [id] of last.groups) must(layers.some(l => l.kind === "group" && l.from === id), `אין בדף התדריך: Group ${id}`);
+    s.checkpoints.forEach((c, i) => c.acts.forEach(a => { must(!s.done, `עבר לפני סוף תחנה ${i + 1}`); s.act({ ...a }); })); must(s.done && layers.every(l => s.ready(l)), "הפתרון לא מסמן את כל השורות: " + s.diff(s.checkpoints.length - 1));
+    s.checkpoints.forEach((_, skip) => { const x = new Session(lib, rigs, stage); x.setSolo(true); x.checkpoints.forEach((c, i) => { if (i !== skip) c.acts.forEach(a => x.act({ ...a })); }); must(!x.done, `עבר בלי תחנה ${skip + 1}`); });
+    // מעבר לשלבים אחרי כל תחנה: תמיד ממשיכים מהתחנה הבאה, והפתרון מסיים
+    s.checkpoints.forEach((_, stop) => { const x = new Session(lib, rigs, stage); x.setSolo(true); x.checkpoints.forEach((c, i) => { if (i === stop) { x.setSolo(false); must(x.cp === i, `מעבר לשלבים אחרי ${i} תחנות הגיע לתחנה ${x.cp + 1}`); } c.acts.forEach(a => x.act({ ...a })); }); must(x.done, "נתקע אחרי מעבר לשלבים"); });
+  });
+  test("המקש 100 מקליד 1, 0, 0, ולא מוסיף At", () => {
+    must(lineOf(hundred(["Fixture", "101", "At"])) === "Fixture 101 At 100", "אחרי At"); must(lineOf(hundred(["Fixture", "2"])) === "Fixture 2100", "בלי At הוא נדבק"); must(lineOf(hundred(["At", "-"])) === "At -100", "שלילי");
+    for (const s of units.units.flatMap(u => u.stages)) for (const { cmd } of new Session(lib, rigs, s).checkpoints.flatMap(c => c.acts)) { if (!/\b100\b/.test(cmd || "") || /"/.test(cmd)) continue; const line = cmd.split(" ").reduce((t, w) => w === "100" ? hundred(t) : /^\d/.test(w) ? [...w].reduce(push, t) : push(t, w), []); must(JSON.stringify(parse(lineOf(line))) === JSON.stringify(parse(cmd)), `${s.id}: ${cmd} → ${lineOf(line)}`); }
+  });
+  test("Full: על העוצמה בלבד, גם כשנבחר צבע ב-Encoder", () => {
+    must(lineOf(fullLine(["Fixture", "201", 'Attribute "Color G"'])) === "Fixture 201 Full" && lineOf(fullLine(["Fixture", "501", "At"])) === "Fixture 501 At Full", "השורה"); must(parse("Full").attribute === null, "תכונה");
+  });
+  test("מסך הפקודה: מילה בתווית ומספר אחריה", () => {
+    const f = t => fieldsOf(t).map(x => `${x.l}=${x.v}`).join(" | ");
+    must(f(["Fixture", "204", "Thru", "206", "At", "40"]) === "Fixture=204 Thru 206 | At=40", f(["Fixture", "204", "Thru", "206", "At", "40"])); must(f(["Store", "Cue", "3", "/Merge"]) === "Store Cue=3 | /Merge=", "Store"); must(f(['Attribute "Color G"', "At", "0"]) === "G At=0", "צבע");
+  });
   const find = id => new Session(lib, rigs, units.units.flatMap(u => u.stages).find(s => s.id === id));
   test("שורה אחת במקום שתיים גם עוברת (2.1)", () => { const s = find("2.1"); s.exec("Fixture 101 At 50"); must(s.done, s.diff().join()); });
   test("כחול נקי: בלי להוריד את הירוק לא עוברים (2.5)", () => {
     const s = find("2.5"); s.exec("Fixture 201 Thru 206 At 100"); s.exec('Attribute "Color R" At 0'); must(!s.done, "עבר עם ירוק על 100"); s.exec('Attribute "Color G" At 0'); must(s.done, s.diff().join());
   });
-  test("שש קבוצות: שתי תחנות, ואפשר לשמור בכל סדר (3.7)", () => {
-    const s = find("3.7"), sets = [["104 Thru 106", 12, "Beam R"], ["501 Thru 506", 5, "Festoon"], ["103 Thru 101", 11, "Beam L"], ["301 Thru 308", 3, "Uplight"], ["101 Thru 106", 1, "Beam"], ["201 Thru 206", 2, "Wash"]];
-    must(s.checkpoints.length === 2, s.checkpoints.length + " תחנות"); must(s.goal.patch.get(s.current.fid).type === "clay-paky-sharpy", "הציור לא של הקבוצה הראשונה"); must(!s.current.say.includes("Festoon ב-40"), "ההוראה השנייה כבר בראשונה");
+  test("מבחן 2.8: נפתח באור עבודה, וכל תחנה מחכה לכל מה שביקשה", () => {
+    const s = find("2.8"), dim = f => s.show.look(s.now())[f].Dimmer.v; must([101, 201, 301, 501].every(f => dim(f) === 20), "לא דולק בהתחלה"); must(s.checkpoints.length === 4, s.checkpoints.length + " תחנות");
+    s.exec("Fixture 101 Thru 106 At 0"); must(s.cp === 1, "תחנה 1"); s.exec("Fixture 301 Thru 308 At 40"); s.exec('Attribute "Color R" At 0'); must(s.cp === 1, "עבר עם ירוק על 100"); s.exec('Attribute "Color G" At 0'); must(s.cp === 2, s.diff().join());
+    s.exec("Fixture 201 Thru 206 At 70"); s.exec('Attribute "Color G" At 75'); s.exec('Attribute "Color B" At 35'); must(s.cp === 3, s.diff().join());
+    s.exec("Fixture 301 At 100"); s.exec("Fixture 501 Thru 506 At 50"); must(!s.done, "עבר עם רקע מקולקל"); s.exec("Fixture 301 At 40"); must(s.done, s.diff().join());
+  });
+  test("2.8 לבד: בכל סדר, ועובר רק כשהכול במקום", () => {
+    const s = find("2.8"); s.setSolo(true); s.exec("Fixture 501 Thru 506 At 50"); const at = (from, to) => ({ kind: "fix", from, to }); must(s.ready(at(501, 506)) && !s.ready(at(101, 106)) && s.cp === 0, "הסימון בדף התדריך"); must(s.hint()[0].includes("101"), "הרמז לא על מה שחסר: " + s.hint());
+    s.exec("Fixture 201 Thru 206 At 70"); s.exec('Attribute "Color G" At 75'); s.exec('Attribute "Color B" At 35'); s.exec("Fixture 301 Thru 308 At 40"); s.exec('Attribute "Color R" At 0'); s.exec('Attribute "Color G" At 0'); must(!s.done, "עבר כשה-Sharpy דולקים");
+    s.exec("Fixture 101 Thru 106 At 0"); must(s.done, s.diff().join());
+  });
+  test("2.8: מעבר מלבד לשלבים ממשיך ממה שכבר במקום, ובחזרה לא מאבד כלום", () => {
+    const s = find("2.8"), beams = { kind: "fix", from: 101, to: 106 }; s.setSolo(true); s.exec("Fixture 101 Thru 106 At 0"); s.exec("Fixture 501 Thru 506 At 50"); must(s.cp === 0, "לבד מתקדם בתחנות");
+    s.setSolo(false); must(s.cp === 1 && s.current.say.includes("Lightdrop"), "לא הגיע לתחנה 2"); s.setSolo(true); must(!s.done && s.ready(beams), "חזרה ללבד"); s.restart(); must(s.solo && !s.ready(beams), "התחלה מחדש");
+  });
+  test("שתי פקודות בשורה אחת: הודעה שמסבירה, ולא שגיאה סתומה (2.5)", () => { const r = find("2.5").exec('Attribute "Color R" At 0 + At 0'); must(!r.ok && r.error.code === "one-command" && r.message.includes("Please"), r.message); });
+  test("שש קבוצות: ארבע תחנות, ואפשר לשמור בכל סדר (3.7)", () => {
+    const s = find("3.7"), sets = [["104 Thru 106", 12, "Beam R"], ["501 Thru 506", 5, "Festoon"], ["103 Thru 101", 11, "Beam L"], ["301 Thru 308", 3, "Uplight"], ["201 Thru 206", 2, "Wash"], ["101 Thru 106", 1, "Beam"]];
+    must(s.checkpoints.length === 4, s.checkpoints.length + " תחנות"); must(s.goal.patch.get(s.current.fid).type === "clay-paky-sharpy", "הציור לא של הקבוצה הראשונה");
     for (const [f, g, name] of sets) { must(s.cp === 0, "עבר לפני קבוצה " + g); s.exec("Fixture " + f); s.exec(`Store Group ${g} "${name}"`); s.exec("ClearAll"); }
-    must(s.cp === 1 && s.current.say.includes("Festoon ב-40"), "אחרי שש קבוצות לא עברנו לחלק השני: " + s.diff().join());
+    must(s.cp === 3 && s.current.say.includes("התמונה"), "אחרי שש קבוצות לא עברנו לתמונה: " + s.diff().join());
+  });
+  test("4.7: מי שמתקן את הקיו במספרים ולא דרך ה-Preset לא עובר", () => {
+    const s = find("4.7"); for (const c of ["Group 3 At Preset 4.1", 'Attribute "Color G" At 55', "Store Preset 4.1 /Merge", "ClearAll", 'Group 8', 'Attribute "Color G" At 55', "Store Cue 3 /Merge", "ClearAll"]) must(s.exec(c).ok, c);
+    must(!s.done && s.diff().join().includes("לא מחובר ל-Preset 4.1"), s.diff().join() || "עבר");
+  });
+  test("5.8: אור העבודה דולק בבנייה ונכבה ב-Go הראשון, וקיו בלי מעבר לא עובר", () => {
+    const s = find("5.8"), dim = f => s.show.look(s.now())[f].Dimmer.v; must(dim(101) === 20 && dim(601) === 20, "לא דולק"); s.checkpoints[0].acts.forEach(a => s.act({ ...a }));
+    for (const c of ["Group 1 At 20", "Group 3 At 90", "Store Cue 2", "ClearAll"]) s.exec(c); must(s.cp === 1 && s.diff().join().includes("מעבר"), s.diff().join() || "עבר בלי מעבר"); s.exec("Go+"); must(dim(101) === 0, "אור העבודה נשאר");
   });
   test("Group בלי Store לא עובר (3.1)", () => { const s = find("3.1"); s.exec("Fixture 101 Thru 106"); s.exec("At 70"); must(!s.done, "עבר בלי קבוצה"); });
   test("פנס מיותר שדולק עוצר את השלב (2.2)", () => { const s = find("2.2"); s.exec("Fixture 201 At 30"); s.exec("Fixture 101 Thru 106 At 70"); must(!s.done, "עבר"); });

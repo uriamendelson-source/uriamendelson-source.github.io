@@ -1,4 +1,5 @@
 // החלון המתחלף: Fixture Sheet, Groups, Presets, Cues ו-DMX. חלון ה-Patch ב-patchwin.js. t = הזמן עכשיו, כדי ש-Fade ייראה חי.
+import { WORK_LIGHT } from "./show.js";
 import { h, s } from "./dom.js";
 import { FEATURE_GROUPS, findAttrs } from "./fixtures.js";
 import { addr } from "./patch.js";
@@ -8,23 +9,30 @@ const COLS = [["Dim", "Dimmer"], ["Pan", "Pan"], ["Tilt", "Tilt"], ["R", "Color 
 const typeOf = (show, fid) => show.lib.type(show.patch.get(fid).type);
 const attrsOf = (show, fid, base) => show.patch.mode(show.patch.get(fid)).attrs.filter(a => a.base === base);
 
-export function sheetWindow({ show, onTap, t = 0 }) {
+/** attr: העמודה של התכונה שנבחרה ב-Encoder מודגשת. פס ליד המספר: דולק. פס ומספר אדומים: בין 1 ל-10, כדי שערך שנשכח יבלוט */
+export function sheetWindow({ show, onTap, t = 0, attr = null }) {
   const ids = show.patch.ids();
   if (!ids.length) return h("p", { class: "empty" }, "אין פנסים ב-Patch.");
-  const look = show.look(t), prog = show.programmer, sel = prog.selection;
+  const look = show.look(t), prog = show.programmer, sel = prog.selection, kind = fid => typeOf(show, fid).class;
   // הפנסים שנבחרו או שיש להם ערך קודם, כדי שלא צריך לגלול אליהם
   const touched = f => sel.includes(f) || prog.values[f];
   const order = [...sel.filter(f => ids.includes(f)), ...ids.filter(f => !sel.includes(f) && touched(f)), ...ids.filter(f => !touched(f))];
+  const span = i => { let n = i; while (n < order.length && kind(order[n]) === kind(order[i])) n++; return n - i; };
+  const on = base => base === attr ? " on" : "", low = (base, v) => base !== "Pan" && base !== "Tilt" && v > 0 && v <= 10;
   return h("table", { class: "sheet", dir: "ltr" },
-    h("thead", null, h("tr", null, h("th", null, "Fixture"), COLS.map(c => h("th", null, c[0])))),
-    h("tbody", null, order.map(fid => h("tr", { class: sel.includes(fid) ? "sel" : null },
-      h("th", null, h("button", { type: "button", onclick: () => onTap(fid) }, String(fid), h("small", null, typeOf(show, fid).class))),
-      COLS.map(([, base]) => {
-        const a = attrsOf(show, fid, base)[0];
-        if (!a) return h("td", { class: "none" });
-        const active = prog.values[fid]?.[a.attr]?.active, v = Math.round(look[fid][a.attr].v);
-        return h("td", { class: active ? "active" : null }, String(v));
-      })))));
+    h("thead", null, h("tr", null, h("th", { class: "side" }), h("th", { class: "id" }, "Fix"), COLS.map(([label, base]) => h("th", { "data-c": label, class: on(base) || null }, label)))),
+    h("tbody", null, order.map((fid, i) => {
+      const dim = Math.round(Object.entries(look[fid]).find(([k]) => k === "Dimmer" || k.startsWith("Dimmer ["))?.[1].v || 0), first = !i || kind(order[i - 1]) !== kind(fid), n = first && span(i);
+      return h("tr", { class: (sel.includes(fid) ? "sel " : "") + (dim > 10 ? "lit" : dim > 0 ? "near" : "") },
+        first && h("td", { class: "side" + (n < 2 ? " one" : ""), rowspan: n }, h("span", null, kind(fid))),
+        h("th", { class: "id" }, h("button", { type: "button", onclick: () => onTap(fid) }, String(fid))),
+        COLS.map(([label, base]) => {
+          const a = attrsOf(show, fid, base)[0];
+          if (!a) return h("td", { "data-c": label, class: "none" + on(base) }, "...");
+          const v = Math.round(look[fid][a.attr].v);
+          return h("td", { "data-c": label, class: (prog.values[fid]?.[a.attr]?.active ? "active" : "") + (v === 0 ? " zero" : low(base, v) ? " low" : "") + on(base) }, String(v));
+        }));
+    })));
 }
 
 export function groupsWindow({ show, onTap, onMaster }) {
@@ -63,7 +71,7 @@ function columnsOf(show, seq) {
   return out;
 }
 export function cuesWindow({ show, peek, onPeek, onFader }) {
-  const lists = [...show.sequences.values()].filter(q => q.cues.length);
+  const lists = [...show.sequences.values()].filter(q => q.cues.length && q.id !== WORK_LIGHT);
   if (!lists.length) return h("p", { class: "empty" }, "אין עדיין קיוז. נותנים ערכים, ואז Store Cue ומספר.");
   const cell = (seq, cue, state, fid) => {
     const dim = findAttrs(show.patch.mode(show.patch.get(fid)), "Dimmer")[0]?.attr, e = state[fid]?.[dim], out = cue.data[fid]?.[dim]?.val.release, color = RGB.map(a => state[fid]?.[a]);

@@ -19,13 +19,15 @@ const WORD = String.raw`(?:"[A-Za-z0-9][^"א-ת]*"|\/?[A-Za-z0-9]+(?:[.\/'&=:+-]
 const RUN = new RegExp(String.raw`((?:Mode )?\d+: [A-Z]+(?: [A-Z]+)*|${WORD}(?: (?:[-+=] )?${WORD})*)`);
 export const bidi = text => String(text).split(RUN).map((part, i) => i % 2 ? h("bdi", { dir: "ltr" }, part) : part);
 
-/** **מודגש**, `קוד`, [קישור](https://...) ו-[דף של פנס](book:מזהה) */
+/** **מודגש**, `קוד`, [קישור](https://...), [דף של פנס](book:מזהה) ומה שמראים על הבמה: [פנסים](fix:201-206), [קבוצה](group:2), [קיו](cue:3) ו-[התוצאה](now:) */
 export function inline(text) {
-  return text.split(/(\*\*[^*]+\*\*|`[^`]+`|\[[^\]]+\]\((?:https:\/\/|book:)[^)\s]+\))/).filter(Boolean).map(part => {
+  return text.split(/(\*\*[^*]+\*\*|`[^`]+`|\[[^\]]+\]\((?:https:\/\/|book:|fix:|group:|cue:|now:)[^)\s]*\))/).filter(Boolean).map(part => {
     if (part.startsWith("**")) return h("strong", null, inline(part.slice(2, -2)));
     if (part.startsWith("`")) return h("code", { dir: "ltr" }, part.slice(1, -1));
     const page = part.match(/^\[([^\]]+)\]\(book:([\w-]+)\)$/);
     if (page) return h("button", { type: "button", class: "inlink", onclick: () => document.dispatchEvent(new CustomEvent("open-book", { detail: { fixture: page[2] } })) }, inline(page[1]));
+    const lamps = part.match(/^\[([^\]]+)\]\((fix|group|cue|now):(\d*)-?(\d*)\)$/);
+    if (lamps) return h("button", { type: "button", class: "inlink", onclick: e => e.target.dispatchEvent(new CustomEvent("show-lamps", { bubbles: true, detail: { kind: lamps[2], from: +lamps[3], to: +lamps[4] } })) }, inline(lamps[1]));
     const link = part.match(/^\[([^\]]+)\]\((https:\/\/[^)\s]+)\)$/);
     return link ? h("a", { href: link[2], target: "_blank", rel: "noopener noreferrer" }, link[1]) : bidi(part);
   });

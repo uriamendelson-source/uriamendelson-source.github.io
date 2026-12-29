@@ -1,8 +1,9 @@
 // נקודת הכניסה: טוען את הנתונים ומנתב לפי ה-hash. ?test=1 מריץ את הבדיקות במקום המסכים.
 import { FixtureLibrary } from "./fixtures.js";
-import { homeScreen } from "./home.js";
+import { homeScreen, showUnit } from "./home.js";
 import { playScreen } from "./play.js";
 import { initBook } from "./book.js";
+import { fromHome } from "./nav.js";
 
 const root = document.getElementById("app");
 const load = async name => { const r = await fetch(`data/${name}.json`); if (!r.ok) throw new Error(`data/${name}.json: ${r.status}`); return r.json(); };
@@ -34,7 +35,7 @@ async function start() {
     delete root.dataset.stage;
     window.scrollTo(0, 0);
     if (i < 0) { root.className = "home"; homeScreen({ root, data }); }
-    else { root.className = "play"; playScreen({ root, data, stage: stages[i], next: stages[i + 1]?.id, unit: data.units.units.find(u => u.stages.includes(stages[i])) }); }
+    else { if (root.className === "home") fromHome(); root.className = "play"; const unit = data.units.units.find(u => u.stages.includes(stages[i])); showUnit(unit.n); playScreen({ root, data, stage: stages[i], next: stages[i + 1]?.id, unit }); }
   };
   addEventListener("hashchange", route);
   route();

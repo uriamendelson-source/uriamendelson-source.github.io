@@ -35,6 +35,7 @@ class Parser {
   parse() {
     if (!this.toks.length) fail("empty", "השורה ריקה");
     const ast = this.command();
+    if (ast.type === "at" && this.peek() && this.peek().k !== "num") fail("one-command", "בכל שורה פקודה אחת. קודם Please, ואז כותבים את הפקודה הבאה בשורה חדשה.", this.peek());
     if (this.peek()) fail("trailing", "לא ברור מה לעשות עם ההמשך של השורה", this.peek());
     return ast;
   }

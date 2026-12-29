@@ -1,9 +1,10 @@
 // חלון ה-Patch: טבלה, הוספה, שינוי כתובת ו-Mode, Invert ומחיקה.
-import { h, bidi } from "./dom.js";
+import { h, bidi, md } from "./dom.js";
 import { addr } from "./patch.js";
 import { help, readMore } from "./book.js";
 import { icon } from "./icons.js";
 import { shortName, fullName } from "./fixart.js";
+import { ranges } from "./changed.js";
 
 const parseAddr = text => { const m = String(text).trim().match(/^(?:(\d+)\.)?(\d+)$/); return m ? { universe: +(m[1] || 1), address: +m[2] } : null; };
 // סימן השאלה יושב מחוץ ל-label, כדי שנגיעה בו לא תפתח את המקלדת
@@ -20,16 +21,17 @@ export function kitTable(session, progress) {
       cell(shortName(session.lib.type(r.type))), cell(r.count), cell(r.channels), cell(r.mode), cell(r.count > 1 ? `${r.from}–${r.to}` : r.from),
       progress && h("td", null, h("bdi", { dir: "ltr" }, r.ready === r.count ? `✓ ${r.ready}` : String(r.ready))))));
 }
-/** שורה שנפתחת מתחת להוראה */
+/** שורה שנפתחת מתחת להוראה: "דף הציוד" */
+const panel = (note, open, toggle, body) => h("div", { class: "kitbox" },
+  h("button", { type: "button", class: "fold", "aria-expanded": String(open), onclick: toggle }, icon(open ? "less" : "more"), h("b", null, "דף הציוד"), note && h("span", null, note)),
+  open && body());
 export function kitPanel(session, open, toggle) {
   const rows = session.kit, sum = key => rows.reduce((n, r) => n + r[key], 0);
-  return h("div", { class: "kitbox" },
-    h("button", { type: "button", class: "fold", "aria-expanded": String(open), onclick: toggle }, icon(open ? "less" : "more"), h("b", null, "דף הציוד"), h("span", null, `נכנסו ${sum("ready")} מתוך ${sum("count")}`)),
-    open && [kitTable(session, true), readMore("layout")]);
+  return panel(`נכנסו ${sum("ready")} מתוך ${sum("count")}`, open, toggle, () => [kitTable(session, true), readMore("layout")]);
 }
-
-/** מספרים רצופים כטווח: 201–206, 211–218 */
-const ranges = list => list.reduce((out, n) => { const r = out.at(-1); if (r && r[1] === n - 1) r[1] = n; else out.push([n, n]); return out; }, []).map(([a, b]) => a === b ? `${a}` : `${a}–${b}`);
+/** שלב שהטבלה שלו כתובה בתדריך (1.7): אותה טבלה בדיוק, כי הכתובת החסרה בה היא התרגיל */
+export const tableOf = brief => brief.match(/^\|.*(?:\n\|.*)*/m)?.[0] || null;
+export const sheetPanel = (table, open, toggle) => panel("הטבלה מהתדריך", open, toggle, () => md(table));
 
 /**
  * editable: בשלבי Patch אפשר להוסיף ולמחוק. בשאר השלבים רק Invert.

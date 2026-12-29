@@ -10,6 +10,8 @@ import { format } from "./format.js";
 
 // ה-Pools שברירת המחדל שלהם Universal. השאר Selective: Gobo, Beam ו-Focus הם הנחה שלנו.
 const UNIVERSAL_POOLS = [1, 4];
+/** אור עבודה: Sequence 99 שרץ ברקע בשלבים שבהם צריך לראות את הפנסים. נכבה לבד כשמריצים קיו, ולא מופיע בלשונית Cues */
+export const WORK_LIGHT = 99;
 const stop = (code, message) => { throw new CommandError(code, message); };
 
 export class Show {
@@ -195,9 +197,10 @@ export class Show {
   go(a, t) {
     const id = this.seqId(a.target), cue = this.players.get(id).go(t);
     if (!cue) stop("empty-sequence", `ב-Sequence ${id} אין קיוז. קודם Store`);
+    if (id !== WORK_LIGHT) this.players.get(WORK_LIGHT)?.off();
     return { sequence: id, cue: cue.no };
   }
-  goto(a, t) { const [, id] = this.cueOf(a); this.players.get(id).goto(a.cue, t, a.fade); return { sequence: id, cue: a.cue }; }
+  goto(a, t) { const [, id] = this.cueOf(a); this.players.get(id).goto(a.cue, t, a.fade); if (id !== WORK_LIGHT) this.players.get(WORK_LIGHT)?.off(); return { sequence: id, cue: a.cue }; }
   off(a) {
     if (a.target) { const id = this.seqId(a.target); this.players.get(id).off(); return { sequence: id }; }
     const fids = this.fixturesOf(a.list); this.programmer.knockOut(fids); return { fixtures: fids };

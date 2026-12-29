@@ -36,8 +36,8 @@ function tip(e) {
   show(d);
 }
 /** "לקרוא על זה", אחרי טעות */
-export const readMore = id => h("button", { type: "button", class: "readmore", onclick: () => openBook({ entry: id }) }, icon("book"), h("span", null, "בספר: ", inline(entries.get(id).title)));
-export const fixturePage = (id, mode) => h("button", { type: "button", class: "readmore", onclick: () => openBook({ fixture: id, mode }) }, icon("book"), h("span", null, "הדף של ", h("bdi", null, data.lib.type(id).model)));
+export const readMore = id => h("button", { type: "button", class: "key readmore", onclick: () => openBook({ entry: id }) }, icon("book"), h("span", null, "בספר: ", inline(entries.get(id).title)));
+export const fixturePage = (id, mode) => h("button", { type: "button", class: "key readmore", onclick: () => openBook({ fixture: id, mode }) }, icon("book"), h("span", null, "הדף של ", h("bdi", null, data.lib.type(id).model)));
 
 /* ---------- הספר ---------- */
 const TABS = [["0", "DMX"], ["1", "Patch"], ["2", "Select"], ["3", "Groups"], ["4", "Presets"], ["5", "Cues"], ["6", "Tracking"], ["fixtures", "פנסים"]];
@@ -46,11 +46,11 @@ const TABS = [["0", "DMX"], ["1", "Patch"], ["2", "Select"], ["3", "Groups"], ["
 export function openBook(where = {}) {
   const at = where.entry ? { tab: String(entries.get(where.entry).chapter), entry: where.entry } : where.fixture ? { tab: "fixtures", fixture: where.fixture, mode: where.mode } : { tab: where.fixtures ? "fixtures" : String(where.chapter ?? 0) };
   const body = h("div", { class: "bookbody", tabindex: -1 }), tabs = h("nav", { class: "booktabs", "aria-label": "פרקים" });
-  const d = h("dialog", { class: "book", "aria-label": "הספר" }, h("header", null, h("b", null, "הספר"), closeButton(() => d)), tabs, body);
+  const d = h("dialog", { class: "book", "aria-label": "הספר" }, h("header", null, h("b", null, "הספר"), closeButton(() => d)), body);
   const go = to => { Object.assign(at, { entry: null, fixture: null, mode: null }, to); draw(); };
   function draw() {
-    tabs.replaceChildren(...TABS.map(([id, name]) => h("button", { type: "button", "aria-pressed": String(id === at.tab), onclick: () => go({ tab: id }) }, name)));
-    body.replaceChildren(...[at.tab !== "fixtures" ? chapterView(at, d) : at.fixture ? fixtureView(at, go) : fixtureList(go)].flat());
+    tabs.replaceChildren(...TABS.map(([id, name]) => h("button", { type: "button", class: "key", "aria-pressed": String(id === at.tab), onclick: () => go({ tab: id }) }, name)));
+    body.replaceChildren(tabs, ...[at.tab !== "fixtures" ? chapterView(at, d) : at.fixture ? fixtureView(at, go) : fixtureList(go)].flat());
     body.scrollTop = 0;
     if (at.entry) body.querySelector(`[data-entry="${at.entry}"]`)?.scrollIntoView({ block: "start" });
   }
@@ -60,7 +60,7 @@ export function openBook(where = {}) {
 function chapterView(at, d) {
   const c = data.book.chapters.find(x => String(x.n) === at.tab), unit = data.units.units.find(u => u.n === c.n);
   return [
-    h("h2", null, inline(`יחידה ${c.n} · ${c.title}`)), md(unit.short),
+    h("h2", null, inline(c.title)), md(unit.short),
     c.entries.map(e => h("section", { class: "entry" + (e.id === at.entry ? " here" : ""), "data-entry": e.id },
       h("h3", null, inline(e.title)), h("p", null, inline(e.short)),
       h("details", { open: e.id === at.entry }, h("summary", null, "עוד"),

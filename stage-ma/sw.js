@@ -1,14 +1,16 @@
 // Service worker: במה MA עובדת בלי רשת. מעלים את VERSION בכל פרסום, אחרת הטלפון נשאר על הקבצים הישנים.
 // השם לא מתחיל ב-"stage-": ה-sw של הבמה הישנה מוחק כל מטמון שמתחיל כך.
-const PREFIX = "mastage-", VERSION = PREFIX + "v7";
+const PREFIX = "mastage-", VERSION = PREFIX + "v10";
 const FILES = ["./", "index.html", "app.css", "manifest.webmanifest", "icon.svg", "icon-192.png", "icon-512.png", "../fonts/arimo.woff",
   "data/fixtures.json", "data/rigs.json", "data/units.json", "data/book.json",
-  ...["main", "home", "play", "session", "checks", "dom", "icons", "fixart", "book", "store", "stageview", "windows", "patchwin", "keypad",
+  ...["main", "nav", "home", "play", "changed", "briefsheet", "session", "checks", "dom", "icons", "fixart", "book", "store", "stageview", "windows", "patchwin", "keypad",
     "show", "parser", "format", "lang", "patch", "programmer", "sequence", "playback", "fixtures"].map(n => `js/${n}.js`)];
 const mine = () => caches.open(VERSION);
 
 self.addEventListener("install", e => {
-  e.waitUntil(mine().then(c => c.addAll(FILES.map(f => new Request(f, { cache: "reload" })))).then(() => self.skipWaiting()));
+  e.waitUntil(mine().then(c => c.addAll(FILES.map(f => new Request(f, { cache: "reload" }))))
+    // עדכון: מחכים שהדף הפתוח יסיים להיטען. החלפה באמצע מערבבת קבצים משתי גרסאות, והדף נתקע על "טוען..." (בטלפון, 29.12)
+    .then(() => self.registration.active && new Promise(r => setTimeout(r, 5000))).then(() => self.skipWaiting()));
 });
 self.addEventListener("activate", e => {
   e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k.startsWith(PREFIX) && k !== VERSION).map(k => caches.delete(k)))).then(() => self.clients.claim()));

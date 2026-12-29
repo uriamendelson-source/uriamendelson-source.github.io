@@ -1,7 +1,10 @@
 // הבמה מקדימה, בדו-ממד. שורה לכל סוג פנס, כדי שאפשר יהיה לגעת בכל אחד באצבע.
 import { s } from "./dom.js";
+import { rowName } from "./fixart.js";
 
-const W = 360, H = 214, FLOOR = 196;
+const NAMES = 48, WIDTH = 400, H = 214, FLOOR = 196; // NAMES = טור הסוגים של השורות: Beam, Wash
+/** רוחב הציור שממלא במה של w על h פיקסלים: הפנסים מתרחקים זה מזה, והעיגולים והמספרים לא נמתחים */
+export const widthFor = (w, h) => Math.round(Math.min(620, Math.max(WIDTH, (H + 5) * w / h)));
 // גובה על המסך של כל סוג. down = קרן כלפי מטה, up = פנס רצפה
 const ROWS = {
   // ריג האימון
@@ -26,7 +29,7 @@ function rows(show, rig) {
   return fid => { const type = show.patch.get(fid).type; return { ...CLASS[show.lib.type(type).class], ...(step < 29 && { r: 7, side: true }), y: y.get(placeOf(rig, type, fid)) ?? 120, hit: Math.min(14, Math.max(9, step / 2)) }; };
 }
 
-function colorOf(row) {
+export function colorOf(row) {
   const get = n => Object.entries(row).filter(([k]) => k === n || k.startsWith(n + " [")).map(([, c]) => c.v);
   const [r, g, b] = ["Color R", "Color G", "Color B"].map(n => get(n)[0]);
   if (r === undefined) return WARM;
@@ -35,48 +38,60 @@ function colorOf(row) {
 const level = row => Math.max(0, ...Object.entries(row).filter(([k]) => k === "Dimmer" || k.startsWith("Dimmer [")).map(([, c]) => c.v)) / 100;
 
 /** מקום לכל פנס לפי הסוג שלו: מה שב-Patch מתפרס על הקו של הסוג בריג */
-function places(show, rig) {
+function places(show, rig, L, W) {
   const groups = new Map(), out = new Map();
   for (const fid of show.patch.ids()) {
     const t = show.patch.get(fid).type, p = byType(rig) ? null : placeOf(rig, t, fid);
-    if (p) out.set(fid, 14 + (p.count > 1 ? p.line[0] + (p.line[1] - p.line[0]) * (fid - p.fid) / (p.count - 1) : (p.line[0] + p.line[1]) / 2) * (W - 28));
+    if (p) out.set(fid, L + 14 + (p.count > 1 ? p.line[0] + (p.line[1] - p.line[0]) * (fid - p.fid) / (p.count - 1) : (p.line[0] + p.line[1]) / 2) * (W - L - 28));
     else groups.set(t, [...(groups.get(t) || []), fid]);
   }
   for (const [type, fids] of groups) {
     const line = rig.positions.find(p => p.type === type)?.line || [0.1, 0.9];
-    fids.forEach((fid, i) => out.set(fid, 14 + (fids.length > 1 ? line[0] + (line[1] - line[0]) * i / (fids.length - 1) : (line[0] + line[1]) / 2) * (W - 28)));
+    fids.forEach((fid, i) => out.set(fid, L + 14 + (fids.length > 1 ? line[0] + (line[1] - line[0]) * i / (fids.length - 1) : (line[0] + line[1]) / 2) * (W - L - 28)));
   }
   return out;
 }
 
-export function stageView({ show, rig, look, selected = [], onTap = null, caption = "" }) {
-  const svg = s("svg", { viewBox: `0 0 ${W} ${H}`, class: "stageview", role: "img", "aria-label": caption || "הבמה", direction: "ltr" });
-  const beams = s("g"), lamps = s("g"), left = X => X > W - 26; // בריג צפוף המספר ליד הפנס ולא מעליו, כדי ששורה אחת לא תכסה את המספרים של השנייה
-  svg.append(
-    s("line", { x1: 6, x2: W - 6, y1: 34, y2: 34, class: "truss" }),
-    s("line", { x1: 6, x2: W - 6, y1: FLOOR + 8, y2: FLOOR + 8, class: "floor" }), beams, lamps);
-  const x = places(show, rig), rowOf = rows(show, rig), bad = new Set(show.patch.check().flatMap(p => [p.at, p.fid]));
+let serial = 0; // מזהה לכל דעיכה של קרן
+/** קרן שדועכת עם המרחק: כך קרניים שנפגשות לא מכסות זו את זו */
+function beam(points, [x1, y1, x2, y2], color, power) {
+  const id = `beam${++serial}`;
+  return [s("linearGradient", { id, gradientUnits: "userSpaceOnUse", x1, y1, x2, y2 }, s("stop", { offset: 0, "stop-color": color, "stop-opacity": power.toFixed(2) }), s("stop", { offset: 1, "stop-color": color, "stop-opacity": 0 })),
+    s("polygon", { points, fill: `url(#${id})` })];
+}
+const PERSON = "M0 -46a5.5 5.5 0 1 1 .01 0zM-7 -43q7 -3 14 0l2 20h-4l-1 23h-3l-1 -20l-1 20h-3l-1 -23h-4z";
+
+/** small: תמונה קטנה, בלי שמות ומספרים. focus: הפנסים שהתרגיל עוסק בהם. האחרים, כל עוד הם באור עבודה, חיוורים ובלי קרן. person: מי שעומד על הבמה */
+export function stageView({ show, rig, look, selected = [], ring = [], onTap = null, caption = "", focus = null, person = "", small = false, width = WIDTH }) {
+  const L = small ? 0 : NAMES, W = small ? 340 : width;
+  const svg = s("svg", { viewBox: `0 -5 ${W} ${H + 5}`, class: "stageview", role: "img", "aria-label": caption || "הבמה", direction: "ltr" });
+  const bars = s("g"), beams = s("g"), lamps = s("g"), named = new Map(), left = X => X > W - 26; // בריג צפוף המספר ליד הפנס ולא מעליו, כדי ששורה אחת לא תכסה את המספרים של השנייה
+  svg.append(bars, beams, lamps);
+  if (person) bars.append(s("path", { d: PERSON, class: "person", transform: `translate(${(L + W) / 2} ${FLOOR - 4})` }, s("title", null, person)));
+  const x = places(show, rig, L, W), rowOf = rows(show, rig), bad = new Set(show.patch.check().flatMap(p => [p.at, p.fid]));
   for (const fid of show.patch.ids()) {
     const type = show.patch.get(fid).type, spec = rowOf(fid), row = look[fid], X = x.get(fid), Y = spec.y;
     if (!row) continue;
-    const d = level(row), rgb = colorOf(row), color = `rgb(${rgb.join(",")})`;
+    if (!named.has(Y)) { named.set(Y, type); bars.append(s("line", { x1: L + 2, x2: W - 4, y1: Y, y2: Y, class: "bar" })); if (!small) bars.append(s("text", { x: 4, y: Y + 3.5, class: "rowname" }, rowName(show.lib.type(type)))); }
+    const d = level(row), aside = focus && !focus.includes(fid) && d <= 0.25, rgb = colorOf(row), color = `rgb(${rgb.join(",")})`;
     if (type === "farm-phantom-f5") { const fog = (row.Fog?.v || 0) / 100; if (fog) beams.append(s("ellipse", { cx: X, cy: Y + 30, rx: 90, ry: 22, class: "fog", opacity: fog * 0.3 })); }
     if (d > 0.01 && spec.glow) beams.append(s("circle", { cx: X, cy: Y, r: 20, fill: color, opacity: (0.35 * d).toFixed(2) }));
-    if (d > 0.01 && spec.beam) {
+    if (d > 0.01 && spec.beam && !aside) {
       let ex = X, ey = spec.beam === "up" ? Y - 74 : FLOOR;
       if (spec.moves) {
         const pan = (row.Pan?.v || 0) * Math.PI / 180, tilt = (row.Tilt?.v || 0) * Math.PI / 180, len = FLOOR - Y;
         ex = X + Math.sin(pan) * (0.3 + 0.7 * Math.abs(Math.sin(tilt))) * len * 0.9;
         ey = Y + Math.max(0.35, Math.abs(Math.cos(tilt))) * len;
       }
-      beams.append(s("polygon", { points: `${X - 3},${Y} ${X + 3},${Y} ${ex + (spec.end || 14)},${ey} ${ex - (spec.end || 14)},${ey}`, fill: color, opacity: (0.08 + 0.3 * d).toFixed(2) }));
+      beams.append(...beam(`${X - 3},${Y} ${X + 3},${Y} ${ex + (spec.end || 14)},${ey} ${ex - (spec.end || 14)},${ey}`, [X, Y, ex, ey], color, 0.08 + 0.62 * d));
     }
     const sel = selected.includes(fid), r = spec.r || 9;
-    const g = s("g", { class: "lamp" + (sel ? " sel" : "") + (bad.has(fid) ? " bad" : ""), "data-fid": fid, ...(onTap && { tabindex: 0, role: "button", "aria-label": `Fixture ${fid}, ${show.lib.type(type).class}`, "aria-pressed": String(sel) }) },
+    const g = s("g", { class: "lamp" + (sel ? " sel" : "") + (bad.has(fid) ? " bad" : "") + (aside ? " aside" : ""), "data-fid": fid, ...(onTap && { tabindex: 0, role: "button", "aria-label": `Fixture ${fid}, ${show.lib.type(type).class}`, "aria-pressed": String(sel) }) },
       s("circle", { cx: X, cy: Y, r: spec.hit || 14, class: "hit" }),
+      ring.includes(fid) && s("circle", { cx: X, cy: Y, r: r + 4, class: "ring" }),
       s("circle", { cx: X, cy: Y, r, class: "body" }),
       s("circle", { cx: X, cy: Y, r: r - 2, fill: color, opacity: d.toFixed(2) }),
-      s("text", spec.side && spec.beam !== "up" ? { x: left(X) ? X - 9 : X + 9, y: Y + 3, class: "fid side" + (left(X) ? " left" : "") } : { x: X, y: spec.beam === "up" ? Y + 18 : Y - 12, class: "fid" }, String(fid)));
+      !small && s("text", spec.side && spec.beam !== "up" ? { x: left(X) ? X - 9 : X + 9, y: Y + 3, class: "fid side" + (left(X) ? " left" : "") } : { x: X, y: spec.beam === "up" ? Y + 18 : Y - 12, class: "fid" }, String(fid)));
     if (onTap) {
       g.addEventListener("click", () => onTap(fid));
       g.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onTap(fid); } });

@@ -966,7 +966,7 @@
   {
    "id": "generic-dimmer",
    "manufacturer": "Generic",
-   "model": "גרילנדה",
+   "model": "Festoon",
    "class": "Dimmer",
    "teaches": "עוצמה בלבד: ערוץ אחד לכל גרילנדה",
    "verified": "generic",
@@ -1173,7 +1173,7 @@
   {
    "id": "farm-di640",
    "manufacturer": "Lightek",
-   "model": "גרילנדה (DI-640)",
+   "model": "Festoon (DI-640)",
    "class": "Dimmer",
    "teaches": "עוצמה בלבד",
    "verified": "dealer",

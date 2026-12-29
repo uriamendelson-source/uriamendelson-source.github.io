@@ -3,17 +3,21 @@
 import { STAGE_NAMES } from "./home.js";
 import { h, md, inline, toast, bidi } from "./dom.js";
 import { Session, asLook } from "./session.js";
-import { stageView } from "./stageview.js";
+import { stageView, widthFor } from "./stageview.js";
 import { sheetWindow, groupsWindow, presetsWindow, cuesWindow, dmxWindow } from "./windows.js";
-import { patchWindow, kitTable, kitPanel } from "./patchwin.js";
-import { keypad, encoder, wordsPanel, gapPanel, partsPanel, partsOf, lineKeys, push, lineOf, tap } from "./keypad.js";
+import { patchWindow, kitTable, kitPanel, sheetPanel, tableOf } from "./patchwin.js";
+import { keypad, encoder, ENCODERS, wordsPanel, TEST_WORDS, gapPanel, lineKeys, push, lineOf, tap, hundred, fullLine, display } from "./keypad.js";
 import { parse } from "./parser.js";
 import { format } from "./format.js";
 import { addr } from "./patch.js";
 import { load, save } from "./store.js";
 import { icon } from "./icons.js";
 import { openBook, help, readMore, fixturePage } from "./book.js";
-import { fixtureBadge, fixtureCard, fixtureStrip, fullName } from "./fixart.js";
+import { fixtureBadge, fixtureCard, fixtureStrip, fullName, shortName } from "./fixart.js";
+import { WORK_LIGHT } from "./show.js";
+import { swap, goHome } from "./nav.js";
+import { changed, ranges } from "./changed.js";
+import { briefSheet, layersOf } from "./briefsheet.js";
 
 const stars = n => h("span", { class: "stars", role: "img", "aria-label": `${n} מתוך 3 כוכבים` }, [1, 2, 3].map(i => h("i", { class: i <= n ? "on" : null }, "★")));
 
@@ -21,6 +25,13 @@ const stars = n => h("span", { class: "stars", role: "img", "aria-label": `${n} 
 let frame = 0, held = false;
 addEventListener("pointerdown", () => { held = true; }, true);
 for (const e of ["pointerup", "pointercancel"]) addEventListener(e, () => setTimeout(() => { held = false; }, 60), true);
+
+/* ---------- סיבוב הטלפון: המקומות ב-CSS, ורק הבמה מצוירת מחדש ברוחב שלה. לא באמצע הקלדה בטופס ---------- */
+const land = matchMedia("(orientation:landscape) and (max-height:520px) and (min-width:560px)");
+let redraw = null;
+land.addEventListener("change", () => { if (!/^(INPUT|SELECT)$/.test(document.activeElement?.tagName)) redraw?.(); });
+
+const BRIEF = "תדריך"; // הלשונית של דף התדריך
 
 /* ---------- ביקורים: מה שקרה בכל שלב מאז שהאפליקציה נפתחה ---------- */
 const visits = new Map();
@@ -31,8 +42,9 @@ function newVisit(data, stage, saved) {
   const session = new Session(data.lib, data.rigs, stage, () => performance.now() / 1000), unit = +stage.id.split(".")[0];
   const state = {
     phase: "brief", reached: 0, guess: null, tab: session.isPatch ? "Patch" : unit === 0 ? "DMX" : unit === 3 ? "Groups" : unit === 4 ? "Presets" : unit > 4 ? "Cues" : "Sheet", peek: null, fid: null,
-    tokens: [], attr: "Dimmer", last: null, target: false, more: false, stuck: false, misses: 0, lost: [], line: 0, quiz: {}, hint: null, programmer: false, draft: {}, stars: null, solved: false
+    tokens: [], attr: "Dimmer", last: null, target: false, more: false, stuck: false, misses: 0, lost: [], line: 0, quiz: {}, hint: null, changed: null, ring: [], programmer: false, draft: {}, stars: null, solved: false
   };
+  state.home = state.tab; // הלשונית של היחידה, למעבר מלבד לשלבים
   // נענה בפעם קודמת: מציגים את הפתרון, כי מה שנעשה אז לא נשמר
   if (saved) { session.solve(); Object.assign(state, { reached: flowOf(session).length - 1, guess: saved.guess ?? null, stars: saved.stars, lost: saved.lost || [], programmer: !!saved.programmer, solved: true, quiz: Object.fromEntries(session.quiz.map((q, i) => [i, q.answer])) }); }
   const visit = { session, state }; visits.set(stage.id, visit);
@@ -42,18 +54,19 @@ function newVisit(data, stage, saved) {
 export function playScreen({ root, data, stage, next, unit }) {
   const saved = load().stages, visit = visits.get(stage.id) || newVisit(data, stage, saved[stage.id]);
   const { session, state } = visit, rig = session.rig, flow = flowOf(session);
-  const isPatch = session.isPatch, main = stage.book[0];
+  const isPatch = session.isPatch, table = isPatch && !session.kit && tableOf(stage.brief), main = stage.book[0];
   if (landing) { state.phase = landing === "end" ? flow[state.reached] : "brief"; landing = null; }
   else if (state.stars != null) state.phase = "brief"; // שלב גמור שנפתח מהרשימה
   const lines = session.checkpoints.flatMap(c => c.acts).map(a => ({ ...a, text: a.cmd || (a.k === "fader" ? `Executor 201 Fader ${a.value}%` : `Group ${a.id} Master ${a.value}%`) }));
-  const mode = stage.gap ? "gap" : stage.how ? "parts" : unit.n >= 6 ? "words" : "keys", late = unit.n >= 4;
+  const layers = layersOf(stage.sheet), focus = layers.length ? [...session.touched, ...[...session.goal.sequences.values()].filter(q => q.id !== WORK_LIGHT).flatMap(q => q.cues.flatMap(c => Object.keys(c.data).map(Number)))] : null;
+  const mode = stage.gap ? "gap" : stage.how ? "type" : unit.n >= 6 ? "words" : "keys", late = unit.n >= 4;
 
   /* ---------- פעולות ---------- */
   function after(r) {
     if (r.advanced > 0) {
       state.hint = null; state.target = false; state.stuck = false;
       if (session.done) return finishDoing();
-      toast("✓ עבר. יש עוד שלב.", "good");
+      toast(`✓ עבר. עכשיו תחנה ${session.cp + 1} מתוך ${session.checkpoints.length}.`, "good");
     }
     syncLines();
   }
@@ -75,16 +88,28 @@ export function playScreen({ root, data, stage, next, unit }) {
     return null;
   }
   function run(cmd, choice) {
-    state.peek = null;
-    const r = session.exec(cmd, choice);
+    state.peek = null; state.goal = null; cmd = titled(cmd);
+    const before = snapshot(), r = session.exec(cmd, choice);
     if (r.ask) return ask(cmd, r.ask);
+    if (r.error?.code === "one-command") { toast(r.message); draw(); return false; } // השורה נשארת לתיקון, ובלי להוריד כוכב
     if (!r.ok) { miss({ what: "פקודה שלא עברה", cmd, detail: r.message }); toast(r.message, "bad"); draw(); return false; }
     state.tokens = [];
+    state.changed = session.moving() ? null : r.ast.type === "store" ? stored(r) : changed(session.show, before, snapshot()); // קיו שעובר: רואים אותו זז
     state.last = { ma3: r.command, ma2: format(r.ast, "ma2") };
     if (/Group|Preset/.test(cmd) && !/^Store/.test(cmd)) state.programmer = true;
     after(r); draw();
     return true;
   }
+  /** במבחן השם נכנס לבד: על לוח המקשים אין אותיות */
+  function titled(cmd) {
+    if (mode !== "type") return cmd;
+    let a; try { a = parse(cmd); } catch { return cmd; }
+    if (a.type !== "store" || a.name || a.id == null) return cmd;
+    const of = s => a.what === "Group" ? s.groups.get(a.id) : a.what === "Preset" ? s.presets.get(a.id) : s.sequences.get(s.selectedSequence).cue(a.id), name = !of(session.show) && of(session.goal)?.name;
+    return name ? `${cmd} "${name}"` : cmd;
+  }
+  const stored = ({ ast, did }) => ({ title: "נשמר:", rows: [`${ast.what} ${did.group ?? did.preset ?? did.cue}${ast.name ? ` "${ast.name}"` : ""}`] });
+  const snapshot = () => ({ look: session.show.look(session.now()), selection: [...session.show.programmer.selection] });
   function ask(cmd, question) {
     const dialog = h("dialog", { class: "ask" }, h("p", null, question.message),
       question.options.map(o => h("button", { type: "button", onclick: () => {
@@ -101,10 +126,27 @@ export function playScreen({ root, data, stage, next, unit }) {
   const lose = why => state.lost.push(why);
   const miss = why => { state.misses++; state.stuck = true; lose(why); }; // אחרי טעות, כפתור הספר נצבע
   const submit = () => { if (state.tokens.length) run(lineOf(state.tokens)); };
-  const press = k => { state.tokens = push([...state.tokens], k); draw(); };
+  const press = k => { if (k === "Full") return full(); state.tokens = k === "100" ? hundred([...state.tokens]) : push([...state.tokens], k); draw(); };
+  /** Full מתבצע מיד, בלי Please. במקום שהוא לא נכנס בו רק אומרים, ולא מורידים כוכב */
+  function full() {
+    const line = fullLine(state.tokens); let a = null; try { a = parse(lineOf(line)); } catch { /* שורה באמצע */ }
+    if (a?.type !== "at") return toast("Full לא נכנס כאן. הוא בא אחרי פנסים, או אחרי At.");
+    if (!a.list && !session.show.programmer.selection.length) return toast("קודם בוחרים פנסים, ואז Full.");
+    state.tokens = line; run(lineOf(line));
+  }
   const erase = () => { state.tokens = state.tokens.slice(0, -1); draw(); };
+  /** תכונה מה-Encoder: נכנסת לשורה ריקה, אחרי בחירה של פנסים, או במקום התכונה שכבר שם */
+  function chooseAttr(name) {
+    const t = state.tokens.at(-1)?.startsWith("Attribute") ? state.tokens.slice(0, -1) : state.tokens;
+    let fits = !t.length; if (!fits) try { fits = parse(lineOf(t)).type === "select"; } catch { /* שורה באמצע */ }
+    if (!fits) return toast(`${ENCODERS.find(e => e[1] === name)[0]} לא נכנס באמצע שורה. קודם Please, ואז בוחרים אותו לשורה חדשה.`);
+    state.attr = name; state.tokens = name === "Dimmer" ? t : [...t, `Attribute "${name}"`]; draw();
+  }
+  /** טבעת סביב פנסים על הבמה, לשלוש שניות */
+  let ringing = 0;
+  function showLamps(fids) { clearTimeout(ringing); state.ring = fids; draw(); ringing = setTimeout(() => { state.ring = []; draw(); }, 3000); }
   function tapObject(word, id) {
-    if (mode === "parts") return toast("במבחן הזה לא נוגעים בפנסים: מרכיבים שורה מהחלקים.");
+    if (mode === "type" && word === "Fixture") { toast(`Fixture ${id}, ${shortName(typeOf(id))}. במבחן בוחרים פנסים בהקלדה.`); return showLamps([id]); }
     const tokens = [...state.tokens], r = tap(tokens, word, id, word === "Fixture" && session.show.programmer.selection.includes(id));
     if (r.run) run(r.run); else { state.tokens = tokens; draw(); }
   }
@@ -125,7 +167,7 @@ export function playScreen({ root, data, stage, next, unit }) {
   function showHint() { lose({ what: "פתחת רמז" }); state.more = false; state.hint = { title: "הפתרון לנקודה הזו:", rows: session.hint(), code: true }; draw(); }
   function restart() {
     session.restart(); lose({ what: "התחלת מהתחלה" });
-    Object.assign(state, { tokens: [], last: null, line: 0, hint: null, draft: {}, target: false, more: false, stuck: false, peek: null, fid: null });
+    Object.assign(state, { tokens: [], last: null, changed: null, line: 0, hint: null, draft: {}, target: false, goal: null, more: false, stuck: false, peek: null, fid: null });
     draw();
   }
   /** טבלה ריקה, ודף הציוד פתוח. לא טעות, אז לא מוריד כוכב */
@@ -133,18 +175,28 @@ export function playScreen({ root, data, stage, next, unit }) {
     for (const fid of session.show.patch.ids()) act({ k: "remove", fid });
     Object.assign(state, { draft: {}, hint: null, more: false, kitOpen: true }); draw();
   }
+  /** לבד או בשלבים. לא טעות ולא רמז, אז לא מוריד כוכב */
+  function setSolo(on) {
+    Object.assign(state, { hint: null, more: false, target: false, goal: null, stuck: false, tab: on ? BRIEF : state.tab === BRIEF ? state.home : state.tab });
+    after({ advanced: session.setSolo(on) }); draw();
+  }
+  const begin = on => { setSolo(on); forward1(); };
   const reach = phase => { state.phase = phase; state.reached = Math.max(state.reached, flow.indexOf(phase)); };
   // שלב שיש בו על מה להסתכל נשאר על המסך עד "להמשיך". אחרת הערכים מתחלפים ונעלמים באותה שנייה
   function finishDoing() { document.querySelector(".toast")?.remove(); state.hint = null; reach(session.look || session.moving() ? "do" : flow[flow.indexOf("do") + 1]); }
   function score() { const n = state.lost.length; return n === 0 ? 3 : n === 1 ? 2 : 1; }
-  const go = phase => { document.querySelector(".toast")?.remove(); state.peek = null; reach(phase); draw(); window.scrollTo(0, 0); };
+  const go = phase => { document.querySelector(".toast")?.remove(); state.peek = null; state.goal = null; reach(phase); draw(); window.scrollTo(0, 0); };
   const forward1 = () => go(flow[flow.indexOf(state.phase) + 1]);
   const replay = () => { visits.delete(stage.id); newVisit(data, stage, null); playScreen({ root, data, stage, next, unit }); window.scrollTo(0, 0); };
+
+  /** מהתחלה גם אחרי שעברת: ישר לביצוע, עם אותו ניחוש */
+  const again = () => { const guess = state.guess; visits.delete(stage.id); const { session: s, state: fresh } = newVisit(data, stage, null); if (session.solo) { s.setSolo(true); fresh.tab = BRIEF; } Object.assign(fresh, { guess, phase: "do", reached: flow.indexOf("do") }); landing = "end"; playScreen({ root, data, stage, next, unit }); window.scrollTo(0, 0); };
+  const againButton = () => h("button", { type: "button", class: "wide", onclick: again }, "להתחיל מהתחלה");
 
   /* ---------- חצים: בין המסכים של השלב, ובין השלבים שנענו ביחידה ---------- */
   const seen = s => saved[s.id] || load().stages[s.id] || visits.has(s.id);
   const at = unit.stages.indexOf(stage), before = unit.stages.slice(0, at).reverse().find(seen), later = unit.stages.slice(at + 1).find(seen);
-  const jump = (s, where) => { landing = where; location.hash = s.id; };
+  const jump = (s, where) => { landing = where; swap(s.id); };
   function arrows() {
     const i = flow.indexOf(state.phase);
     return {
@@ -157,7 +209,7 @@ export function playScreen({ root, data, stage, next, unit }) {
   const header = () => {
     const { back, next: forward } = arrows(), i = flow.indexOf(state.phase);
     return h("header", { class: "top" },
-      h("a", { href: "#", class: "iconbtn", "aria-label": "לכל השלבים" }, icon("home")),
+      h("button", { type: "button", class: "iconbtn", "aria-label": "לכל השלבים", onclick: goHome }, icon("home")),
       h("button", { type: "button", class: "iconbtn", "aria-label": "אחורה", disabled: !back, onclick: back }, icon("back")),
       h("div", null,
         !STAGE_NAMES && h("h1", null, "שלב ", h("bdi", null, stage.id)),
@@ -167,46 +219,74 @@ export function playScreen({ root, data, stage, next, unit }) {
       h("button", { type: "button", class: "iconbtn" + (state.stuck ? " call" : ""), "aria-label": "הספר", onclick: () => openBook({ entry: main }) }, icon("book")));
   };
 
-  const view = (show, look, extra) => stageView({ show, rig, look, ...extra });
+  /** הבמה ממלאת את כל הרוחב שלה. הגבהים כמו ב-CSS */
+  const stageWidth = () => isPatch ? undefined : land.matches ? widthFor(innerWidth * 0.39, Math.max(120, innerHeight - (innerHeight <= 370 ? 156 : 174))) : widthFor(Math.min(innerWidth, 560), Math.min(innerWidth * 0.54, 240, innerHeight * (innerHeight > 860 ? 0.25 : innerHeight <= 700 || mode === "type" && late ? 0.18 : 0.23)));
+  const lone = session.single; // שאלה על פנס אחד, בלי ריג
+  const view = (show, look, extra) => stageView({ show, rig, look, focus, person: stage.person, ...extra });
   const about = (cp, caption) => cp.cue == null ? caption : `${caption}: Cue ${cp.cue}`;
-  const goalView = (cp, caption) => h("figure", null, view(session.goal, cp.view || cp.look, { caption: about(cp, caption) }), h("figcaption", null, bidi(about(cp, caption))));
+  const goalView = (cp, caption) => h("figure", null, view(session.goal, cp.view || cp.look, { caption: about(cp, caption), ring: state.ring }), h("figcaption", null, bidi(about(cp, caption))));
   const mine = cp => cp.view ? asLook(session.show.cueLook(cp.cue)) : session.show.look(session.now());
   const typeOf = fid => { const f = session.show.patch.get(fid) || session.goal.patch.get(fid); return f && data.lib.type(f.type); };
   const types = session.types.map(t => data.lib.type(t));
 
+  const firstOf = l => l?.kind === "fix" ? l.from : l?.kind === "group" ? session.goal.groups.get(l.from).fixtures[0] : null;
   /** הפנס שליד השאלה: מה שבחור עכשיו, ואם לא בחור כלום, האחרון שהיה בחור */
-  function currentFixture() {
-    if (isPatch) { const open = session.show.patch.get(state.draft.open); return fixtureBadge(open ? data.lib.type(open.type) : state.draft.picked ? data.lib.type(state.draft.type) : types[0]); } // ברירת המחדל של הטופס היא לא בחירה
+  function current() {
+    if (isPatch) { const open = session.show.patch.get(state.draft.open), type = open ? data.lib.type(open.type) : state.draft.picked ? data.lib.type(state.draft.type) : types[0]; return { type, sel: open ? [open.fid] : [] }; } // ברירת המחדל של הטופס היא לא בחירה
     const sel = session.show.programmer.selection; if (sel.length) state.fid = sel.at(-1);
-    const type = typeOf(state.fid ?? session.current?.fid ?? session.touched[0]); if (!type) return null;
-    return fixtureBadge(type, sel.length ? new Set(sel.map(f => typeOf(f).id)).size - 1 : 0);
+    const type = typeOf(state.fid ?? (session.solo ? firstOf(layers.find(l => !session.ready(l))) : null) ?? session.current?.fid ?? session.touched[0]);
+    return { type, sel };
   }
+  const currentFixture = () => { const { type, sel } = current(); return type && fixtureBadge(type, sel.length ? new Set(sel.map(f => typeOf(f).id)).size - 1 : 0); };
+  /** לרוחב, במקום הציור: מספר השלב, שם הפנס והמספרים שלו יחד */
+  function fixtureLine() {
+    const { type, sel } = current(); if (!type) return null;
+    const fids = session.show.patch.ids().filter(f => session.show.patch.get(f).type === type.id && (!sel.length || sel.includes(f)));
+    return h("small", { class: "ttl" }, h("bdi", null, stage.id), " · ", h("b", null, h("bdi", { dir: "ltr" }, shortName(type)), " ", h("bdi", { dir: "ltr" }, ranges(fids).join(", "))));
+  }
+  const sheet = live => briefSheet({ session, layers, goal: stage.goal, deep: stage.deep, live, open: !!state.deep, toggle: () => { state.deep = !state.deep; draw(); } });
+  /** נגיעה בשם, בהוראה או בדף התדריך: פנסים וקבוצה מסומנים על הבמה, וקיו מראה איך הוא אמור להיראות. נגיעה שנייה סוגרת */
+  function lampsHere({ detail: { kind, from, to } }) {
+    if (kind === "fix") return showLamps(session.show.patch.ids().filter(f => f >= from && f <= to));
+    if (kind === "group") return showLamps(session.goal.groups.get(from)?.fixtures || []);
+    const key = kind + from, look = kind === "cue" ? asLook(session.goal.cueLook(from)) : session.checkpoints.at(-1).look;
+    state.goal = state.goal?.key === key ? null : { key, look, tag: kind === "cue" ? `המטרה: Cue ${from}` : "המטרה" }; state.target = false; state.peek = null; draw();
+  }
+  const soloText = () => {
+    if (!layers.every(l => session.ready(l))) return "לעשות את מה שכתוב בלשונית תדריך, בכל סדר.";
+    const left = session.diff()[0] || ""; return /^ערכים פעילים/.test(left) ? "הכול במקום. נשאר לנקות: לחיצה ארוכה על Clear." : `כמעט. ${left}`;
+  };
+
   /** השאלה, ולידה הפנס שהיא עליו. בלי תמונה של ריג הפנס מופיע בגדול, למעלה */
   const asked = (text, type) => h("div", { class: "asked" }, h("div", null, text), type && fixtureBadge(type));
 
   function brief() {
     const final = session.checkpoints.at(-1), done = state.stars != null, locked = state.reached > 0, /* אחרי שהתחלת, הניחוש כבר לא משתנה */ needsGuess = !!stage.guess && state.guess == null && !locked;
     const mark = i => !done ? null : i === stage.answer ? "right" : i === state.guess ? "wrong" : null;
-    return h("section", { class: "page" },
-      h("div", { class: "brief" }, h("h2", null, "תדריך"), md(stage.brief), stage.rig && h("div", { class: "rigtext" }, h("h3", null, "הריג"), stage.rig.split("\n").map(l => h("p", null, bidi(l.replace(/\*\*/g, ""))))), stage.how && [h("h3", null, "איך"), md(stage.how)]),
-      session.single ? types.length > 1 ? fixtureStrip(types) : types[0] && fixtureCard(types[0]) : final && goalView(final, "המטרה"),
+    const hero = lone ? types.length > 1 ? fixtureStrip(types) : types[0] && fixtureCard(types[0]) : final && (state.goal ? h("figure", null, view(session.goal, state.goal.look, { caption: state.goal.tag }), h("figcaption", null, bidi(state.goal.tag))) : goalView(final, "המטרה"));
+    return page("start", hero, [
+      h("div", { class: "brief" + (stage.brief.split("\n")[0].length > 110 ? " long" : "") }, h("h2", null, "תדריך"), md(stage.brief), stage.rig && h("div", { class: "rigtext" }, h("h3", null, "הריג"), stage.rig.split("\n").map(l => h("p", null, bidi(l.replace(/\*\*/g, ""))))), stage.how && !layers.length && [h("h3", null, "איך"), md(stage.how)]),
       session.kit && h("div", { class: "kitbox" }, h("h2", null, "דף הציוד"), kitTable(session)),
-      stage.guess && h("div", { class: "guess" }, h("h2", null, done ? "הניחוש" : "נחש קודם"), session.single ? md(stage.guess) : asked(md(stage.guess), stage.about ? typeOf(stage.about) : types[0]),
+      stage.guess && h("div", { class: "guess" }, h("h2", null, done ? "הניחוש" : "נחש קודם"), lone ? md(stage.guess) : asked(md(stage.guess), stage.about ? typeOf(stage.about) : types[0]),
         h("div", { class: "options", role: "group" }, stage.options.map((o, i) => h("button", { type: "button", class: mark(i), disabled: locked, "aria-pressed": String(state.guess === i && !done), onclick: () => { state.guess = i; draw(); } }, inline(o), mark(i) && (mark(i) === "right" ? " ✓" : " ✗"))))),
-      done ? h("button", { type: "button", class: "primary wide", onclick: replay }, "לשחק שוב")
-        : h("button", { type: "button", class: "primary wide", disabled: needsGuess, onclick: forward1 }, needsGuess ? "קודם ניחוש" : state.reached ? "להמשיך" : "לביצוע"));
+      // התדריך המלא מגלה את התשובה לניחוש, אז הוא נפתח אחריו
+      layers.length > 0 && (needsGuess ? h("p", { class: "muted" }, "דף התדריך המלא ייפתח אחרי הניחוש.") : [h("h2", null, "דף התדריך"), sheet(false), h("h2", null, "איך"), h("div", { class: "how" }, md(stage.how))])
+    ], done ? h("button", { type: "button", class: "primary wide", onclick: replay }, "להתחיל מהתחלה")
+      : layers.length && !locked && !needsGuess ? [h("button", { type: "button", class: "primary wide", onclick: () => begin(true) }, "לנסות לבד"), h("button", { type: "button", class: "wide", onclick: () => begin(false) }, "בשלבים")]
+      : h("button", { type: "button", class: "primary wide", disabled: needsGuess, onclick: forward1 }, needsGuess ? "קודם ניחוש" : state.reached ? "להמשיך" : "לביצוע"));
   }
 
   function task() {
     const cp = session.current, total = session.checkpoints.length;
-    return h("div", { class: "task" }, currentFixture(),
-      h("p", null, total > 1 && h("b", { dir: "ltr", class: "count" }, `${session.cp + 1}/${total}`), inline(cp.say)),
+    return h("div", { class: "task", "data-solo": session.solo }, currentFixture(), fixtureLine(),
+      session.solo ? h("p", null, h("b", { dir: "ltr", class: "count" }, `${layers.filter(l => session.ready(l)).length}/${layers.length}`), bidi(soloText())) : h("p", null, total > 1 && h("b", { dir: "ltr", class: "count" }, `${session.cp + 1}/${total}`), inline(cp.say)),
       h("div", { class: "tools" },
         h("button", { type: "button", onclick: check }, "בדוק"),
+        layers.length > 0 && h("button", { type: "button", onclick: () => setSolo(!session.solo) }, session.solo ? "בשלבים" : "לבד"),
         h("button", { type: "button", onclick: showHint }, "רמז"),
         h("button", { type: "button", "aria-expanded": String(state.more), onclick: () => { state.more = !state.more; state.hint = null; draw(); } }, "עוד")),
       state.more && h("div", { class: "hint menu" },
-        !isPatch && h("button", { type: "button", onclick: () => { state.target = !state.target; state.more = false; draw(); } }, state.target ? "לחזור לבמה שלי" : "להראות את המטרה"),
+        !isPatch && h("button", { type: "button", onclick: () => { state.target = !state.target; state.goal = null; state.more = false; draw(); } }, state.target ? "לחזור לבמה שלי" : "להראות את המטרה"),
         session.kit && h("button", { type: "button", onclick: rebuild }, "למחוק הכול ולבנות מחדש"),
         h("button", { type: "button", onclick: restart }, "להתחיל מהתחלה")),
       state.hint && h("div", { class: "hint", role: "status" },
@@ -217,36 +297,38 @@ export function playScreen({ root, data, stage, next, unit }) {
 
   function windowPane() {
     const tabs = isPatch ? ["Patch", "DMX", "Sheet"] : late ? ["Sheet", "Groups", "Presets", "Cues", "DMX"] : ["Sheet", "Groups", "Patch", "DMX"];
+    if (layers.length) tabs.unshift(BRIEF);
     const show = session.show, t = session.now();
     const body = {
-      Sheet: () => sheetWindow({ show, t, onTap: tapFixture }),
+      [BRIEF]: () => sheet(true),
+      Sheet: () => sheetWindow({ show, t, onTap: tapFixture, attr: mode === "keys" || mode === "type" ? state.attr : null }),
       Groups: () => groupsWindow({ show, onTap: id => tapObject("Group", id), onMaster: (id, value) => { act({ k: "master", id, value }); draw(); } }),
       Presets: () => presetsWindow({ show, onTap: tapPreset }),
-      Cues: () => cuesWindow({ show, peek: state.peek, onPeek: id => { state.peek = state.peek === id ? null : id; state.target = false; draw(); }, onFader: (id, value) => { act({ k: "fader", id, value }); draw(); } }),
+      Cues: () => cuesWindow({ show, peek: state.peek, onPeek: id => { state.goal = null; state.peek = state.peek === id ? null : id; state.target = false; draw(); }, onFader: (id, value) => { act({ k: "fader", id, value }); draw(); } }),
       DMX: () => dmxWindow({ show, t }),
       Patch: () => patchWindow({ session, editable: isPatch, draft: state.draft, redraw: draw, act, edit })
     }[state.tab]();
     return h("div", { class: "window" },
-      h("div", { class: "tabs", role: "tablist", dir: "ltr" }, tabs.map(t => h("button", { type: "button", role: "tab", "aria-selected": String(t === state.tab), onclick: () => { state.tab = t; draw(); } }, t)), help({ Patch: "patch", DMX: "dmxwin", Sheet: "sheet", Groups: "group", Presets: "preset", Cues: "cue" }[state.tab])),
-      h("div", { class: "winbody" }, h("div", { inert: session.done && state.tab !== "Cues" }, body)));
+      h("div", { class: "tabs", role: "tablist", dir: "ltr" }, tabs.map(t => h("button", { type: "button", role: "tab", "aria-selected": String(t === state.tab), onclick: () => { state.tab = t; draw(); } }, t)), state.tab !== BRIEF && help({ Patch: "patch", DMX: "dmxwin", Sheet: "sheet", Groups: "group", Presets: "preset", Cues: "cue" }[state.tab])),
+      h("div", { class: "winbody" }, h("div", { inert: session.done && !["Cues", BRIEF].includes(state.tab) }, body)));
   }
 
   function controls() {
     if (isPatch) return null;
     const cmd = h("div", { class: "cmdrow", dir: "ltr" },
       h("div", { class: "cmd", "aria-live": "polite" },
-        h("output", null, state.tokens.length ? lineOf(state.tokens) : state.last ? h("span", { class: "done" }, state.last.ma3) : h("span", { class: "done" }, "Command line")),
-        state.last && !stage.block.ma3 && h("small", null, `MA2: ${state.last.ma2}`), help("keys")),
+        state.tokens.length ? display(state.tokens) : h("output", null, h("span", { class: "done" }, state.last ? state.last.ma3 : "Command line")),
+        state.last && !state.changed && !stage.block.ma3 && h("small", null, `MA2: ${state.last.ma2}`),
+        state.changed && !state.tokens.length && h("small", { class: "changed" }, state.changed.title, " ", state.changed.rows.slice(0, 2).map((r, i) => [i > 0 && " · ", h("bdi", { dir: "ltr" }, r)]), state.changed.rows.length > 2 && ` ועוד ${state.changed.rows.length - 2}`), help("keys")),
       lineKeys({ erase, submit }));
-    if (mode === "parts") return h("div", { class: "controls" }, cmd, partsPanel({ parts: partsOf(lines.filter(l => l.cmd).map(l => l.cmd)), press }));
-    if (mode === "gap") return h("div", { class: "controls" }, cmd, gapPanel({
+    if (mode === "gap") return h("div", { class: "controls ofgap" }, cmd, gapPanel({
       lines, at: state.line, gap: stage.gap, near: late,
       pick: w => { if (w !== stage.gap) { miss({ what: "מילה לא נכונה", detail: `בחרת ${w}, והנכונה ${stage.gap}` }); draw(); return toast("לא זו. מה השורה הזו צריכה לעשות?", "bad"); } runLine(); },
       runLine
     }));
     return h("div", { class: "controls" }, cmd,
-      mode === "words" ? wordsPanel({ press }) : encoder({ show: session.show, t: session.now(), attr: state.attr, run, choose: a => { state.attr = a; if (a !== "Dimmer" && !state.tokens.length) state.tokens = [`Attribute "${a}"`]; else if (a === "Dimmer" && state.tokens[0]?.startsWith("Attribute")) state.tokens = []; draw(); } }),
-      keypad({ press, run }));
+      mode === "words" ? wordsPanel({ press, with100: true }) : encoder({ show: session.show, t: session.now(), attr: state.attr, run, press, choose: chooseAttr, fader: mode !== "type" }),
+      mode === "type" && late && wordsPanel({ press, list: TEST_WORDS }), keypad({ press, run }));
   }
   function runLine() {
     const l = lines[state.line]; if (!l?.cmd) return;
@@ -257,16 +339,16 @@ export function playScreen({ root, data, stage, next, unit }) {
 
   /** הבמה: מה שקורה עכשיו, או המטרה, או הצצה לקיו מהרשימה */
   function stagebox(onTap) {
-    const cp = session.current, target = state.target && cp && !isPatch, [seq, no] = state.peek ? state.peek.split(":").map(Number) : [], tag = target ? about(cp, "המטרה") : state.peek ? `Cue ${no}, הצצה` : null;
+    const cp = session.current, target = state.target && cp && !isPatch, [seq, no] = state.peek ? state.peek.split(":").map(Number) : [], tag = state.goal ? state.goal.tag : target ? about(cp, "המטרה") : state.peek ? `Cue ${no}, הצצה` : null;
     return h("div", { class: "stagebox" + (tag ? " target" : ""), "data-live": tag ? null : "" },
-      target ? view(session.goal, cp.view || cp.look, { caption: "המטרה" }) : state.peek ? view(session.show, asLook(session.show.cueLook(no, seq)), { caption: tag }) : view(session.show, session.show.look(session.now()), { selected: session.show.programmer.selection, onTap }),
+      state.goal ? view(session.goal, state.goal.look, { caption: tag, width: stageWidth() }) : target ? view(session.goal, cp.view || cp.look, { caption: "המטרה", width: stageWidth() }) : state.peek ? view(session.show, asLook(session.show.cueLook(no, seq)), { caption: tag, width: stageWidth() }) : view(session.show, session.show.look(session.now()), { selected: session.show.programmer.selection, ring: state.ring, onTap, width: stageWidth() }),
       tag && h("span", { class: "tag" }, bidi(tag)));
   }
   /** כל עוד קיו עובר, הבמה והמספרים זזים איתו */
   function animate() {
     cancelAnimationFrame(frame); let last = 0;
     const step = now => {
-      if (!root.isConnected || root.dataset.stage !== stage.id || state.phase !== "do") return;
+      if (stale() || state.phase !== "do") return;
       const running = session.moving();
       if (!held && (now - last > 45 || !running)) {
         last = now; const live = root.querySelector(".stagebox[data-live]"), body = ["Sheet", "DMX"].includes(state.tab) && root.querySelector(".winbody");
@@ -281,39 +363,41 @@ export function playScreen({ root, data, stage, next, unit }) {
 
   function doing() {
     // סיימת ויש על מה להסתכל, או שחזרת לביצוע: רק לראות
-    if (session.done) return h("section", { class: "do" + (isPatch ? " patching" : "") },
+    if (session.done) return h("section", { class: "do" + (isPatch ? " patching" : ""), "onshow-lamps": lampsHere },
       stagebox(null),
-      h("div", { class: "task" }, currentFixture(), session.look ? h("p", null, h("b", { class: "passed" }, "✓ עבר. "), inline(session.look)) : h("p", null, state.solved ? "זה הפתרון." : "זה מה שעשית. כבר עברת את הביצוע.")), windowPane(),
-      h("div", { class: "controls" }, h("button", { type: "button", class: "primary wide", onclick: forward1 }, "להמשיך")));
-    return h("section", { class: "do" + (isPatch ? " patching" : "") },
+      h("div", { class: "task" }, currentFixture(), fixtureLine(), session.look ? h("p", null, h("b", { class: "passed" }, "✓ עבר. "), inline(session.look)) : h("p", null, state.solved ? "זה הפתרון." : "זה מה שעשית. כבר עברת את הביצוע.")), windowPane(),
+      h("div", { class: "controls fin" }, h("button", { type: "button", class: "primary wide", onclick: forward1 }, "להמשיך"), againButton()));
+    return h("section", { class: "do" + (isPatch ? " patching" : ""), "onshow-lamps": lampsHere },
       stagebox(isPatch ? null : tapFixture),
-      task(), session.kit && kitPanel(session, !!state.kitOpen, () => { state.kitOpen = !state.kitOpen; draw(); }), windowPane(), controls());
+      task(), session.kit && kitPanel(session, !!state.kitOpen, () => { state.kitOpen = !state.kitOpen; draw(); }), table && sheetPanel(table, !!state.kitOpen, () => { state.kitOpen = !state.kitOpen; draw(); }), windowPane(), controls());
   }
 
   function quiz() {
     const all = session.quiz.every((q, i) => state.quiz[i] === q.answer);
-    return h("section", { class: "page" }, h("h2", null, "מהדף של הפנס"),
+    return page("ask", null, [h("h2", null, "מהדף של הפנס"),
       session.quiz.map((q, i) => { const fresh = !i || session.quiz[i - 1].type !== q.type || session.quiz[i - 1].mode !== q.mode, wrong = state.quiz[i] != null && state.quiz[i] !== q.answer; return h("div", { class: "guess" }, fresh && fixtureCard(data.lib.type(q.type)), h("p", null, bidi(q.q)),
         fresh && fixturePage(q.type, q.mode),
         h("div", { class: "options", dir: "ltr" }, q.options.map((o, j) => h("button", {
           type: "button", class: state.quiz[i] === j ? (j === q.answer ? "right" : "wrong") : null, disabled: state.quiz[i] === q.answer,
           onclick: () => { if (j !== q.answer) miss({ what: "תשובה לא נכונה על הדף של הפנס", detail: `${q.q} ענית ${o}, והנכון ${q.options[q.answer]}` }); state.quiz[i] = j; draw(); }
         }, o, state.quiz[i] === j && (j === q.answer ? " ✓" : " ✗")))),
-        wrong && h("p", { class: "error" }, "לא זה. פותחים את הדף, ומחפשים את הערוץ בטבלה.")); }),
+        wrong && h("p", { class: "error" }, "לא זה. פותחים את הדף, ומחפשים את הערוץ בטבלה.")); })],
       h("button", { type: "button", class: "primary wide", disabled: !all, onclick: forward1 }, "להשוואה"));
   }
 
   function compare() {
     const final = session.checkpoints.at(-1), show = session.show, missed = stage.guess && state.guess != null && state.guess !== stage.answer;
-    return h("section", { class: "page" },
+    const mini = (show2, look, caption) => h("figure", null, view(show2, look, { caption, small: true }), h("figcaption", null, bidi(about(final, caption))));
+    const hero = final && !isPatch && (state.solved ? goalView(final, "הפתרון") : h("div", { class: "pair" }, mini(session.goal, final.view || final.look, "המטרה"), mini(show, mine(final), "שלך")));
+    return page(state.solved ? "pass one" : "pass", hero, [
       h("h2", { class: "passed" }, "✓ עבר"),
-      final && !isPatch && (state.solved ? goalView(final, "הפתרון") : h("div", { class: "pair" }, goalView(final, "המטרה"), h("figure", null, view(show, mine(final), { caption: "שלך" }), h("figcaption", null, bidi(about(final, "שלך")))))),
       final && isPatch && h("div", { class: "scroll" }, h("table", { dir: "ltr" },
         h("tr", null, ["Fixture", "Type", "Mode", "Address"].map(t => h("th", null, t))),
         show.patch.ids().map(fid => { const f = show.patch.get(fid); return h("tr", null, [fid, fullName(data.lib.type(f.type)), f.mode, addr(f.universe, f.address)].map(v => h("td", null, String(v)))); }))),
       stage.guess && h("div", { class: "guess" }, h("p", null, state.guess === stage.answer ? "ניחשת נכון: " : "התשובה: ", h("b", null, inline(stage.options[stage.answer]))),
         missed && [h("p", { class: "muted" }, "ניחשת: ", inline(stage.options[state.guess])), readMore(main)]),
-      h("button", { type: "button", class: "primary wide", onclick: () => { if (state.stars == null) { state.stars = score(); save(stage.id, state.stars, state.programmer, state.guess, state.lost); } state.stuck = false; forward1(); } }, "להסבר"));
+      flow.includes("do") && againButton()
+    ], h("button", { type: "button", class: "primary wide", onclick: () => { if (state.stars == null) { state.stars = score(); save(stage.id, state.stars, state.programmer, state.guess, state.lost); } state.stuck = false; forward1(); } }, "להסבר"));
   }
 
   /** על מה ירדו הכוכבים. בשלב שנשמר לפני שהתחלנו לרשום את זה, אומרים שלא נשמר */
@@ -328,28 +412,48 @@ export function playScreen({ root, data, stage, next, unit }) {
 
   function explain() {
     const ma2 = isPatch || stage.block.ma3 ? [] : lines.filter(l => l.cmd).map(l => format(parse(l.cmd, "ma3"), "ma2"));
-    return h("section", { class: "page" },
+    const final = session.checkpoints.at(-1), hero = final && !lone && h("figure", null, isPatch ? view(session.show, session.show.look(session.now()), { caption: "הבמה שלך", small: true }) : view(session.show, mine(final), { caption: "הבמה שלך", small: true }), h("figcaption", null, bidi(isPatch ? "הבמה שלך" : about(final, "הבמה שלך"))));
+    return page("why", hero, [
       h("p", { class: "score" }, stars(state.stars), state.programmer && h("span", null, "• נקודת מתכנת: Group")), lostStars(),
-      h("h2", null, "ההסבר"), md(stage.explain),
-      h("h2", null, "למה"), md(stage.why),
+      h("div", null, h("h2", null, "ההסבר"), md(stage.explain)),
+      h("div", null, h("h2", null, "למה"), md(stage.why)),
       h("div", { class: "reads" }, stage.book.map(readMore)),
       stage.ma2 && h("p", null, "ב-MA2: ", inline(stage.ma2)),
       ma2.length > 0 && h("details", null, h("summary", null, "ב-MA2"), h("pre", { dir: "ltr" }, [...new Set(ma2)].join("\n"))),
-      next ? h("a", { class: "primary wide", href: `#${next}`, onclick: () => { landing = "start"; } }, `לשלב ${next}`) : h("a", { class: "primary wide", href: "#" }, "סיימת את כל השלבים"),
-      h("button", { type: "button", class: "wide", onclick: replay }, "שוב"));
+      h("button", { type: "button", class: "wide", onclick: replay }, "להתחיל מהתחלה")
+    ], next ? h("a", { class: "primary wide", href: `#${next}`, onclick: e => { e.preventDefault(); landing = "start"; swap(next); } }, `לשלב ${next}`) : h("button", { type: "button", class: "primary wide", onclick: goHome }, "סיימת את כל השלבים"));
   }
 
+  /** כל מסך שהוא לא הקונסולה: הבמה קודם, אחריה הטקסט, והכפתור תמיד גלוי בתחתית. לרוחב: הבמה משמאל והטקסט מימין */
+  const page = (name, hero, text, dock) => [
+    h("section", { class: `page ${name}`, "onshow-lamps": lampsHere }, hero && h("div", { class: "hero" }, hero), h("div", { class: "text" }, text)),
+    h("div", { class: "dockb" }, dock)];
+
+  /** הוראה ארוכה לרוחב: האותיות קטנות עד 12.5, ומה שעדיין לא נכנס נגלל, עם דהייה בתחתית כל עוד יש המשך. ציור מחדש של אותה הוראה לא מקפיץ אותה */
+  function fitTask(before) {
+    const p = root.querySelector(".do .task p"); if (!p) return;
+    const more = () => p.toggleAttribute("data-more", p.scrollTop + p.clientHeight < p.scrollHeight - 2);
+    for (let size = 13.5; land.matches && size >= 12.5 && p.scrollHeight > p.clientHeight + 2; size -= 0.5) p.style.fontSize = `${size}px`;
+    if (before?.text === p.textContent) p.scrollTop = before.top;
+    p.addEventListener("scroll", more, { passive: true }); more();
+  }
+
+  const stale = () => !root.isConnected || root.dataset.stage !== stage.id || visits.get(stage.id) !== visit; // אחרי "להתחיל מהתחלה" טיימר של הניסיון הקודם לא מצייר אותו שוב
   function draw() {
-    if (!root.isConnected || root.dataset.stage !== stage.id) return;
+    if (stale()) return;
     // ציור מחדש לא מקפיץ את הגלילה בתוך החלון
-    const scroll = root.querySelector(".winbody")?.scrollTop, tab = root.dataset.tab, dialog = root.querySelector("dialog");
-    root.replaceChildren(header(), { brief, do: doing, quiz, compare, explain }[state.phase](), ...(dialog ? [dialog] : []));
+    const scroll = root.querySelector(".winbody")?.scrollTop, read = root.dataset.phase === state.phase && root.querySelector(".page")?.scrollTop, tab = root.dataset.tab, told = root.querySelector(".do .task p"), before = told && { text: told.textContent, top: told.scrollTop }, dialog = root.querySelector("dialog");
+    root.replaceChildren(header(), ...[{ brief, do: doing, quiz, compare, explain }[state.phase]()].flat(), ...(dialog ? [dialog] : []));
     root.dataset.tab = state.tab; root.dataset.phase = state.phase;
     const body = root.querySelector(".winbody"); if (body && scroll && tab === state.tab) body.scrollTop = scroll;
+    if (read) root.querySelector(".page").scrollTop = read;
+    const line = root.querySelector(".typing"); if (line) { let size = 23; while (line.scrollWidth > line.clientWidth && size > 13) line.style.setProperty("--fs", `${--size}px`); line.scrollLeft = line.scrollWidth; } // פקודה ארוכה: הספרות קטנות, ורואים את הסוף
+    const told2 = root.querySelector(".cmd .changed"); if (told2) told2.parentElement.classList.toggle("two", told2.scrollHeight > 20);
+    fitTask(before);
     if (state.phase === "do" && session.moving()) animate();
     const now = root.querySelector(".script .now"); if (now) now.parentElement.scrollTop = now.offsetTop - now.parentElement.offsetTop - 24;
   }
 
-  root.dataset.stage = stage.id;
+  root.dataset.stage = stage.id; delete root.dataset.phase; redraw = draw;
   draw();
 }

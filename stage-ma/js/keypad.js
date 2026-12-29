@@ -1,7 +1,6 @@
-// שורת הפקודה, לוחית המקשים, ה-Encoder, "מילה חסרה" ו"חלקים מוכנים".
+// שורת הפקודה, לוחית המקשים, ה-Encoder ו"מילה חסרה".
 import { h } from "./dom.js";
 import { rangeOf } from "./fixtures.js";
-import { tokenize } from "./parser.js";
 import { help } from "./book.js";
 
 /* ---------- שורת הפקודה כרשימת מילים ---------- */
@@ -13,6 +12,27 @@ export function push(tokens, key) {
   return tokens;
 }
 export const lineOf = tokens => tokens.join(" ");
+
+/** המקשים 100 ו-Full, לפי MA (אוריה, 29.12). 100 מקליד 1, 0, 0 ולא מוסיף At. Full משפיע על העוצמה בלבד: תכונה שנבחרה ב-Encoder יורדת מהשורה */
+export const hundred = tokens => [..."100"].reduce(push, tokens);
+export const fullLine = tokens => [...(tokens.at(-1)?.startsWith("Attribute") ? tokens.slice(0, -1) : tokens), "Full"];
+
+/** השורה כחלונות במסך הפקודה: המילה בתווית, והמספרים שאחריה גדולים */
+export function fieldsOf(tokens) {
+  const out = [];
+  for (const t of tokens) {
+    const last = out.at(-1), word = t.startsWith("Attribute") ? t.match(/"(?:Color )?([^"]+)"/)[1] : t;
+    if (t === "Thru" || /^[-+\d.]/.test(t)) { if (last) last.v += (last.v && " ") + t; else out.push({ l: "", v: t }); }
+    else if (last && !last.v && !last.l.startsWith("/")) last.l += ` ${word}`;
+    else out.push({ l: word, v: "" });
+  }
+  return out;
+}
+export function display(tokens) {
+  const all = fieldsOf(tokens), show = all.slice(-3);
+  return h("output", { class: "typing", "data-line": lineOf(tokens), "aria-label": lineOf(tokens) }, all.length > 3 && h("i", { class: "cut" }, "…"),
+    show.map((f, i) => h("span", { class: "fld" + (i === show.length - 1 ? " now" : "") }, h("i", null, f.l), h("b", null, f.v || (/^\/|Go\+$/.test(f.l) ? "" : "_")))));
+}
 
 /** נגיעה בפנס או בקבוצה: משלים את השורה, או מחזיר פקודה שרצה מיד כשהשורה ריקה */
 export function tap(tokens, word, id, selected) {
@@ -31,7 +51,7 @@ const KEYS = [
   [["4"], ["5"], ["6"], ["Store", "שמור"], ["Clear", "ניקוי"]],
   [["1"], ["2"], ["3"], ["0"], ["."]]
 ];
-const key = (label, sub, onclick, extra) => h("button", { type: "button", class: "key", onclick, ...extra }, h("b", null, label), sub && h("small", null, sub));
+const key = (label, sub, onclick, extra) => h("button", { type: "button", class: "key" + (/^[\d.]$/.test(label) ? " n" : label === "Store" || label === "Clear" ? " a" : ""), "data-k": label, onclick, ...extra }, h("b", null, label), sub && h("small", null, sub));
 
 /** לחיצה ארוכה על Clear = ClearAll, כמו בקונסולה */
 function clearKey(run) {
@@ -44,10 +64,13 @@ function clearKey(run) {
 }
 
 const please = onclick => key("Please", "בצע", onclick, { class: "key please" });
-const backspace = onclick => key("⌫", "מחק", onclick, { "aria-label": "מחיקת המילה האחרונה" });
+const backspace = onclick => key("⌫", "מחק", onclick, { class: "key back", "aria-label": "מחיקת המילה האחרונה" });
 
 /** מחיקה ו-Please יושבים ליד שורת הפקודה */
 export const lineKeys = ({ erase, submit }) => [backspace(erase), please(submit)];
+
+/** בסוף הפיידר. כשאין פיידר, בסוף השורה שמעל המקשים */
+const key100 = press => key("100", null, () => press("100"), { class: "key h100" });
 
 export function keypad({ press, run }) {
   return h("div", { class: "keypad", dir: "ltr" },
@@ -55,22 +78,24 @@ export function keypad({ press, run }) {
 }
 
 /* ---------- Encoder: בוחרים תכונה ומגלגלים ---------- */
-const ENCODERS = [["Dim", "Dimmer"], ["Pan", "Pan"], ["Tilt", "Tilt"], ["R", "Color R"], ["G", "Color G"], ["B", "Color B"]];
+export const ENCODERS = [["Dim", "Dimmer"], ["Pan", "Pan"], ["Tilt", "Tilt"], ["R", "Color R"], ["G", "Color G"], ["B", "Color B"]];
 /* ---------- יחידה 6: שאר המילים של MA, מעל לוחית המקשים ---------- */
 const WORDS = ["Cue", "Preset", "Sequence", "Go+", "Goto", "Off", "Block", "Release", ["Dimmer", 'Attribute "Dimmer"'], "/Merge", "/CueOnly", "/Overwrite"];
-export const wordsPanel = ({ press }) => h("div", { class: "words", dir: "ltr" }, WORDS.map(w => { const [label, word] = Array.isArray(w) ? w : [w, w]; return h("button", { type: "button", onclick: () => press(word) }, label); }));
+export const TEST_WORDS = ["Preset", "Cue", "CueFade", "Go+", "/Merge"]; // במבחנים של יחידות 4 ו-5, מעל המקשים
+export const wordsPanel = ({ press, list = WORDS, with100 = false }) => h("div", { class: "words", dir: "ltr" }, list.map(w => { const [label, word] = Array.isArray(w) ? w : [w, w]; return h("button", { type: "button", onclick: () => press(word) }, label); }), with100 && key100(press));
 
-export function encoder({ show, attr, choose, run, t = 0 }) {
+/** fader: false במבחן שבו מקלידים. נשארים רק הכפתורים של התכונות */
+export function encoder({ show, attr, choose, run, press, t = 0, fader = true }) {
   const fid = show.programmer.selection[0], base = attr, [min, max] = rangeOf(base);
   const has = fid && show.patch.mode(show.patch.get(fid)).attrs.find(a => a.base === base);
   const value = has ? Math.round(show.look(t)[fid][has.attr].v) : 0;
   const cmd = v => base === "Dimmer" ? `At ${v}` : `Attribute "${base}" At ${v}`;
   const out = h("output", null, has ? String(value) : "–");
   return h("div", { class: "encoder", dir: "ltr" },
-    h("div", { class: "chips", role: "group", "aria-label": "תכונה" }, ENCODERS.map(([label, name]) => h("button", { type: "button", "aria-pressed": String(name === attr), onclick: () => choose(name) }, label)), help(base === "Dimmer" ? "at" : base.startsWith("Color") ? "color" : "pantilt")),
-    h("div", { class: "fader" },
+    h("div", { class: "chips", role: "group", "aria-label": "תכונה" }, ENCODERS.map(([label, name]) => h("button", { type: "button", "aria-pressed": String(name === attr), onclick: () => choose(name) }, label)), help(base === "Dimmer" ? "at" : base.startsWith("Color") ? "color" : "pantilt"), !fader && key100(press)),
+    fader && h("div", { class: "fader" },
       h("input", { type: "range", min, max, step: 5, value, "aria-label": `ערך ${base}`, oninput: e => { out.textContent = e.target.value; }, onchange: e => run(cmd(+e.target.value)) }),
-      out));
+      out, key100(press)));
 }
 
 /* ---------- יחידות 3–5: משלימים מילה חסרה ---------- */
@@ -91,22 +116,4 @@ export function gapPanel({ lines, at, gap, pick, runLine, near }) {
       !current.cmd ? h("p", null, current.k === "fader" ? "את זה עושים ביד: לשונית Cues, הפיידר של Executor 201." : "את זה עושים ביד: לשונית Groups, הפיידר Master.") :
         blank ? h("div", { class: "chips big", dir: "ltr" }, options.map(w => h("button", { type: "button", onclick: () => pick(w) }, w))) :
           h("button", { type: "button", class: "primary", onclick: runLine }, "Please (בצע את השורה)"));
-}
-
-/* ---------- מבחן יחידה 2: מרכיבים שורה מחלקים ---------- */
-export function partsOf(commands) {
-  const words = new Set(), attributes = new Set(), numbers = new Set();
-  for (const c of commands) {
-    const t = tokenize(c, "ma3");
-    t.forEach((x, i) => {
-      if (x.k === "word" && x.v !== "Attribute") words.add(x.v);
-      else if (x.k === "num") numbers.add(x.v);
-      else if (x.k === "str" && t[i - 1]?.v === "Attribute") attributes.add(`Attribute "${x.v}"`);
-    });
-  }
-  return [[...words], [...attributes], [...numbers].sort((a, b) => a - b)];
-}
-export function partsPanel({ parts, press }) {
-  return h("div", { class: "parts", dir: "ltr" },
-    parts.map(group => h("div", { class: "chips" }, group.map(p => h("button", { type: "button", onclick: () => press(p) }, p)))));
 }
