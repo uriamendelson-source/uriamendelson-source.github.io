@@ -2,6 +2,8 @@
 import { LANG, OPTIONS, keyword } from "./lang.js";
 
 export class CommandError extends Error { constructor(code, message, pos = null) { super(message); this.code = code; this.pos = pos; } }
+/** שגיאות שלא מורידות כוכב: האפליקציה לא הבינה את השורה, ולכן היא גם לא יודעת להגיד מה לעשות (כלל 7) */
+export const FREE = new Set(["one-command", "empty", "bad-char", "unknown-word", "unknown-option", "trailing", "subfixture"]);
 const fail = (code, message, tok) => { throw new CommandError(code, message, tok ? tok.pos : null); };
 
 const TOKEN = /\s*(?:"([^"]*)"|(\d+(?:\.\d+)*)|([a-z]+\+(?=\s|$)|[a-z]+)|\/([a-z]+)|([+\-/]))/iy;
@@ -36,7 +38,7 @@ class Parser {
     if (!this.toks.length) fail("empty", "השורה ריקה");
     const ast = this.command();
     if (ast.type === "at" && this.peek() && this.peek().k !== "num") fail("one-command", "בכל שורה פקודה אחת. קודם Please, ואז כותבים את הפקודה הבאה בשורה חדשה.", this.peek());
-    if (this.peek()) fail("trailing", "לא ברור מה לעשות עם ההמשך של השורה", this.peek());
+    if (this.peek()) fail("trailing", "המילה האחרונה לא נכנסת בשורה הזו. מוחקים אותה, או מתחילים שורה חדשה.", this.peek());
     return ast;
   }
   command() {

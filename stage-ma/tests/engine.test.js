@@ -4,6 +4,9 @@ import { Patch } from "../js/patch.js";
 import { Show, compareLooks } from "../js/show.js";
 import { parse } from "../js/parser.js";
 import { format } from "../js/format.js";
+import { FREE } from "../js/parser.js";
+import { changed, snapshot } from "../js/changed.js";
+import { spotOf } from "../js/spot.js";
 
 const eq = (got, want, what = "") => { const g = JSON.stringify(got), w = JSON.stringify(want); if (g !== w) throw new Error(`${what} רציתי ${w}, קיבלתי ${g}`); };
 const range = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
@@ -231,5 +234,30 @@ export function runTests({ fixtures, rigs }) {
     eq(rgbw(), [0, 0, 0, 0]); run(s, "Fixture 1 At 50", "Fixture 2", "Attribute \"Pan\" At 270"); eq(rgbw(), [128, 128, 128, 0]); eq(s.dmx().get(2)[0], 0);
   });
   test("Feature Groups: שבעה, לפי הסדר של MA", () => eq(Object.values(FEATURE_GROUPS), ["Dimmer", "Position", "Gobo", "Color", "Beam", "Focus", "Control"]));
+
+  /* כלל 6: אחרי כל שורה רואים מה השתנה */
+  const news = (s, line, o) => { const before = snapshot(s, 0), r = s.exec(line, o); if (!r.ok) throw new Error(`${line}: ${r.error?.message}`); return changed(s, before, snapshot(s, 0), /^Store/.test(line) && line); }, training = () => { const s = new Show(lib); eq(s.patch.loadRig(rig("training")), []); return s; };
+  test("מה השתנה: בחירה, ערך, וערך שזהה למה שכבר היה", () => {
+    const s = training(); let c = news(s, "Fixture 101 Thru 106"); eq([c.title, c.rows], ["נבחרו:", ["Sharpy 101–106"]]); c = news(s, "At 70"); eq([c.title, c.rows, c.marks.has("fix:103")], ["השתנה:", ["Sharpy 101–106: Dimmer 70"], true]);
+    run(s, "ClearAll"); run(s, "Fixture 201"); c = news(s, "Attribute \"Color B\" At 100"); eq([c.title, c.rows, c.real], ["נכנס ל-Programmer:", ["MAC Aura 201: Color B 100"], true]); // הכחול כבר היה על 100
+  });
+  test("מה השתנה: Clear שני אומר שהערכים לא פעילים, ושלישי שה-Programmer ריק", () => {
+    const s = training(); run(s, "Fixture 101 At 80"); eq(news(s, "Clear").title, "אין פנסים נבחרים."); eq(/לא פעילים/.test(news(s, "Clear").title), true); eq(news(s, "Clear").real, true); eq(news(s, "ClearAll").real, false);
+  });
+  test("מה השתנה: שינוי ב-Preset אומר איזה קיו התעדכן, ו-Block מסמן את הקיו", () => {
+    const s = training(); run(s, "Fixture 201", "Attribute \"Color G\" At 0", "Store Preset 4.1", "ClearAll", "Fixture 201 At 50", "At Preset 4.1", "Store Cue 1", "ClearAll", "Fixture 101 At 20", "Store Cue 2", "ClearAll", "Fixture 201", "Attribute \"Color G\" At 50");
+    let c = news(s, "Store Preset 4.1 /Merge"); eq([c.title, c.also, c.marks.has("preset:4.1"), c.marks.has("cue:1:1")], ["נשמר:", ["Cue 1, 2"], true, true]);
+    c = news(s, "Block Cue 2"); eq([c.title, c.rows, [...c.marks]], ["נכתב:", ["Cue 2"], ["cue:1:2"]]);
+  });
+  test("מה השתנה: Master ו-Patch", () => {
+    const s = training(); run(s, "Fixture 201 Thru 206", "Store Group 2", "At 80"); let before = snapshot(s, 0); s.groups.get(2).master = 50; let c = changed(s, before, snapshot(s, 0)); eq([c.rows, c.marks.has("group:2")], [["Group 2 Master 50", "MAC Aura 201–206: Dimmer 40"], true]);
+    before = snapshot(s, 0); s.patch.remove(101); c = changed(s, before, snapshot(s, 0)); eq([c.title, c.rows], ["נמחקו:", ["Sharpy 101"]]);
+  });
+  test("כלל 7: שורה שהאפליקציה לא הבינה לא מורידה כוכב, ושורה עם הסבר כן", () => {
+    const code = line => { try { parse(line); return null; } catch (e) { return e.code; } }; for (const l of ["", "Fixture 101 101 At 50", "Blabla 5", "Fixture 101 At 50 50"]) eq(FREE.has(code(l)), true, l); for (const l of ["Fixture At 50", "Store Preset 4", "Fixture 101 At"]) eq(FREE.has(code(l)), false, l);
+  });
+  test("כלל 3: המספר, ואיפה הפנס בשורה", () => {
+    const r = rig("training"), all = range(101, 106); eq(spotOf([101], all, r), { id: "Fixture 101", side: "השמאלי" }); eq(spotOf([106], all, r).side, "הימני"); eq(spotOf([102], all, r).side, "השני משמאל"); eq(spotOf(all, all, r), { id: "Fixture 101–106", side: "" }); eq(spotOf(all, all, r, true).id, "101–106"); eq(spotOf([], all, r), null);
+  });
   return results;
 }

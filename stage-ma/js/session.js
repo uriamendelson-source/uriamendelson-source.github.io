@@ -87,7 +87,7 @@ export class Session {
   build() {
     const goal = newShow(this.lib, this.rigs, this.block);
     const given = new Set(groupList(goal).map(g => g[0]));
-    let acts = [], checks = [], say = [], stored = new Set(), time = 0, first = null; /* הפנס הראשון שנבחר בתחנה */ this.touched = []; // הפנסים שהפתרון בוחר, לפי הסדר
+    let acts = [], checks = [], say = [], stored = new Set(), time = 0, first = null, who = null; /* הפנס הראשון, והבחירה הראשונה, בתחנה */ this.touched = []; // הפנסים שהפתרון בוחר, לפי הסדר
     const close = () => {
       // בדיקה לפני הפעולה הראשונה מתארת את המצב ההתחלתי. היא לא תחנה, ולא נדבקת לפעולה שאחריה (0.6, 14.12)
       if (!acts.length) { checks = []; return; }
@@ -97,13 +97,13 @@ export class Session {
         const about = checks.map(k => k.text.match(/^(?:cue|written|ref|fade) ([\d.]+)/)).find(Boolean), storedCue = acts.map(a => a.cmd?.match(/^Store Cue ([\d.]+)/)).findLast(Boolean);
         const cue = about && ![...goal.players].some(([id, p]) => p.on && id !== WORK_LIGHT) ? +(storedCue || about)[1] : null;
         this.checkpoints.push({
-          checks, acts, wait, cue, view: cue == null ? null : asLook(goal.cueLook(cue)), fid: goal.programmer.selection.at(-1) ?? first ?? this.touched.at(-1) ?? null, say: say.join("\n") || this.checkpoints.at(-1)?.say || "", // תחנה בלי הוראה משלה ממשיכה את הקודמת
+          checks, acts, wait, cue, who: who || [], view: cue == null ? null : asLook(goal.cueLook(cue)), fid: goal.programmer.selection.at(-1) ?? first ?? this.touched.at(-1) ?? null, say: say.join("\n") || this.checkpoints.at(-1)?.say || "", // תחנה בלי הוראה משלה ממשיכה את הקודמת
           // נקודה שאחרי בחירה בלבד אפשר לדלג עליה: מי שכתב "Fixture 101 At 50" בשורה אחת לא טעה
           skippable: last.k === "cmd" && parse(last.cmd, "ma3").type === "select",
           groups: [...goal.groups.values()].filter(g => stored.has(g.id)).map(g => [g.id, [...g.fixtures]]),
           look: this.isPatch ? null : goal.look(time + wait), patch: patchRows(goal)
         });
-        acts = []; checks = []; say = []; first = null;
+        acts = []; checks = []; say = []; first = null; who = null;
       }
     };
     for (const it of this.block.steps) {
@@ -119,7 +119,7 @@ export class Session {
       time = Math.max(it.t || 0, time + STEP);
       const r = apply(goal, this.rigs, it, time);
       if (!r.ok) throw new Error(`${this.stage.id}: ${r.message}`);
-      first ??= goal.programmer.selection[0] ?? null;
+      first ??= goal.programmer.selection[0] ?? null; if (!who && goal.programmer.selection.length) who = [...goal.programmer.selection];
       if (!this.isPatch) this.touched = [...new Set([...this.touched, ...goal.programmer.selection])];
       if (it.k === "cmd" && r.ast.type === "store" && r.ast.what === "Group") stored.add(r.did.group);
       acts.push(it);

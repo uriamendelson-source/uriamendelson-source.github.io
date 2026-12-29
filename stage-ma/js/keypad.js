@@ -2,6 +2,7 @@
 import { h } from "./dom.js";
 import { rangeOf } from "./fixtures.js";
 import { help } from "./book.js";
+import { icon } from "./icons.js";
 
 /* ---------- שורת הפקודה כרשימת מילים ---------- */
 export function push(tokens, key) {
@@ -64,10 +65,10 @@ function clearKey(run) {
 }
 
 const please = onclick => key("Please", "בצע", onclick, { class: "key please" });
-const backspace = onclick => key("⌫", "מחק", onclick, { class: "key back", "aria-label": "מחיקת המילה האחרונה" });
+const backspace = (onclick, empty) => key("⌫", "מחק", onclick, { class: "key back", "aria-label": "מחיקת המילה האחרונה", disabled: empty });
 
 /** מחיקה ו-Please יושבים ליד שורת הפקודה */
-export const lineKeys = ({ erase, submit }) => [backspace(erase), please(submit)];
+export const lineKeys = ({ erase, submit, empty = false }) => [backspace(erase, empty), please(submit)];
 
 /** בסוף הפיידר. כשאין פיידר, בסוף השורה שמעל המקשים */
 const key100 = press => key("100", null, () => press("100"), { class: "key h100" });
@@ -105,15 +106,21 @@ const NEAR = {
   Preset: ["Cue", "Group", "Sequence"], "2.1": ["1.1", "4.1", "5.1"], "/Merge": ["/CueOnly", "/Overwrite"], At: ["Store", "Thru", "+"], Group: ["Fixture", "Preset", "Store"],
   Store: ["ClearAll", "Go+", "Goto"], ClearAll: ["Go+", "Off", "Store"], CueFade: ["CueDelay", "Fade"], Goto: ["Go+", "Off", "Store"], Executor: ["Cue", "Fixture", "Group"], Cue: ["Group", "Preset", "Sequence"]
 };
-export function gapPanel({ lines, at, gap, pick, runLine, near }) {
-  const re = new RegExp(`(?<![\\w.])${gap.replace(/[.\/+]/g, "\\$&")}(?![\\w.])`, "g"), options = [gap, ...((near && NEAR[gap]) || DISTRACTORS.filter(w => w !== gap).slice(0, 3))].sort();
+const wordIn = gap => new RegExp(`(?<![\\w.])${gap.replace(/[.\/+]/g, "\\$&")}(?![\\w.])`, "g");
+export const blankIn = (cmd, gap) => !!cmd?.match(wordIn(gap));
+export const byHand = l => l.k === "fader" ? "את זה עושים ביד: לשונית Cues, הפיידר של Executor 201." : `את זה עושים ביד: לשונית Groups, הפיידר Master של Group ${l.id}.`;
+/** השורות המוכנות, המילים לבחירה, ומתחתן Clear, Full ו-100 שתמיד זמינים (כלל 5). 100 והמקלדת פותחים את הלוחית המלאה */
+export function gapPanel({ lines, at, gap, pick, runLine, near, run, full, type }) {
+  const re = wordIn(gap), left = lines.slice(at).some(l => blankIn(l.cmd, gap)), window = !lines.some(l => blankIn(l.cmd, gap)), /* 5.5: מה שחסר הוא התשובה לחלון, לא מילה בשורה */ options = [gap, ...((near && NEAR[gap]) || DISTRACTORS.filter(w => w !== gap).slice(0, 3))].sort();
   const current = lines[at];
   const blank = current?.cmd?.match(re);
   return h("div", { class: "gap" },
+    h("p", { class: "gaptitle" }, window ? "השורות מוכנות. הבחירה שלך היא בחלון שייפתח." : left ? "השורות מוכנות. חסרה בהן מילה אחת." : "המילה כבר במקום. נשאר להריץ."),
     h("ol", { dir: "ltr", class: "script" }, lines.map((l, i) => h("li", { class: i < at ? "past" : i === at ? "now" : null },
       h("code", null, i < at ? l.text : l.cmd ? l.cmd.replace(re, "____") : l.text)))),
     !current ? h("p", null, "כל השורות רצו.") :
-      !current.cmd ? h("p", null, current.k === "fader" ? "את זה עושים ביד: לשונית Cues, הפיידר של Executor 201." : "את זה עושים ביד: לשונית Groups, הפיידר Master.") :
+      !current.cmd ? h("p", null, byHand(current)) :
         blank ? h("div", { class: "chips big", dir: "ltr" }, options.map(w => h("button", { type: "button", onclick: () => pick(w) }, w))) :
-          h("button", { type: "button", class: "primary", onclick: runLine }, "Please (בצע את השורה)"));
+          h("button", { type: "button", class: "primary", onclick: runLine }, "Please (בצע את השורה)"),
+    h("div", { class: "gapkeys", dir: "ltr" }, clearKey(run), key("Full", "מלא", full), key("100", null, () => type("100")), h("button", { type: "button", class: "key", "aria-label": "להקליד לבד", onclick: () => type() }, icon("keys"))));
 }

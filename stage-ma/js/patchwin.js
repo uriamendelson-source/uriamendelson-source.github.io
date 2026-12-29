@@ -32,12 +32,13 @@ export function kitPanel(session, open, toggle) {
 /** שלב שהטבלה שלו כתובה בתדריך (1.7): אותה טבלה בדיוק, כי הכתובת החסרה בה היא התרגיל */
 export const tableOf = brief => brief.match(/^\|.*(?:\n\|.*)*/m)?.[0] || null;
 export const sheetPanel = (table, open, toggle) => panel("הטבלה מהתדריך", open, toggle, () => md(table));
+const NONE = new Set(); // marks: מה השתנה עכשיו, ומסומן ברשימה
 
 /**
  * editable: בשלבי Patch אפשר להוסיף ולמחוק. בשאר השלבים רק Invert.
  * draft: מה שהוקלד בטופס, נשמר בין ציורים.
  */
-export function patchWindow({ session, editable, draft, redraw, act, edit }) {
+export function patchWindow({ session, editable, draft, redraw, act, edit, marks = NONE, news = null }) {
   const show = session.show, lib = session.lib, patch = show.patch, rig = session.rig;
   const types = rig.positions.map(p => p.type), name = t => fullName(lib.type(t)), modes = type => lib.type(type).modes.map(m => m.name);
   const problems = new Map(); for (const p of patch.check()) for (const f of [p.at, p.fid]) if (f) problems.set(f, p.message);
@@ -81,7 +82,7 @@ export function patchWindow({ session, editable, draft, redraw, act, edit }) {
       !editable && !mode.byName.Pan && h("p", null, "אין מה לשנות בפנס הזה."));
   };
 
-  const groups = types.map(type => [type, patch.ids().filter(f => patch.get(f).type === type)]).filter(g => g[1].length);
+  const groups = types.map(type => [type, patch.ids().filter(f => patch.get(f).type === type)]).filter(g => g[1].length).sort((a, b) => a[1][0] - b[1][0]); // לפי מספר, כמו במיון של הקונסולה: 500 לפני 600 (אוריה, 29.12)
   // Mode לכל הסוג בבת אחת: הכתובות מתעדכנות ברצף מהראשון
   const setMode = (fids, mode) => {
     const first = patch.get(fids[0]), size = lib.mode(first.type, mode).footprint;
@@ -93,18 +94,18 @@ export function patchWindow({ session, editable, draft, redraw, act, edit }) {
   draft.fold ||= {};
   const isOpen = (type, fids) => fids.length === 1 || !editable || (draft.fold[type] ?? (groups.length === 1 || fids.some(f => problems.has(f))));
   const where = fids => [...new Set(fids.map(f => patch.get(f).universe))].sort((a, b) => a - b).map(u => { const on = fids.map(f => patch.get(f)).filter(f => f.universe === u); return `${addr(u, Math.min(...on.map(f => f.address)))}–${Math.max(...on.map(f => f.address + patch.mode(f).footprint - 1))}`; });
-  const fold = (type, fids, open) => h("button", { type: "button", class: "fold" + (!open && fids.some(f => problems.has(f)) ? " bad" : ""), "aria-expanded": String(open), onclick: () => { draft.fold[type] = !open; redraw(); } },
-    icon(open ? "less" : "more"), h("b", null, `${name(type)} ×${fids.length}`), !open && [h("span", null, ranges(fids).join(", ")), h("span", null, where(fids).join(", "))]);
+  const fold = (type, fids, open) => h("button", { type: "button", class: "fold ids" + (!open && fids.some(f => problems.has(f)) ? " bad" : "") + (!open && fids.some(f => marks.has(`patch:${f}`)) ? " marked" : ""), "aria-expanded": String(open), onclick: () => { draft.fold[type] = !open; redraw(); } },
+    icon(open ? "less" : "more"), h("b", null, ranges(fids).join(", ")), h("span", { class: "who" }, `${name(type)} ×${fids.length}`), !open && h("span", null, where(fids).join(", ")));
 
-  return h("div", { class: "patch" },
+  return h("div", { class: "patch" }, news && h("p", { role: "status" }, news),
     !groups.length && h("p", { class: "empty" }, "ה-Patch ריק."),
     groups.map(([type, fids]) => !isOpen(type, fids) ? h("section", { dir: "ltr" }, fold(type, fids, false)) : h("section", null,
-      h("header", { dir: "ltr" }, editable && fids.length > 1 && groups.length > 1 ? fold(type, fids, true) : h("b", null, `${name(type)} ×${fids.length}`),
+      h("header", { dir: "ltr" }, editable && fids.length > 1 && groups.length > 1 ? fold(type, fids, true) : [h("b", { class: "num" }, ranges(fids).join(", ")), h("b", null, `${name(type)} ×${fids.length}`)],
         editable && modes(type).length > 1 && h("select", { "aria-label": "Mode לכולם", onchange: e => setMode(fids, e.target.value) }, modes(type).map(m => h("option", { value: m, selected: m === patch.get(fids[0]).mode }, m))),
-        editable && h("button", { type: "button", onclick: () => { for (const fid of fids) act({ k: "remove", fid }); redraw(); } }, "Delete all")),
+        editable && h("button", { type: "button", onclick: () => { act(fids.map(fid => ({ k: "remove", fid }))); redraw(); } }, "Delete all")),
       fids.map(fid => {
         const f = patch.get(fid), open = draft.open === fid;
-        return [h("button", { type: "button", class: "row" + (problems.has(fid) ? " bad" : ""), dir: "ltr", "aria-expanded": String(open), onclick: () => { draft.open = open ? null : fid; redraw(); } },
+        return [h("button", { type: "button", class: "row" + (problems.has(fid) ? " bad" : "") + (marks.has(`patch:${fid}`) ? " marked" : ""), dir: "ltr", "aria-expanded": String(open), onclick: () => { draft.open = open ? null : fid; redraw(); } },
           h("b", null, String(fid)), h("span", null, f.mode), h("span", null, `${addr(f.universe, f.address)} – ${f.address + patch.mode(f).footprint - 1}`), h("small", null, [f.invertPan && "Inv Pan", f.invertTilt && "Inv Tilt"].filter(Boolean).join(" "))),
           open && rowEditor(f)];
       }))),

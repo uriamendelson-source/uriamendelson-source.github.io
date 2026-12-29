@@ -43,16 +43,18 @@ const has = (type, attr) => type.modes.some(m => m.channels.some(c => c.attr ===
 const paths = kind => kind.art.map(([c, d]) => s("path", { class: c, d }));
 
 /** קו דק, ליד השאלה. more = כמה סוגים אחרים נבחרו יחד איתו */
-export function fixtureBadge(type, more = 0) {
+/** where: המספר, ואיפה הוא בשורה ("Fixture 101", "השמאלי"). השם והמספר תמיד יחד (כלל 3) */
+const spotLines = where => where && [h("b", { class: "num" }, where.id.split(", ").map(x => [h("bdi", { dir: "ltr" }, x), " "])), where.side && h("small", null, where.side)];
+export function fixtureBadge(type, more = 0, where = null) {
   const kind = kindOf(type);
   return h("div", { class: "fxbadge", "data-type": type.id },
     s("svg", { viewBox: "0 0 100 100", class: "fxart line", "aria-hidden": "true" }, paths(kind)),
-    h("b", null, h("bdi", null, shortName(type))), h("small", null, h("bdi", null, kind.name)), more > 0 && h("small", null, more === 1 ? "ועוד סוג" : `ועוד ${more} סוגים`));
+    h("b", null, h("bdi", null, shortName(type))), spotLines(where), h("small", null, h("bdi", null, kind.name)), more > 0 && h("small", null, more === 1 ? "ועוד סוג" : `ועוד ${more} סוגים`));
 }
-export const fixtureStrip = types => h("div", { class: "fxstrip" }, types.map(t => fixtureBadge(t)));
+export const fixtureStrip = (types, where = () => null) => h("div", { class: "fxstrip" }, types.map(t => fixtureBadge(t, 0, where(t))));
 
 /** כרטיס גדול, במקום תמונת הריג, כשהשאלה היא על פנס אחד */
-export function fixtureCard(type) {
+export function fixtureCard(type, where = null) {
   const kind = kindOf(type), up = kind.out === "up", W = 220, H = 190, z = 1.25, ox = W / 2 - 50 * z + 8, oy = up ? 74 : 2, X = W / 2 + 8, end = oy + (kind.bottom || 91) * z;
   const svg = s("svg", { viewBox: `0 0 ${W} ${H}`, class: "fxart solid", direction: "ltr", "aria-hidden": "true" });
   const cone = (y0, y1) => s("polygon", { class: "glow", points: `${X - kind.from * z},${y0} ${X + kind.from * z},${y0} ${X + kind.wide},${y1} ${X - kind.wide},${y1}` });
@@ -62,5 +64,5 @@ export function fixtureCard(type) {
   if (has(type, "Pan")) arrow("M184 20q20 13 0 28M184 48l9 1M184 48l2-9", 176, 14, "Pan");
   if (has(type, "Tilt")) arrow("M44 128q-22-10-20-36M24 92l-6 7M24 92l7 6", 6, 146, "Tilt");
   return h("div", { class: "fxcard", "data-type": type.id },
-    h("div", null, h("b", null, h("bdi", null, shortName(type))), h("strong", null, h("bdi", null, kind.name)), h("span", null, kind.he)), svg);
+    h("div", null, h("b", null, h("bdi", null, shortName(type))), where && h("strong", { class: "num" }, h("bdi", { dir: "ltr" }, where.id), where.side && h("span", null, where.side)), h("strong", null, h("bdi", null, kind.name)), h("span", null, kind.he)), svg);
 }

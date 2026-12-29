@@ -5,6 +5,7 @@ const PATHS = {
   back: ["M9 5l7 7-7 7"], next: ["M15 5l-7 7 7 7"], // מימין לשמאל: אחורה פונה ימינה
   book: ["M12 6v14", "M12 6H4v13h8", "M12 6h8v13h-8"],
   more: ["M5 9l7 7 7-7"], less: ["M5 15l7-7 7 7"],
+  keys: ["M3 6h18v12H3z", "M7 10h1M11 10h2M16 10h1M7 14h10"], pin: ["M8 4h8v7l3 3H5l3-3z", "M12 14v6"],
   close: ["M5 5l14 14", "M19 5L5 19"]
 };
 export const icon = name => s("svg", { viewBox: "0 0 24 24", class: "icon", "aria-hidden": "true" }, PATHS[name].map(d => s("path", { d })));

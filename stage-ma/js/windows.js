@@ -10,7 +10,8 @@ const typeOf = (show, fid) => show.lib.type(show.patch.get(fid).type);
 const attrsOf = (show, fid, base) => show.patch.mode(show.patch.get(fid)).attrs.filter(a => a.base === base);
 
 /** attr: העמודה של התכונה שנבחרה ב-Encoder מודגשת. פס ליד המספר: דולק. פס ומספר אדומים: בין 1 ל-10, כדי שערך שנשכח יבלוט */
-export function sheetWindow({ show, onTap, t = 0, attr = null }) {
+const NONE = new Set(); // marks: מה השתנה בשורה האחרונה. השורה שלו ברשימה מסומנת
+export function sheetWindow({ show, onTap, t = 0, attr = null, marks = NONE }) {
   const ids = show.patch.ids();
   if (!ids.length) return h("p", { class: "empty" }, "אין פנסים ב-Patch.");
   const look = show.look(t), prog = show.programmer, sel = prog.selection, kind = fid => typeOf(show, fid).class;
@@ -23,7 +24,7 @@ export function sheetWindow({ show, onTap, t = 0, attr = null }) {
     h("thead", null, h("tr", null, h("th", { class: "side" }), h("th", { class: "id" }, "Fix"), COLS.map(([label, base]) => h("th", { "data-c": label, class: on(base) || null }, label)))),
     h("tbody", null, order.map((fid, i) => {
       const dim = Math.round(Object.entries(look[fid]).find(([k]) => k === "Dimmer" || k.startsWith("Dimmer ["))?.[1].v || 0), first = !i || kind(order[i - 1]) !== kind(fid), n = first && span(i);
-      return h("tr", { class: (sel.includes(fid) ? "sel " : "") + (dim > 10 ? "lit" : dim > 0 ? "near" : "") },
+      return h("tr", { class: (sel.includes(fid) ? "sel " : "") + (dim > 10 ? "lit" : dim > 0 ? "near" : "") + (marks.has(`fix:${fid}`) ? " marked" : "") },
         first && h("td", { class: "side" + (n < 2 ? " one" : ""), rowspan: n }, h("span", null, kind(fid))),
         h("th", { class: "id" }, h("button", { type: "button", onclick: () => onTap(fid) }, String(fid))),
         COLS.map(([label, base]) => {
@@ -35,12 +36,12 @@ export function sheetWindow({ show, onTap, t = 0, attr = null }) {
     })));
 }
 
-export function groupsWindow({ show, onTap, onMaster }) {
+export function groupsWindow({ show, onTap, onMaster, marks = NONE }) {
   const groups = [...show.groups.values()].sort((a, b) => a.id - b.id);
   if (!groups.length) return h("p", { class: "empty" }, "אין עדיין Groups. בוחרים פנסים, ואז Store Group ומספר.");
   return h("div", { class: "groups" }, groups.map((g, i) => {
     const out = h("output", null, `${g.master}%`);
-    return h("div", { class: "group" },
+    return h("div", { class: "group" + (marks.has(`group:${g.id}`) ? " marked" : "") },
       h("button", { type: "button", dir: "ltr", onclick: () => onTap(g.id) }, h("b", null, `Group ${g.id}`), h("span", null, g.name || "בלי שם"), h("small", null, h("strong", null, [...new Set(g.fixtures.map(f => typeOf(show, f).class))].join(", ")), " ", g.fixtures.join(" "))),
       h("div", { class: "master" }, h("div", null, "Master", i === 0 && help("master")),
         h("input", { type: "range", dir: "ltr", min: 0, max: 100, step: 5, value: g.master, "aria-label": `Master של Group ${g.id}`, oninput: e => { out.textContent = `${e.target.value}%`; }, onchange: e => onMaster(g.id, +e.target.value) }),
@@ -52,13 +53,13 @@ export function groupsWindow({ show, onTap, onMaster }) {
 const swatch = rgb => s("svg", { viewBox: "0 0 10 10", class: "swatch", "aria-hidden": "true" }, s("rect", { width: 10, height: 10, fill: `rgb(${rgb.map(v => Math.round(v * 2.55)).join(",")})` }));
 const RGB = ["Color R", "Color G", "Color B"];
 
-export function presetsWindow({ show, onTap }) {
+export function presetsWindow({ show, onTap, marks = NONE }) {
   const list = [...show.presets.values()].sort((a, b) => parseFloat(a.id) - parseFloat(b.id));
   if (!list.length) return h("p", { class: "empty" }, "אין עדיין Presets. נותנים ערך, ואז Store Preset ומספר.");
   return h("div", { class: "groups" }, list.map(p => {
     const first = p.mode === "Universal" ? p.uni : Object.values(p.data)[0] || {}, rgb = RGB.map(a => first[a]), color = rgb.every(v => v !== undefined);
     const what = Object.entries(first).filter(([a]) => !RGB.includes(a) || !color).slice(0, 3).map(([a, v]) => `${a} ${Math.round(v)}`).join(" · ");
-    return h("div", { class: "group" }, h("button", { type: "button", dir: "ltr", onclick: () => onTap(p.id) }, color && swatch(rgb), h("b", null, `Preset ${p.id}`), h("span", null, p.name),
+    return h("div", { class: "group" + (marks.has(`preset:${p.id}`) ? " marked" : "") }, h("button", { type: "button", dir: "ltr", onclick: () => onTap(p.id) }, color && swatch(rgb), h("b", null, `Preset ${p.id}`), h("span", null, p.name),
       h("small", null, h("strong", null, FEATURE_GROUPS[p.id.split(".")[0]]), " ", p.mode === "Universal" ? "Universal" : `Selective: ${Object.keys(p.data).join(" ")}`, what && ` · ${what}`)));
   }));
 }
@@ -70,7 +71,7 @@ function columnsOf(show, seq) {
   for (const g of show.groups.values()) if (g.fixtures.some(f => used.has(f)) && !g.fixtures.every(f => covered.has(f))) { out.push({ name: g.name || `Group ${g.id}`, fid: g.fixtures.find(f => used.has(f)) }); g.fixtures.forEach(f => covered.add(f)); }
   return out;
 }
-export function cuesWindow({ show, peek, onPeek, onFader }) {
+export function cuesWindow({ show, peek, onPeek, onFader, marks = NONE }) {
   const lists = [...show.sequences.values()].filter(q => q.cues.length && q.id !== WORK_LIGHT);
   if (!lists.length) return h("p", { class: "empty" }, "אין עדיין קיוז. נותנים ערכים, ואז Store Cue ומספר.");
   const cell = (seq, cue, state, fid) => {
@@ -86,7 +87,7 @@ export function cuesWindow({ show, peek, onPeek, onFader }) {
         h("input", { type: "range", min: 0, max: 100, step: 5, value: player.fader, "aria-label": `פיידר של Executor ${exec}`, oninput: e => { out.textContent = `${e.target.value}%`; }, onchange: e => onFader(seq.id, +e.target.value) }), out], k === 0 && help("cuesheet")),
       h("div", { class: "scroll" }, h("table", { dir: "ltr" },
         h("tr", null, h("th", null, "Cue"), cols.map(c => h("th", null, c.name))),
-        seq.cues.map(c => { const state = seq.resolve(c.no), id = `${seq.id}:${c.no}`; return h("tr", { class: player.current === c.no ? "running" : null },
+        seq.cues.map(c => { const state = seq.resolve(c.no), id = `${seq.id}:${c.no}`; return h("tr", { class: (player.current === c.no ? "running" : "") + (marks.has(`cue:${id}`) ? " marked" : "") },
           h("th", null, h("button", { type: "button", "aria-pressed": String(peek === id), onclick: () => onPeek(id) }, player.current === c.no && "▶ ", `${c.no} ${c.name}`, c.fade ? h("small", null, ` ${typeof c.fade === "object" ? `${c.fade.in}/${c.fade.out}` : c.fade}s`) : null)),
           cols.map(x => cell(seq, c, state, x.fid))); }))));
   }), h("p", { class: "muted" }, "מספר בולט נכתב בקיו עצמו. ", h("bdi", { dir: "ltr" }, "‹"), " ממשיך מקיו קודם. נגיעה בקיו מראה אותו על הבמה."));

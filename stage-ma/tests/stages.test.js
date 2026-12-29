@@ -5,9 +5,13 @@ import { layersOf } from "../js/briefsheet.js";
 import { push, hundred, fullLine, fieldsOf, lineOf } from "../js/keypad.js";
 import { parse } from "../js/parser.js";
 
-export function runStageTests({ fixtures, rigs, units }) {
+/** only: יחידות. כל בדיקה שייכת ליחידה של השלב הראשון שבשם שלה, ובדיקה בלי שלב בשם ליחידה 0. כך החלקים ביחד הם בדיוק כל הבדיקות */
+export function runStageTests({ fixtures, rigs, units }, only = null) {
   const lib = new FixtureLibrary(fixtures), results = [];
-  const test = (name, fn) => { try { fn(); results.push({ name, ok: true }); } catch (e) { results.push({ name, ok: false, error: e.message }); } };
+  const test = (name, fn) => {
+    if (only && !only.includes(+(name.match(/(\d)\.\d/)?.[1] ?? 0))) return;
+    try { fn(); results.push({ name, ok: true }); } catch (e) { results.push({ name, ok: false, error: e.message }); }
+  };
   const must = (ok, message) => { if (!ok) throw new Error(message); };
   // כל הפעולות של הפתרון, כולל ניסיונות שאמורים להידחות, לפי הסדר
   const solution = st => st.block.steps.filter(x => !["say", "look", "check", "ask", "reject"].includes(x.k) && !x.expect);

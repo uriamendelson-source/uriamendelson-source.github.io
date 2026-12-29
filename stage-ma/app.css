@@ -121,10 +121,10 @@ pre{margin:0;white-space:pre-wrap;font-family:var(--font)}
 .page{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain}
 .hero:has(figure){background:var(--beam-bg)}
 .hero figure{border-radius:0}
-.text{display:flex;flex-direction:column;gap:14px;padding:14px 16px 20px}
+.text{display:flex;flex-direction:column;gap:16px;padding:16px 16px 24px}
 .page h2{font-size:15px;color:var(--t2)}
 .page h2.passed{color:var(--tx);font-size:30px;line-height:1.2}
-.dockb{flex:none;display:flex;gap:8px;padding:10px 16px calc(14px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:var(--bg)}
+.dockb{flex:none;display:flex;gap:8px;padding:8px 16px calc(16px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:var(--bg)}
 .dockb>*{flex:1}
 .text>.wide{min-height:44px;color:var(--t2)}
 .brief>p{font-size:17px;line-height:1.35}
@@ -132,9 +132,9 @@ pre{margin:0;white-space:pre-wrap;font-family:var(--font)}
 .brief.long>h2+p{font-size:20px}
 .brief h2{margin-bottom:4px}
 .brief table{margin-top:8px;font-size:13px}
-.guess{display:flex;flex-direction:column;gap:8px;background:var(--sf);border-radius:var(--r);padding:12px}
+.guess{display:flex;flex-direction:column;gap:8px;background:var(--sf);border-radius:var(--r);padding:16px}
 .options{display:flex;flex-direction:column;gap:8px}
-.options button{min-height:48px;text-align:start;padding:8px 14px;font-size:17px;background:var(--cap);box-shadow:var(--volw)}
+.options button{min-height:48px;text-align:center;padding:8px 16px;font-size:17px;background:var(--cap);box-shadow:var(--volw)}
 .options button[aria-pressed="true"]{background:var(--cap);color:var(--tx);font-weight:700;outline:3px solid var(--tx);outline-offset:-3px}
 .options button.right{background:var(--sf2);outline:2px solid var(--good)}
 .options button.right:disabled,.options button.wrong:disabled{opacity:1}
@@ -206,16 +206,16 @@ figcaption{padding:2px 8px;font-size:13px;color:var(--t2)}
 .fxbadge svg{width:52px;height:52px}
 .fxbadge b{font-size:13px}
 .fxbadge small{font-size:12px;color:var(--t2)}
-.asked{display:flex;gap:12px;align-items:center}
+.asked{display:flex;gap:16px;align-items:center}
 .asked>div:first-child{flex:1}
-.fxstrip{display:flex;flex-wrap:wrap;gap:10px 6px;justify-content:center;background:var(--beam-bg);padding:10px 6px}
+.fxstrip{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;background:var(--beam-bg);padding:8px}
 .fxcard{display:flex;background:var(--beam-bg);overflow:hidden;min-height:170px}
-.fxcard>div{flex:1 1 130px;min-width:0;padding:12px;display:flex;flex-direction:column;justify-content:center;gap:4px}
+.fxcard>div{flex:1 1 130px;min-width:0;padding:16px;display:flex;flex-direction:column;justify-content:center;gap:4px}
 .fxcard b{font-size:22px;line-height:1.15}
 .fxcard strong{color:var(--sel)}
 .fxcard span{color:var(--t2);font-size:15px;line-height:1.35}
 .fxcard svg{flex:1 1 180px;min-width:0;max-width:240px;height:190px}
-.rigtext{margin-top:10px}
+.rigtext{margin-top:8px}
 .rigtext h3{font-size:14px;color:var(--t2)}
 .brief .rigtext p{font-size:16px}
 
@@ -225,7 +225,7 @@ figcaption{padding:2px 8px;font-size:13px;color:var(--t2)}
 .stagebox.target{outline:2px dashed var(--acc);outline-offset:-2px}
 .tag{position:absolute;top:2px;inset-inline-start:8px;font-size:12px;color:var(--acc)}
 .patching .stagebox{height:min(46vw,20dvh,200px)}
-.task{position:relative;flex:0 0 auto;padding:4px 10px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 8px}
+.task{position:relative;flex:0 0 auto;padding:4px 8px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 8px}
 .ttl{display:none;color:var(--t2);font-size:12.5px;line-height:1.3}
 .ttl b{color:var(--acc)}
 .ttl bdi{white-space:nowrap}
@@ -236,8 +236,8 @@ figcaption{padding:2px 8px;font-size:13px;color:var(--t2)}
 .task .fxbadge :is(b,small){font-size:12px;line-height:1.15}
 .task>p,.task>.tools{grid-column:1}
 .task p[data-more]{-webkit-mask-image:var(--more);mask-image:var(--more)}
-.kitbox{flex:0 0 auto;display:flex;flex-direction:column;gap:6px}
-.do .kitbox{padding:6px 8px 0}
+.kitbox{flex:0 0 auto;display:flex;flex-direction:column;gap:8px}
+.do .kitbox{padding:8px 8px 0}
 .do .kitbox .readmore{align-self:flex-start}
 .kit{font-size:13px}
 .kit th{color:var(--t2);font-weight:400;font-size:12px}
@@ -251,12 +251,12 @@ figcaption{padding:2px 8px;font-size:13px;color:var(--t2)}
 .count{margin-left:8px;unicode-bidi:isolate}
 .tools button{flex:1 0 auto;min-height:30px;font-size:13px;padding-inline:2px;white-space:nowrap}
 /* צף מעל החלון, כדי לא לדחוף את המקשים מהמסך */
-.hint{position:absolute;top:100%;inset-inline:6px;z-index:3;display:flex;flex-direction:column;gap:2px;font-size:14px;text-align:start;background:var(--sf2);border:1px solid var(--acc);padding:6px 8px;max-height:180px;overflow-y:auto}
+.hint{position:absolute;top:100%;inset-inline:6px;z-index:3;display:flex;flex-direction:column;gap:2px;font-size:14px;text-align:start;background:var(--sf2);border:1px solid var(--acc);padding:8px;max-height:180px;overflow-y:auto}
 .hint code{align-self:flex-start}
 .hint .iconbtn{position:absolute;top:0;inset-inline-end:0;width:40px;min-height:40px}
 .hint b{padding-inline-end:36px}
 .hint .readmore{align-self:flex-start;margin-top:4px}
-.hint.menu{gap:6px}
+.hint.menu{gap:8px}
 .hint.menu button{min-height:44px;text-align:start;background:var(--sf)}
 .window{flex:1;display:flex;flex-direction:column;min-height:100px;background:var(--con);border-top:2px solid var(--edge)}
 .tabs{display:flex;align-items:center;gap:2px;padding:4px 8px 0}
@@ -307,10 +307,10 @@ figcaption{padding:2px 8px;font-size:13px;color:var(--t2)}
 .cues td span{display:inline-block;margin-inline-start:4px;padding:1px;border:1px dashed transparent;line-height:0;vertical-align:middle}
 .cues td .own{border:1px solid var(--sel)}
 .cues td .swatch{width:12px;height:12px}
-.words{display:flex;flex-wrap:wrap;gap:5px 4px}
+.words{display:flex;flex-wrap:wrap;gap:4px}
 .words button{flex:1 0 auto;min-height:32px;padding:2px 7px;font-size:13px;font-weight:700;background:var(--cap);box-shadow:var(--volw)}
 
-.groups{display:flex;flex-direction:column;gap:6px;padding-top:6px}
+.groups{display:flex;flex-direction:column;gap:8px;padding-top:8px}
 .group{display:flex;gap:8px;align-items:center;background:var(--sf);border-radius:var(--r);padding:4px}
 .group>button{flex:1;min-width:0;display:flex;flex-wrap:wrap;gap:0 8px;align-items:baseline;text-align:start}
 .group small{width:100%;color:var(--t2);font-size:12px}
@@ -327,20 +327,20 @@ input[type="range"]{accent-color:var(--acc);height:32px}
 .dmx small{font-size:9px;color:var(--t2);font-weight:400}
 
 .patch section{margin-top:8px;display:flex;flex-direction:column;gap:2px}
-.patch header{display:flex;align-items:center;gap:6px}
+.patch header{display:flex;align-items:center;gap:8px}
 .patch header b{flex:1;font-size:14px}
 .patch header button,.patch header select{min-height:34px;font-size:13px}
 .patch .row{display:grid;grid-template-columns:2.4em 7em 1fr auto;align-items:center;gap:8px;text-align:start;background:var(--sf);min-height:34px;font-size:14px}
 .patch .row.bad{outline:2px dashed var(--active);outline-offset:-2px}
-.fold{display:flex;align-items:center;gap:4px 10px;width:100%;min-height:40px;padding:4px 8px;background:var(--sf);font-size:14px;text-align:start}
+.fold{display:flex;align-items:center;gap:4px 8px;width:100%;min-height:40px;padding:4px 8px;background:var(--sf);font-size:14px;text-align:start}
 .fold .icon{width:18px;height:18px}
 .fold b{flex:1;min-width:0}
 .fold span{color:var(--t2)}
 .fold.bad{outline:2px dashed var(--active);outline-offset:-2px}
 .patch header .fold{flex:1;width:auto}
-.patch h3{font-size:15px;margin-top:14px}
-.rowedit{display:flex;flex-wrap:wrap;gap:6px;align-items:end;padding:6px;background:var(--sf)}
-.patchform{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}
+.patch h3{font-size:15px;margin-top:16px}
+.rowedit{display:flex;flex-wrap:wrap;gap:8px;align-items:end;padding:8px;background:var(--sf)}
+.patchform{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
 .field{display:flex;flex-direction:column;gap:2px;font-size:12px;color:var(--t2);min-width:0}
 .field>div{display:flex;align-items:center;justify-content:space-between;gap:6px;min-height:26px}
 .rowedit{gap:8px}
@@ -352,8 +352,8 @@ input[type="text"],select{background:var(--sf2);border:1px solid var(--line);bor
 .patchform .error button{margin-inline-start:8px}
 
 /* ---------- שורת פקודה ומקשים ---------- */
-.controls{flex:0 0 auto;background:var(--con);padding:6px 6px calc(8px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:6px}
-.cmdrow{display:flex;gap:6px;align-items:stretch;min-height:50px}
+.controls{flex:0 0 auto;background:var(--con);padding:8px 8px calc(8px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:8px}
+.cmdrow{display:flex;gap:8px;align-items:stretch;min-height:50px}
 .cmdrow .key{min-width:52px}
 .cmdrow .please{min-width:80px;background:var(--acc);color:var(--on-acc)}
 .cmdrow .please small{color:var(--on-acc)}
@@ -372,7 +372,7 @@ input[type="text"],select{background:var(--sf2);border:1px solid var(--line);bor
 .fld.now i{background:var(--glow);color:var(--on-acc)}
 .fld b{min-height:1.05em;font-size:var(--fs,23px);line-height:1.05;letter-spacing:-.3px;white-space:nowrap;color:var(--glow)}
 .cut{align-self:center;font-style:normal;color:var(--t2)}
-.encoder{display:flex;flex-direction:column;gap:6px}
+.encoder{display:flex;flex-direction:column;gap:8px}
 .encoder .chips{align-items:center;flex-wrap:nowrap}
 .encoder .chips .q{margin-inline:4px}
 /* באמפר בגב שטוח: מצוק של 2 פיקסלים בצדדים */
@@ -387,7 +387,7 @@ input[type="text"],select{background:var(--sf2);border:1px solid var(--line);bor
 .chips .h100{width:50px;min-height:28px}
 .words .h100{flex:1 0 auto;width:auto;min-height:32px}
 .words .h100 b{font-size:14px}
-.chips.big{gap:6px}
+.chips.big{gap:8px}
 .chips.big button{flex:1;min-height:48px;font-weight:700;background:var(--cap);box-shadow:var(--volw)}
 .keypad{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:var(--gap)}
 .keypad .key{min-height:0}
@@ -398,6 +398,52 @@ input[type="text"],select{background:var(--sf2);border:1px solid var(--line);bor
 .script li.past::after{content:" ✓";color:var(--good)}
 .script li.now{color:var(--tx);background:var(--sf);border-radius:var(--r);font-weight:700}
 .script code{background:none;padding:0}
+
+/* ---------- כללי השלבים (29.12): על מי מדובר, מה השתנה, ומקשים שתמיד שם. מרווחים מהסולם 4, 8, 16, 24, 32 ---------- */
+.fxbadge .num,.fxcard .num{color:var(--sel)}
+.fxbadge .num bdi{white-space:nowrap}
+.fxcard .num{display:flex;flex-wrap:wrap;gap:0 8px;font-size:18px}
+.fxcard .num span{color:inherit;font-size:inherit}
+.marked{box-shadow:inset 4px 0 0 var(--good)}
+.sheet .marked .id::after{content:"";position:absolute;top:4px;right:4px;width:8px;height:8px;border-radius:50%;background:var(--good)}
+.tabs .news{position:relative}
+.tabs .news::after{content:"";position:absolute;top:4px;right:4px;width:8px;height:8px;border-radius:50%;background:var(--good)}
+.patch .changed{display:block;padding:8px;font-size:14px;color:var(--tx);background:var(--scr);border-radius:var(--r);margin-top:8px;text-align:center}
+.gap{display:flex;flex-direction:column;gap:8px}
+.gaptitle{font-size:14px;color:var(--t2);text-align:center}
+.gapkeys{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.gapkeys .h100{width:auto}
+.lines{display:flex;align-items:center;justify-content:center;gap:8px;min-height:40px;background:var(--sf2);text-align:center}
+.lines .icon{width:18px;height:18px}
+.pins{display:flex;flex-direction:column;gap:8px;padding:8px 0}
+.pins>div{display:flex;gap:8px}
+.pins button.pins,.hint.menu .pins button{flex:1;display:flex;align-items:center;justify-content:center;gap:4px;text-align:center;padding:4px}
+.hint.menu .pins button[aria-pressed="true"]{background:var(--acc)}
+.pins .icon{width:18px;height:18px}
+.hint.menu button{text-align:center}
+.hint.menu{max-height:60dvh}
+.tabs:has([role="tab"]:nth-of-type(6)) [role="tab"]{font-size:12px;white-space:nowrap;padding-inline:0}
+@media (orientation:portrait){.do:has(.typed)>.stagebox{height:18dvh} .do:has(.typed) .task p{max-height:4.1em}}
+.unpin{display:none}
+.fold.ids b{flex:none;min-width:64px}
+.fold.ids .who{flex:1;min-width:0;color:var(--tx)}
+.patch header .num{flex:none}
+@media (orientation:portrait) and (max-height:700px){
+  .gap,.gapkeys{gap:4px}
+  .gaptitle{font-size:12px;line-height:1.2}
+  .script{max-height:60px;font-size:13px}
+  .chips.big button,.gap .primary{min-height:36px;padding-block:4px;font-size:16px}
+  .lines{min-height:28px}
+  .patching>.window{min-height:120px}
+  .do .task p{max-height:9.2em}
+  .do:has(.words):not(:has(.encoder))>.stagebox{height:12dvh}
+  .do:has(.typed)>.stagebox{height:14dvh}
+}
+@media not all and (orientation:landscape) and (max-height:520px) and (min-width:560px){
+  .kbd .top,.kbd .tools,.kbd.no-task .task,.kbd.no-stage .stagebox,.kbd.no-kit .kitbox{display:none}
+  .kbd .unpin{display:inline-flex;position:absolute;top:0;left:0;z-index:1}
+  .kbd .fxbadge{padding-top:32px}
+}
 .gap{display:flex;flex-direction:column;gap:6px}
 
 /* מה שלא נכנס נגלל, והמקשים תמיד גלויים. מתחת ל-860 (פיקסל בתוך כרום) המקשים והבמה נמוכים יותר, כדי שלטבלה יישארו שלוש שורות */
@@ -414,8 +460,8 @@ input[type="text"],select{background:var(--sf2);border:1px solid var(--line);bor
   :root{--k:36px;--n:50px;--gap:4px}
   .stagebox{height:23dvh}
   .top .iconbtn{min-height:40px}
-  .controls,.encoder{gap:5px}
-  .controls{padding-bottom:calc(6px + env(safe-area-inset-bottom))}
+  .controls,.encoder{gap:4px}
+  .controls{padding-block:4px calc(4px + env(safe-area-inset-bottom))}
   .cmd,.cmdrow{height:38px;min-height:38px}
   .sheet{--h:26px}
   .sheet thead th{height:23px}
@@ -495,10 +541,16 @@ input[type="text"],select{background:var(--sf2);border:1px solid var(--line);bor
   .keypad .key[data-k="4"]{grid-area:2/5}.keypad .key[data-k="5"]{grid-area:2/6}.keypad .key[data-k="6"]{grid-area:2/7}.keypad .key[data-k="."]{grid-area:2/8}
   .keypad .key[data-k="1"]{grid-area:3/5}.keypad .key[data-k="2"]{grid-area:3/6}.keypad .key[data-k="3"]{grid-area:3/7}.keypad .key[data-k="0"]{grid-area:3/8}
   /* מילה חסרה: השורות משמאל, הפקודה והבחירה מימין */
-  .do>.ofgap{display:grid;grid-template-columns:1fr 1fr;gap:6px 12px}
+  .do>.ofgap{display:grid;grid-template-columns:1fr 1fr;gap:8px 16px}
   .ofgap .gap{display:contents}
   .ofgap .script{grid-area:1/1/3/2;max-height:104px}
   .ofgap .cmdrow{grid-area:1/2}
+  .ofgap .gaptitle{grid-area:2/2;align-self:center}
+  .ofgap .gapkeys{grid-area:3/2}
+  /* מקלידים בשלב של מילה חסרה: החזרה לשורות היא אייקון, בקצה של מסך הפקודה */
+  .controls.typed .lines{grid-area:1/10;justify-self:start;align-self:center;width:44px;min-height:44px;padding:0;z-index:1}
+  .controls.typed .lines span{display:none}
+  .controls.typed .cmd{margin-left:48px}
   .do>.fin{flex-direction:row}
   .fin>*{flex:1}
   /* Patch: הבמה והשאלה זו מעל זו, והטופס לידן לכל הגובה */
