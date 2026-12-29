@@ -1,6 +1,6 @@
 // ?check=1: the rules that can be checked from code (שיטת פיתוח אפליקציות, 7, 7א, 5), plus radii, icons and items without image.
 // Not checkable here: whether to animate at all, whether messages are true and helpful, extreme data (only horizontal overflow).
-const OK_PX = new Set([0, 2, 4, 12, 20]); // the scale in design.css. + 999px (pill) and 50% (round)
+const OK_PX = new Set([0, 2, 4, 12, 18, 20]); // the scale in design.css, and 18 for the add button. + 999px (pill) and 50% (round)
 const all = (root, sel) => [...root.querySelectorAll(sel)].filter(n => !n.closest("#checkpanel"));
 const shown = n => { const r = n.getBoundingClientRect(); return r.width > 0 && r.height > 0; };
 const name = n => n.tagName.toLowerCase() + (typeof n.className === "string" && n.className ? "." + n.className.split(" ")[0] : "");
