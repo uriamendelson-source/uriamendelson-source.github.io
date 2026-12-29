@@ -30,7 +30,6 @@ svg.ic{stroke-linecap:butt;stroke-linejoin:miter}
 .stars3 .ic{width:15px;height:15px}
 .stars3 .on{color:var(--star);fill:var(--star)}
 .stars3 .off{color:var(--t2);fill:none;stroke-dasharray:2.5 2.5}
-.cube.next .stars3 .off{color:var(--on-acc)}
 
 /* ---------- כפתורים, חלונות ---------- */
 .iconbtn{width:44px;height:44px;border-radius:var(--r-sm);background:none;box-shadow:none;display:grid;place-items:center;color:var(--tx)}
@@ -67,10 +66,6 @@ input[type=range],input[type=checkbox]{accent-color:var(--acc)}
 .ptop{flex:1;min-height:0;display:flex;flex-direction:column;gap:10px;padding:14px max(18px,env(safe-area-inset-right,0px)) 10px max(18px,env(safe-area-inset-left,0px))}
 .chd{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:30px}
 .chap{display:flex;align-items:center;gap:8px;color:var(--t2);font-size:13px}
-.pips{display:flex;gap:5px;align-items:center}
-.pips i{width:8px;height:8px;border-radius:50%;background:var(--t2);box-sizing:border-box}
-.pips i.cur{background:transparent;box-shadow:0 0 0 2px var(--tx);width:7px;height:7px}
-.pips i.next{background:transparent;border:1.5px dashed var(--t2)}
 .chd .iconbtn{width:36px;height:36px;margin-inline-end:-8px}
 .lvname{font-size:31px;line-height:1.05;letter-spacing:-.5px;margin:0;text-wrap:balance;white-space:normal;overflow:visible}
 .statrow{display:flex;align-items:center;gap:14px;font-variant-numeric:tabular-nums}
@@ -138,56 +133,70 @@ input[type=range],input[type=checkbox]{accent-color:var(--acc)}
 .ds-tab.is-current::before{content:"";position:absolute;top:-1px;left:calc(50% - 14px);width:28px;height:2px;background:var(--tx)}
 .ds-tab:active{transform:none;background:none;opacity:.6}
 /* settings as a corner icon in the home block (beat) */
-.hb-gear{width:40px;height:40px;margin:-10px -10px -10px 0;display:grid;place-items:center;flex:none;align-self:center;
+.hb-gear{width:40px;height:40px;margin-inline-end:-8px;display:grid;place-items:center;flex:none;align-self:center;
   background:none;border:0;box-shadow:none;color:inherit;opacity:.85}
 .hb-gear svg{width:22px;height:22px}
 .hb-gear:active{transform:none;opacity:.5}
 
 /* ---------- 4.12 ערב (אוריה): בית בלי מספר שלב. הכי בולט: "ממשיכים" עם כפתור הפעלה. רצף = להבה ומספר ---------- */
-.hb-top{align-items:center}
-.hb-top .brand{margin-inline-end:auto}
+.hb-top{align-items:center;gap:8px;min-height:40px}
+.hb-gear,.hnum,.hhead .theory{padding:0;flex:none}
+.hb-top .brand{margin-inline-end:auto;font-size:26px;line-height:1}
 .hb-streak{display:inline-flex;align-items:center;gap:4px;font-size:20px;font-weight:700}
 .hb-streak:empty{display:none}
 .hb-streak .ic{width:24px;height:24px;fill:currentColor;stroke:none}
+
+/* ---------- סבב 2 (אוריה, 29.12): גריד אחד לכל הבית. 2 טורים, רווח 8, שוליים 16, ריבועים, טקסט ממורכז. מרווחים רק 4, 8, 16, 24, 32 ---------- */
+.hscroll{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain}
+.hgrid{display:grid;gap:8px;max-width:480px;margin-inline:auto;padding:8px max(16px,env(safe-area-inset-right,0px)) 16px max(16px,env(safe-area-inset-left,0px))}
+.hgrid .hblock{min-height:0;gap:16px;padding:24px 16px;border-radius:var(--r-sm);overflow:hidden}
 .hb-go{display:flex;align-items:center;justify-content:center;gap:16px}
 .hb-play{flex:none;width:72px;height:72px;border-radius:50%;background:var(--on-acc);color:var(--acc);display:grid;place-items:center;box-shadow:0 4px 0 var(--acc-edge)}
 .hb-play .ic{width:34px;height:34px;transform:translateX(3px)}
 .hblock:active .hb-play{transform:translateY(3px);box-shadow:0 1px 0 var(--acc-edge)}
-.hb-say{font-family:var(--f-display);font-size:clamp(40px,12.5vw,56px);font-weight:700;line-height:.95}
-.hb-low{display:grid;gap:12px}
-.hb-where{font-size:17px;line-height:1.3;text-align:center;text-wrap:balance}
+.hb-say{font-family:var(--f-display);font-size:clamp(38px,11.5vw,52px);font-weight:700;line-height:1}
+.hb-low{display:grid;gap:16px}
 .hblock .hb-art{margin:0;min-height:0;justify-content:center}
 .hb-art svg{width:100%;height:36px}
+.hb-where{font-size:20px;font-weight:700;line-height:1.2;text-align:center;text-wrap:balance}
+.lno{margin-inline-end:4px}
 
-/* ---------- 29.12: הבית במבנה "יחידה אחת" (home.js): בלוק, עיגול לכל יחידה, קוביות של היחידה שנבחרה ---------- */
-.hscroll{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain}
-.hscroll .hblock{min-height:0;gap:18px;padding:18px 18px 20px}
-.hunits{display:grid;gap:12px;padding:16px 12px 4px}
-.hdots{display:flex;justify-content:space-evenly;gap:8px}
-.hdot{position:relative;flex:0 1 58px;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;background:var(--sf2);color:var(--tx);font-size:20px}
-.hdot[aria-pressed=true]{background:var(--acc);color:var(--on-acc)}
-.hdot:active{background:var(--press)}
-.hring{position:absolute;inset:-4px;width:calc(100% + 8px);height:calc(100% + 8px);transform:rotate(-90deg);fill:none;stroke:var(--dash);stroke-width:2.5}
-.hring .did{stroke:var(--star)}
-.hhead{display:flex;align-items:center;justify-content:center;gap:2px;min-height:44px}
+/* הפרק: ספרה גדולה (שאר הפרקים קטנים לידה), שם, ופס התקדמות */
+.hunits{display:grid;gap:8px;padding-top:16px}
+.hnums{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;min-height:72px}
+.hnums .side{display:flex}
+.hnums .side:first-child{justify-content:flex-end}
+.hnums .side .hnum{flex:0 1 48px;min-width:0}
+.hnum{min-width:48px;height:72px;border-radius:var(--r-sm);color:var(--t2);font-family:var(--f-display);font-size:24px;font-weight:700;line-height:1}
+.hnum[aria-pressed=true]{color:var(--tx);font-size:72px}
+.hnum:active{color:var(--tx)}
+.hhead{display:flex;align-items:center;justify-content:center}
 .hhead::before{content:"";width:40px}
 .hhead h2{font-size:24px;text-align:center}
-.hcubes{display:grid;gap:8px} /* כמה בשורה: COLS ב-home.js */
-.cube{display:grid;grid-template-rows:auto 1fr auto;justify-items:center;align-items:center;gap:8px;min-height:118px;padding:14px 8px 12px;border-radius:var(--r-sm);background:var(--sf);color:var(--tx);text-align:center;
-  box-shadow:0 3px 0 var(--dock);transition:transform .1s ease-out}
-.cube b{font-size:17px;line-height:1.2;text-wrap:balance;overflow-wrap:anywhere}
+.hbar{display:block;height:6px;border-radius:3px;background:var(--sf2);overflow:hidden}
+.hbar i{display:block;height:100%;border-radius:3px;background:var(--tx)}
+.hprog{padding-bottom:16px}
+.chap .hbar{width:96px}
+
+/* השלבים. הסידור והמראה פתוחים לסבב 3 */
+.hcubes,#home .htiles{display:grid;grid-template:none;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:0}
+.cube,#home .tl{aspect-ratio:1;display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;align-content:center;gap:8px;padding:8px;border-radius:var(--r-sm);text-align:center}
+.cube{background:var(--sf);color:var(--tx);box-shadow:0 3px 0 var(--dock);transition:transform .1s ease-out}
+.cube i{font-style:normal;font-size:32px;font-weight:700;line-height:1}
+.cube b{font-size:19px;line-height:1.2;text-wrap:balance;overflow-wrap:anywhere}
 .cube>.ic{width:24px;height:24px;color:var(--t2)}
 .cube:active{transform:translateY(2px);box-shadow:0 1px 0 var(--dock)}
 .cube.done{background:var(--sf2)}
-.cube.done>.ic:first-child{color:var(--tx)}
 .cube.next{background:var(--acc);color:var(--on-acc);box-shadow:0 3px 0 var(--acc-edge)}
-.cube.next>.ic{color:var(--on-acc)}
+.cube.next>.ic{width:32px;height:32px;color:var(--on-acc);fill:currentColor}
 .cube.locked{background:none;color:var(--t2);box-shadow:none;outline:1px dashed color-mix(in srgb,var(--t2) 45%,transparent);outline-offset:-1px}
 .cube.locked:active{transform:none}
 .cube.locked b{font-weight:400}
-.cube.locked>.ic:last-child{width:18px;height:18px}
-#home .htiles{grid-template:none;grid-template-columns:repeat(2,minmax(0,1fr));padding:8px 12px 16px}
-#home .tl{align-items:center;justify-content:center;gap:10px;min-height:112px;text-align:center}
+.cube.locked>.ic{width:20px;height:20px}
+#home .tl b{font-size:19px}
+#home .tl small{margin-top:4px}
+.cube .stars3{gap:4px}
+@media (max-width:340px){.cube b,#home .tl b{font-size:17px}}
 
 /* המעבר מהבית לשלב: הבלוק גדל ונהיה המסך */
 .morph{position:fixed;z-index:31;pointer-events:none;border-radius:var(--r-sm);overflow:hidden}

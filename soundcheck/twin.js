@@ -4,8 +4,8 @@
 // נשען על ear.html: ctx, master, ensureAudio, tone, stopClip, lightKeys, noteName, rnd, pick, SCALE, G, S, buzz.
 "use strict";
 (function(){
-  // האייקון של התשובה. מקום אחד בלבד: האייקון הסופי נבחר בסבב 2 (אוריה, 29.12: "לא שמש")
-  const MOOD = '<svg class="mood" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9.5"/><path d="M7.500 13.500c1 2.300 2.600 3.500 4.500 3.500s3.500-1.200 4.500-3.500"/><path d="M8.700 8.500v2M15.300 8.500v2"/></svg>';
+  // האייקון של התשובה: קו שעולה (אוריה, סבב 2). מקום אחד בלבד
+  const MOOD = '<svg class="mood" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 18c5 0 6-10 11-10h6M16 4l4 4-4 4"/></svg>';
 
   // דרגות בסולם (0 = צליל הבית), תו לכל שמינית, _ = שקט. שתי תיבות. האקורדים: [שמינית, דרגות, אורך].
   // רק דרגות 1, 4, 5: במז'ור שלושתן מז'ור, ובמינור שלושתן מינור, כך ששום אקורד לא מטעה
@@ -28,7 +28,8 @@
     return {twin:true, ev, maj, min, side:"1", answer:happy, notes:maj, seq:[], step:STEP,
       prompt:"המתג מחליף סולם. לחץ למטה כשזה נשמע שמח.",
       options:[{key:"1",label:"הראשון"},{key:"2",label:"השני"}],
-      explain:`${list} ${names.length>1? "יורדים" : "יורד"} חצי טון במינור. כל השאר זהה.`};
+      // מה השתנה, והמונח. לפי הצד שמתנגן עכשיו, ולכן המשפט מתחלף יחד עם המתג והקלידים. הטרצה (דרגה 2) נמצאת בכל הקטעים
+      get explain(){ const up=this.side===this.answer, many=names.length>1; return `${list} ${up? (many? "גבוהים" : "גבוה")+" בחצי טון." : (many? "ירדו" : "ירד")+" בחצי טון."}\n${up? "טרצה גדולה, ולכן זה מז'ור." : "טרצה קטנה, ולכן זה מינור."}`; }};
   }
 
   /* ---------- הנגינה ---------- */
@@ -55,10 +56,10 @@
   function flip(){
     const q=G && G.q; if(!q || !q.twin) return; q.side= q.side==="1"? "2" : "1"; buzz(8);
     if(on) for(const k of ["1","2"]) on.bus[k].gain.setTargetAtTime(k===q.side? 1 : 0, ctx.currentTime, .008);
-    draw(q); if(q.told){ keys(q); q.stay=true; const d=document.querySelector("#after .drain"); if(d) d.remove(); } // מקשיב עוד פעם: לא ממשיכים לבד
+    draw(q); if(q.told){ keys(q); document.getElementById("fb").lastElementChild.textContent=q.explain; q.stay=true; const d=document.querySelector("#after .drain"); if(d) d.remove(); } // מקשיב עוד פעם: לא ממשיכים לבד
   }
   function buttons(q, box){ const b=document.createElement("button"); b.className="ans moodbtn"; b.innerHTML=MOOD; b.setAttribute("aria-label","זה השמח"); box.style.gridTemplateColumns="1fr"; b.onclick=()=>answer(q.side,b); box.appendChild(b); draw(q); }
-  function told(q){ q.told=true; draw(q); keys(q); }
+  function told(q){ q.told=true; document.querySelector(".moodbtn").classList.add("told"); draw(q); keys(q); }
 
   // מסך כבוי או אפליקציה אחרת: הקטע לא ממשיך לנגן, וכשחוזרים הוא מתחיל שוב
   document.addEventListener("visibilitychange", ()=>{ const q=G && G.q; if(!q || !q.twin) return; if(document.hidden) stopClip(); else if(!document.getElementById("play").hidden) play(q); });

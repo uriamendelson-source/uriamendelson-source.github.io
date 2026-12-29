@@ -70,11 +70,11 @@
   const EN={kick:"Kick",snare:"Snare",clap:"Clap",hat:"Hi-hat",openhat:"Hi-hat",tom:"Tom",cym:"Cymbal",bass:"Bass",piano:"Piano",guitar:"Guitar"};
   const NOTE={en:["C","C#","D","D#","E","F","F#","G","G#","A","A#","B"], he:["דו","דו דיאז","רה","רה דיאז","מי","פה","פה דיאז","סול","סול דיאז","לה","לה דיאז","סי"]};
   // מה כתוב על המקש. בלי שמות: כלום, חוץ ממקשים עם אותו ציור (שני תווים של אותו בס), ששם התו הוא מה שמבדיל ביניהם
-  function label(ids){
-    if(ids.length>1) return opt.names==="he"? ids.map(r=>role(r).name).join(" ו") : opt.names? ids.map(r=>EN[role(r).voice]).join(" + ") : "";
-    const r=role(ids[0]), twin=now().piece.roles.some(x=>x!==r && x.voice===r.voice), note=twin && Number.isInteger(r.n)? NOTE[opt.names==="he"? "he" : "en"][r.n%12] : "";
-    if(opt.names==="he" || (twin && !note)) return r.name;
-    return opt.names? (EN[r.voice]+" "+note).trim() : note;
+  function label(ids, lang=opt.names){
+    if(ids.length>1) return lang==="he"? ids.map(r=>role(r).name).join(" ו") : lang? ids.map(r=>EN[role(r).voice]).join(" + ") : "";
+    const r=role(ids[0]), twin=now().piece.roles.some(x=>x!==r && x.voice===r.voice), note=twin && Number.isInteger(r.n)? NOTE[lang==="he"? "he" : "en"][r.n%12] : "";
+    if(lang==="he" || (twin && !note)) return r.name;
+    return lang? (EN[r.voice]+" "+note).trim() : note;
   }
   const drawings = ids => { const s=el("span",{class:"insts"+(ids.length>1? " two" : "")}); s.innerHTML=[...new Set(ids.map(r=>role(r).voice))].slice(0,2).map(inst).join(""); return s; };
   const RINGS=5, NOTES=16;
@@ -169,8 +169,8 @@
   async function fit(){ try{ if(!document.fullscreenElement) await document.documentElement.requestFullscreen(); await screen.orientation.lock(opt.orient); }catch(e){} }
 
   /* ---------- הסיכום ---------- */
-  // הציון על המקש. כאן בלבד: העיצוב הסופי שלו בסבב 2 (אוריה: "מספר שממלא את כל המקש ומתאים את עצמו לעיגוליות")
-  function scoreFace(key, score){ key.textContent=String(score); }
+  // ציון בתוך טבעת שמתמלאת (אוריה, סבב 2). אותו ציור לכל מקש ולציון הכללי
+  const scoreRing = (score, cls, unit) => el("div",{class:"score"+(cls? " "+cls : ""),style:`--p:${score}`,"aria-hidden":cls==="all"? null : "true"}, el("b",{class:"num"},score+(unit||"")));
   const lean = x => { const e=x.early, l=x.late; return e+l<=x.hit/4? "" : e>l*2? "early" : l>e*2? "late" : "loose"; };
   const LEAN={early:"מוקדם", late:"מאוחר", loose:"לא יציב"};
   // משפט אחד: הדבר הראשון שכדאי לתקן
@@ -189,14 +189,14 @@
     const act=(text,fn,main)=>el("button",{type:"button",class:main? "main" : null,onclick:()=>{ close("end"); fn(); }},text);
     const keys=el("div",{class:"keys "+opt.hand}, ...s.keys.map(k=>{
       const ids=r.keys[k.key].filter(x=>r.play.includes(x)), pct=Math.round(k.acc*100), how=lean(k), miss=k.n-k.hit;
-      const note=how? LEAN[how] : miss? (miss===1? "אחת הוחמצה" : `${miss} הוחמצו`) : k.extras? (k.extras===1? "אחת מיותרת" : `${k.extras} מיותרות`) : "", face=el("div",{class:"round dkey","aria-hidden":"true"}); scoreFace(face,pct);
-      return el("div",{class:"done"+(k.key===weakKey? " weak" : ""),role:"img","aria-label":`${ids.map(x=>role(x).name).join(" ו")}: ${pct} אחוז${note? ", "+note : ""}`}, drawings(ids), el("div",{class:"slot"},face), el("p",{},note)); }));
+      const note=how? LEAN[how] : miss? (miss===1? "אחת הוחמצה" : `${miss} הוחמצו`) : k.extras? (k.extras===1? "אחת מיותרת" : `${k.extras} מיותרות`) : "", name=label(ids, opt.names==="he"? "he" : "en");
+      return el("div",{class:"done"+(k.key===weakKey? " weak" : ""),role:"img","aria-label":`${ids.map(x=>role(x).name).join(" ו")}: ${pct} אחוז${note? ", "+note : ""}`}, scoreRing(pct), el("p",{"aria-hidden":"true"},name)); }));
     // הראשי: לשלב הבא. אחרי תרגול של תפקיד אחד הוא מחזיר לשלב המלא, ובשלב האחרון אין הבא
     const acts=[]; if(r.only) acts.push(["הכול יחד",()=>start()]); else if(nx) acts.push(["לשלב הבא",()=>{ pick(nx.id); start(); }]);
     if(s.weak && !r.only) acts.push(["רק "+(role(s.weak).the || role(s.weak).name),()=>start(s.weak)]);
     acts.push(["שוב",()=>start(r.only)]);
     box.replaceChildren(el("button",{class:"iconbtn endx","aria-label":"למקשים",svg:"x",onclick:()=>close("end")}),
-      el("div",{class:"end"}, el("div",{}, el("h2",{class:"pct num"},acc+"%"), el("p",{class:"say"},advice(r,s))), keys, el("div",{class:"acts"}, ...acts.map(([t,f],i)=>act(t,f,i===0)))));
+      el("div",{class:"end"}, el("div",{class:"sum"}, scoreRing(acc,"all","%"), el("p",{class:"say"},advice(r,s))), keys, el("div",{class:"acts"}, ...acts.map(([t,f],i)=>act(t,f,i===0)))));
     open("end"); $("live").textContent=`${acc} אחוז`;
   }
 
@@ -238,7 +238,7 @@
     const g=el("div",{class:"group"}, el("h3",{}, title, piece? el("button",{class:"wipe","aria-label":`למחוק את ${piece.name}`,svg:"trash",onclick:async e=>{ const b=e.currentTarget;
       if(!b.classList.contains("sure")){ b.classList.add("sure"); b.textContent="למחוק?"; return; }
       try{ await Store.del(piece.id); mine=mine.filter(p=>p!==piece); if(!find(opt.step)) pick(Lines.COURSE[0]); openSet(); }catch(x){ $("setErr").textContent="המחיקה לא הצליחה."; } }}) : null));
-    for(const id of list){ const f=find(id); g.append(el("button",{class:"st",type:"button","data-id":id,"aria-pressed":String(now().id===id),onclick:e=>{ pick(id); document.querySelectorAll("#set .st").forEach(b=>b.setAttribute("aria-pressed",String(b===e.currentTarget))); }}, el("b",{},f.step.name, f.step.desc? el("small",{},f.step.desc) : null), el("span",{class:"num",dir:"ltr"}))); }
+    for(const [n,id] of list.entries()){ const f=find(id); g.append(el("button",{class:"st",type:"button","data-id":id,"aria-pressed":String(now().id===id),onclick:e=>{ pick(id); document.querySelectorAll("#set .st").forEach(b=>b.setAttribute("aria-pressed",String(b===e.currentTarget))); }}, el("b",{}, el("span",{class:"lno num"},String(n+1)), " "+f.step.name, f.step.desc? el("small",{},f.step.desc) : null), el("span",{class:"num",dir:"ltr"}))); }
     return g;
   }
   function openSet(){

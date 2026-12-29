@@ -1,33 +1,36 @@
-// סאונדצ'ק: מסך הבית של ביט ושל אוזן (29.12). "ממשיכים" למעלה, עיגול לכל יחידה, ורק השלבים של היחידה שנבחרה (המבנה של במה MA).
+// סאונדצ'ק: מסך הבית של ביט ושל אוזן. סבב 2 (אוריה, 29.12): שלב = מספר אחד והמונח, פרק = ספרה גדולה ושם, התקדמות = פס,
+// השלב הבא בצבע הפעולה עם ▶, הכול ממורכז. אף פעם לא שני מספרים עם סימן ביניהם. הגריד: 2 טורים, רווח 8, שוליים 16, ריבועים.
 // כאן גם המעבר: הבלוק שלחצו עליו גדל ונהיה המסך.
 "use strict";
 (function(){
-  /* ---------- פתוח: מחכה לבחירה של אוריה. משנים רק כאן ---------- */
-  const COLS = 2;                       // כמה קוביות בשורה
-  const levelNo = (u, k) => "";         // מה כתוב על קובייה לפני השם. אוריה, 29.12: "כל ה1-4 2.3 4/3 לא נראים טוב בעין", ולכן בינתיים רק שם
-  const unitMark = (u, i) => String(i+1); // מה כתוב בעיגול של יחידה
-
   const el = (tag, cls, html) => { const e=document.createElement(tag); if(cls) e.className=cls; if(html!=null) e.innerHTML=html; return e; };
-  // טבעת סביב העיגול: מקטע לכל שלב, ומקטע מלא לכל שלב שעבר
-  const ring = (n, did) => `<svg class="hring" viewBox="0 0 60 60" aria-hidden="true"><circle cx="30" cy="30" r="28" pathLength="${n}" stroke-dasharray=".8 .2"/>${did? `<circle class="did" cx="30" cy="30" r="28" pathLength="${n}" stroke-dasharray="${"0.8 0.2 ".repeat(did)}0 ${n}"/>` : ""}</svg>`;
 
-  let unit=null; // היחידה שעל המסך: זו שחזרת ממנה, ובפתיחה זו של השלב הבא
-  /* o = {units, levels, next, stars, unlocked(i), icon(level), about(level), open(i), info(unit)} */
+  /* ---------- פתוח לסבב 3: סידור השלבים (מסלול, פירמידה) ומראה הריבועים. משנים רק את שתי הפונקציות האלה, ואת .hcubes ו-.cube ב-ui.css ---------- */
+  const arrange = cubes => { const g=el("div","hcubes"); g.append(...cubes); return g; };
+  function cube(l, no, st, state){ // state: next / done / open / locked
+    const b=el("button", "cube "+state, `<i class="num">${no}</i><b></b>${state==="next"? icon("play") : state==="locked"? icon("lock") : starsSvg(st)}`);
+    b.type="button"; b.querySelector("b").textContent=l.name+(l.opt? " (רשות)" : ""); return b;
+  }
+
+  let unit=null; // הפרק שעל המסך: זה שחזרת ממנו, ובפתיחה זה של השלב הבא
+  const no = (u, l) => u.levels.indexOf(l)+1;
+  const bar = (n, did) => `<span class="hbar" role="img" aria-label="עברת ${did} מתוך ${n}"><i style="width:${did/n*100}%"></i></span>`;
+  /* o = {units, levels, next, stars, unlocked(i), about(level), open(i), info(unit)} */
   function render(o){
     const box=document.getElementById("hunits"), did=u=>u.levels.filter(l=>(o.stars[l.id]||0)>=1).length;
     const u=o.units.find(x=>x.id===unit) || o.units.find(x=>x.levels.includes(o.levels[o.next]));
-    const dots=el("div","hdots"); dots.setAttribute("role","group"); dots.setAttribute("aria-label","יחידות");
-    o.units.forEach((x,i)=>{ const b=el("button","hdot", `<b></b>${ring(x.levels.length, did(x))}`); b.type="button"; b.firstChild.textContent=unitMark(x,i);
-      b.setAttribute("aria-pressed", String(x===u)); b.setAttribute("aria-label", `יחידה ${i+1}, ${x.name}, עברת ${did(x)} מתוך ${x.levels.length}`);
-      b.onclick=()=>{ unit=x.id; render(o); box.querySelectorAll(".hdot")[i].focus({preventScroll:true}); }; dots.appendChild(b); });
+    const nums=el("div","hnums"), before=el("span","side"), after=el("span","side"), at=o.units.indexOf(u); nums.setAttribute("role","group"); nums.setAttribute("aria-label","פרקים");
+    o.units.forEach((x,i)=>{ const b=el("button","hnum num",String(i+1)); b.type="button"; b.setAttribute("aria-pressed",String(x===u)); b.setAttribute("aria-label",`פרק ${i+1}, ${x.name}, עברת ${did(x)} מתוך ${x.levels.length}`);
+      b.onclick=()=>{ unit=x.id; render(o); box.querySelectorAll(".hnum")[i].focus({preventScroll:true}); }; (i<at? before : i>at? after : nums).appendChild(b); });
+    nums.prepend(before); nums.append(after); // הספרה הגדולה תמיד באמצע, מעל השם
     const head=el("div","hhead"), h=el("h2"), th=el("button","theory",icon("info")); h.textContent=u.name; th.type="button"; th.setAttribute("aria-label",`מה זה ${u.name}? הסבר קצר`); th.onclick=()=>o.info(u); head.append(h,th);
-    const grid=el("div","hcubes"); grid.style.gridTemplateColumns=`repeat(${COLS},minmax(0,1fr))`;
-    u.levels.forEach((l,k)=>{ const i=o.levels.indexOf(l), st=o.stars[l.id]||0, open=o.unlocked(i), no=levelNo(u,k);
-      const b=el("button","cube"+(open? "" : " locked")+(i===o.next? " next" : st>=1? " done" : ""), `${icon(o.icon(l))}<b></b>${open? starsSvg(st) : icon("lock")}`); b.type="button";
-      b.querySelector("b").textContent=(no? no+" " : "")+l.name+(l.opt? " (רשות)" : ""); b.setAttribute("aria-label", `${l.name}${o.about(l)}${open? `, ${st} כוכבים` : ", נעול"}`); if(!open) b.setAttribute("aria-disabled","true");
-      b.onclick=()=>{ if(open) grow(b, ()=>o.open(i)); }; grid.appendChild(b); });
-    box.replaceChildren(dots, head, grid);
+    const cubes=u.levels.map(l=>{ const i=o.levels.indexOf(l), st=o.stars[l.id]||0, open=o.unlocked(i), b=cube(l, no(u,l), st, !open? "locked" : i===o.next? "next" : st>=1? "done" : "open");
+      b.setAttribute("aria-label", `שלב ${no(u,l)}, ${l.name}${o.about(l)}${!open? ", נעול" : i===o.next? ", השלב הבא" : `, ${st} כוכבים`}`); if(!open) b.setAttribute("aria-disabled","true");
+      b.onclick=()=>{ if(open) grow(b, ()=>o.open(i)); }; return b; });
+    box.replaceChildren(nums, head, el("div","hprog",bar(u.levels.length, did(u))), arrange(cubes));
   }
+  // שם של שלב בכל מקום אחר: מספר אחד והמונח
+  function title(e, units, l, more){ const u=units.find(x=>x.levels.includes(l)); e.textContent=l.name+(more||""); if(u) e.prepend(el("span","lno num",String(no(u,l))), " "); }
 
   /* ---------- המעבר: הבלוק גדל ונהיה המסך, ברוגע, 550ms ----------
      המסך החדש חי מתחת מהרגע הראשון, והשכבות לא תופסות לחיצות. */
@@ -50,5 +53,5 @@
       if(sheet) to.animate([{opacity:0},{opacity:0,offset:up-.03},{opacity:1,offset:up},{opacity:1}], {duration:MS});
     }
   }
-  window.SCHome = {render, grow, at(id){ unit=id; }};
+  window.SCHome = {render, grow, title, bar, at(id){ unit=id; }};
 })();

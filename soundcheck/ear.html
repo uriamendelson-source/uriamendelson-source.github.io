@@ -193,8 +193,12 @@ select,textarea{border-radius:var(--r-sm)}
 .ab span{position:relative;z-index:1;text-align:center;font-size:18px;color:var(--t2)}
 .ab.told i .ic{visibility:hidden}
 .ab.told[aria-checked=false] span:nth-of-type(1),.ab.told[aria-checked=true] span:nth-of-type(2){color:var(--tx)}
-.moodbtn{display:grid;place-items:center;min-height:96px}
-.mood{width:60px;height:60px}
+.moodbtn{display:grid;place-items:center;min-height:104px}
+.moodbtn:not(.told){background:var(--acc);color:var(--on-acc);box-shadow:0 3px 0 var(--acc-edge)}
+.moodbtn.told.right{background:var(--sf2);color:var(--tx);box-shadow:none} /* אחרי התשובה הכפתור הצבוע הוא "הבא" */
+.mood{width:72px;height:72px}
+.feedback{text-align:center}
+.feedback span{white-space:pre-line}
 .kb .was{box-shadow:inset 0 0 0 4px var(--fill)}
 @media (prefers-reduced-motion:reduce){.ab i{transition:none}}
 /* אימון חופשי: בחירת נושא */
@@ -210,9 +214,9 @@ select,textarea{border-radius:var(--r-sm)}
 <!-- HOME (מייקאובר 3.12): בלוק אחד שהוא הכפתור (עם גרעין נייר), וקוביות מתחתיו -->
 <section class="screen" id="home">
   <!-- 4.12 ערב (אוריה): בלי מספר שלב ובלי "נוגעים כדי להתחיל". הכי בולט: "ממשיכים" עם כפתור הפעלה. רצף = להבה. הגדרות בפינה, כמו בביט -->
-  <div class="hscroll">
+  <div class="hscroll"><div class="hgrid">
+  <div class="hb-top"><h1 class="brand">אוזן</h1><span class="hb-streak" id="stStreak"></span><button class="hb-gear" id="btnSettings" aria-label="הגדרות: עוצמה, רטט, הסברים" data-icon="gear"></button></div>
   <div class="hblock tex" id="btnContinue" role="button" tabindex="0">
-    <div class="hb-top"><div class="brand">אוזן</div><span class="hb-streak" id="stStreak"></span><button class="hb-gear" id="btnSettings" aria-label="הגדרות: עוצמה, רטט, הסברים" data-icon="gear"></button></div>
     <div class="hb-go"><span class="hb-play" aria-hidden="true" data-icon="play"></span><b class="hb-say" id="hbSay">ממשיכים</b></div>
     <div class="hb-low">
       <div class="hb-art" aria-hidden="true"><svg viewBox="0 0 280 70" preserveAspectRatio="none"><g fill="none" stroke="var(--on-acc)" stroke-width="2"><rect x="1" y="1" width="278" height="68"/><path d="M41 1v68M81 1v68M121 1v68M161 1v68M201 1v68M241 1v68"/></g><g fill="var(--on-acc)"><rect x="1" y="1" width="40" height="68"/><rect x="81" y="1" width="40" height="68"/><rect x="161" y="1" width="40" height="68"/></g><g fill="var(--acc-deep)"><rect x="29" y="1" width="24" height="40"/><rect x="69" y="1" width="24" height="40"/><rect x="149" y="1" width="24" height="40"/><rect x="189" y="1" width="24" height="40"/><rect x="229" y="1" width="24" height="40"/></g></svg></div>
@@ -224,7 +228,7 @@ select,textarea{border-radius:var(--r-sm)}
     <button class="tl" id="btnFree"><span data-t="free"></span><span><b>אימון חופשי</b><small>בלי כוכבים</small></span></button>
     <button class="tl" id="btnStats"><span data-t="journal"></span><span><b>הנתונים שלי</b><small id="tlData"></small></span></button>
   </div>
-  </div>
+  </div></div>
 </section>
 
 <section class="screen" id="stats" hidden>
@@ -252,7 +256,7 @@ select,textarea{border-radius:var(--r-sm)}
     <div class="chd"><div class="chap" id="rsChap"></div></div>
     <h2 class="lvname" id="rsTitle"></h2>
     <div class="rstars" id="rsStars"></div>
-    <div class="rbig"><span class="num" id="rsAcc"></span><small>תשובות נכונות</small></div>
+    <div class="rbig"><span class="num" id="rsAcc"></span><small id="rsAccLbl"></small></div>
     <p class="rline" id="rsLine"></p>
     <p class="rtip" id="rsTip"></p>
   </div>
@@ -615,12 +619,11 @@ function renderHome(){
   $("tlData").textContent = LOG.length===1? "תשובה אחת" : LOG.length? `${LOG.length} תשובות` : "עוד ריק";
   const ni=nextIndex(), L=LEVELS[ni], u0=unitOf(L), fresh=!Object.keys(S.stars).length;
   $("hbSay").textContent = fresh? "מתחילים" : "ממשיכים";
-  $("hbWhere").textContent=`${u0.name} · ${L.name}`;
+  SCHome.title($("hbWhere"), UNITS, L);
   $("btnContinue").onclick=()=>SCHome.grow($("btnContinue"), ()=>startLevel(ni));
   $("btnContinue").onkeydown=e=>{ if(e.target!==e.currentTarget) return; if(e.key==="Enter"||e.key===" "){ e.preventDefault(); $("btnContinue").onclick(); } };
   $("btnContinue").setAttribute("aria-label", `${$("hbSay").textContent}: ${u0.name}, ${L.name}`);
-  const KIND = L => L.mode==="chord" ? (L.arp?"arp":"chord") : L.mode==="song" ? "music" : L.mode==="contour" ? "hilo" : L.mode==="twin" ? "compare" : L.mode==="pair"||L.mode==="third" ? "chord" : L.mode; // hilo / interval / chord / arp / scale
-  SCHome.render({units:UNITS, levels:LEVELS, next:ni, stars:S.stars, unlocked, icon:KIND, about:()=>"", open:startLevel,
+  SCHome.render({units:UNITS, levels:LEVELS, next:ni, stars:S.stars, unlocked, about:()=>"", open:startLevel,
     info:u=>openSheet(`<h3>${u.name}</h3><p class="muted">${u.sub}</p>${u.theory}<div class="row"><button class="btn primary" data-act="close">הבנתי</button></div>`)});
 }
 /* 4.12: הנתונים שלי. What is weak, what gets mixed up, and hints whether a problem is the game or you. */
@@ -654,7 +657,7 @@ function insights(){
 function renderStats(){
   const b=$("stBody"), rk=rankOf(S.xp), n=LOG.length, ok=LOG.reduce((s,e)=>s+e.ok,0);
   const wk=Date.now()-7*864e5, rec=LOG.filter(e=>e.ts>=wk), old=LOG.filter(e=>e.ts<wk);
-  let h=`<p class="rankline">${rk.name}, <span class="num" dir="ltr">${rk.to? `${S.xp} / ${rk.to} XP` : `${S.xp} XP`}</span></p><div class="xpline"><i style="width:${rk.to? (S.xp-rk.from)/(rk.to-rk.from)*100 : 100}%"></i></div>`;
+  let h=`<p class="rankline">${rk.name}, <span class="num" dir="ltr">${S.xp} XP</span>${rk.to? `, עוד ${rk.to-S.xp} לדרגה הבאה` : ""}</p><div class="xpline"><i style="width:${rk.to? (S.xp-rk.from)/(rk.to-rk.from)*100 : 100}%"></i></div>`;
   if(!n){ b.innerHTML=h+`<p class="stline">עוד אין נתונים. מהשאלה הבאה כל תשובה נשמרת כאן בטלפון, ואחרי כמה סיבובים תראה איפה אתה חזק, איפה חלש, ומה מתבלבל במה.</p><div id="stSync"></div>`; SCSync.mount($("stSync")); return; }
   h+=`<p class="stline">${n===1? "תשובה אחת" : n+" תשובות"}, ${pct(ok,n)}% נכון.${rec.length&&old.length? ` השבוע ${pct(rec.reduce((s,e)=>s+e.ok,0),rec.length)}%, לפני כן ${pct(old.reduce((s,e)=>s+e.ok,0),old.length)}%.` : ""}</p>`;
   const sk=tally(LOG).filter(x=>x.n>=4).sort((a,b)=>pct(a.ok,a.n)-pct(b.ok,b.n));
@@ -764,7 +767,7 @@ function startLevel(i){ const L=LEVELS[i]; S.lastUnit=unitOf(L).id; SCHome.at(S.
 function startGame(L, i, again){
   ensureAudio(); $("sheet").hidden=true; if(exitAsk){ exitAsk=false; armBack(); }
   G={i, L, again, n:0, correct:0, q:null, locked:false, misses:{}, chance:0};
-  $("plTitle").textContent=L.name; setChap($("plChap"), L); setCombo(0); G.run=0; show("play"); nextQ();
+  SCHome.title($("plTitle"), UNITS, L); setChap($("plChap"), L); setCombo(0); G.run=0; show("play"); nextQ();
 }
 // שם השלב הוא המונח המקצועי. מה עושים: כאן, מעל הצליל (29.12)
 const ASK={hilo:"הצליל השני גבוה או נמוך מהראשון?", contour:"לאן המנגינה הולכת?", interval:"מה המרחק בין שני הצלילים?", pair:"איזה מהשניים עצוב?", chord:"האקורד שמח או עצוב?", third:"הצליל השני: שמח או עצוב?", scale:"הסולם שמח או עצוב?"};
@@ -795,9 +798,9 @@ async function nextQ(){
 }
 function setSegs(done, total){ let h=""; for(let i=0;i<total;i++) h+=`<i class="${i<done?"":i===done?"cur":"next"}"></i>`; $("plSegs").innerHTML=h; $("plSegs").setAttribute("aria-label", `שאלה ${done+1} מתוך ${total}`); }
 function setCombo(n){ const c=$("plCombo"); c.classList.toggle("zero", !n); c.lastElementChild.textContent = n? n : ""; }
-function setChap(el, L){ // "פרק 1" and a dot per level: full = passed, ring = this one, dashed = not yet
+function setChap(el, L){ // שם הפרק. בסיכום גם פס התקדמות של הפרק
   const u=UNITS.find(x=>x.levels.includes(L)); if(!u){ el.textContent= L.free? "אימון חופשי, בלי כוכבים" : L.mode==="mix"? "תרגול, בלי כוכבים" : ""; return; }
-  el.innerHTML=`<span>פרק ${UNITS.indexOf(u)+1}</span><span class="pips">${u.levels.map(l=>`<i class="${l===L?"cur":(S.stars[l.id]||0)>=1?"":"next"}"></i>`).join("")}</span>`;
+  el.innerHTML=`<span></span>${el.id==="rsChap"? SCHome.bar(u.levels.length, u.levels.filter(l=>(S.stars[l.id]||0)>=1).length) : ""}`; el.firstChild.textContent=u.name;
 }
 /* 13.12: a quick tap ends before the eye sees :active, and "הבא" also disappears with the click */
 function flash(b){ b.classList.add("down"); setTimeout(()=>b.classList.remove("down"),140); }
@@ -839,10 +842,10 @@ function finish(){ SCSync.flush();
   if(!mix && stars>prev) S.stars[L.id]=stars;
   const xp=Math.round(acc*80)+stars*15+(stars>prev?(stars-prev)*25:0); addXp(xp);
   show("results");
-  setChap($("rsChap"), L); $("rsTitle").textContent=L.name;
+  setChap($("rsChap"), L); SCHome.title($("rsTitle"), UNITS, L);
   $("rsStars").innerHTML=[0,1,2].map(i=>icon("star", i<stars?"on":"off")).join(""); $("rsStars").hidden=mix;
   $("rsStars").setAttribute("aria-label", `${stars} מתוך 3 כוכבים`);
-  $("rsAcc").textContent=`${G.correct}/${L.q}`;
+  $("rsAcc").textContent=G.correct; $("rsAccLbl").textContent=`נכונות מתוך ${L.q}`;
   const worst=Object.entries(G.misses).sort((a,b)=>b[1]-a[1])[0];
   $("rsLine").innerHTML=`<b>⁦+${xp} XP⁩</b>`; let tip = "";
   if(worst){ const [g,a]=worst[0].split("|"); tip+=`הכי הרבה התבלבלת ב: ${skillName(g,a)}. `; }
@@ -851,7 +854,7 @@ function finish(){ SCSync.flush();
   $("rsTip").textContent=tip;
   const noNext = mix || G.i>=LEVELS.length-1 || !unlocked(G.i+1);
   $("rsNext").hidden = noNext; $("rsAgain").className = noNext? "key" : "key2";
-  if(!noNext) $("rsNextSub").textContent = LEVELS[G.i+1].name;
+  if(!noNext) SCHome.title($("rsNextSub"), UNITS, LEVELS[G.i+1]);
   const again=G.again; $("rsAgain").onclick=()=> again? again() : startLevel(G.i); $("rsNext").onclick=()=>startLevel(G.i+1);
 }
 $("btnListen").onclick=()=>{ if(G&&G.q){ G.rp=(G.rp||0)+1; playQ(G.q); } };

@@ -325,9 +325,9 @@ select,textarea{background:var(--ink-1)}
 <!-- HOME (מייקאובר 3.12): בלוק אחד שהוא הכפתור, וקוביות מתחתיו. 4.12 ערב (אוריה): בלי מספר שלב, "ממשיכים" הכי בולט, רצף = להבה -->
 <section class="screen" id="home">
   <div class="truss" id="homeTruss"></div>
-  <div class="hscroll">
+  <div class="hscroll"><div class="hgrid">
+  <div class="hb-top"><h1 class="brand">ביט</h1><span class="hb-streak" id="stStreak"></span><button class="hb-gear" id="btnSettings" aria-label="הגדרות: צליל, כיול" data-icon="gear"></button></div>
   <div class="hblock" id="btnContinue" role="button" tabindex="0">
-    <div class="hb-top"><div class="brand">ביט</div><span class="hb-streak" id="stStreak"></span><button class="hb-gear" id="btnSettings" aria-label="הגדרות: צליל, כיול" data-icon="gear"></button></div>
     <div class="hb-go"><span class="hb-play" aria-hidden="true" data-icon="play"></span><b class="hb-say" id="hbSay">ממשיכים</b></div>
     <div class="hb-low"><div class="hb-art" id="hbArt" aria-hidden="true"></div><div class="hb-where" id="hbWhere"></div></div>
   </div>
@@ -336,7 +336,7 @@ select,textarea{background:var(--ink-1)}
     <button class="tl" id="btnFree"><span data-t="free"></span><span><b>אימון חופשי</b><small>בלי כוכבים</small></span></button>
     <button class="tl" id="btnStats"><span data-t="journal"></span><span><b>הנתונים שלי</b><small id="tlData"></small></span></button>
   </div>
-  </div>
+  </div></div>
 </section>
 
 <!-- PLAY (מסך התרגיל, נבחר 3.12 בלילה: פרק ב, מד ג, כוכב ג, כפתור ג) -->
@@ -478,12 +478,12 @@ const UNITS = [
   <p><b>גאלופ</b> (Gallop, טָה-טִיקָה): הקצב של סוס דוהר, ושל הרבה רוק ומטאל.</p>
   <p>בטמפו גבוה זה מהיר מאוד. לכן השלבים פה איטיים.</p>`,
   levels:[
-   {id:"4-1", name:"שש-עשריות על 1", mode:"play", bpm:70, bars:4, m:M44, pat:"sixteenths1", sub:true, desc:"ארבע מהירות בביט 1, ואז רבעים."},
+   {id:"4-1", name:"שש-עשריות על האחת", mode:"play", bpm:70, bars:4, m:M44, pat:"sixteenths1", sub:true, desc:"ארבע מהירות בביט 1, ואז רבעים."},
    {id:"4-2", name:"גאלופ", mode:"play", bpm:66, bars:4, m:M44, pat:"gallop", sub:true, desc:"טָה-טִיקָה בכל ביט."},
    {id:"4-3", name:"הד שש-עשריות", mode:"echo", bpm:70, m:M44, pool:["sixteenths1","sixteenths2","gallop","revGallop","eeqeeq"], rounds:4, show:true, desc:"שמע תיבה והחזר אותה."},
    {id:"4-4", name:"גאלופ וגאלופ הפוך", mode:"identify", bpm:72, m:M44, pool:["gallop","revGallop","sixteenths1","sixteenths2","eighths","eeqeeq"], q:6, desc:"זהה את התבנית."}
   ]},
- {id:"u5", name:"טריולות ו-3/4", sub:"לחלק לשלושה, ולספור עד שלוש.",
+ {id:"u5", name:"טריולות ומשקל משולש", sub:"לחלק לשלושה, ולספור עד שלוש.",
   theory:`<p><b>טריולה</b>: שלוש הקשות שוות בביט אחד. סופרים "<b>1-&amp;-a</b>" (וואן-אנד-אה). ברשת של טריולות כל ביט = 3 משבצות.</p>
   <p><b>שאפל / סווינג</b> (Shuffle / Swing): טריולה בלי האמצעית. זו ה"קפיצה" של בלוז, ג'אז והרבה היפ-הופ.</p>
   <p><b>3/4</b> (שלושה רבעים): תיבה של 3 ביטים. ואלס: "אום-פה-פה".</p>`,
@@ -809,7 +809,7 @@ function startLevel(level){
   hideSheet();
   show("play");
   const pad = $("pad"), opts = $("options");
-  $("plTitle").textContent = level.name + (level.slowOf? " · לאט" : "");
+  SCHome.title($("plTitle"), UNITS, level.slowOf||level, level.slowOf? ", לאט" : "");
   $("plBpm").textContent = level.bpm; document.documentElement.style.setProperty("--swing", Math.round(60000/level.bpm)+"ms");
   setChap($("plChap"), level); buildScale(); setSegs(0, 1); $("plSegs")._k="";
   $("play").classList.toggle("is-identify", level.mode==="identify"); // no early/late meter when you only listen
@@ -1058,12 +1058,10 @@ function setSegs(done, total){ // done = finished, the next one is "now", the re
   el.setAttribute("aria-label", `${Math.min(done+1,total)} מתוך ${total}`);
 }
 function setCombo(n){ const c=$("plCombo"); c.classList.toggle("zero", !n); c.lastElementChild.textContent = n? n : ""; }
-function setChap(el, level){ // "פרק 1" and a dot per level: full = passed, ring = this one, dashed = not yet
+function setChap(el, level){ // שם הפרק. בסיכום גם פס התקדמות של הפרק
   if(level.free){ el.textContent="אימון חופשי"; return; }
   const u=UNITS.find(x=>x.id===level.unit); if(!u){ el.textContent=""; return; }
-  const n=UNITS.indexOf(u)+1;
-  const me=level.slowOf||level;
-  el.innerHTML=`<span>פרק ${n}</span><span class="pips">${u.levels.map(l=>`<i class="${l===me?"cur":(S.stars[l.id]||0)>=1?"":"next"}"></i>`).join("")}</span>`;
+  el.innerHTML=`<span></span>${el.id==="rsChap"? SCHome.bar(u.levels.length, u.levels.filter(l=>(S.stars[l.id]||0)>=1).length) : ""}`; el.firstChild.textContent=u.name;
 }
 function updateHud(){
   const r=run; if(!r) return;
@@ -1105,7 +1103,7 @@ function renderHome(){
   const ng=doneGames().length; $("tlData").textContent = ng===1? "משחק אחד" : ng? `${ng} משחקים` : "עוד ריק";
   const ni = nextLevelIndex(), L = LEVELS[ni], u0 = UNITS.find(u=>u.id===L.unit), fresh = !Object.keys(S.stars).length;
   $("hbSay").textContent = !S.calibrated? "כיול קצר" : fresh? "מתחילים" : "ממשיכים";
-  $("hbWhere").textContent = !S.calibrated? "30 שניות, פעם אחת, ומתחילים" : `${u0.name} · ${L.name}`;
+  if(S.calibrated) SCHome.title($("hbWhere"), UNITS, L); else $("hbWhere").textContent = "30 שניות, פעם אחת, ומתחילים";
   let pat = P[L.pat || (L.pool && L.pool[0])] || [], steps = L.m.beats*L.m.spb;
   if(pat.every(x=>x%L.m.spb===0)){ pat = pat.map(x=>x/L.m.spb); steps = L.m.beats; } // only on the beat: one mark per beat, like the play screen
   const sz = Math.min(54, Math.floor(330/steps)-6); // 4.12 ערב: the row spans the block (space-between in ui.css), bigger marks
@@ -1116,7 +1114,7 @@ function renderHome(){
   $("btnContinue").onclick = ()=>SCHome.grow($("btnContinue"), go);
   $("btnContinue").onkeydown = e=>{ if(e.target!==e.currentTarget) return; if(e.key==="Enter"||e.key===" "){ e.preventDefault(); $("btnContinue").onclick(); } };
   $("btnContinue").setAttribute("aria-label", `${$("hbSay").textContent}: ${u0.name}, ${L.name}`);
-  SCHome.render({units:UNITS, levels:LEVELS, next:ni, stars:S.stars, unlocked:isUnlocked, icon:l=>MODE_ICON[l.mode], about:l=>`, ${MODE_NAME[l.mode]}${l.opt? ", רשות" : ""}`, open:openLevel,
+  SCHome.render({units:UNITS, levels:LEVELS, next:ni, stars:S.stars, unlocked:isUnlocked, about:l=>`, ${MODE_NAME[l.mode]}${l.opt? ", רשות" : ""}`, open:openLevel,
     info:u=>openSheet(`<h3>${u.name}</h3><p class="muted">${u.sub}</p>${u.theory}<div class="row"><button class="btn" data-act="read">${icon("sound")}הקרא לי</button><button class="btn primary" data-act="close">הבנתי</button></div>`)});
 }
 
@@ -1125,7 +1123,7 @@ function openLevel(i){
   currentIndex = i; const l = LEVELS[i], best = S.best[l.id];
   openSheet(`<h3><span class="tile">${icon(MODE_ICON[l.mode])}</span><span class="h3t"></span></h3><p class="muted"></p><p></p><div class="row"><button class="btn" data-act="close">לא עכשיו</button><button class="btn primary" data-act="start">התחל${icon("play")}</button></div>`);
   const c = $("sheetCard");
-  c.querySelector(".h3t").textContent = l.name;
+  SCHome.title(c.querySelector(".h3t"), UNITS, l);
   c.querySelectorAll("p")[0].textContent = `${MODE_NAME[l.mode]}, ${bpmTxt(l.bpm)}`+(best!=null? `, שיא ${Math.round(best*100)}%`:"");
   c.querySelectorAll("p")[1].textContent = l.desc;
   if(l.pat && PAT_INFO[l.pat] && best==null){ const p=document.createElement("p"); p.className="patinfo"; p.textContent=PAT_INFO[l.pat]; c.querySelectorAll("p")[1].after(p); }
@@ -1182,10 +1180,10 @@ const TAP_NAME = {off:"כבוי", soft:"רך", beat:"כמו הביט"};
 function logDate(ts){ const d=new Date(ts), z=n=>String(n).padStart(2,"0"); return `${z(d.getDate())}.${z(d.getMonth()+1)} ${z(d.getHours())}:${z(d.getMinutes())}`; }
 const iso = t => `⁦${t}⁩`; // numbers with ms/± inside a Hebrew line keep their order
 function logLine(e){
-  const lv = e.id==="free"? "אימון חופשי" : e.id;
-  if(e.k==="g" && e.mode==="identify") return `${lv} זיהוי, ${e.ok}/${e.n}`;
-  if(e.k==="g") return `${lv} ${MODE_NAME[e.mode]||""} ${bpmTxt(e.bpm)}, ${iso(e.acc+"%")}, סטייה ${iso((e.mean>0?"+":"")+e.mean+"ms")}, פיזור ${iso("±"+e.sd+"ms")}, צליל בהקשה: ${TAP_NAME[e.tap]||e.tap}`;
-  if(e.k==="q") return e.mode==="cal"? "יצאת מכיול באמצע" : `יצאת מ-${lv} באמצע${e.sec!=null?` (אחרי ${e.sec} שנ')`:""}${e.why==="hidden"?", האפליקציה נסגרה":""}`;
+  const lv = e.id==="free"? "אימון חופשי" : (LEVELS.find(l=>l.id===e.id)||{name:e.id}).name;
+  if(e.k==="g" && e.mode==="identify") return `${lv}, ${e.ok} נכונות מתוך ${e.n}`;
+  if(e.k==="g") return `${lv}, ${MODE_NAME[e.mode]||""} ${bpmTxt(e.bpm)}, ${iso(e.acc+"%")}, סטייה ${iso((e.mean>0?"+":"")+e.mean+"ms")}, פיזור ${iso("±"+e.sd+"ms")}, צליל בהקשה: ${TAP_NAME[e.tap]||e.tap}`;
+  if(e.k==="q") return e.mode==="cal"? "יצאת מכיול באמצע" : `יצאת באמצע: ${lv}${e.sec!=null?` (אחרי ${e.sec} שנ')`:""}${e.why==="hidden"?", האפליקציה נסגרה":""}`;
   if(e.k==="c") return e.ok? `כיול: ${iso(e.med+"ms")} (היה ${iso(e.prev+"ms")}), פיזור ${iso("±"+e.sd+"ms")}, צליל בהקשה: ${TAP_NAME[e.tap]||e.tap}` : `כיול לא הצליח (${e.taps} הקשות)`;
   if(e.k==="s") return `הגדרה: ${SET_NAME[e.key]||e.key} ← ${e.key==="tap"? (TAP_NAME[e.val]||e.val) : e.val===true?"דלוק": e.val===false?"כבוי": e.val}`;
   if(e.k==="r") return "איפוס התקדמות";
@@ -1222,8 +1220,8 @@ function insights(){
 function renderStats(){
   const b=$("stBody"), rk=rankOf(S.xp), games=doneGames(), n=games.length;
   rollDay();
-  let h=`<p class="rankline">${rk.name}, <span class="num" dir="ltr">${rk.to? `${S.xp} / ${rk.to} XP` : `${S.xp} XP`}</span></p><div class="xpline"><i style="width:${rk.to? (S.xp-rk.from)/(rk.to-rk.from)*100 : 100}%"></i></div>`
-    +`<p class="stline">היום <span class="num" dir="ltr">${Math.min(S.todayXp,9999)}/${DAILY_GOAL} XP</span></p>`;
+  let h=`<p class="rankline">${rk.name}, <span class="num" dir="ltr">${S.xp} XP</span>${rk.to? `, עוד ${rk.to-S.xp} לדרגה הבאה` : ""}</p><div class="xpline"><i style="width:${rk.to? (S.xp-rk.from)/(rk.to-rk.from)*100 : 100}%"></i></div>`
+    +`<p class="stline">היום <span class="num" dir="ltr">${Math.min(S.todayXp,9999)} XP</span>, והיעד ${DAILY_GOAL}</p>`;
   if(!LOG.length){ b.innerHTML=h+`<p class="stline">עוד אין נתונים. מהמשחק הבא כל תוצאה נשמרת כאן בטלפון, ואחרי כמה משחקים תראה איפה אתה חזק ואיפה חלש.</p><div id="stSync"></div>`; SCSync.mount($("stSync")); return; }
   const wk=Date.now()-7*864e5, rec=games.filter(e=>e.ts>=wk), old=games.filter(e=>e.ts<wk);
   if(n) h+=`<p class="stline">${n===1? "משחק אחד" : n+" משחקים"}, ${avgOf(games,e=>e.acc)}% דיוק בממוצע.${rec.length&&old.length? ` השבוע ${avgOf(rec,e=>e.acc)}%, לפני כן ${avgOf(old,e=>e.acc)}%.` : ""}</p>`;
@@ -1307,12 +1305,12 @@ function showResults(level, acc, info){ SCSync.flush();
   show("results");
   // 3.12 סוף שלב: שם השלב, כוכבים בזהב עמום, מספר גדול אחד (דיוק), שורה של נתונים, וטיפ אחד. "הבא" כקליד בפאנל
   setChap($("rsChap"), level);
-  $("rsTitle").textContent = level.name + (slow? " · לאט" : "");
+  SCHome.title($("rsTitle"), UNITS, level.slowOf||level, slow? ", לאט" : "");
   $("rsStars").innerHTML = [0,1,2].map(i=>icon("star", i<stars?"on":"off")).join(""); $("rsStars").setAttribute("aria-label", `${stars} מתוך 3 כוכבים`);
   $("rsStars").hidden = practice;
   const tip = $("rsTip"), line = $("rsLine");
   if(info.identify){
-    $("rsAcc").textContent = `${info.correct}/${info.total}`; $("rsAccLbl").textContent = "תשובות נכונות";
+    $("rsAcc").textContent = info.correct; $("rsAccLbl").textContent = `נכונות מתוך ${info.total}`;
     line.innerHTML = `<b>${iso("+"+xp+" XP")}</b>`;
     tip.textContent = stars? "האוזן מתחילה לקרוא מבנים. בשלב הבא תנסה להקיש אותם." : "טיפ: ספור בקול \"אחת-ו-שתיים-ו\" בזמן ההשמעה, וסמן לעצמך איפה נופלות ההקשות.";
   } else {
@@ -1333,7 +1331,7 @@ function showResults(level, acc, info){ SCSync.flush();
   const noNext = level.free || last || !isUnlocked(currentIndex+1);
   $("rsNext").hidden = noNext;
   $("rsAgain").className = noNext? "key" : "key2"; // no "next": "again" becomes the big key
-  if(!noNext) $("rsNextSub").textContent = LEVELS[currentIndex+1].name;
+  if(!noNext) SCHome.title($("rsNextSub"), UNITS, LEVELS[currentIndex+1]);
   const tapped = !info.identify && !level.free, sl = slower(level);
   if(tapped && slow && stars) setAgain(level.slowOf, "בקצב המקורי", "מקורי", bpmTxt(level.slowOf.bpm));
   else if(tapped && !stars && sl.bpm < level.bpm) setAgain(sl, slow? "עוד יותר לאט" : "שוב, לאט יותר", "לאט", bpmTxt(sl.bpm));
@@ -1348,7 +1346,7 @@ const FREE = [
   ["quarters","רבעים: כל ביט",M44], ["halves","1 ו-3",M44], ["backbeat","בקביט: 2 ו-4",M44], ["offbeats","אוף-ביט: על ה\"ו\"",M44],
   ["eighths","שמיניות",M44], ["qqeeq","טָה טָה טִי-טִי טָה",M44], ["charleston","צ'רלסטון",M44], ["tresillo","טרסיו 3+3+2",M44],
   ["clave","קלאבה",M44], ["sixteenths1","פרץ שש-עשריות על 1",M44], ["gallop","גאלופ",M44],
-  ["t_trip","טריולות",M44T], ["t_swing","סווינג",M44T], ["w_quarters","ואלס 3/4",M34], ["w_oompah","אום-פה-פה",M34]
+  ["t_trip","טריולות",M44T], ["t_swing","סווינג",M44T], ["w_quarters","ואלס",M34], ["w_oompah","אום-פה-פה",M34]
 ];
 function openFree(){
   openSheet(`<h3><span class="tile">${icon("sliders")}</span>אימון חופשי</h3>
