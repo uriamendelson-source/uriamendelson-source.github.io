@@ -1,0 +1,93 @@
+"use strict";
+/* השלבים של קיר הווידאו. הועתקו מ-site/stage/index.html (יחידה 5 שם), עם אותם מפתחות ואותו מחולל,
+   כדי שכוכבים שכבר נאספו יישארו על אותם שלבים. לא לשנות מפתחות, סדר הגרלות או אפשרויות בלי לחשוב על זה. */
+
+const PAL = [
+  {v:"red",n:"אדום",c:"#ff2b3a"},{v:"amber",n:"ענבר",c:"#ffa424"},{v:"cyan",n:"ציאן",c:"#2fe0ff"},
+  {v:"congo",n:"קונגו",c:"#7a3dff"},{v:"magenta",n:"מג'נטה",c:"#ff3bd4"}];
+
+// en = המונח הראשי (כמו בקוד של Hydra), he = השורה הקטנה מתחתיו
+const PARAMS = {
+  freq:   {en:"osc · frequency", he:"כמה פסים (מספר ראשון)", opts:[{v:3,n:"3"},{v:12,n:"12"},{v:40,n:"40"}]},
+  sync:   {en:"osc · sync", he:"מהירות (מספר שני)", opts:[{v:0,n:"0"},{v:.1,n:"0.1"},{v:.4,n:"0.4"}]},
+  offset: {en:"osc · offset", he:"הפרש צבע (מספר שלישי)", opts:[{v:0,n:"0"},{v:.8,n:"0.8"},{v:2,n:"2"}]},
+  kal:    {en:"kaleid · nSides", he:"צלעות הקלידוסקופ", opts:[{v:0,n:"Off",h:"בלי"},{v:3,n:"3"},{v:6,n:"6"}]},
+  src:    {en:"Source", he:"הפונקציה הראשונה", opts:[{v:"osc",n:"osc"},{v:"shape",n:"shape"},{v:"noise",n:"noise"}]},
+  sides:  {en:"shape · sides", he:"צלעות", opts:[{v:3,n:"3"},{v:4,n:"4"},{v:6,n:"6"}]},
+  scale:  {en:"noise · scale", he:"גודל (מספר קטן = כתמים גדולים)", opts:[{v:3,n:"3"},{v:6,n:"6"},{v:10,n:"10"}]}, // לא 1: עם kaleid, noise(1) כמעט שחור
+  rot:    {en:"rotate · speed", he:"מהירות סיבוב", opts:[{v:0,n:"Off",h:"בלי"},{v:.1,n:"0.1"},{v:.5,n:"0.5"}]},
+  tint:   {en:"color", he:"גוון", swatch:true, opts:[{v:"none",n:"בלי"},...PAL]},
+  mod:    {en:"modulate · amount", he:"עיוות לפי noise", opts:[{v:0,n:"Off",h:"בלי"},{v:.1,n:"0.1"},{v:.5,n:"0.5"}]},
+};
+const WALL_KEYS = ["src","freq","sync","offset","sides","scale","rot","kal","tint","mod"];
+const WALL_DEF = {src:"osc",freq:12,sync:.1,offset:.8,sides:4,scale:6,rot:0,kal:0,tint:"none",mod:0};
+const TINT = {red:[1,.15,.2],amber:[1,.6,.1],cyan:[.1,.9,1],congo:[.5,.25,1],magenta:[1,.2,.9]};
+
+// הכלל מ-4.12 (קריסות ב-Pixel): noise אף פעם לא עובר modulate ב-noise. לא מצויר, לא בקוד, לא פרמטר ולא מטרה.
+const NOISE_NO_MOD = true;
+const useMod = p => !!p.mod && !(NOISE_NO_MOD && p.src==="noise");
+// פרמטר נחשב רק כשהפונקציה שלו בשרשרת
+function wallRelevant(k,p){ if(k==="freq"||k==="sync"||k==="offset") return p.src==="osc"; if(k==="sides") return p.src==="shape"; if(k==="scale") return p.src==="noise";
+  if(k==="mod") return !(NOISE_NO_MOD && p.src==="noise");
+  if(k==="kal") return p.src!=="shape"; // kaleid משאיר את התמונה בפינה, וצורה במרכז נעשית שחורה
+  return true; }
+
+const FN_INFO = {
+  shape:"<b>shape</b>(צלעות, רדיוס, ריכוך) מצייר צורה אחת במרכז: 3 משולש, 4 ריבוע, 6 משושה.",
+  noise:"<b>noise</b>(גודל, מהירות) = רעש רך שזז כמו עשן. מספר קטן = כתמים גדולים.",
+  rotate:"<b>rotate</b>(זווית, מהירות) מסובב את כל התמונה. המספר השני = מהירות הסיבוב.",
+  color:"<b>color</b>(אדום, ירוק, כחול) צובע את התמונה. כל מספר בין 0 ל-1.",
+  modulate:"<b>modulate</b>(תמונה, כמות) מעוות את התמונה לפי תמונה אחרת. כאן לפי noise.",
+};
+function wallFns(p, open=[]){ const f=[];
+  if(p.src==="shape"||open.includes("sides")||open.includes("src")) f.push("shape");
+  if(p.src==="noise"||open.includes("scale")||open.includes("src")) f.push("noise");
+  if(p.rot||open.includes("rot")) f.push("rotate");
+  if((p.tint&&p.tint!=="none")||open.includes("tint")) f.push("color");
+  if(p.mod||open.includes("mod")) f.push("modulate");
+  return f; }
+
+const LEVELS = [
+  {key:"12",open:["freq"],t:{freq:40,sync:.1,offset:2,kal:0},
+   tip:"<b>osc</b> ב-Hydra מצייר פסים. המספר הראשון = כמה פסים. הקוד שלך מופיע ליד הקיר."},
+  {key:"13",open:["freq","offset"],t:{freq:3,sync:.1,offset:0,kal:0},
+   tip:"המספר השלישי מזיז את ערוצי הצבע זה מזה: 0 נותן אפור, 2 נותן קשת. כמו אפקט קשת על RGB."},
+  {key:"14",open:["sync","offset"],t:{freq:12,sync:.4,offset:.8,kal:0},
+   tip:"המספר השני = מהירות התנועה. 0 מקפיא את התמונה."},
+  {key:"15",open:["freq","sync","offset","kal"],t:{freq:12,sync:.1,offset:2,kal:6},
+   tip:"<b>kaleid</b> מקפל את התמונה כמו קלידוסקופ, למספר צלעות שבוחרים."},
+  {key:"w1",open:["sides"],t:{src:"shape",sides:3,rot:.1},
+   tip:"<b>shape</b> מצייר צורה אחת במרכז. המספר הראשון = כמה צלעות: 3 משולש, 4 ריבוע, 6 משושה. כאן היא גם מסתובבת לאט."},
+  {key:"w2",open:["scale"],t:{src:"noise",scale:10},
+   tip:"<b>noise</b> = רעש רך שזז כמו עשן. המספר הראשון = גודל: מספר קטן נותן כתמים גדולים, מספר גדול נותן גרגרים קטנים."},
+  {key:"w3",open:["rot"],t:{src:"osc",freq:12,sync:0,offset:.8,rot:.5},
+   tip:"<b>rotate</b> מסובב את כל התמונה. המספר השני = מהירות הסיבוב, ו-0 = עומד. כאן הפסים קפואים, אז רואים רק את הסיבוב."},
+  {key:"w4",open:["tint"],t:{src:"osc",freq:12,offset:0,tint:"cyan"},
+   tip:"<b>color</b> צובע את התמונה. שלושה מספרים: אדום, ירוק, כחול. על פסים אפורים (הפרש צבע 0) הגוון נראה הכי ברור."},
+  {key:"w5",open:["mod"],t:{src:"shape",sides:4,mod:.5},
+   tip:"<b>modulate</b> מעוות תמונה אחת לפי תמונה אחרת. כאן ריבוע מתעוות לפי noise. המספר = כמה עיוות."},
+].map(l=>({...l, bpm:118}));
+
+// שלבי תרגול: מחוללים, עד 32. כל שלב נזרע לפי המפתח שלו, ולכן הוא תמיד אותו שלב.
+{ const count = 32 - LEVELS.length;
+  for(let n=0;n<count;n++){ const tier=n/(count-1); LEVELS.push({key:`g4.${n+1}`, gen:true, tier, open:[], bpm:118+2*Math.round(tier*5)}); } }
+LEVELS.forEach((l,i)=>{ l.name=String(i+1); });
+
+function rng(str){ let h=2166136261; for(let i=0;i<str.length;i++){ h^=str.charCodeAt(i); h=Math.imul(h,16777619); }
+  return ()=>{ h=(h+0x6D2B79F5)|0; let t=Math.imul(h^h>>>15,1|h); t=(t+Math.imul(t^t>>>7,61|t))^t; return ((t^t>>>14)>>>0)/4294967296; }; }
+const SHORT = {freq:"osc frequency",sync:"osc sync",offset:"osc offset",kal:"kaleid",sides:"shape sides",scale:"noise scale",rot:"rotate",tint:"color",mod:"modulate"};
+const shortName = k => SHORT[k]||PARAMS[k].en;
+// המטרה של שלב תרגול, נבנית בפעם הראשונה שמשחקים בו
+function genTarget(L){
+  if(L.t) return L.t;
+  const r=rng(L.key+"/t"), pick=a=>a[Math.floor(r()*a.length)];
+  const w={...WALL_DEF, src:pick(["osc","osc","shape","noise"])};
+  ["freq","sync","offset","sides","scale","kal"].forEach(k=>{ w[k]=pick(PARAMS[k].opts).v; });
+  w.rot= r()<.4? pick([.1,.5]) : 0; w.tint= r()<.4? pick(Object.keys(TINT)) : "none"; w.mod= r()<.35? pick([.1,.5]) : 0;
+  if(NOISE_NO_MOD && w.src==="noise") w.mod=0; // אחרי כל ההגרלות, כדי ששאר השלבים לא ישתנו
+  if(w.src==="shape") w.kal=0;
+  const cand=WALL_KEYS.filter(k=> wallRelevant(k,w) && !(k==="kal"&&w.src==="shape")).sort(()=>r()-.5);
+  L.open=cand.slice(0, Math.min(cand.length, 1+Math.round(L.tier*3))).sort((a,b)=>WALL_KEYS.indexOf(a)-WALL_KEYS.indexOf(b));
+  L.t=w; L.tip=`תרגול: משנים <b>${L.open.map(shortName).join(", ")}</b>.`;
+  return w;
+}

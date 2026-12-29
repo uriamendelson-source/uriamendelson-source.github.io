@@ -1,0 +1,153 @@
+/* צבעים ורכיבים. שחור ניטרלי (בחירה של אוריה, 29.12). צבע הפעולה הוא משתנה אחד, --acc: כדי לנסות גוון משנים רק אותו
+   (ו-on-acc-- אם הגוון כהה). כל הצבעים ב-:root. המיקום של הדברים נמצא ב-layout.css. */
+@font-face{font-family:"Arimo";src:url("fonts/arimo.woff") format("woff");font-weight:400 700;font-display:swap}
+:root{
+  /* הבסיס */
+  --bg:#121212; --sf:#2B2B2B; --sf2:#3A3A3A; --con:#1E1E1E; --dock:#121212; --line:#555555;
+  --tx:#EDEDED; --t2:#B4B4B4;
+  /* פעולה: משתנה אחד */
+  --acc:#EDEDED; --on-acc:#121212;
+  --link:var(--acc); --sel:var(--acc); --lit:var(--acc); --star:var(--acc);
+  --off:#2B2B2B; --on-off:#B4B4B4; --bad:#FF7A6E; --good:#8FD694;
+  /* אזורים כהים: התמונה וחלון הקוד */
+  --beam-bg:#000000; --scr:#000000; --glow:#EDEDED; --on-dark:#EDEDED;
+  /* מקשים */
+  --ks:#B4B4B4; --kn:#2B2B2B;
+  --cap:linear-gradient(#323232,#2B2B2B);
+  --dome:linear-gradient(rgba(255,255,255,.07),rgba(255,255,255,.03) 50%,rgba(0,0,0,.3));
+  --volw:inset 0 1px 0 rgba(255,255,255,.1),0 2px 0 rgba(0,0,0,.6);
+  --voln:inset 0 2px 1px rgba(255,255,255,.07),inset 0 -4px 6px rgba(0,0,0,.25),0 3px 0 rgba(0,0,0,.6);
+  --deep:inset 0 4px 9px 1px #000,0 1px 0 rgba(255,255,255,.14);
+  --shade:rgba(0,0,0,.7); --shade-2:rgba(0,0,0,.8); --idle:rgba(255,255,255,.3); --edge-hi:rgba(255,255,255,.3);
+  --pic-1:#EDEDED; --pic-2:#8C8C8C; /* התמונה של תחום "תגובה למוזיקה" */
+  --r:4px; --k:44px;
+  color-scheme:dark;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.45 "Arimo",Arial,system-ui,sans-serif;overscroll-behavior:none;font-variant-numeric:tabular-nums;user-select:none;-webkit-user-select:none}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer;touch-action:manipulation}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:2px solid var(--sel);outline-offset:2px}
+h2,h3,p{margin:0}
+code{font-family:inherit;direction:ltr;unicode-bidi:isolate;overflow-wrap:anywhere}
+a{color:var(--link)}
+.muted{color:var(--t2)}
+
+/* ---------- מקשים ---------- */
+.key{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1;min-height:var(--k);min-width:56px;padding:4px 14px;background:var(--cap);border-radius:var(--r);box-shadow:var(--volw)}
+.key b{font-size:15px}
+.key small{font-size:11px;color:var(--ks)}
+.key.n{background:var(--dome),var(--kn);border-radius:50%;box-shadow:var(--voln);width:var(--k);min-width:0;height:var(--k);min-height:0;padding:0}
+.key.n b{font-size:16px}
+.key[aria-pressed="true"],.key.next{background:var(--acc);color:var(--on-acc)}
+.key[aria-pressed="true"] small,.key.next small{color:var(--on-acc)}
+.key:active:not(:disabled){transform:translateY(2px);box-shadow:none}
+.key.sw{width:var(--k);height:var(--k);min-width:0;padding:0;border-radius:50%;background:var(--c);box-shadow:var(--volw)}
+.key.sw.none{background:repeating-linear-gradient(45deg,var(--sf2) 0 5px,var(--bg) 5px 10px)}
+.key.sw[aria-pressed="true"]{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--tx)}
+.key.wide{width:100%;min-height:52px}
+.primary{display:flex;align-items:center;justify-content:center;width:100%;min-height:52px;padding:12px 16px;border-radius:var(--r);background:var(--acc);color:var(--on-acc);font-weight:700;font-size:18px;box-shadow:var(--volw)}
+.primary:disabled{background:var(--off);color:var(--on-off);opacity:1}
+.primary:active:not(:disabled){transform:translateY(2px);box-shadow:none}
+.iconbtn{display:inline-flex;align-items:center;justify-content:center;flex:none;width:44px;height:44px;border-radius:var(--r);font-size:18px;font-weight:700}
+.mutebtn{width:44px;height:44px;border-radius:var(--r);background:var(--sf);font-size:20px}
+.mutebtn[aria-pressed="true"]{color:var(--t2);text-decoration:line-through;background:var(--sf2)}
+
+/* ---------- בית ---------- */
+.tabs{background:var(--dock)}
+.tabs a{color:var(--t2);text-decoration:none;font-weight:700}
+.tabs a[aria-current="page"]{color:var(--on-acc);background:var(--acc)}
+.block{background:var(--acc);color:var(--on-acc);text-align:start;font-weight:400}
+.block span{font-weight:700;font-size:18px}
+.block b{font-size:104px;line-height:.9}
+.block strong{font-size:22px;line-height:1.2;direction:ltr;text-align:right}
+.block small{font-size:15px}
+.lvls .key.n small{font-size:9px;line-height:1;min-height:9px;color:var(--star)}
+.lvls .key.next small{color:var(--on-acc)}
+.about{font-size:13px;color:var(--t2)}
+
+/* ---------- משחק ---------- */
+.title h2{font-size:18px;line-height:1.15;unicode-bidi:plaintext;text-align:right}
+.title small{display:block;font-size:13px;color:var(--t2)}
+.stars-sm{color:var(--star);font-size:15px;letter-spacing:2px;direction:ltr;white-space:nowrap}
+.a-wall{background:var(--beam-bg);overflow:hidden}
+.walldown{background:var(--shade);border:1px solid var(--line);border-radius:var(--r);padding:10px 14px;font-size:14px;text-align:center;color:var(--on-dark)}
+.target-frame{border:3px dashed var(--acc)}
+.show-target canvas{transform:scale(.86)} /* המטרה: תמונה מוקטנת בתוך מסגרת מקווקוות, כדי שלא תתבלבל עם שלך */
+.target-frame b{background:var(--acc);color:var(--on-acc);font-size:18px;padding:2px 18px;border-radius:0 0 var(--r) var(--r)}
+#btnPeek[aria-pressed="true"]{background:var(--acc);color:var(--on-acc)}
+.beats i{width:9px;height:9px;border-radius:50%;background:var(--idle)}
+.beats i.on{background:var(--lit)}
+.screen-code{background:var(--scr);box-shadow:var(--deep);border-radius:var(--r);color:var(--glow)}
+.a-code code,.a-code textarea{font-family:"Arimo",Arial,sans-serif;font-size:15px;line-height:1.35}
+.a-code code{white-space:pre-wrap}
+.a-code textarea{color:var(--glow);background:transparent;border:0;resize:none;caret-color:var(--lit);user-select:text;-webkit-user-select:text}
+.a-code textarea.target-on{opacity:.15}
+.views button{width:44px;height:44px;border-radius:var(--r);background:var(--sf);display:grid;place-items:center}
+.views button[aria-pressed="true"]{background:var(--acc);color:var(--on-acc)}
+.views svg,#btnPeek svg,.key.phone svg,.key.src svg,.domains svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.views .knob{stroke-width:4}
+.domains button{background:var(--sf);border-radius:var(--r);min-height:48px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:8px}
+.domains button[aria-pressed="true"]{background:var(--sf2);box-shadow:inset 0 -3px 0 var(--acc)}
+.cinfo{width:44px;height:44px;border-radius:50%;background:var(--acc);color:var(--on-acc);font-weight:700}
+.hint{font-size:14px;color:var(--t2)}
+.tip{font-size:14px;color:var(--t2);margin-top:6px}
+.tip b{color:var(--tx)}
+.tip:empty{display:none}
+.code-err{color:var(--bad);font-size:14px;font-weight:700;margin-top:6px}
+.tools small{color:var(--t2);font-size:13px}
+.prow{margin-top:14px}
+.prow .lbl{display:flex;align-items:flex-end;justify-content:space-between;gap:8px;margin-bottom:4px}
+.term bdi{display:block;font-weight:700;font-size:15px;direction:ltr;text-align:right}
+.term small{display:block;font-size:12px;color:var(--t2)}
+.prow.wrong .term bdi{color:var(--bad)}
+.prow.wrong .term::after{content:"לא תואם";font-size:12px;font-weight:700;color:var(--bad)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.vt{display:inline-flex;gap:2px;flex:none;direction:ltr}
+.vt button{min-height:44px;padding:2px 10px;font-size:12px;font-weight:700;background:var(--sf);border-radius:var(--r)}
+.vt button[aria-pressed="true"]{background:var(--acc);color:var(--on-acc)}
+.fixed{margin-top:14px;font-size:13px;color:var(--t2)}
+.msg{text-align:center;font-weight:700;font-size:15px}
+.msg.bad{color:var(--bad)}
+.keys .key{min-width:0;padding:0}
+.keys .key.fn b{font-size:13px}
+.keys .key.n b,.keys .key.sym b{font-size:18px}
+
+/* ---------- פיידר: נקודה קטנה על קו דק ונקי. יעד המגע 44 ---------- */
+.fader{appearance:none;-webkit-appearance:none;width:100%;height:44px;margin:0;cursor:pointer;touch-action:pan-y;background:transparent}
+.fader::-webkit-slider-runnable-track{height:1px;background:var(--line)}
+.fader::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;margin-top:-7.5px;border:0;border-radius:50%;background:var(--acc)}
+.fader::-moz-range-track{height:1px;background:var(--line)}
+.fader::-moz-range-thumb{width:16px;height:16px;border:0;border-radius:50%;background:var(--acc)}
+output{font-weight:700;font-size:20px;color:var(--tx);direction:ltr}
+.ticks button{min-width:44px;min-height:44px;font-size:13px;color:var(--t2)}
+.rgb b{width:14px}
+.rgb output{min-width:40px;font-size:14px}
+
+/* ---------- גיליונות ---------- */
+.sheet{background:color-mix(in srgb,var(--bg) 80%,transparent)}
+.sheet .card{background:var(--con);border-radius:var(--r) var(--r) 0 0;line-height:1.5}
+.sheet h2{font-size:34px;text-align:center}
+.sheet h3{font-size:22px}
+.stars{text-align:center;font-size:40px;letter-spacing:6px;color:var(--star);direction:ltr}
+#resText{text-align:center}
+.res-code{display:block;text-align:center;background:var(--scr);box-shadow:var(--deep);border-radius:var(--r);color:var(--glow);padding:12px}
+.cx-fn{background:var(--sf2);border-radius:var(--r);padding:10px 12px;margin-top:8px}
+.cx-fn.play{box-shadow:inset 0 0 0 2px var(--acc)}
+.cx-fn code{display:block;text-align:left;color:var(--glow)}
+.cx-fn p{font-size:14px;margin:4px 0}
+.cx-arg{display:flex;gap:8px;align-items:baseline;font-size:14px;padding:3px 0}
+.cx-arg .v{font-weight:700;min-width:44px;direction:ltr;text-align:left}
+.cx-arg .t{flex:1}
+.cx-arg .k{font-size:12px;font-weight:700;color:var(--t2);flex:none}
+.cx-arg.play .k{color:var(--acc)}
+
+/* ---------- בדיקה עצמית ---------- */
+.selftest{position:fixed;inset:0;z-index:30;background:var(--bg);overflow:auto;padding:14px;font-size:12px;line-height:1.5;user-select:text;-webkit-user-select:text}
+.selftest .bad{color:var(--bad)} .selftest .good{color:var(--good)}
+.selftest .st-row{padding:3px 0;border-bottom:1px solid var(--line);direction:ltr;text-align:left}
+
+/* ---------- תנועה ---------- */
+.a-wall.celebrate{position:fixed;inset:0;z-index:40}
+.grow{position:fixed;z-index:35;pointer-events:none;border-radius:var(--r)}
