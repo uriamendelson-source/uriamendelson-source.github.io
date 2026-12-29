@@ -42,26 +42,12 @@ h1,h2,h3{font-family:var(--f-display);font-weight:700;margin:0;line-height:1;tex
 .muted{color:var(--muted)}
 .topbar{display:flex;align-items:center;gap:12px;padding-block:14px 4px}
 .brand{font-family:var(--f-display);font-size:48px;color:var(--congo)}
-.rankbox{flex:1;min-width:0}
 .rank{font-weight:700;font-size:15px}
 .xpbar{height:6px;border-radius:3px;background:var(--surface2);margin-top:4px;overflow:hidden}
 .xpbar i{display:block;height:100%;background:var(--congo);width:0}
 .stats{display:flex;gap:8px;margin-block:10px}
-.stat{flex:1;background:var(--surface);border-radius:12px;padding:10px 12px;min-width:0}
-.stat b{display:block;font-family:var(--f-data);font-size:22px}
-.stat span{font-size:13px;color:var(--muted)}
 .cta{width:100%;padding:18px;border-radius:16px;background:var(--congo);color:var(--lit-0b0d1a);font-weight:700;font-size:20px;margin-block:6px 18px}
 .cta small{display:block;font-weight:600;font-size:14px;opacity:.75}
-.unit{margin-bottom:22px}
-.unit h2{font-size:30px}
-.unit p{margin:4px 0 10px;color:var(--muted);font-size:14px;line-height:1.45}
-.theory{font-size:13px;color:var(--congo);text-decoration:underline;margin-bottom:8px}
-.levels{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
-.lv{text-align:right;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 12px;min-width:0}
-.lv .t{font-weight:700;font-size:15px;display:block}
-.lv .s{font-size:14px;letter-spacing:2px;color:var(--amber);margin-top:4px;display:block}
-.lv.locked{opacity:.38}
-.lv.next{border-color:var(--congo)}
 .iconbtn{width:40px;height:40px;border-radius:12px;background:var(--surface);display:grid;place-items:center;font-size:20px}
 .sheet{position:absolute;inset:0;background:var(--lit-rgba-6-7-14-p78);display:flex;align-items:flex-end;z-index:20}
 .sheet .card{width:100%;background:var(--surface);border-radius:20px 20px 0 0;padding:20px max(16px,env(safe-area-inset-right,0px)) calc(20px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));max-height:88%;overflow-y:auto}
@@ -100,10 +86,8 @@ h1,h2,h3{font-family:var(--f-display);font-weight:700;margin:0;line-height:1;tex
 <style>
 h1,h2,h3,.brand,.big,.feedback b{font-weight:var(--w-display)}
 .brand{color:var(--paper)}
-.lv .t{font-weight:600}
 /* סרגל עליון (3.12, אוריה): יותר מקום לשם המצב, שהוא גם מתג המצבים, ומד XP קטן יותר */
 .brand{flex:1;min-width:0;font-size:54px;line-height:1;letter-spacing:0;white-space:nowrap}
-.rankbox{flex:0 0 116px}
 .rank{font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .xpbar{height:4px}
 /* פינות G1: כל תיבה לוקחת רדיוס מהסולם ב-design.css (3.12) */
@@ -123,15 +107,12 @@ select,textarea{border-radius:var(--r-sm)}
 .btn.primary{background:linear-gradient(180deg,var(--lit-rgba-255-255-255-p10),var(--lit-rgba-255-255-255-p05));color:var(--paper);box-shadow:inset 0 -3px 0 var(--accent),var(--lift-sm),0 6px 14px -6px var(--accent)}
 .iconbtn{background:linear-gradient(180deg,var(--lit-rgba-255-255-255-p10),var(--lit-rgba-255-255-255-p05));box-shadow:var(--lift-sm);border-radius:var(--r-md)}
 /* משטחים */
-.stat,.tip{background:var(--ink-2);box-shadow:inset 0 1px 0 var(--lit-rgba-255-255-255-p06);border-radius:var(--r-md)}
-.lv{border:0;background:var(--ink-2);box-shadow:var(--lift-sm);border-radius:var(--r-md)}
-.lv.next{box-shadow:inset 0 -3px 0 var(--accent),var(--lift-sm)}
-.lv .s,.stars{color:var(--accent-text)} .stars .off{color:var(--ink-3)}
+.tip{background:var(--ink-2);box-shadow:inset 0 1px 0 var(--lit-rgba-255-255-255-p06);border-radius:var(--r-md)}
+.stars{color:var(--accent-text)} .stars .off{color:var(--ink-3)}
 .xpbar{background:var(--lit-rgba-0-0-0-p35);box-shadow:var(--well)} .xpbar i{background:var(--accent)}
 .sheet{background:var(--lit-rgba-6-7-8-p78)}
 .sheet .card{background:var(--ink-2);box-shadow:inset 0 1px 0 var(--lit-rgba-255-255-255-p07)}
 .card h3{color:var(--paper)}
-.theory{color:var(--accent-text)}
 /* "שוב": עיגול כהה מורם עם טבעת סגולה, כמו "הקש" בביט */
 .listen button{border:0;color:var(--paper);background:radial-gradient(circle at 50% 30%,var(--ink-3),var(--ink-2) 60%,var(--ink-1));
   box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--accent) 55%,transparent),inset 0 2px 0 var(--lit-rgba-255-255-255-p1),0 5px 0 var(--ink-0),0 10px 22px var(--lit-rgba-0-0-0-p55)}
@@ -204,9 +185,21 @@ select,textarea{border-radius:var(--r-sm)}
 .drain{position:absolute;left:0;right:0;bottom:0;height:4px;background:var(--on-acc);opacity:.5;transform-origin:left;animation:drain linear forwards}
 @keyframes drain{from{transform:scaleX(1)}to{transform:scaleX(0)}}
 @media (prefers-reduced-motion:reduce){.drain{display:none}}
+/* מז'ור ומינור על אותו קטע: מתג אחד, ותשובה שהיא אייקון (29.12) */
+.listen .ab{position:relative;display:grid;grid-template-columns:1fr 1fr;height:72px;padding:0;background:var(--dock);border-radius:var(--r-sm)}
+.listen .ab:active{background:var(--dock)}
+.ab i{position:absolute;inset:5px calc(50% + 2px) 5px 5px;inset-inline:5px calc(50% + 2px);display:grid;place-items:center;border-radius:var(--r-sm);background:var(--sf2);box-shadow:0 3px 0 var(--key-shadow);transition:transform .16s ease-out}
+.ab[aria-checked=true] i{transform:translateX(calc(-100% - 4px))}
+.ab span{position:relative;z-index:1;text-align:center;font-size:18px;color:var(--t2)}
+.ab.told i .ic{visibility:hidden}
+.ab.told[aria-checked=false] span:nth-of-type(1),.ab.told[aria-checked=true] span:nth-of-type(2){color:var(--tx)}
+.moodbtn{display:grid;place-items:center;min-height:96px}
+.mood{width:60px;height:60px}
+.kb .was{box-shadow:inset 0 0 0 4px var(--fill)}
+@media (prefers-reduced-motion:reduce){.ab i{transition:none}}
 /* אימון חופשי: בחירת נושא */
 .pickl{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0 4px}
-.pick{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:start;padding:12px;border-radius:var(--r-sm);background:var(--sf2);color:var(--tx);min-width:0}
+.pick{display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center;padding:12px;border-radius:var(--r-sm);background:var(--sf2);color:var(--tx);min-width:0}
 .pick b{font-size:16px;font-weight:700} .pick small{font-size:12px;color:var(--t2)}
 .pick.on{background:var(--acc);color:var(--on-acc)} .pick.on small{color:var(--on-acc)}
 .pick:disabled{opacity:.4}
@@ -217,27 +210,20 @@ select,textarea{border-radius:var(--r-sm)}
 <!-- HOME (מייקאובר 3.12): בלוק אחד שהוא הכפתור (עם גרעין נייר), וקוביות מתחתיו -->
 <section class="screen" id="home">
   <!-- 4.12 ערב (אוריה): בלי מספר שלב ובלי "נוגעים כדי להתחיל". הכי בולט: "ממשיכים" עם כפתור הפעלה. רצף = להבה. הגדרות בפינה, כמו בביט -->
+  <div class="hscroll">
   <div class="hblock tex" id="btnContinue" role="button" tabindex="0">
     <div class="hb-top"><div class="brand">אוזן</div><span class="hb-streak" id="stStreak"></span><button class="hb-gear" id="btnSettings" aria-label="הגדרות: עוצמה, רטט, הסברים" data-icon="gear"></button></div>
-    <div class="hb-go"><span class="hb-play" aria-hidden="true" data-icon="play"></span><span class="hb-say"><b id="hbSay">ממשיכים</b><small id="hbSaySub">מהנקודה האחרונה</small></span></div>
+    <div class="hb-go"><span class="hb-play" aria-hidden="true" data-icon="play"></span><b class="hb-say" id="hbSay">ממשיכים</b></div>
     <div class="hb-low">
       <div class="hb-art" aria-hidden="true"><svg viewBox="0 0 280 70" preserveAspectRatio="none"><g fill="none" stroke="var(--on-acc)" stroke-width="2"><rect x="1" y="1" width="278" height="68"/><path d="M41 1v68M81 1v68M121 1v68M161 1v68M201 1v68M241 1v68"/></g><g fill="var(--on-acc)"><rect x="1" y="1" width="40" height="68"/><rect x="81" y="1" width="40" height="68"/><rect x="161" y="1" width="40" height="68"/></g><g fill="var(--acc-deep)"><rect x="29" y="1" width="24" height="40"/><rect x="69" y="1" width="24" height="40"/><rect x="149" y="1" width="24" height="40"/><rect x="189" y="1" width="24" height="40"/><rect x="229" y="1" width="24" height="40"/></g></svg></div>
       <div class="hb-where" id="hbWhere"></div>
     </div>
   </div>
+  <div class="hunits" id="hunits"></div>
   <div class="htiles">
-    <button class="tl wide" id="btnFree"><span data-t="free"></span><span><b>אימון חופשי</b><small>נושא לבחירתך</small><small>בלי כוכבים</small></span></button>
-    <button class="tl" id="btnLevels"><span data-t="levels"></span><span><b>שלבים</b><small id="tlStars"></small></span></button>
+    <button class="tl" id="btnFree"><span data-t="free"></span><span><b>אימון חופשי</b><small>בלי כוכבים</small></span></button>
     <button class="tl" id="btnStats"><span data-t="journal"></span><span><b>הנתונים שלי</b><small id="tlData"></small></span></button>
   </div>
-</section>
-
-<section class="screen" id="levels" hidden>
-  <div class="lvtop"><h2>שלבים</h2><button class="iconbtn" id="lvBack" aria-label="לבית" data-icon="x"></button></div>
-  <div class="scroll">
-    <p class="rankline"><span id="rankName"></span>, <span class="num" id="xpText" dir="ltr"></span></p>
-    <div class="xpline"><i id="xpFill"></i></div>
-    <div id="path"></div>
   </div>
 </section>
 
@@ -253,7 +239,8 @@ select,textarea{border-radius:var(--r-sm)}
     <div class="statrow"><div class="segs" id="plSegs"></div><div class="combo zero" id="plCombo"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 1.8l2.5 5.3 5.8.7-4.3 4 1.1 5.7L10 14.7l-5.1 2.8 1.1-5.7-4.3-4 5.8-.7z"/></svg><span></span></div></div>
     <span class="sr" id="plProg"></span>
     <div class="prompt" id="plPrompt"></div>
-    <div class="listen"><button id="btnListen" aria-label="להשמיע שוב"><i data-icon="sound"></i><span>שוב</span></button></div>
+    <div class="listen"><button id="btnListen" aria-label="להשמיע שוב"><i data-icon="sound"></i><span>שוב</span></button>
+      <button class="ab" id="btnAB" role="switch" aria-checked="false" aria-label="להחליף סולם" hidden><i data-icon="compare"></i><span></span><span></span></button></div>
     <div class="kb" id="kb"></div>
     <div class="feedback" id="fb"><b></b><span></span></div>
   </div>
@@ -282,6 +269,8 @@ select,textarea{border-radius:var(--r-sm)}
 <script src="modes.js"></script>
 <script src="sync.js"></script>
 <script src="shared.js"></script>
+<script src="home.js"></script>
+<script src="twin.js"></script>
 <script>
 "use strict";
 /* =====================================================================
@@ -314,12 +303,12 @@ const UNITS = [
   <p><b>אוקטבה</b> = אותו צליל, בתדר כפול. דו נמוך ודו גבוה נשמעים כמו "אותו צליל", רק בגובה אחר.</p>
   <p>בין כל שני קלידים צמודים בפסנתר (כולל השחורים) יש <b>חצי טון</b>. זו יחידת המרחק במוזיקה.</p>`,
   levels:[
-   {id:"1-1", name:"גבוה או נמוך", mode:"hilo", gap:[5,12], q:8},
-   {id:"1-2", name:"כמעט אותו צליל", mode:"hilo", gap:[1,3], q:8},
-   {id:"1-c1", name:"לאן המנגינה הולכת?", mode:"contour", gap:[3,7], q:8},
-   {id:"1-3", name:"אותו צליל או צליל אחר?", mode:"interval", ivals:[12,7], q:8},
-   {id:"1-h", name:"חצי טון בלבד", mode:"hilo", gap:[1,1], q:10},
-   {id:"1-c2", name:"מנגינה בצעדים קטנים", mode:"contour", gap:[1,3], q:10}
+   {id:"1-1", name:"קפיצות", mode:"hilo", gap:[5,12], q:8},
+   {id:"1-2", name:"צעדים", mode:"hilo", gap:[1,3], q:8},
+   {id:"1-c1", name:"קונטור", mode:"contour", gap:[3,7], q:8},
+   {id:"1-3", name:"אוקטבה או קווינטה", mode:"interval", ivals:[12,7], q:8},
+   {id:"1-h", name:"חצי טון", mode:"hilo", gap:[1,1], q:10},
+   {id:"1-c2", name:"קונטור בצעדים", mode:"contour", gap:[1,3], q:10}
   ]},
  {id:"u2", name:"מז'ור ומינור", sub:"שמח או עצוב: ההבדל הכי חשוב בשמיעה.",
   theory:`<p><b>אקורד</b> = שלושה צלילים או יותר שמתנגנים יחד.</p>
@@ -327,29 +316,30 @@ const UNITS = [
   <p><b>מינור</b>: ההפך. טרצה קטנה (3) ואז גדולה (4). נשמע עצוב, כהה או רציני.</p>
   <p>ההבדל הוא צליל אחד בלבד, האמצעי, שזז בחצי טון. וזה משנה את כל הרגש.</p>
   <p><b>סולם</b> = שבעה צלילים בסדר עולה. סולם מז'ור הולך בצעדים: טון, טון, חצי, טון, טון, טון, חצי.</p>
-  <p><b>הדרך כאן (4.12):</b> מתחילים בהשוואה, שני אקורדים על אותו צליל, ומחפשים את העצוב. זה הכי קל לשמוע. אחר כך אקורד אחד לבד, ואז רק הצליל האמצעי, שהוא כל ההבדל.</p>`,
+  <p><b>הדרך כאן:</b> מתחילים בהשוואה. קודם אותו קטע בשני הסולמות, ואז שני אקורדים על אותו צליל. זה הכי קל לשמוע. אחר כך אקורד אחד לבד, ואז רק הצליל האמצעי, שהוא כל ההבדל.</p>`,
   levels:[
-   {id:"2-p", name:"איזה מהשניים עצוב?", mode:"pair", q:8},
-   {id:"2-1", name:"שמח או עצוב", mode:"chord", arp:false, bass:true, q:8},
-   {id:"2-t", name:"רק הצליל האמצעי", mode:"third", q:8},
-   {id:"2-2", name:"צליל אחרי צליל", mode:"chord", arp:true, q:8},
-   {id:"2-3", name:"סולם שמח או עצוב", mode:"scale", q:6},
-   {id:"2-i", name:"אותו אקורד, סדר אחר", mode:"chord", inv:true, q:8},
-   {id:"2-w", name:"בכל הגבהים, מהר", mode:"chord", wide:true, fast:true, q:10}
+   {id:"2-m", name:"מלודיה: מז'ור או מינור", mode:"twin", q:8}, // 29.12: אותו קטע, ומתג שמחליף סולם
+   {id:"2-p", name:"שני אקורדים", mode:"pair", q:8, open:true}, // היה הראשון ביחידה עד 29.12, ולכן נשאר פתוח
+   {id:"2-1", name:"אקורד: מז'ור או מינור", mode:"chord", arp:false, bass:true, q:8},
+   {id:"2-t", name:"הטרצה של האקורד", mode:"third", q:8},
+   {id:"2-2", name:"אקורד מפורק", mode:"chord", arp:true, q:8},
+   {id:"2-3", name:"סולם: מז'ור או מינור", mode:"scale", q:6},
+   {id:"2-i", name:"היפוכים", mode:"chord", inv:true, q:8},
+   {id:"2-w", name:"רגיסטרים", mode:"chord", wide:true, fast:true, q:10}
   ]},
  {id:"u3", name:"מרווחים", sub:"המרחק בין שני צלילים. כל מנגינה בנויה מהם.",
   theory:`<p><b>מרווח</b> = המרחק בין שני צלילים, בחצאי טונים. לכל מרווח יש "צבע" משלו.</p>
   <p>הטריק: לזכור כל מרווח לפי תחושה. קווינטה יציבה וחזקה, טרצה גדולה שמחה, טרצה קטנה עצובה, סקונדה קטנה צורמת.</p>
   <p>אחרי כל טעות לחץ <b>"השווה"</b>: תשמע את מה שבחרת, ואת ההבדל מהתשובה הנכונה.</p>`,
   levels:[
-   {id:"3-1", name:"שלושה מרחקים", mode:"interval", ivals:[4,7,12], q:9},
-   {id:"3-2", name:"מרחק שמח או עצוב", mode:"interval", ivals:[3,4], q:8},
-   {id:"3-3", name:"ארבע או חמש מדרגות", mode:"interval", ivals:[5,7], q:8},
-   {id:"3-h1", name:"שני צלילים יחד", mode:"interval", harm:true, ivals:[3,4,7,12], q:9},
-   {id:"3-4", name:"שישה מרחקים", mode:"interval", ivals:[2,3,4,5,7,12], q:10},
-   {id:"3-5", name:"מרחקים בירידה", mode:"interval", ivals:[3,4,5,7,12], down:true, q:10},
-   {id:"3-6", name:"גם הכי קטן", mode:"interval", ivals:[1,2,3,4,5,7,12], q:12},
-   {id:"3-h2", name:"יחד, כל המרחקים", mode:"interval", harm:true, ivals:[1,2,3,4,5,7,12], q:12}
+   {id:"3-1", name:"טרצה, קווינטה, אוקטבה", mode:"interval", ivals:[4,7,12], q:9},
+   {id:"3-2", name:"טרצה גדולה או קטנה", mode:"interval", ivals:[3,4], q:8},
+   {id:"3-3", name:"קוורטה או קווינטה", mode:"interval", ivals:[5,7], q:8},
+   {id:"3-h1", name:"מרווח הרמוני", mode:"interval", harm:true, ivals:[3,4,7,12], q:9},
+   {id:"3-4", name:"שישה מרווחים", mode:"interval", ivals:[2,3,4,5,7,12], q:10},
+   {id:"3-5", name:"מרווחים יורדים", mode:"interval", ivals:[3,4,5,7,12], down:true, q:10},
+   {id:"3-6", name:"סקונדה קטנה ואחרים", mode:"interval", ivals:[1,2,3,4,5,7,12], q:12},
+   {id:"3-h2", name:"מרווחים הרמוניים", mode:"interval", harm:true, ivals:[1,2,3,4,5,7,12], q:12}
   ]},
  // 3.12: real songs (Uria: "אפשר גם ליישם את ההצעה לשילוב שירים באוזן"). 30-second previews from iTunes, and since 24.12 five loops, see 5b.
  {id:"u4", name:"שירים אמיתיים", sub:"קטע של 30 שניות משיר מוכר: מז'ור או מינור?",
@@ -358,8 +348,8 @@ const UNITS = [
   <p>אחרי התשובה, <b>"השווה"</b> מנגן את שני האקורדים על הצליל של הבית: מז'ור ואז מינור. נסה לשמוע איזה מהם יושב על השיר.</p>
   <p>28 שירים מוכרים וחמישה לופים (קטעים קצרים שהיוצרים מסרו לשימוש חופשי). נשארו רק כאלה שהסולם הידוע שלהם והחישוב מהקטע עצמו הסכימו. השירים מגיעים מ-iTunes וצריכים אינטרנט. בלי אינטרנט מתנגנים רק הלופים.</p>`,
   levels:[
-   {id:"4-1", name:"שמח או עצוב בשיר", mode:"song", after:"2-1", q:6},
-   {id:"4-2", name:"סבב ארוך של שירים", mode:"song", q:12}
+   {id:"4-1", name:"שיר: מז'ור או מינור", mode:"song", after:"2-1", q:6},
+   {id:"4-2", name:"שיר: סבב ארוך", mode:"song", q:12}
   ]}
 ];
 const LEVELS = UNITS.flatMap(u=>u.levels);
@@ -407,24 +397,24 @@ function stopTones(){ if(!ctx) return; const now=ctx.currentTime;
     g.gain.setTargetAtTime(.0001,now,.012); o.stop(now+.06); }catch(e){} }); // a note scheduled for later is stopped before it starts
   voices=[]; }
 // A soft piano-like tone: a few harmonics, fast attack, long decay.
-function tone(m, t, dur=1.1, gain=.22){
+function tone(m, t, dur=1.1, gain=.22, out=master){
   [1,2,3,4,5].forEach((h,i)=>{
     const o=ctx.createOscillator(), g=ctx.createGain(); o.type="sine"; o.frequency.value=hz(m)*h;
     const a=gain*[1,.45,.22,.12,.06][i];
     g.gain.setValueAtTime(.0001,t); g.gain.exponentialRampToValueAtTime(a,t+.008); g.gain.exponentialRampToValueAtTime(.0001,t+dur*(1-i*.12));
-    o.connect(g).connect(master); o.start(t); o.stop(t+dur+.05);
+    o.connect(g).connect(out); o.start(t); o.stop(t+dur+.05);
     const v={o,g}; voices.push(v); o.onended=()=>{ voices=voices.filter(x=>x!==v); };
   });
 }
 // seq: array of steps; each step = array of notes played together. Returns total seconds.
 let clip=null; // the song preview now playing
-function stopClip(){ stopTones(); if(clip){ try{ clip.stop(); }catch(e){} clip=null; $("btnListen").classList.remove("playing"); } }
+function stopClip(){ Twin.stop(); stopTones(); if(clip){ try{ clip.stop(); }catch(e){} clip=null; $("btnListen").classList.remove("playing"); } }
 function playClip(buf){
   ensureAudio(); stopClip(); const src=ctx.createBufferSource(); src.buffer=buf; const g=ctx.createGain(); g.gain.value=.9;
   src.connect(g).connect(master); src.start(); clip=src; $("btnListen").classList.add("playing"); clearTimeout(playSeq._t);
   src.onended=()=>{ if(clip===src){ clip=null; $("btnListen").classList.remove("playing"); } };
 }
-function playQ(q){ if(q.buf) playClip(q.buf); else playSeq(q.seq,q.step); }
+function playQ(q){ if(q.twin) Twin.play(q); else if(q.buf) playClip(q.buf); else playSeq(q.seq,q.step); }
 function playSeq(seq, step=.6){
   ensureAudio(); stopClip(); const t0=ctx.currentTime+.08;
   seq.forEach((notes,i)=>notes.forEach(n=>tone(n, t0+i*step, step*1.8)));
@@ -438,6 +428,7 @@ const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 // Each question: {seq, step, answer, options:[{key,label,sub}], notes, explain, choiceSeq(key)}
 function makeQuestion(L){
+  if(L.mode==="twin") return Twin.make();
   if(L.mode==="hilo"){
     // pick the step first, then a start note that keeps both notes on the keyboard (55-79). Before 2.12 the
     // second note could fall off it (e.g. 70 + 12 = 82), and then nothing lit up.
@@ -496,11 +487,12 @@ function noteName(m){ return NAMES[((m%12)+12)%12]; }
 const CONTOUR={uu:"עולה",dd:"יורד",ud:"עולה ואז יורד",du:"יורד ואז עולה"};
 // skill = group + answer. The group says what kind of question; the data screen groups by it.
 function grp(L){ return L.mode==="interval"? (L.harm?"ivh":L.down?"ivd":"iv") : L.mode==="chord"? (L.arp?"arp":L.inv?"inv":L.wide?"wide":"chord") : L.mode==="contour"?"cont" : L.mode; }
-const GNAME={iv:"מרווחים",ivd:"מרווחים בירידה",ivh:"מרווחים יחד",hilo:"גבוה או נמוך",cont:"כיוון מנגינה",pair:"זוג אקורדים",chord:"אקורד",arp:"אקורד בפריטה",inv:"אקורד הפוך",wide:"אקורד מהיר",third:"צליל אמצעי",scale:"סולם",song:"שיר"};
+const GNAME={iv:"מרווחים",ivd:"מרווחים בירידה",ivh:"מרווחים יחד",hilo:"גבוה או נמוך",cont:"כיוון מנגינה",pair:"זוג אקורדים",twin:"מלודיה בשני סולמות",chord:"אקורד",arp:"אקורד בפריטה",inv:"אקורד הפוך",wide:"אקורד מהיר",third:"צליל אמצעי",scale:"סולם",song:"שיר"};
 function skillName(g,a){
   if(g==="hilo") return a==="up"?"צליל עולה":"צליל יורד";
   if(g==="cont") return "מנגינה: "+(CONTOUR[a]||a);
   if(g==="iv"||g==="ivd"||g==="ivh") return (IV[a]?IV[a][0]:a)+(g==="ivd"?" בירידה":g==="ivh"?" יחד":"");
+  if(g==="twin") return "מלודיה בשני סולמות: "+(a==="maj"?"מז'ור":"מינור");
   if(g==="pair") return "זוג אקורדים, המינור "+(a==="1"?"ראשון":"שני");
   return (GNAME[g]||g)+": "+(QUALITY[a]?QUALITY[a][0]:a);
 }
@@ -600,13 +592,14 @@ function songFail(){
 
 /* ---------- 6. SCREENS ---------- */
 function $(id){ return document.getElementById(id); }
-function show(id){ if(id!=="play"){ stopClip(); Songs.reset(); } for(const s of ["home","levels","stats","play","results"]) $(s).hidden = s!==id; if(id==="home"||id==="levels") renderHome(); if(id==="stats") renderStats(); }
+// 29.12: השלבים בתוך הבית. "levels" נשאר כשם נוסף לבית
+function show(id){ if(id==="levels") id="home"; if(id!=="play"){ stopClip(); Songs.reset(); } for(const s of ["home","stats","play","results"]) $(s).hidden = s!==id; if(id==="home") renderHome(); if(id==="stats") renderStats(); }
 function rankOf(xp){ let r=RANKS[0],n=null; RANKS.forEach((x,i)=>{ if(xp>=x[0]){ r=x; n=RANKS[i+1]||null; } }); return {name:r[1],from:r[0],to:n?n[0]:null}; }
 // 4.12 (Uria: "אם אני תקוע במז'ור/מינור, שאוכל בינתיים לשחק בשלבים אחרים"): every unit is a track of its own.
 // Its first level is open (unless "after" says otherwise), the rest open one by one, and a level you already have stars in stays open.
 const unitOf=L=>UNITS.find(u=>u.levels.includes(L));
 function unlocked(i){ const L=LEVELS[i], u=unitOf(L), pos=u.levels.indexOf(L);
-  if((S.stars[L.id]||0)>=1) return true;
+  if(L.open || (S.stars[L.id]||0)>=1) return true;
   if(L.after && pos===0) return (S.stars[L.after]||0)>=1;
   return pos===0 || (S.stars[u.levels[pos-1].id]||0)>=1 || (L.after && (S.stars[L.after]||0)>=1 && (S.stars[u.levels[pos-1].id]||0)>=1); }
 function nextIndex(){ // the next new level in the track you played last, then in any track
@@ -617,38 +610,18 @@ function nextIndex(){ // the next new level in the track you played last, then i
 
 function renderHome(){
   rollDay(); save();
-  const rk=rankOf(S.xp); $("rankName").textContent=rk.name;
-  $("xpText").textContent = rk.to? `${S.xp} / ${rk.to} XP` : `${S.xp} XP`;
-  $("xpFill").style.width = rk.to? ((S.xp-rk.from)/(rk.to-rk.from)*100)+"%" : "100%";
   // 4.12 ערב (אוריה): הבלוק = "ממשיכים" ואיפה. בלי מספר שלב, בלי מספר שאלות. רצף = להבה ומספר
   setStreak($("stStreak"), S.streak);
-  $("tlStars").textContent=Object.values(S.stars).reduce((a,b)=>a+b,0)+"/"+LEVELS.length*3+" כוכבים";
   $("tlData").textContent = LOG.length===1? "תשובה אחת" : LOG.length? `${LOG.length} תשובות` : "עוד ריק";
   const ni=nextIndex(), L=LEVELS[ni], u0=unitOf(L), fresh=!Object.keys(S.stars).length;
-  $("hbSay").textContent = fresh? "מתחילים" : "ממשיכים"; $("hbSaySub").textContent = fresh? "מהתרגיל הראשון" : "מהנקודה האחרונה";
-  $("hbWhere").innerHTML = `<b>${u0.name}</b> · תרגיל ${u0.levels.indexOf(L)+1}: <span></span>`; $("hbWhere").lastElementChild.textContent=L.name;
-  const go=()=>startLevel(ni); $("btnContinue").onclick=go;
-  $("btnContinue").onkeydown=e=>{ if(e.target!==e.currentTarget) return; if(e.key==="Enter"||e.key===" "){ e.preventDefault(); go(); } };
+  $("hbSay").textContent = fresh? "מתחילים" : "ממשיכים";
+  $("hbWhere").textContent=`${u0.name} · ${L.name}`;
+  $("btnContinue").onclick=()=>SCHome.grow($("btnContinue"), ()=>startLevel(ni));
+  $("btnContinue").onkeydown=e=>{ if(e.target!==e.currentTarget) return; if(e.key==="Enter"||e.key===" "){ e.preventDefault(); $("btnContinue").onclick(); } };
   $("btnContinue").setAttribute("aria-label", `${$("hbSay").textContent}: ${u0.name}, ${L.name}`);
-  const path=$("path"); path.innerHTML="";
-  // 4.12 ערב (אוריה): שם הפרק במילים בכותרת, ובשורה: אייקון לפי סוג השאלה, "תרגיל 2" ובקטן שם התרגיל. נעול = כהה ושטוח, עבר = בהיר יותר
-  const KIND = L => L.mode==="chord" ? (L.arp?"arp":"chord") : L.mode==="song" ? "music" : L.mode==="contour" ? "hilo" : L.mode==="pair"||L.mode==="third" ? "chord" : L.mode; // hilo / interval / chord / arp / scale
-  UNITS.forEach((u,ui)=>{
-    const sec=document.createElement("div"); sec.className="unit";
-    const done=u.levels.filter(l=>(S.stars[l.id]||0)>=1).length;
-    const hd=unitHead(ui+1, u.name, done, u.levels.length);
-    const th=document.createElement("button"); th.className="theory"; th.innerHTML=icon("info"); th.setAttribute("aria-label",`מה זה ${u.name}? הסבר קצר`);
-    th.onclick=()=>openSheet(`<h3>${u.name}</h3>${u.theory}<div class="row"><button class="btn primary" data-act="close">הבנתי</button></div>`);
-    hd.appendChild(th); const p=document.createElement("p"); p.textContent=u.sub;
-    const g=document.createElement("div"); g.className="levels";
-    u.levels.forEach((l,k)=>{ const i=LEVELS.indexOf(l), st=S.stars[l.id]||0, un=unlocked(i);
-      const b=document.createElement("button"); b.className="lv"+(un?"":" locked")+(i===ni?" next":"")+(st>=1&&i!==ni?" done":"");
-      b.innerHTML=`<span class="tile">${icon(KIND(l))}</span><span class="mid"><span class="t">תרגיל ${k+1}</span><span class="id"></span></span><span class="end">${un? starsSvg(st) : icon("lock")}</span>`;
-      b.querySelector(".id").textContent=l.name;
-      b.setAttribute("aria-label", `תרגיל ${k+1}, ${l.name}${un? `, ${st} כוכבים` : ", נעול"}`);
-      b.onclick=()=>un&&startLevel(i); g.appendChild(b); });
-    sec.append(hd,p,g); path.appendChild(sec);
-  });
+  const KIND = L => L.mode==="chord" ? (L.arp?"arp":"chord") : L.mode==="song" ? "music" : L.mode==="contour" ? "hilo" : L.mode==="twin" ? "compare" : L.mode==="pair"||L.mode==="third" ? "chord" : L.mode; // hilo / interval / chord / arp / scale
+  SCHome.render({units:UNITS, levels:LEVELS, next:ni, stars:S.stars, unlocked, icon:KIND, about:()=>"", open:startLevel,
+    info:u=>openSheet(`<h3>${u.name}</h3><p class="muted">${u.sub}</p>${u.theory}<div class="row"><button class="btn primary" data-act="close">הבנתי</button></div>`)});
 }
 /* 4.12: הנתונים שלי. What is weak, what gets mixed up, and hints whether a problem is the game or you. */
 const pct=(ok,n)=> n? Math.round(ok/n*100) : 0;
@@ -659,7 +632,7 @@ function insights(){
   // 1. leaning to one answer in two-choice questions: often the sound does not make the difference clear (the game), or a habit (you)
   for(const g of ["chord","arp","inv","wide","third","scale","pair","song","hilo"]){ const rows=LOG.filter(e=>e.g===g); if(rows.length<10) continue;
     const cnt={}; rows.forEach(e=>cnt[e.p]=(cnt[e.p]||0)+1); const [top,c]=Object.entries(cnt).sort((a,b)=>b[1]-a[1])[0];
-    if(c/rows.length>=.7 && acc(rows)<80) out.push(["נטייה לתשובה אחת", `ב${(GNAME[g]||skillName(g,top).split(":")[0])} ענית "${skillName(g,top).split(": ").pop()}" ב-${pct(c,rows.length)}% מהשאלות. כשזה קורה, בדרך כלל ההבדל עוד לא נשמע, ואז עדיף לחזור לשלב של ההשוואה ("איזה מהשניים עצוב?").`]); }
+    if(c/rows.length>=.7 && acc(rows)<80) out.push(["נטייה לתשובה אחת", `ב${(GNAME[g]||skillName(g,top).split(":")[0])} ענית "${skillName(g,top).split(": ").pop()}" ב-${pct(c,rows.length)}% מהשאלות. כשזה קורה, בדרך כלל ההבדל עוד לא נשמע, ואז עדיף לחזור לשלב של ההשוואה ("מלודיה: מז'ור או מינור").`]); }
   // 2. register: worse on low or high notes = maybe the phone speaker (the game), try headphones
   const low=LOG.filter(e=>e.r!=null&&e.r<60), high=LOG.filter(e=>e.r!=null&&e.r>=66);
   if(low.length>=8&&high.length>=8&&Math.abs(acc(low)-acc(high))>=20) out.push(["גובה הצליל משנה", `בצלילים ${acc(low)<acc(high)?"נמוכים":"גבוהים"} אתה צודק ב-${Math.min(acc(low),acc(high))}%, ובשאר ב-${Math.max(acc(low),acc(high))}%. יכול להיות שזה רמקול הטלפון ולא האוזן שלך: נסה כמה סיבובים באוזניות ותשווה.`]);
@@ -771,7 +744,7 @@ armBack();
 window.addEventListener("popstate", ()=>{
   if(exitAsk) return;
   if(!$("sheet").hidden){ hideSheet(); armBack(); return; }
-  if(!$("play").hidden || !$("results").hidden || !$("levels").hidden || !$("stats").hidden){ G=null; show("home"); armBack(); return; }
+  if(!$("play").hidden || !$("results").hidden || !$("stats").hidden){ G=null; show("home"); armBack(); return; }
   exitAsk=true; openSheet(EXIT_SHEET);
 });
 
@@ -787,17 +760,19 @@ function buildKeyboard(){
 function lightKeys(ms){ $("kb").querySelectorAll("[data-m]").forEach(k=>k.classList.toggle("on", ms.includes(+k.dataset.m))); }
 
 let G=null; // current game
-function startLevel(i){ const L=LEVELS[i]; S.lastUnit=unitOf(L).id; save(); startGame(L, i, ()=>startLevel(i)); }
+function startLevel(i){ const L=LEVELS[i]; S.lastUnit=unitOf(L).id; SCHome.at(S.lastUnit); save(); startGame(L, i, ()=>startLevel(i)); }
 function startGame(L, i, again){
   ensureAudio(); $("sheet").hidden=true; if(exitAsk){ exitAsk=false; armBack(); }
   G={i, L, again, n:0, correct:0, q:null, locked:false, misses:{}, chance:0};
   $("plTitle").textContent=L.name; setChap($("plChap"), L); setCombo(0); G.run=0; show("play"); nextQ();
 }
+// שם השלב הוא המונח המקצועי. מה עושים: כאן, מעל הצליל (29.12)
+const ASK={hilo:"הצליל השני גבוה או נמוך מהראשון?", contour:"לאן המנגינה הולכת?", interval:"מה המרחק בין שני הצלילים?", pair:"איזה מהשניים עצוב?", chord:"האקורד שמח או עצוב?", third:"הצליל השני: שמח או עצוב?", scale:"הסולם שמח או עצוב?"};
 async function nextQ(){
   if(!G) return;
   if(G.n>=G.L.q) return finish();
   const g=G; G.n++; G.locked=true; G.q=null; stopClip();
-  $("plProg").textContent=`${G.n}/${G.L.q}`; setSegs(G.n-1, G.L.q); setFb("","",""); lightKeys([]); $("after").innerHTML=""; $("answers").innerHTML="";
+  $("plProg").textContent=`${G.n}/${G.L.q}`; setSegs(G.n-1, G.L.q); setFb("","",""); lightKeys([]); $("kb").querySelectorAll(".was").forEach(k=>k.classList.remove("was")); $("after").innerHTML=""; $("answers").innerHTML="";
   if(G.L.mode==="song"){
     $("plPrompt").textContent="מביא שיר…";
     let s; try{ s=await Songs.next(); }catch(e){ if(G===g) songFail(); return; }
@@ -808,11 +783,11 @@ async function nextQ(){
     G.q=q; G.src=w.L;
   } else G.q=makeQuestion(G.L);
   G.chance+=1/G.q.options.length; // guessing odds, for the star line (4.12)
-  G.rp=0; G.t0=performance.now(); G.locked=false; $("plPrompt").textContent=G.q.prompt||"הקשב, ובחר תשובה";
+  G.rp=0; G.t0=performance.now(); G.locked=false; $("plPrompt").textContent=G.q.prompt||ASK[(G.src||G.L).mode]||"הקשב, ובחר תשובה"; $("btnListen").hidden=!!G.q.twin; $("btnAB").hidden=!G.q.twin;
   const box=$("answers");
   // no orphans (3.12): 2 or 3 per row, and an odd last one takes the whole row
   const n=G.q.options.length, cols = n===3||n===6 ? 3 : 2; box.style.gridTemplateColumns=`repeat(${cols},1fr)`;
-  G.q.options.forEach((o,k)=>{ const b=document.createElement("button"); b.className="ans"; b.dataset.key=o.key;
+  if(G.q.twin) Twin.buttons(G.q, box); else G.q.options.forEach((o,k)=>{ const b=document.createElement("button"); b.className="ans"; b.dataset.key=o.key;
     b.textContent=o.label; if(o.sub){ const s=document.createElement("small"); s.textContent=o.sub; b.appendChild(s); }
     if(k===n-1 && n%cols) b.style.gridColumn="1 / -1";
     b.onclick=()=>answer(o.key,b); box.appendChild(b); });
@@ -831,22 +806,23 @@ function setFb(t,s,c){ const f=$("fb"); f.firstElementChild.textContent=t; f.fir
 function answer(key,btn){
   if(!G||G.locked) return; G.locked=true;
   const q=G.q, ok = key===q.answer, src=G.src&&G.L.mode==="mix"? G.src : G.L;
-  logAns({lv:src.id, g:grp(src), a:String(q.answer), p:String(key), ok:ok?1:0, rt:Math.round(performance.now()-G.t0), rp:G.rp||0,
+  const was = q.twin? "maj" : q.answer, said = q.twin? (ok? "maj" : "min") : key; // בקטע בשני סולמות רושמים מה התנגן כשלחצו, לא באיזה צד
+  logAns({lv:src.id, g:grp(src), a:String(was), p:String(said), ok:ok?1:0, rt:Math.round(performance.now()-G.t0), rp:G.rp||0,
     ...(q.notes&&q.notes.length? {r:Math.min(...q.notes)} : {}), ...(q.sid? {sid:q.sid} : {})});
-  lightKeys(q.notes);
+  if(q.twin) Twin.told(q); else lightKeys(q.notes);
   G.run = ok? (G.run||0)+1 : 0; setCombo(G.run);
   if(ok && !q.song){ G.correct++; buzz(15); btn.classList.add("right"); setFb("נכון", q.explain, "ok");
     // 4.12 ערב (אוריה: "ההסברים עוברים מהר מדי"): זמן לפי אורך ההסבר, לפחות 4 שניות. "הבא" עם פס שמתרוקן, ללחוץ מוקדם. בהגדרות: לאט, או רק בלחיצה
     const ms = S.adv==="tap"? 0 : Math.max(4000, 2000 + q.explain.length*50) * (S.adv==="slow"? 1.8 : 1);
     const nx=document.createElement("button"); nx.className="btn primary"; nx.innerHTML="הבא"+icon("next")+(ms? `<i class="drain" style="animation-duration:${ms}ms"></i>` : ""); nx.onclick=tapNext; $("after").appendChild(nx);
-    if(ms){ const g=G; setTimeout(()=>{ if(G===g && G.q===q) nextQ(); }, ms); } }
+    if(ms){ const g=G; setTimeout(()=>{ if(G===g && G.q===q && !q.stay) nextQ(); }, ms); } }
   else if(ok){ G.correct++; buzz(15); btn.classList.add("right"); setFb("נכון", q.explain, "ok");
     const box=$("after"), cmp=document.createElement("button"); cmp.className="btn"; cmp.innerHTML=icon("compare")+"<span>השווה<small>מז'ור, ואז מינור</small></span>";
     cmp.onclick=()=>{ flash(cmp); playSeq([...q.choiceSeq("maj"),[],...q.choiceSeq("min")], q.step); };
     const nx=document.createElement("button"); nx.className="btn primary"; nx.innerHTML="הבא"+icon("next"); nx.onclick=tapNext; box.append(cmp,nx); }
   else {
     buzz([30,60,30]); btn.classList.add("wrong"); $("answers").querySelector(`[data-key="${q.answer}"]`)?.classList.add("right");
-    setFb("לא הפעם", q.explain, "no"); const mk=grp(src)+"|"+q.answer; G.misses[mk]=(G.misses[mk]||0)+1;
+    setFb("לא הפעם", q.explain, "no"); const mk=grp(src)+"|"+was; G.misses[mk]=(G.misses[mk]||0)+1;
     const box=$("after");
     if(q.choiceSeq){ const cmp=document.createElement("button"); cmp.className="btn"; cmp.innerHTML=icon("compare")+"<span>השווה<small>שלך, ואז הנכון</small></span>";
       cmp.onclick=()=>{ flash(cmp); const a=q.choiceSeq(key), b=q.choiceSeq(q.answer); playSeq([...a,[],...b], q.step); }; box.appendChild(cmp); }
@@ -879,9 +855,10 @@ function finish(){ SCSync.flush();
   const again=G.again; $("rsAgain").onclick=()=> again? again() : startLevel(G.i); $("rsNext").onclick=()=>startLevel(G.i+1);
 }
 $("btnListen").onclick=()=>{ if(G&&G.q){ G.rp=(G.rp||0)+1; playQ(G.q); } };
+$("btnAB").onclick=Twin.flip;
 $("btnQuit").onclick=()=>{ G=null; show("home"); };
 $("rsHome").onclick=()=>{ G=null; show("home"); };
-$("btnLevels").onclick=()=>show("levels"); $("btnStats").onclick=()=>show("stats"); $("lvBack").onclick=()=>show("home"); $("stBack").onclick=()=>show("home");
+$("btnStats").onclick=()=>show("stats"); $("stBack").onclick=()=>show("home");
 $("btnFree").onclick=openFree;
 $("btnSettings").onclick=e=>{ e.stopPropagation(); openSettings(); };
 

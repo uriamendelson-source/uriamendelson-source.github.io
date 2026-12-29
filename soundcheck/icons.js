@@ -99,13 +99,6 @@
     el.innerHTML = icon("flame") + '<b class="num">' + n + "</b>";
     el.setAttribute("role", "img"); el.setAttribute("aria-label", n === 1 ? "יום ראשון ברצף" : "רצף של " + n + " ימים");
   };
-  // 4.12 ערב (אוריה): כותרת פרק במסך השלבים: "פרק 1" קטן, השם במילים, וכמה עברת
-  window.unitHead = function(n, name, done, total){
-    const hd = document.createElement("div"); hd.className = "unit-h";
-    hd.innerHTML = '<div class="uh"><small>פרק ' + n + '</small><h2></h2></div><span class="ucount num" aria-label="עברת ' + done + " מתוך " + total + '">' + done + "/" + total + "</span>";
-    hd.querySelector("h2").textContent = name;
-    return hd;
-  };
   /* 4.12 ערב (אוריה: "כפתור פיזי של לצאת ליד להישאר"). Chrome lets a page close itself only when its history has one entry,
      and the back-gesture guard adds one. So: try to close; in a tab that came from another page, go back to it;
      if still here, onFail() tells the player that one more back gesture closes the app. */

@@ -24,30 +24,13 @@ svg.ic{stroke-linecap:butt;stroke-linejoin:miter}
 .rankline{font-size:14px;color:var(--t2);margin:0 0 6px}
 .xpline{height:4px;background:var(--sf);margin-bottom:14px}
 .xpline i{display:block;height:100%;background:var(--tx);width:0}
-.unit{margin:18px 0 0}
-.unit-h{display:flex;align-items:center;gap:8px}
-.unit h2{font-size:24px;color:var(--tx)}
-.unit p{margin:4px 0 10px;color:var(--t2);font-size:14px;line-height:1.45}
 .theory{width:40px;height:40px;margin:0;display:grid;place-items:center;color:var(--t2);background:none;text-decoration:none}
 .theory .ic{width:20px;height:20px}
-.levels{display:flex;flex-direction:column;gap:4px;background:none;box-shadow:none;border-radius:0;overflow:visible}
-.lv{display:flex;align-items:center;gap:12px;width:100%;padding:12px 14px;background:var(--sf);border:0;border-radius:var(--r-sm);box-shadow:none;text-align:start;color:var(--tx)}
-.lv + .lv{border-top:0}
-.lv .tile{width:auto;height:auto;padding:0;background:none;color:var(--t2);display:grid;place-items:center;flex:none}
-.lv .tile .ic{width:22px;height:22px}
-.lv .mid{flex:1;min-width:0}
-.lv .t{font-size:17px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
-.lv .id{font-size:13px;color:var(--t2);display:block;margin-top:2px}
-.lv.locked{opacity:1;color:var(--t2)}
-.lv.locked .t{font-weight:400}
-.lv.next{background:var(--acc);color:var(--on-acc);box-shadow:none}
-.lv.next .tile,.lv.next .id,.lv.next .end .ic{color:var(--on-acc)}
-.lv .end .ic{width:20px;height:20px;color:var(--t2)}
 .stars3{display:inline-flex;gap:2px;direction:ltr}
 .stars3 .ic{width:15px;height:15px}
 .stars3 .on{color:var(--star);fill:var(--star)}
 .stars3 .off{color:var(--t2);fill:none;stroke-dasharray:2.5 2.5}
-.lv.next .stars3 .off{color:var(--on-acc)}
+.cube.next .stars3 .off{color:var(--on-acc)}
 
 /* ---------- כפתורים, חלונות ---------- */
 .iconbtn{width:44px;height:44px;border-radius:var(--r-sm);background:none;box-shadow:none;display:grid;place-items:center;color:var(--tx)}
@@ -159,9 +142,6 @@ input[type=range],input[type=checkbox]{accent-color:var(--acc)}
   background:none;border:0;box-shadow:none;color:inherit;opacity:.85}
 .hb-gear svg{width:22px;height:22px}
 .hb-gear:active{transform:none;opacity:.5}
-/* soundcheck home: one wide tile + two (4.12). The shared design.css grid has 3 columns for other apps */
-#home .htiles{grid-template-columns:repeat(2,minmax(0,1fr))}
-#home .tl.wide{grid-column:1 / -1}
 
 /* ---------- 4.12 ערב (אוריה): בית בלי מספר שלב. הכי בולט: "ממשיכים" עם כפתור הפעלה. רצף = להבה ומספר ---------- */
 .hb-top{align-items:center}
@@ -169,38 +149,57 @@ input[type=range],input[type=checkbox]{accent-color:var(--acc)}
 .hb-streak{display:inline-flex;align-items:center;gap:4px;font-size:20px;font-weight:700}
 .hb-streak:empty{display:none}
 .hb-streak .ic{width:24px;height:24px;fill:currentColor;stroke:none}
-.hb-go{display:flex;align-items:center;gap:18px}
-.hb-play{flex:none;width:92px;height:92px;border-radius:50%;background:var(--on-acc);color:var(--acc);display:grid;place-items:center;box-shadow:0 4px 0 var(--acc-edge)}
-.hb-play .ic{width:42px;height:42px;transform:translateX(3px)}
+.hb-go{display:flex;align-items:center;justify-content:center;gap:16px}
+.hb-play{flex:none;width:72px;height:72px;border-radius:50%;background:var(--on-acc);color:var(--acc);display:grid;place-items:center;box-shadow:0 4px 0 var(--acc-edge)}
+.hb-play .ic{width:34px;height:34px;transform:translateX(3px)}
 .hblock:active .hb-play{transform:translateY(3px);box-shadow:0 1px 0 var(--acc-edge)}
-.hb-say{display:flex;flex-direction:column;gap:6px;min-width:0}
-.hb-say b{font-family:var(--f-display);font-size:clamp(48px,15vw,66px);font-weight:700;line-height:.9}
-.hb-say small{font-size:18px;opacity:.85}
-.hb-low{display:flex;flex-direction:column;gap:14px}
-.hblock .hb-art{margin:0;min-height:0}
-.hb-art svg{width:100%;height:auto;max-height:96px}
-.hb-where{font-size:16px;line-height:1.35;opacity:.92}
-.hb-where b{font-weight:700}
-@media (max-height:700px){.hb-play{width:72px;height:72px}.hb-play .ic{width:34px;height:34px}.hb-say b{font-size:46px}.hb-art svg{max-height:64px}}
+.hb-say{font-family:var(--f-display);font-size:clamp(40px,12.5vw,56px);font-weight:700;line-height:.95}
+.hb-low{display:grid;gap:12px}
+.hb-where{font-size:17px;line-height:1.3;text-align:center;text-wrap:balance}
+.hblock .hb-art{margin:0;min-height:0;justify-content:center}
+.hb-art svg{width:100%;height:36px}
 
-/* ---------- 4.12 ערב (אוריה): מסך השלבים. שם הפרק במילים, "תרגיל 2" ושם התרגיל בקטן.
-   נעול = שטוח, כהה ומקווקו. פתוח = קליד מורם. עבר = בהיר יותר. הבא = בצבע ---------- */
-.unit-h{align-items:flex-end}
-.uh{flex:1;min-width:0}
-.uh small{display:block;font-size:13px;color:var(--t2);margin-bottom:3px}
-.ucount{flex:none;font-size:15px;color:var(--t2);padding-bottom:2px}
-.unit p{overflow-wrap:anywhere}
-.levels{gap:7px}
-.lv{background:var(--sf);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--tx) 7%,transparent),0 3px 0 var(--dock);transition:transform .1s ease-out}
-.lv:active{transform:translateY(2px);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--tx) 7%,transparent),0 1px 0 var(--dock)}
-.lv .t{font-size:18px}
-.lv .id{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.lv.done{background:var(--sf2)}
-.lv.done .tile{color:var(--tx)}
-.lv.locked{background:color-mix(in srgb,var(--sf) 45%,var(--bg));box-shadow:none;outline:1px dashed color-mix(in srgb,var(--t2) 35%,transparent);outline-offset:-1px}
-.lv.locked:active{transform:none}
-.lv.locked .t,.lv.locked .id{color:var(--t2)}
-.lv.next{background:var(--acc);box-shadow:inset 0 0 0 1px var(--ring,color-mix(in srgb,var(--on-acc) 18%,transparent)),0 3px 0 var(--acc-edge)}
+/* ---------- 29.12: הבית במבנה "יחידה אחת" (home.js): בלוק, עיגול לכל יחידה, קוביות של היחידה שנבחרה ---------- */
+.hscroll{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain}
+.hscroll .hblock{min-height:0;gap:18px;padding:18px 18px 20px}
+.hunits{display:grid;gap:12px;padding:16px 12px 4px}
+.hdots{display:flex;justify-content:space-evenly;gap:8px}
+.hdot{position:relative;flex:0 1 58px;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;background:var(--sf2);color:var(--tx);font-size:20px}
+.hdot[aria-pressed=true]{background:var(--acc);color:var(--on-acc)}
+.hdot:active{background:var(--press)}
+.hring{position:absolute;inset:-4px;width:calc(100% + 8px);height:calc(100% + 8px);transform:rotate(-90deg);fill:none;stroke:var(--dash);stroke-width:2.5}
+.hring .did{stroke:var(--star)}
+.hhead{display:flex;align-items:center;justify-content:center;gap:2px;min-height:44px}
+.hhead::before{content:"";width:40px}
+.hhead h2{font-size:24px;text-align:center}
+.hcubes{display:grid;gap:8px} /* כמה בשורה: COLS ב-home.js */
+.cube{display:grid;grid-template-rows:auto 1fr auto;justify-items:center;align-items:center;gap:8px;min-height:118px;padding:14px 8px 12px;border-radius:var(--r-sm);background:var(--sf);color:var(--tx);text-align:center;
+  box-shadow:0 3px 0 var(--dock);transition:transform .1s ease-out}
+.cube b{font-size:17px;line-height:1.2;text-wrap:balance;overflow-wrap:anywhere}
+.cube>.ic{width:24px;height:24px;color:var(--t2)}
+.cube:active{transform:translateY(2px);box-shadow:0 1px 0 var(--dock)}
+.cube.done{background:var(--sf2)}
+.cube.done>.ic:first-child{color:var(--tx)}
+.cube.next{background:var(--acc);color:var(--on-acc);box-shadow:0 3px 0 var(--acc-edge)}
+.cube.next>.ic{color:var(--on-acc)}
+.cube.locked{background:none;color:var(--t2);box-shadow:none;outline:1px dashed color-mix(in srgb,var(--t2) 45%,transparent);outline-offset:-1px}
+.cube.locked:active{transform:none}
+.cube.locked b{font-weight:400}
+.cube.locked>.ic:last-child{width:18px;height:18px}
+#home .htiles{grid-template:none;grid-template-columns:repeat(2,minmax(0,1fr));padding:8px 12px 16px}
+#home .tl{align-items:center;justify-content:center;gap:10px;min-height:112px;text-align:center}
+
+/* המעבר מהבית לשלב: הבלוק גדל ונהיה המסך */
+.morph{position:fixed;z-index:31;pointer-events:none;border-radius:var(--r-sm);overflow:hidden}
+.morph .face{position:absolute;inset:auto;left:50%;top:50%;translate:-50% -50%;margin:0;background:none!important;box-shadow:none;outline:0}
+.morph .face::before,.morph .face::after{display:none}
+.ghost{z-index:30;pointer-events:none;background:var(--bg)}
+.ghost.dim::after{content:"";position:absolute;inset:0;background:color-mix(in srgb,var(--bg) 82%,transparent)}
+
+/* 29.12 (אוריה): טקסט בכפתורים גדולים ממורכז */
+.key{align-items:center;text-align:center}
+#results .key{justify-content:center}
+
 
 /* settings rows (both games) */
 .field{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid var(--line);gap:12px}
@@ -221,15 +220,14 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px soli
 .freebtn:active,.btn.danger:active{background:var(--press)}
 /* שם ארוך לא דוחף את מסך התרגיל. השמות האמיתיים: עד 2 שורות */
 #play .lvname{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:clip;overflow-clip-margin:2px;flex:none}
-@media (prefers-reduced-motion:reduce){.key,.key2,.lv,.metro .pend{transition:none}}
+@media (prefers-reduced-motion:reduce){.key,.key2,.cube,.metro .pend{transition:none}}
 
 /* ---------- 13.12: החלטות אוריה אחרי בדיקה בפיקסל (ניגודיות, בית צר) ---------- */
 /* --press: מצב לחוץ של כפתור שטוח. --line כמעט זהה ל---sf2, ולכן הלחיצה לא נראתה */
 :root{--press:color-mix(in srgb,var(--tx) 16%,var(--sf2))}
 [data-app="beat"]{--acc-tx:#E54C61;--ring:#7A6058;--dash:#7A6058}
 [data-app="ear"]{--dash:#656771;--fill:#2E87BE}
-html[data-app="beat"] .btn.primary,html[data-app="beat"] .hblock{box-shadow:inset 0 0 0 1px var(--ring)}
-@media (max-width:380px){.hb-go{gap:14px}.hb-say b{font-size:13.4vw}}
+html[data-app="beat"] .btn.primary{box-shadow:inset 0 0 0 1px var(--ring)}
 
 /* ---------- 13.12: איחוד ביט ואוזן. מסך "הנתונים שלי" והגדרות, אותו מבנה בשניהם ---------- */
 /* 4.12: מסך "הנתונים שלי" */

@@ -63,29 +63,14 @@ h1,h2,h3{font-family:var(--f-display);font-weight:700;margin:0;line-height:1;tex
 /* ---------- Home ---------- */
 .topbar{display:flex;align-items:center;gap:12px;padding-block:10px 4px}
 .brand{font-family:var(--f-display);font-size:44px;color:var(--amber);letter-spacing:.5px}
-.rankbox{flex:1;min-width:0}
 .rank{font-weight:700;font-size:15px}
 .xpbar{height:6px;border-radius:3px;background:var(--surface2);margin-top:4px;overflow:hidden}
 .xpbar i{display:block;height:100%;background:var(--amber);width:0}
 .stats{display:flex;gap:8px;margin-block:10px}
-.stat{flex:1;background:var(--surface);border-radius:12px;padding:10px 12px;min-width:0}
-.stat b{display:block;font-family:var(--f-data);font-size:22px}
-.stat span{font-size:13px;color:var(--muted)}
 .cta{width:100%;padding:18px;border-radius:16px;background:var(--amber);color:var(--lit-1b1205);font-weight:700;font-size:20px;margin-block:6px 18px;
   box-shadow:0 0 0 0 var(--lit-rgba-255-178-74-p5);animation:pulse 1.6s infinite}
 .cta small{display:block;font-weight:600;font-size:14px;opacity:.75}
 @keyframes pulse{0%{box-shadow:0 0 0 0 var(--lit-rgba-255-178-74-p45)}70%{box-shadow:0 0 0 14px var(--lit-rgba-255-178-74-0)}100%{box-shadow:0 0 0 0 var(--lit-rgba-255-178-74-0)}}
-.unit{margin-bottom:22px}
-.unit h2{font-size:30px;color:var(--fg)}
-.unit p{margin:4px 0 10px;color:var(--muted);font-size:14px;line-height:1.45}
-.theory{font-size:13px;color:var(--congo);text-decoration:underline;margin-bottom:8px}
-.levels{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
-.lv{text-align:right;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 12px;min-width:0}
-.lv .t{font-weight:700;font-size:15px;display:block}
-.lv .m{font-size:12px;color:var(--muted)}
-.lv .s{font-size:14px;letter-spacing:2px;color:var(--amber);margin-top:4px;display:block}
-.lv.locked{opacity:.38}
-.lv.next{border-color:var(--amber)}
 .iconbtn{width:40px;height:40px;border-radius:12px;background:var(--surface);display:grid;place-items:center;font-size:20px}
 
 /* ---------- Sheets / dialogs ---------- */
@@ -163,7 +148,6 @@ h1,h2,h3,.brand,.combo,.big,.countin,.judge b{font-weight:var(--w-display)}
 .brand{color:var(--paper)}
 /* סרגל עליון (3.12, אוריה): יותר מקום לשם המצב, שהוא גם מתג המצבים, ומד XP קטן יותר */
 .brand{flex:1;min-width:0;font-size:54px;line-height:1;letter-spacing:0;white-space:nowrap}
-.rankbox{flex:0 0 116px}
 .rank{font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .xpbar{height:4px}
 /* פינות G1: כל תיבה לוקחת רדיוס מהסולם ב-design.css (3.12) */
@@ -189,15 +173,12 @@ select,textarea{border-radius:var(--r-sm)}
 .freebtn{border:0}
 .iconbtn{background:linear-gradient(180deg,var(--lit-rgba-255-255-255-p10),var(--lit-rgba-255-255-255-p05));box-shadow:var(--lift-sm);border-radius:var(--r-md)}
 /* משטחים */
-.stat,.tip{background:var(--ink-2);box-shadow:inset 0 1px 0 var(--lit-rgba-255-255-255-p06);border-radius:var(--r-md)}
-.lv{border:0;background:var(--ink-2);box-shadow:var(--lift-sm);border-radius:var(--r-md)}
-.lv.next{box-shadow:inset 0 -3px 0 var(--accent),var(--lift-sm)}
-.lv .s,.stars{color:var(--accent-text)}
+.tip{background:var(--ink-2);box-shadow:inset 0 1px 0 var(--lit-rgba-255-255-255-p06);border-radius:var(--r-md)}
+.stars{color:var(--accent-text)}
 .xpbar{background:var(--lit-rgba-0-0-0-p35);box-shadow:var(--well)}
 .sheet{background:var(--lit-rgba-6-7-8-p78)}
 .sheet .card{background:var(--ink-2);box-shadow:inset 0 1px 0 var(--lit-rgba-255-255-255-p07)}
 .card h3{color:var(--paper)}
-.theory{color:var(--accent-text)}
 .patinfo{background:var(--ink-3)}
 .how{background:var(--ink-3);border-radius:var(--r-md);padding:8px 12px;margin:10px 0}
 .how p{font-size:14px;line-height:1.55;margin:4px 0}
@@ -344,25 +325,17 @@ select,textarea{background:var(--ink-1)}
 <!-- HOME (מייקאובר 3.12): בלוק אחד שהוא הכפתור, וקוביות מתחתיו. 4.12 ערב (אוריה): בלי מספר שלב, "ממשיכים" הכי בולט, רצף = להבה -->
 <section class="screen" id="home">
   <div class="truss" id="homeTruss"></div>
+  <div class="hscroll">
   <div class="hblock" id="btnContinue" role="button" tabindex="0">
     <div class="hb-top"><div class="brand">ביט</div><span class="hb-streak" id="stStreak"></span><button class="hb-gear" id="btnSettings" aria-label="הגדרות: צליל, כיול" data-icon="gear"></button></div>
-    <div class="hb-go"><span class="hb-play" aria-hidden="true" data-icon="play"></span><span class="hb-say"><b id="hbSay">ממשיכים</b><small id="hbSaySub">מהנקודה האחרונה</small></span></div>
+    <div class="hb-go"><span class="hb-play" aria-hidden="true" data-icon="play"></span><b class="hb-say" id="hbSay">ממשיכים</b></div>
     <div class="hb-low"><div class="hb-art" id="hbArt" aria-hidden="true"></div><div class="hb-where" id="hbWhere"></div></div>
   </div>
+  <div class="hunits" id="hunits"></div>
   <div class="htiles">
-    <button class="tl wide" id="btnFree"><span data-t="free"></span><span><b>אימון חופשי</b><small>תבנית וטמפו לבחירתך</small><small>בלי כוכבים</small></span></button>
-    <button class="tl" id="btnLevels"><span data-t="levels"></span><span><b>שלבים</b><small id="tlStars"></small></span></button>
+    <button class="tl" id="btnFree"><span data-t="free"></span><span><b>אימון חופשי</b><small>בלי כוכבים</small></span></button>
     <button class="tl" id="btnStats"><span data-t="journal"></span><span><b>הנתונים שלי</b><small id="tlData"></small></span></button>
   </div>
-</section>
-
-<!-- LEVELS: כל השלבים, מסך משלו (קודם היו בבית) -->
-<section class="screen" id="levels" hidden>
-  <div class="lvtop"><h2>שלבים</h2><button class="iconbtn" id="lvBack" aria-label="לבית" data-icon="x"></button></div>
-  <div class="scroll">
-    <p class="rankline"><span id="rankName"></span>, <span class="num" id="xpText" dir="ltr"></span></p>
-    <div class="xpline"><i id="xpFill"></i></div>
-    <div id="path"></div>
   </div>
 </section>
 
@@ -421,6 +394,7 @@ select,textarea{background:var(--ink-1)}
 <script src="modes.js"></script>
 <script src="sync.js"></script>
 <script src="shared.js"></script>
+<script src="home.js"></script>
 <script>
 "use strict";
 /* =====================================================================
@@ -468,58 +442,58 @@ const UNITS = [
   <p>בפופ וברוק, התוף הגדול (קיק) נופל על 1 ו-3, והסנר על <b>2 ו-4</b>: זה ה"בקביט". בטכנו הקיק נופל על כל ביט, וזה נקרא <b>Four on the floor</b> ("ארבע על הרצפה").</p>
   <p><b>מצב שקט</b> הוא הלב של כל האימון: המטרונום נעלם, ואתה ממשיך לבד. כך בונים שעון פנימי.</p>`,
   levels:[
-   {id:"1-1", name:"יחד עם הקליק", mode:"play", bpm:80,  bars:4, m:M44, pat:"quarters", desc:"הקש על כל ביט, יחד עם הקליק."},
-   {id:"1-2", name:"קצת יותר מהר", mode:"play", bpm:100, bars:6, m:M44, pat:"quarters", desc:"אותו דבר, 100 BPM."},
-   {id:"1-3", name:"פתאום לבד", mode:"silent", bpm:90, m:M44, pat:"quarters", sched:[1,1,0,1,0,0,1,0], desc:"בתיבות מסוימות הקליק והאורות נעלמים. תמשיך להקיש."},
-   {id:"1-4", name:"פעמה כן, פעמה לא", mode:"play", bpm:90, bars:6, m:M44, pat:"halves", desc:"הקש רק על ביטים 1 ו-3. אלה צלילי התוף. בשאר הביטים יש טיק שקט."},
-   {id:"1-5", name:"על הסנר", mode:"play", bpm:96, bars:6, m:M44, pat:"backbeat", desc:"בקביט (Backbeat) = הדגש על ביטים 2 ו-4, איפה שהסנר מכה בפופ וברוק. הקש רק עליהם, לא על 1."},
-   {id:"1-6", name:"לבד, יותר זמן", mode:"silent", bpm:100, m:M44, pat:"quarters", sched:[1,1,0,0,1,0,0,0,1], desc:"עד שלוש תיבות בלי קליק."}
+   {id:"1-1", name:"רבעים", mode:"play", bpm:80,  bars:4, m:M44, pat:"quarters", desc:"הקש על כל ביט, יחד עם הקליק."},
+   {id:"1-2", name:"רבעים בטמפו מהיר", mode:"play", bpm:100, bars:6, m:M44, pat:"quarters", desc:"אותו דבר, 100 BPM."},
+   {id:"1-3", name:"שעון פנימי", mode:"silent", bpm:90, m:M44, pat:"quarters", sched:[1,1,0,1,0,0,1,0], desc:"בתיבות מסוימות הקליק והאורות נעלמים. תמשיך להקיש."},
+   {id:"1-4", name:"חצאים", mode:"play", bpm:90, bars:6, m:M44, pat:"halves", desc:"הקש רק על ביטים 1 ו-3. אלה צלילי התוף. בשאר הביטים יש טיק שקט."},
+   {id:"1-5", name:"בקביט", mode:"play", bpm:96, bars:6, m:M44, pat:"backbeat", desc:"בקביט (Backbeat) = הדגש על ביטים 2 ו-4, איפה שהסנר מכה בפופ וברוק. הקש רק עליהם, לא על 1."},
+   {id:"1-6", name:"שעון פנימי, ארוך", mode:"silent", bpm:100, m:M44, pat:"quarters", sched:[1,1,0,0,1,0,0,0,1], desc:"עד שלוש תיבות בלי קליק."}
   ]},
  {id:"u2", name:"שמיניות", sub:"לחלק את הביט לשניים: אחת-ו-שתיים-ו.",
   theory:`<p>כל ביט אפשר לחלק לשניים: <b>שמיניות</b>. סופרים "אחת-<b>ו</b>-שתיים-<b>ו</b>". בשיטת קודאי: <b>טָה</b> לרבע, <b>טִי-טִי</b> לשתי שמיניות.</p>
   <p>ברשת: כל 4 משבצות = ביט אחד. משבצת כהה יותר = תחילת ביט. משבצת צבועה = הקשה.</p>
   <p><b>אוף-ביט</b> (Off-beat, על ה"ו") הוא ההיי-האט הפתוח בטכנו ובהאוס: "טס-טס-טס". הרבה קיוז של סטרובים ואפקטים יושבים עליו.</p>`,
   levels:[
-   {id:"2-1", name:"שתיים בכל פעמה", mode:"play", bpm:76, bars:4, m:M44, pat:"eighths", sub:true, desc:"שתי הקשות בכל ביט. הקליקים השקטים עוזרים."},
-   {id:"2-2", name:"מה שמעת?", mode:"identify", bpm:84, m:M44, pool:["quarters","halves","eighths","qqeeq","eeqeeq","qeeqee","eeqqq","qqqee"], q:6, desc:"שומעים תיבה. בוחרים איזו רשת מתאימה לה."},
-   {id:"2-3", name:"אני מנגן, אתה מחזיר", mode:"echo", bpm:80, m:M44, pool:["quarters","qqeeq","eeqeeq","qeeqee","eeqqq","qqqee"], rounds:5, show:true, desc:"תיבה אחת אני מנגן, תיבה אחת אתה מחזיר."},
-   {id:"2-4", name:"בין הקליקים", mode:"play", bpm:92, bars:6, m:M44, pat:"offbeats", desc:"רק על ה\"ו\". הקליק על הביט, אתה בין הקליקים."},
-   {id:"2-5", name:"הד בעיניים עצומות", mode:"echo", bpm:84, m:M44, pool:["qqeeq","eeqeeq","qeeqee","eeqqq","qqqee","eighths"], rounds:5, show:false, opt:true, after:"2-3", desc:"רשות, לא חוסם את ההמשך. אותו הד, בלי לראות את הרשת. צליל נמוך = מקשיבים, שני צלילים גבוהים = תורך."},
-   {id:"2-6", name:"בין הקליקים, לבד", mode:"silent", bpm:92, m:M44, pat:"offbeats", sched:[1,1,0,1,0,0,1], desc:"אוף-ביט, והקליק נעלם מדי פעם."}
+   {id:"2-1", name:"שמיניות רצופות", mode:"play", bpm:76, bars:4, m:M44, pat:"eighths", sub:true, desc:"שתי הקשות בכל ביט. הקליקים השקטים עוזרים."},
+   {id:"2-2", name:"הכתבה ריתמית", mode:"identify", bpm:84, m:M44, pool:["quarters","halves","eighths","qqeeq","eeqeeq","qeeqee","eeqqq","qqqee"], q:6, desc:"שומעים תיבה. בוחרים איזו רשת מתאימה לה."},
+   {id:"2-3", name:"הד: רבעים ושמיניות", mode:"echo", bpm:80, m:M44, pool:["quarters","qqeeq","eeqeeq","qeeqee","eeqqq","qqqee"], rounds:5, show:true, desc:"תיבה אחת אני מנגן, תיבה אחת אתה מחזיר."},
+   {id:"2-4", name:"אוף-ביט", mode:"play", bpm:92, bars:6, m:M44, pat:"offbeats", desc:"רק על ה\"ו\". הקליק על הביט, אתה בין הקליקים."},
+   {id:"2-5", name:"הד לפי שמיעה", mode:"echo", bpm:84, m:M44, pool:["qqeeq","eeqeeq","qeeqee","eeqqq","qqqee","eighths"], rounds:5, show:false, opt:true, after:"2-3", desc:"רשות, לא חוסם את ההמשך. אותו הד, בלי לראות את הרשת. צליל נמוך = מקשיבים, שני צלילים גבוהים = תורך."},
+   {id:"2-6", name:"אוף-ביט בשקט", mode:"silent", bpm:92, m:M44, pat:"offbeats", sched:[1,1,0,1,0,0,1], desc:"אוף-ביט, והקליק נעלם מדי פעם."}
   ]},
  {id:"u3", name:"הפסקות וסינקופה", sub:"שקט הוא חלק מהקצב, ודגש יכול ליפול במקום לא צפוי.",
   theory:`<p><b>הפסקה</b> היא ביט שלא מקישים בו, אבל הוא עדיין קיים. ממשיכים לספור אותו בראש.</p>
   <p><b>סינקופה</b>: הדגש נופל בין הביטים במקום עליהם. זה מה שגורם לשיר "לזוז". הדוגמה הקלאסית: <b>טרסיו</b> (Tresillo, 3+3+2), הבסיס של רגאטון, של מוזיקה לטינית ושל אפרו.</p>
   <p><b>קלאבה</b> (Clave): תבנית של 5 מכות, השלד של סלסה ובוסה נובה.</p>`,
   levels:[
-   {id:"3-1", name:"גם השקט נספר", mode:"echo", bpm:84, m:M44, pool:["rest3","rest2","rest1","restHalf","qqeeq","eeqqq"], rounds:5, show:true, desc:"הפסקה = לא מקישים, אבל סופרים."},
-   {id:"3-2", name:"ההקשה שמקדימה", mode:"play", bpm:88, bars:6, m:M44, pat:"charleston", sub:true, desc:"ביט 1, ואז ה\"ו\" של ביט 2. הסינקופה הראשונה."},
-   {id:"3-3", name:"שלוש-שלוש-שתיים", mode:"play", bpm:92, bars:6, m:M44, pat:"tresillo", sub:true, desc:"3+3+2. הבסיס של רגאטון."},
-   {id:"3-4", name:"איפה נפל הדגש?", mode:"identify", bpm:88, m:M44, pool:["synco1","synco2","charleston","tresillo","anticip","quarters","qqeeq","rest2"], q:6, desc:"איזו תבנית שמעת?"},
-   {id:"3-5", name:"חמש הקשות בלי למהר", mode:"play", bpm:84, bars:6, m:M44, pat:"clave", sub:true, desc:"חמש מכות. אל תמהר במכה השלישית."},
-   {id:"3-6", name:"שלוש-שלוש-שתיים, לבד", mode:"silent", bpm:92, m:M44, pat:"tresillo", sched:[1,1,0,1,0,0,1], desc:"תחזיק את ה-3+3+2 בלי עזרה."}
+   {id:"3-1", name:"הד עם הפסקות", mode:"echo", bpm:84, m:M44, pool:["rest3","rest2","rest1","restHalf","qqeeq","eeqqq"], rounds:5, show:true, desc:"הפסקה = לא מקישים, אבל סופרים."},
+   {id:"3-2", name:"צ'רלסטון", mode:"play", bpm:88, bars:6, m:M44, pat:"charleston", sub:true, desc:"ביט 1, ואז ה\"ו\" של ביט 2. הסינקופה הראשונה."},
+   {id:"3-3", name:"טרסיו", mode:"play", bpm:92, bars:6, m:M44, pat:"tresillo", sub:true, desc:"3+3+2. הבסיס של רגאטון."},
+   {id:"3-4", name:"זיהוי סינקופה", mode:"identify", bpm:88, m:M44, pool:["synco1","synco2","charleston","tresillo","anticip","quarters","qqeeq","rest2"], q:6, desc:"איזו תבנית שמעת?"},
+   {id:"3-5", name:"קלאבה", mode:"play", bpm:84, bars:6, m:M44, pat:"clave", sub:true, desc:"חמש מכות. אל תמהר במכה השלישית."},
+   {id:"3-6", name:"טרסיו בשקט", mode:"silent", bpm:92, m:M44, pat:"tresillo", sched:[1,1,0,1,0,0,1], desc:"תחזיק את ה-3+3+2 בלי עזרה."}
   ]},
  {id:"u4", name:"שש-עשריות", sub:"לחלק את הביט לארבע.",
   theory:`<p><b>שש-עשריות</b>: ארבע הקשות בכל ביט. סופרים באנגלית "<b>1-e-&amp;-a</b>" (וואן-אי-אנד-אה), ובשיטת קודאי: <b>טִי-קָה-טִי-קָה</b>.</p>
   <p><b>גאלופ</b> (Gallop, טָה-טִיקָה): הקצב של סוס דוהר, ושל הרבה רוק ומטאל.</p>
   <p>בטמפו גבוה זה מהיר מאוד. לכן השלבים פה איטיים.</p>`,
   levels:[
-   {id:"4-1", name:"ארבע מהירות בהתחלה", mode:"play", bpm:70, bars:4, m:M44, pat:"sixteenths1", sub:true, desc:"ארבע מהירות בביט 1, ואז רבעים."},
-   {id:"4-2", name:"דהרה", mode:"play", bpm:66, bars:4, m:M44, pat:"gallop", sub:true, desc:"טָה-טִיקָה בכל ביט."},
-   {id:"4-3", name:"הד מהיר", mode:"echo", bpm:70, m:M44, pool:["sixteenths1","sixteenths2","gallop","revGallop","eeqeeq"], rounds:4, show:true, desc:"שמע תיבה והחזר אותה."},
-   {id:"4-4", name:"לאיזה צד הדהרה?", mode:"identify", bpm:72, m:M44, pool:["gallop","revGallop","sixteenths1","sixteenths2","eighths","eeqeeq"], q:6, desc:"זהה את התבנית."}
+   {id:"4-1", name:"שש-עשריות על 1", mode:"play", bpm:70, bars:4, m:M44, pat:"sixteenths1", sub:true, desc:"ארבע מהירות בביט 1, ואז רבעים."},
+   {id:"4-2", name:"גאלופ", mode:"play", bpm:66, bars:4, m:M44, pat:"gallop", sub:true, desc:"טָה-טִיקָה בכל ביט."},
+   {id:"4-3", name:"הד שש-עשריות", mode:"echo", bpm:70, m:M44, pool:["sixteenths1","sixteenths2","gallop","revGallop","eeqeeq"], rounds:4, show:true, desc:"שמע תיבה והחזר אותה."},
+   {id:"4-4", name:"גאלופ וגאלופ הפוך", mode:"identify", bpm:72, m:M44, pool:["gallop","revGallop","sixteenths1","sixteenths2","eighths","eeqeeq"], q:6, desc:"זהה את התבנית."}
   ]},
  {id:"u5", name:"טריולות ו-3/4", sub:"לחלק לשלושה, ולספור עד שלוש.",
   theory:`<p><b>טריולה</b>: שלוש הקשות שוות בביט אחד. סופרים "<b>1-&amp;-a</b>" (וואן-אנד-אה). ברשת של טריולות כל ביט = 3 משבצות.</p>
   <p><b>שאפל / סווינג</b> (Shuffle / Swing): טריולה בלי האמצעית. זו ה"קפיצה" של בלוז, ג'אז והרבה היפ-הופ.</p>
   <p><b>3/4</b> (שלושה רבעים): תיבה של 3 ביטים. ואלס: "אום-פה-פה".</p>`,
   levels:[
-   {id:"5-1", name:"שלוש בכל פעמה", mode:"play", bpm:66, bars:4, m:M44T, pat:"t_trip", sub:true, desc:"שלוש הקשות שוות בכל ביט."},
-   {id:"5-2", name:"ארוך-קצר", mode:"play", bpm:80, bars:6, m:M44T, pat:"t_swing", sub:true, desc:"ארוך-קצר, ארוך-קצר."},
-   {id:"5-3", name:"שתיים או שלוש?", mode:"identify", bpm:76, m:M44T, pool:["t_trip","t_trip1","t_trip3","t_quar","t_swing"], q:5, desc:"זהה את חלוקת הטריולות."},
-   {id:"5-4", name:"סופרים עד שלוש", mode:"play", bpm:96, bars:6, m:M34, pat:"w_quarters", desc:"שלושה ביטים בתיבה. הדגש על 1."},
+   {id:"5-1", name:"טריולות", mode:"play", bpm:66, bars:4, m:M44T, pat:"t_trip", sub:true, desc:"שלוש הקשות שוות בכל ביט."},
+   {id:"5-2", name:"סווינג", mode:"play", bpm:80, bars:6, m:M44T, pat:"t_swing", sub:true, desc:"ארוך-קצר, ארוך-קצר."},
+   {id:"5-3", name:"זיהוי טריולות", mode:"identify", bpm:76, m:M44T, pool:["t_trip","t_trip1","t_trip3","t_quar","t_swing"], q:5, desc:"זהה את חלוקת הטריולות."},
+   {id:"5-4", name:"ואלס", mode:"play", bpm:96, bars:6, m:M34, pat:"w_quarters", desc:"שלושה ביטים בתיבה. הדגש על 1."},
    {id:"5-5", name:"אום-פה-פה", mode:"play", bpm:100, bars:6, m:M34, pat:"w_oompah", desc:"הקש רק על ביטים 2 ו-3: ה\"פה-פה\"."},
-   {id:"5-6", name:"עד שלוש, לבד", mode:"silent", bpm:100, m:M34, pat:"w_quarters", sched:[1,1,0,1,0,0,1], desc:"תחזיק את הספירה עד 3 לבד."}
+   {id:"5-6", name:"ואלס בשקט", mode:"silent", bpm:100, m:M34, pat:"w_quarters", sched:[1,1,0,1,0,0,1], desc:"תחזיק את הספירה עד 3 לבד."}
   ]}
 ];
 const LEVELS = UNITS.flatMap(u => u.levels.map(l => Object.assign(l,{unit:u.id})));
@@ -826,7 +800,7 @@ document.addEventListener("click", ()=>{ try{ ensureAudio(); }catch(e){} }, {onc
 let lastLevel = null;
 let warmTries = 0;
 function startLevel(level){
-  lastLevel = level;
+  lastLevel = level; if(level.unit) SCHome.at(level.unit);
   ensureAudio();
   // a cold audio clock reads 0 for the first ~0.6s: wait until it moves (at most ~1.5s), so the count-in is on time
   if(!(ctx.state==="running" && ctx.currentTime>0.05) && warmTries++ < 40){ setTimeout(()=>startLevel(level), 40); return; }
@@ -1039,7 +1013,8 @@ function finishCalibration(){
 
 /* ---------- 5. SCREENS & UI ---------- */
 function $(id){ return document.getElementById(id); }
-function show(id){ for(const s of ["home","levels","stats","play","results"]) $(s).hidden = s!==id; if(id==="home"||id==="levels") renderHome(); if(id==="stats") renderStats(); }
+// 29.12: השלבים בתוך הבית. "levels" נשאר כשם נוסף לבית
+function show(id){ if(id==="levels") id="home"; for(const s of ["home","stats","play","results"]) $(s).hidden = s!==id; if(id==="home") renderHome(); if(id==="stats") renderStats(); }
 
 function buildTruss(el, n=8){
   el.innerHTML=""; const gels=[0,1,2,3,4,5,6,7].map(i=> i%2? "var(--lit-f4ead8)" : "var(--lit-ff3b2f)");
@@ -1125,18 +1100,12 @@ const MODE_HOW = {
 
 function renderHome(){
   rollDay(); save();
-  const rk = rankOf(S.xp);
-  $("rankName").textContent = rk.name;
-  $("xpText").textContent = rk.to? `${S.xp} / ${rk.to} XP` : `${S.xp} XP`;
-  $("xpFill").style.width = rk.to? ((S.xp-rk.from)/(rk.to-rk.from)*100)+"%" : "100%";
   // 4.12 ערב (אוריה): הבלוק = "ממשיכים" ואיפה (פרק ותרגיל), והתבנית בעיגולים. בלי מספר שלב, בלי BPM, בלי "נוגעים כדי להתחיל"
   setStreak($("stStreak"), S.streak);
   const ng=doneGames().length; $("tlData").textContent = ng===1? "משחק אחד" : ng? `${ng} משחקים` : "עוד ריק";
-  $("tlStars").textContent = Object.values(S.stars).reduce((a,b)=>a+b,0)+"/"+LEVELS.length*3+" כוכבים";
   const ni = nextLevelIndex(), L = LEVELS[ni], u0 = UNITS.find(u=>u.id===L.unit), fresh = !Object.keys(S.stars).length;
   $("hbSay").textContent = !S.calibrated? "כיול קצר" : fresh? "מתחילים" : "ממשיכים";
-  $("hbSaySub").textContent = !S.calibrated? "30 שניות, פעם אחת, ומתחילים" : fresh? "מהתרגיל הראשון" : "מהנקודה האחרונה";
-  $("hbWhere").innerHTML = `<b>${u0.name}</b> · תרגיל ${u0.levels.indexOf(L)+1}: <span></span>`; $("hbWhere").lastElementChild.textContent = L.name;
+  $("hbWhere").textContent = !S.calibrated? "30 שניות, פעם אחת, ומתחילים" : `${u0.name} · ${L.name}`;
   let pat = P[L.pat || (L.pool && L.pool[0])] || [], steps = L.m.beats*L.m.spb;
   if(pat.every(x=>x%L.m.spb===0)){ pat = pat.map(x=>x/L.m.spb); steps = L.m.beats; } // only on the beat: one mark per beat, like the play screen
   const sz = Math.min(54, Math.floor(330/steps)-6); // 4.12 ערב: the row spans the block (space-between in ui.css), bigger marks
@@ -1144,32 +1113,11 @@ function renderHome(){
   $("hbArt").innerHTML = art; $("hbArt").style.gap = Math.max(4, Math.round((300-steps*sz)/steps))+"px";
   // One tap into play: a level you already know starts at once; a new one shows its window (with the rhythm explanation) first.
   const go = ()=> !S.calibrated? openCalIntro() : (S.best[L.id]!=null? (currentIndex=ni, startLevel(L)) : openLevel(ni));
-  $("btnContinue").onclick = go;
-  $("btnContinue").onkeydown = e=>{ if(e.target!==e.currentTarget) return; if(e.key==="Enter"||e.key===" "){ e.preventDefault(); go(); } };
+  $("btnContinue").onclick = ()=>SCHome.grow($("btnContinue"), go);
+  $("btnContinue").onkeydown = e=>{ if(e.target!==e.currentTarget) return; if(e.key==="Enter"||e.key===" "){ e.preventDefault(); $("btnContinue").onclick(); } };
   $("btnContinue").setAttribute("aria-label", `${$("hbSay").textContent}: ${u0.name}, ${L.name}`);
-  const path = $("path"); path.innerHTML="";
-  UNITS.forEach((u,ui)=>{
-    const sec = document.createElement("div"); sec.className="unit";
-    const hd = unitHead(ui+1, u.name, u.levels.filter(l=>(S.stars[l.id]||0)>=1).length, u.levels.length);
-    const th = document.createElement("button"); th.className="theory"; th.innerHTML=icon("info"); th.setAttribute("aria-label",`מה זה ${u.name}? הסבר קצר`);
-    th.onclick=()=>openSheet(`<h3>${u.name}</h3>${u.theory}<div class="row"><button class="btn" data-act="read">${icon("sound")}הקרא לי</button><button class="btn primary" data-act="close">הבנתי</button></div>`);
-    hd.appendChild(th); sec.appendChild(hd);
-    const p = document.createElement("p"); p.textContent = u.sub; sec.appendChild(p);
-    const grid = document.createElement("div"); grid.className="levels";
-    u.levels.forEach((l,k)=>{
-      const i = LEVELS.indexOf(l), st = S.stars[l.id]||0, un = isUnlocked(i);
-      const b = document.createElement("button"); b.className = "lv"+(un?"":" locked")+(i===ni?" next":"")+(st>=1&&i!==ni?" done":"");
-      // 3.12: one row per level: icon of the mode · name, and level/mode/tempo under it · stars or lock
-      b.innerHTML = `<span class="tile">${icon(MODE_ICON[l.mode])}</span><span class="mid"><span class="t"></span><span class="id"></span></span><span class="end">${un? starsSvg(st) : icon("lock")}</span>`;
-      // 4.12 ערב (אוריה): "תרגיל 2" ובקטן שם התרגיל, במקום "2-2, זיהוי, 84 BPM". סוג התרגיל = האייקון
-      b.querySelector(".t").textContent = `תרגיל ${k+1}`+(l.opt? " · רשות" : "");
-      b.querySelector(".id").textContent = l.name;
-      b.setAttribute("aria-label", `תרגיל ${k+1}, ${l.name}, ${MODE_NAME[l.mode]}${un? `, ${st} כוכבים` : ", נעול"}`);
-      b.onclick = ()=> un && openLevel(i);
-      grid.appendChild(b);
-    });
-    sec.appendChild(grid); path.appendChild(sec);
-  });
+  SCHome.render({units:UNITS, levels:LEVELS, next:ni, stars:S.stars, unlocked:isUnlocked, icon:l=>MODE_ICON[l.mode], about:l=>`, ${MODE_NAME[l.mode]}${l.opt? ", רשות" : ""}`, open:openLevel,
+    info:u=>openSheet(`<h3>${u.name}</h3><p class="muted">${u.sub}</p>${u.theory}<div class="row"><button class="btn" data-act="read">${icon("sound")}הקרא לי</button><button class="btn primary" data-act="close">הבנתי</button></div>`)});
 }
 
 let currentIndex = 0;
@@ -1316,7 +1264,7 @@ window.addEventListener("popstate", ()=>{
   if(exitAsk) return;
   if(!$("sheet").hidden){ hush(); hideSheet(); armBack(); return; }
   if(!$("play").hidden){ quitRun(); armBack(); return; }
-  if(!$("results").hidden || !$("levels").hidden || !$("stats").hidden){ show("home"); armBack(); return; }
+  if(!$("results").hidden || !$("stats").hidden){ show("home"); armBack(); return; }
   exitAsk=true;
   openSheet(`<h3>לצאת מסאונדצ'ק?</h3><p>אפשר גם להחליק אחורה עוד פעם.</p><div class="row"><button class="btn" data-act="exit">לצאת</button><button class="btn primary" data-act="close">להישאר</button></div>`);
 });
@@ -1325,7 +1273,7 @@ $("sheet").addEventListener("click", e=>{
   const act = e.target.closest("[data-act]")?.dataset.act; if(!act) return;
   if(act==="close"){ hush(); hideSheet(); }
   else if(act==="start"){
-    startLevel(LEVELS[currentIndex]); // immediate. Speed beats features.
+    SCHome.grow($("sheetCard"), ()=>startLevel(LEVELS[currentIndex])); // immediate. Speed beats features.
   }
   else if(act==="cal"){ hush(); startCalibration(); }
   else if(act==="read"){ say([...$("sheetCard").querySelectorAll("p")].map(p=>p.textContent).join(" "), null, true); }
@@ -1453,9 +1401,7 @@ $("btnQuit").onclick = ()=>quitRun();
 $("btnSettings").onclick = e=>{ e.stopPropagation(); openSettings(); };
 $("rsHome").onclick = ()=>show("home");
 $("btnFree").onclick = openFree;
-$("btnLevels").onclick = ()=>show("levels");
 $("btnStats").onclick = ()=>show("stats"); $("stBack").onclick = ()=>show("home");
-$("lvBack").onclick = ()=>show("home");
 document.querySelectorAll("[data-t]").forEach(el=>{ if(window.ticon) el.outerHTML = ticon(el.dataset.t); });
 $("rsNext").onclick = ()=>{ currentIndex = Math.min(currentIndex+1, LEVELS.length-1); const l=LEVELS[currentIndex]; S.best[l.id]!=null? startLevel(l) : openLevel(currentIndex); };
 document.addEventListener("visibilitychange", ()=>{ if(document.hidden && (run&&!run.done||idf||cal)) quitRun("hidden"); });
