@@ -18,6 +18,7 @@
    ============================================================================ */
 const HYDRA_DOMAIN = {
   id:"hydra", name:"Hydra", icon:'<path d="M8 7l-5 5 5 5M16 7l5 5-5 5M13.5 5l-3 14"/>',
+  chapters:[["osc",4],["צורות וצבע",5],["תרגול א",12],["תרגול ב",11]], // [שם, כמה שלבים]
   params:PARAMS, keys:WALL_KEYS, def:WALL_DEF, range:RANGE, levels:LEVELS, music:{bpm:128, train:false},
   prepare(L){ if(L.gen) genTarget(L); },
   relevant:wallRelevant, shortName,

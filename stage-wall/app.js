@@ -38,29 +38,15 @@ function curIndex(){ const i=byKey(S.cur[D.id]); return i>=0? i : firstUnfinishe
 const starStr=n=>"★".repeat(n)+"☆".repeat(3-n);
 // שם שלב: המונח המקצועי בלבד. כשיש יותר משני פרמטרים, שמות הפונקציות
 function levelName(L){ const t=L.open.map(D.shortName); return (t.length<=2? t : [...new Set(t.map(x=>x.split(" ")[0]))]).join(" + "); }
-// איך מציגים מספר שלב (עוד לא הוחלט): רק כאן
-const levelLabel=L=>L.name;
+// מספר שלב = המספר בתוך הפרק (home.js)
+const levelLabel=L=>String(placeOf(D,L).no);
 
 /* ---------- בית ---------- */
-function renderHome(){
-  const dom=$("domains"); dom.textContent="";
-  DOMAINS.forEach(d=>{ const b=document.createElement("button"); b.setAttribute("aria-pressed", d===D);
-    b.innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true">${d.icon}</svg><span>${d.name}</span>`;
-    b.onclick=()=>{ buzz(8); D=d; S.domain=d.id; save(); renderHome(); }; dom.appendChild(b); });
-  const ci=curIndex(), L=D.levels[ci]; D.prepare(L);
-  const done=D.levels.filter(l=>S.stars[l.key]).length, stars=D.levels.reduce((a,l)=>a+(S.stars[l.key]||0),0);
-  $("hbDomain").textContent=D.name; $("hbNum").textContent=levelLabel(L); $("hbName").textContent=levelName(L); $("hbMeta").textContent=`${done} מתוך ${D.levels.length} שלבים · ${stars} כוכבים`;
-  const box=$("lvls"); box.textContent="";
-  D.levels.forEach((l,i)=>{ const b=document.createElement("button"), n=S.stars[l.key]||0;
-    b.className="key n"+(i===ci?" next":""); b.setAttribute("aria-label",`שלב ${levelLabel(l)}, ${n} כוכבים`);
-    b.innerHTML=`<b>${levelLabel(l)}</b><small>${"★".repeat(n)}</small>`;
-    b.onclick=()=>{ buzz(8); growInto(b,()=>startLevel(i)); }; box.appendChild(b); });
-}
 function goHome(){
   endCelebrate(); stopMusic(); showTarget(false); G=null;
   ["play","sheet","intro","codeSheet"].forEach(id=>{ $(id).hidden=true; });
   document.body.classList.remove("playing");
-  $("home").hidden=false; renderHome();
+  $("home").hidden=false; homeReset(); renderHome();
 }
 
 /* ---------- משחק ---------- */
@@ -97,7 +83,7 @@ function openPlay(){
   document.body.classList.add("playing");
   $("play").classList.toggle("free", free);
   $("lvTitle").textContent= free? "חופשי · "+D.name : levelName(G.L);
-  $("lvSub").textContent= free? "" : `שלב ${levelLabel(G.L)} מתוך ${D.levels.length}`;
+  $("lvSub").textContent= free? "" : `${D.chapters[placeOf(D,G.L).c][0]} · שלב ${levelLabel(G.L)}`;
   $("tip").innerHTML= free? "" : G.L.tip;
   $("hint").textContent= free? "כל שינוי נראה מיד." : "מחזיקים את התמונה או את העין כדי לראות את המטרה.";
   $("actions").hidden=free; $("beats").hidden=false; setMsg("");

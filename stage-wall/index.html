@@ -19,11 +19,11 @@
 <section id="home" class="screen">
   <nav class="tabs" aria-label="לשוניות"><a id="tabConsole" href="../">קונסולה</a><a aria-current="page">קיר</a></nav>
   <div class="home-scroll">
-    <div class="domains" id="domains" role="group" aria-label="תחום"></div>
-    <button class="block" id="btnContinue"><span id="hbDomain"></span><b id="hbNum"></b><strong id="hbName"></strong><small id="hbMeta"></small></button>
+    <button class="sq wide next" id="btnContinue" type="button"></button>
+    <div class="squares" id="domains" role="group" aria-label="תחום"></div>
     <div class="rest">
-      <div class="lvls" id="lvls"></div>
-      <button class="key wide" id="btnFree"><b>מצב חופשי</b><small>כל הפרמטרים פתוחים</small></button>
+      <div id="record"></div>
+      <button class="sq wide free" id="btnFree" type="button"></button>
       <p class="about">קיר הווידאו נבנה עם Hydra (רישיון <a href="vendor/HYDRA-LICENSE.txt">AGPL</a>). הפונט Arimo (רישיון <a href="fonts/OFL.txt">OFL</a>).</p>
     </div>
   </div>
@@ -114,6 +114,7 @@
 <script src="selftest.js"></script>
 <script src="board.js"></script>
 <script src="app.js"></script>
+<script src="home.js"></script>
 <script src="editor.js"></script>
 </body>
 </html>

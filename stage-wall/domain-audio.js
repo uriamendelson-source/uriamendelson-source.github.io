@@ -97,6 +97,7 @@ let reactLast={...A_DEF};
 
 const AUDIO_DOMAIN={
   id:"audio", name:"תגובה למוזיקה", icon:'<path d="M3 10v4M7 6v12M11 3v18M15 8v8M19 11v2"/>',
+  chapters:[["עוצמה",4],["פסי תדרים",4],["החלקה",4]],
   params:A_PARAMS, keys:A_KEYS, def:A_DEF, range:A_RANGE, levels:A_LEVELS, music:{bpm:118, train:true},
   prepare(){}, relevant:aRelevant, shortName:aShort,
   toCode:aCode, parse:aParse, multiline:true,
