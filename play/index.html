@@ -16,7 +16,8 @@
   /* תדריך העיצוב (3.12): בסיס "אולפן אנלוגי" כמו בסאונדצ'ק ובבמה. רק צבע המבטא משתנה, לפי הקאבר.
      פינות 4px (G1), בלי צל, בלי זוהר, בלי גרעין, בלי מסגרת. אייקונים: קו 2px, קצוות ישרים, בלי מילוי.
      מקווקו = מה שעוד לא אפשרי או לא נשמע (כפתור ▶ בלי קטע, "הבא" לפני שנבחרה תגית, תגית חדשה). */
-  :root{--bg:#1E221E;--tile:#2B302B;--ink:#E6DFCC;--ink2:#B9B3A2;--acc:#335FA3;--onacc:#E6DFCC;--c1:#335FA3;--c2:#26395A;--c3:#2B302B;--r:4px;--font:"Arimo",Arial,sans-serif;--shadow:#0006;--danger:#B5301F;--on-danger:#E6DFCC}
+  :root{--bg:#1E221E;--tile:#2B302B;--ink:#E6DFCC;--ink2:#B9B3A2;--acc:#335FA3;--onacc:#E6DFCC;--c1:#335FA3;--c2:#26395A;--c3:#2B302B;--r:4px;--font:"Arimo",Arial,sans-serif;--shadow:#0006;--danger:#B5301F;--on-danger:#E6DFCC;
+    --fade:linear-gradient(to bottom,transparent 0,#0002 24px,#0008 54px,#000d 80px,#000 104px)}
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:var(--font)}
   body{display:flex;flex-direction:column;max-width:520px;margin:0 auto;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);overflow:hidden}
@@ -55,10 +56,12 @@
   .card{position:absolute;inset:0;border-radius:var(--r);overflow:hidden;background:var(--tile);touch-action:pan-y;transition:transform .25s ease-out,opacity .25s ease-out}
   .card.drag{transition:none}
   .cover{position:absolute;inset:0 0 22% 0;background-size:cover;background-position:center}
-  .glass{position:absolute;left:-4px;right:-4px;bottom:0;height:64%;
-     background:linear-gradient(to bottom,transparent 0%,color-mix(in srgb,var(--bg) 55%,transparent) 20%,color-mix(in srgb,var(--bg) 92%,transparent) 46%);
+  /* השכבה מאחורי שם השיר (אוריה, 29.12): כהה מספיק גם על עטיפה לבנה, ועדיין נמזגת. מתחילה 72px מעל הטקסט,
+     והמדרגות ב-px, כדי שההכהיה תיגמר לפני השם (114px מראש השכבה) בכל גובה מסך */
+  .glass{position:absolute;left:-4px;right:-4px;bottom:0;height:calc(64% + 72px);
+     background:linear-gradient(to bottom,color-mix(in srgb,var(--bg) 45%,transparent) 0,color-mix(in srgb,var(--bg) 78%,transparent) 106px,color-mix(in srgb,var(--bg) 90%,transparent) 150px,color-mix(in srgb,var(--bg) 93%,transparent) 240px);
      backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
-     -webkit-mask-image:linear-gradient(to bottom,transparent,#000 22%);mask-image:linear-gradient(to bottom,transparent,#000 22%)}
+     -webkit-mask-image:var(--fade);mask-image:var(--fade)}
   .ui{position:absolute;left:0;right:0;bottom:0;height:64%;padding:14px 12px 12px;display:flex;flex-direction:column}
   .title{font-size:30px;font-weight:700;line-height:1.1;margin-top:28px;text-shadow:0 1px 12px var(--shadow);overflow-wrap:anywhere}
   .artist{font-size:15px;color:var(--ink2);margin:4px 0 4px}
@@ -92,7 +95,7 @@
   .act.main small{font-size:16px;font-weight:700;color:inherit}
   .act.main .ok,.act.main.sure .heart,.act.main.empty .heart{display:none}
   .act.main.sure .ok{display:block}
-  .act.main.empty{background:transparent;color:var(--ink2)}
+  .act.main.empty{background:transparent;color:var(--ink)}
   .act.main.empty small{font-size:16px;font-weight:400}
   /* חותמת בזמן החלקה: מראה מה יקרה כשמשחררים */
   .stamp{position:absolute;top:22px;z-index:3;padding:8px 16px;border-radius:var(--r);font-size:24px;font-weight:700;opacity:0;pointer-events:none}
@@ -251,13 +254,13 @@ function migrate(s){
 // הרקע והטקסט קבועים (ב-:root). h = מרכז הגוון. on = צבע הטקסט על המבטא. c1-c3 = רק לקאבר מומצא של שירים לדוגמה.
 const PALETTES = {
   red:    {h:5,   acc:'#B5301F', c2:'#5E2219'},
-  rust:   {h:24,  acc:'#B0562A', c2:'#5C3019'},
+  rust:   {h:24,  acc:'#9B4C25', c2:'#5C3019'},
   mustard:{h:44,  acc:'#E5A93C', c2:'#6B5426'},
-  green:  {h:110, acc:'#4E7A3E', c2:'#2D4529'},
-  teal:   {h:170, acc:'#2E7468', c2:'#1F3F3A'},
+  green:  {h:110, acc:'#456D37', c2:'#2D4529'},
+  teal:   {h:170, acc:'#2B6D62', c2:'#1F3F3A'},
   blue:   {h:212, acc:'#335FA3', c2:'#26395A'},
   violet: {h:268, acc:'#6A4F96', c2:'#3A2F52'},
-  rose:   {h:330, acc:'#A8466A', c2:'#55283A'},
+  rose:   {h:330, acc:'#A04365', c2:'#55283A'},
   cream:  {h:null,acc:'#E6DFCC', c2:'#5A5A50'},
 };
 const PKEYS = Object.keys(PALETTES);
@@ -557,7 +560,7 @@ function renderStats(){
   const songs = S.songs.filter(s => S.labels[s.id] && picks.size && [...picks].every(t => S.labels[s.id].tags.includes(t)));
   const note = (txt) => `<div class="empty-note">${ICON_NOTE}<span>${txt}</span></div>`;
   $('result').innerHTML = !picks.size ? note('בחר תגית כדי לראות את הפלייליסט.')
-    : songs.length ? `<div class="psum">${ICON_NOTE}<span><b>${songs.length}</b> שירים בפלייליסט</span></div>`
+    : songs.length ? `<div class="psum">${ICON_NOTE}<span>${songs.length === 1 ? '<b>שיר אחד</b>' : `<b>${songs.length}</b> שירים`} בפלייליסט</span></div>`
       + songs.map(s => `<div class="song"><span class="th" style='${thumb(s)}'></span><span class="tx"><div>${esc(s.title)}</div><small>${esc(s.artist)}</small></span></div>`).join('')
     : note('עוד אין שיר שתויג בכל התגיות האלה.');
   const cnt={}; Object.values(S.labels).forEach(l=>l.tags.forEach(t=>cnt[t]=(cnt[t]||0)+1));
@@ -585,7 +588,7 @@ $('importFile').onchange = async e => {
   e.target.value = '';
   try{ const d = JSON.parse(await f.text());
     // רשימת שירים (מערך): מתווספת לשירים הקיימים
-    if(Array.isArray(d)){ const n = mergeSongs(d); if(!n && !d.length) throw 0; $('menu').classList.remove('open'); load_next(); toast(`נוספו ${n} שירים, ${S.songs.filter(s=>s.preview).length} עם 30 שניות`); return; }
+    if(Array.isArray(d)){ const n = mergeSongs(d); if(!n && !d.length) throw 0; $('menu').classList.remove('open'); load_next(); toast(`${n === 1 ? 'נוסף שיר אחד' : `נוספו ${n} שירים`}, ${S.songs.filter(s=>s.preview).length} עם 30 שניות`); return; }
     // גיבוי מלא: מחליף את הכל
     if(!Array.isArray(d.songs)||typeof d.labels!=='object'||!Array.isArray(d.tags)) throw 0;
     d.songs = d.songs.map(cleanSong).filter(Boolean);
