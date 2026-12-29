@@ -27,8 +27,7 @@ export async function renderShelf(root) {
       if (it.image) { const b = await imageOf(it.id); if (my !== seq) return; if (b) { const im = el("img"); im.src = imgUrl(it.id, b); im.alt = it.name || it.why || ""; ims.push(im); t.appendChild(im); } }
       if (it.name) t.appendChild(el("div", "name", it.name));
       if (!it.image) t.appendChild(el("div", "meta", it.source));
-      const m = [it.domains.join(" · "), it.why].filter(Boolean).join(" — ");
-      if (m) t.appendChild(el("div", "meta", m));
+      if (it.domains.length) t.appendChild(el("div", "meta", it.domains.join(" · "))); // ה"למה" רק בפריט עצמו
       t.addEventListener("click", () => openItem(it, draw));
       add(t);
     }
@@ -69,7 +68,7 @@ export async function openItem(it, onClose, restored = false) {
   const x = el("button", "btn ghost iconbtn"); x.type = "button"; x.setAttribute("aria-label", "סגירה"); x.appendChild(icon("close"));
   x.addEventListener("click", () => closeLayer(mine));
   top.appendChild(x); card.appendChild(top);
-  if (it.image) { const b = await imageOf(it.id); if (layer !== mine) return; if (b) { const im = el("img", "bigimg"); im.src = imgUrl(it.id, b); im.alt = ""; card.appendChild(im); } }
+  if (it.image) { const b = await imageOf(it.id); if (layer !== mine) return; if (b) { const im = el("img", "bigimg"); im.src = imgUrl(it.id, b); im.alt = ""; const box = el("div", "imgbox"); box.appendChild(im); card.appendChild(box); } }
   // the cover: a photo or a screenshot, also in place of the image that came with the link
   const had = !!it.image, lab = el("label", "btn", had ? "החלף תמונה" : "הוסף תמונה"); const inp = el("input"); inp.type = "file"; inp.accept = "image/*"; inp.hidden = true;
   inp.addEventListener("change", async () => { const file = inp.files[0]; if (!file) return; try { await attachImage(it, await toJpeg(file)); toast(had ? "התמונה הוחלפה" : "נוסף"); if (layer === mine) openItem(it, onClose); else onClose && onClose(); } catch (e) { toast("התמונה לא נקראה. לנסות קובץ אחר"); } });

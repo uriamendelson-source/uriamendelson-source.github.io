@@ -1,6 +1,6 @@
 // Taste service worker. Own cache only (prefix "taste-"). Bump VERSION on every deploy.
-const VERSION = "taste-v12";
-const FILES = ["./", "index.html", "app.js", "db.js", "nav.js", "capture.js", "capturesheet.js", "linkimage.js", "domains.js", "ui.js", "themes.js", "sources.js", "items.js", "shelf.js", "sort.js", "zip.js", "backup.js", "home.js", "check.js", "sync.js", "syncui.js", "shared.js", "taste.css", "../design.css", "../fonts/arimo.woff", "manifest.webmanifest", "icon-192.png", "icon-512.png"];
+const VERSION = "taste-v13";
+const FILES = ["./", "index.html", "app.js?v=13", "db.js", "nav.js", "capture.js", "capturesheet.js", "linkimage.js", "domains.js", "ui.js", "themes.js", "sources.js", "items.js", "shelf.js", "sort.js", "zip.js", "backup.js", "home.js", "check.js", "sync.js", "syncui.js", "shared.js", "taste.css?v=13", "../design.css", "../fonts/arimo.woff", "manifest.webmanifest", "icon-192.png", "icon-512.png"];
 
 const mine = () => caches.open(VERSION);
 
@@ -29,7 +29,13 @@ async function savePending(rec) {
 }
 
 self.addEventListener("install", e => {
-  e.waitUntil(mine().then(c => c.addAll(FILES.map(f => new Request(f, { cache: "reload" })))).then(() => self.skipWaiting()));
+  e.waitUntil(mine().then(c => c.addAll(FILES.map(f => new Request(f, { cache: "reload" }))))
+    // Update: let the open page finish loading first, so files of two versions never mix.
+    // Not when coming from v12 or older: that page draws nothing until this install ends, so waiting would only keep it empty.
+    .then(() => caches.keys()).then(keys => {
+      const from = keys.filter(k => k.startsWith("taste-v") && k !== VERSION).map(k => +k.slice(7));
+      return from.length && Math.min(...from) >= 13 && new Promise(r => setTimeout(r, 5000));
+    }).then(() => self.skipWaiting()));
 });
 self.addEventListener("activate", e => {
   e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k.startsWith("taste-") && k !== VERSION).map(k => caches.delete(k)))).then(() => self.clients.claim()));
@@ -62,8 +68,8 @@ self.addEventListener("fetch", e => {
   }
   if (req.method !== "GET") return;
   if (req.mode === "navigate") {
-    e.respondWith(fetch(req).then(res => { const copy = res.clone(); mine().then(c => c.put("index.html", copy)); return res; })
-      .catch(() => mine().then(c => c.match("index.html"))));
+    // The page comes from the cache like every other file, so HTML, CSS and JS are always the same version.
+    e.respondWith(mine().then(c => c.match("index.html")).then(hit => hit || fetch(req)));
     return;
   }
   // Only this app's cache: caches.match() would search neighbours' caches too.

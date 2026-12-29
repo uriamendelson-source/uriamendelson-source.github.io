@@ -4,16 +4,17 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src https://api.github.com https://api.are.na/v3/blocks/ https://images.are.na https://i.ytimg.com/vi/ https://vimeo.com/api/oembed.json https://i.vimeocdn.com; img-src 'self' blob: data:; style-src 'self'; script-src 'self'; manifest-src 'self'">
-<meta name="theme-color" content="#0e0f11">
+<meta name="theme-color" content="#D9CCB0">
 <title>Taste</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="stylesheet" href="../design.css">
-<link rel="stylesheet" href="taste.css">
+<link rel="stylesheet" href="taste.css?v=13">
 </head>
 <body>
-<header class="top"><h1>Taste</h1><button id="add" class="btn iconbtn" type="button" aria-label="הוסף רפרנס"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></header>
+<header class="top"><h1>Taste</h1></header>
 <main id="view"></main>
+<button id="add" class="add" type="button" aria-label="הוסף רפרנס"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
 <nav id="tabbar" class="tabbar"></nav>
 
 <section id="sheet" class="sheet" hidden>
@@ -33,6 +34,6 @@
 </section>
 <section id="viewer" class="sheet" hidden></section>
 <div id="toast" class="toast" hidden></div>
-<script type="module" src="app.js"></script>
+<script type="module" src="app.js?v=13"></script>
 </body>
 </html>

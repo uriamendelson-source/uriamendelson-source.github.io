@@ -1,70 +1,98 @@
-:root{--scrim:rgba(0,0,0,.6)}
+/* הפלטה של Taste (אוריה, 29.12): נייר בגוון חול, ודיו שחור לכל פעולה. צבע מגיע רק מהתמונות. בלי מסגרות ובלי צללים.
+   הבסיס ב-design.css כהה, ולכן כל המשתנים שלו מוגדרים כאן מחדש. */
+:root{
+  --bg:#D9CCB0; --sf:#C7B791; --sf2:#B5A47C; --tx:#2A2620; --t2:#4A4232; --line:#B5A47C;
+  --acc:#1C1A17; --on-acc:#F2EFE8; --acc-deep:#1C1A17; --acc-edge:#1C1A17; --dock:#EDE5D3;
+  --acc-press:#453E2F;   /* הדיו כשלוחצים */
+  --field:#EDE5D3;       /* שדה כתיבה: בהיר מהדף ומהחול, ולכן נראה על שניהם בלי מסגרת */
+  --btn:var(--sf);       /* כפתור על הדף הוא חול, ובתוך תיבת חול הוא נייר */
+  --scrim:rgba(42,38,32,.55);
+  --edge:rgba(42,38,32,.16); /* קצה דק בתוך תמונה: בלעדיו כרזה בצבע נייר נעלמת לתוך הדף */
+  --r-img:12px;          /* פינות של תמונה, ושל פתק בלי תמונה במדף */
+  --add:72px;            /* כפתור ההוספה: הגודל רק כאן, הצורה והמקום ב-.add */
+  --tabbar:62px;         /* גובה הלשוניות, בלי השוליים של הטלפון */
+  color-scheme:light;
+}
+.card,.box,.sortcard{--btn:var(--bg)}
 html,body{overscroll-behavior:none}
-body{margin:0;background:var(--ink-1);color:var(--paper);font-family:var(--f-body)}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:var(--f-body)}
 main{padding:16px;max-width:720px;margin:0 auto}
 header{display:flex;justify-content:space-between;align-items:center}
 h1{font-size:22px;margin:0}
-.dim{color:var(--paper-dim);font-size:14px}
-.btn{background:var(--ink-3);color:var(--paper);border:0;border-radius:var(--r-md);padding:10px 16px;font:inherit;font-size:15px;cursor:pointer;display:inline-block;text-align:center}
-.btn.primary{background:var(--paper);color:var(--ink-1);font-weight:700;flex:1}
-.btn.ghost{background:transparent;color:var(--paper-dim)}
-.grid{columns:2;column-gap:8px}
-@media(min-width:600px){.grid{columns:3}}
-.tile{break-inside:avoid;margin:0 0 8px;background:var(--ink-2);border-radius:var(--r-md);overflow:hidden}
-.tile img{width:100%;display:block}
-.tile.noimg{min-height:70px;border:1px dashed var(--ink-line)}
-.meta{padding:6px 8px;font-size:12px;color:var(--paper-dim)}
-.name{font-size:14px;font-weight:700;color:var(--paper);overflow-wrap:anywhere}
+.dim{color:var(--t2);font-size:14px}
+.btn{background:var(--btn);color:var(--tx);border:0;border-radius:var(--r-md);padding:10px 16px;font:inherit;font-size:15px;cursor:pointer;display:inline-block;text-align:center}
+.btn.primary{background:var(--acc);color:var(--on-acc);font-weight:700;flex:1}
+.btn.ghost{background:transparent;color:var(--t2)}
+.grid{columns:3;column-gap:8px}
+.tile{break-inside:avoid;margin:0 0 10px;background:none;border-radius:var(--r-img)}
+.tile img{width:100%;display:block;border-radius:var(--r-img)}
+.tile img,.bigimg,.preview img{outline:1px solid var(--edge);outline-offset:-1px}
+.tile.noimg{min-height:70px;background:var(--sf)}
+.meta{padding:6px 8px;font-size:12px;color:var(--t2)}
+.name{font-size:14px;font-weight:700;color:var(--tx);overflow-wrap:anywhere}
 .tile .name{padding:8px 8px 0}
+.tile:not(.noimg)>div{padding-inline:2px} /* כיתוב מתחת לתמונה: מיושר לקצה שלה */
 .sheet{position:fixed;inset:0;background:var(--scrim);display:flex;align-items:flex-end;justify-content:center;z-index:10}
 .sheet[hidden],.toast[hidden],.warn[hidden]{display:none}
-.card{background:var(--ink-2);border-radius:var(--r-xl) var(--r-xl) 0 0;padding:16px;width:100%;max-width:560px;box-sizing:border-box;max-height:92dvh;overflow:auto;padding-bottom:calc(16px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:12px}
-.preview img{width:100%;max-height:34dvh;object-fit:contain;border-radius:var(--r-md);display:block;background:var(--ink-1)}
-.field{background:var(--ink-1);color:var(--paper);border:1px solid var(--ink-line);border-radius:var(--r-md);padding:12px;font:inherit;font-size:16px}
-.field::placeholder{color:var(--paper-dim);opacity:1}
+.card{background:var(--sf);border-radius:var(--r-xl) var(--r-xl) 0 0;padding:16px;width:100%;max-width:560px;box-sizing:border-box;max-height:92dvh;overflow:auto;padding-bottom:calc(16px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:12px}
+/* תמונה בגודל שלה ולא במסגרת ברוחב מלא, כדי שהפינות המעוגלות יהיו של התמונה עצמה */
+.imgbox,.preview{display:flex;justify-content:center;align-items:center}
+.preview img{max-width:100%;max-height:34dvh;border-radius:var(--r-img);display:block}
+.field{width:100%;box-sizing:border-box;background:var(--field);color:var(--tx);border:0;border-radius:var(--r-md);padding:12px;font:inherit;font-size:16px}
+.field:focus{outline:2px solid var(--tx);outline-offset:-2px}
+.field::-webkit-search-cancel-button{filter:grayscale(1) brightness(.5)} /* ברירת המחדל כחולה */
+.field::placeholder{color:var(--t2);opacity:1}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
-.chip{background:var(--ink-3);color:var(--paper);border:0;border-radius:var(--r-pill);padding:8px 14px;font:inherit;font-size:14px;cursor:pointer}
-.chip.on{background:var(--paper);color:var(--ink-1)}
+.chip{background:var(--btn);color:var(--tx);border:0;border-radius:var(--r-pill);padding:8px 14px;font:inherit;font-size:14px;cursor:pointer}
+.chip.on{background:var(--acc);color:var(--on-acc)}
 .row{display:flex;gap:8px}
-.warn{display:flex;gap:8px;align-items:center;background:var(--ink-3);border-radius:var(--r-md);padding:10px}
+.warn{display:flex;gap:8px;align-items:center;background:var(--btn);border-radius:var(--r-md);padding:10px}
 .warn span{flex:1}
-.toast{position:fixed;bottom:calc(24px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);background:var(--paper);color:var(--ink-1);border-radius:var(--r-pill);padding:10px 20px;z-index:20;width:max-content;max-width:calc(100% - 32px);box-sizing:border-box}
-main{padding:0 16px calc(96px + env(safe-area-inset-bottom))}
+.toast{position:fixed;bottom:calc(24px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);background:var(--acc);color:var(--on-acc);border-radius:var(--r-pill);padding:10px 20px;z-index:20;width:max-content;max-width:calc(100% - 32px);box-sizing:border-box}
+main{padding:0 16px calc(var(--tabbar) + var(--add) + 32px + env(safe-area-inset-bottom))} /* סוף הגלילה מעל כפתור ההוספה */
 .top{display:flex;justify-content:space-between;align-items:center;padding:calc(14px + env(safe-area-inset-top)) 16px 6px;max-width:720px;margin:0 auto}
+.add{position:fixed;right:16px;bottom:calc(var(--tabbar) + 16px + env(safe-area-inset-bottom));width:var(--add);height:var(--add);padding:0;border:0;border-radius:var(--r-round);background:var(--acc);color:var(--on-acc);display:grid;place-items:center;cursor:pointer;z-index:4}
+.add svg{width:44%;height:44%}
 .iconbtn{padding:8px 10px;display:inline-flex;align-items:center}
 h2{font-size:18px;margin:8px 0}
-.box{background:var(--ink-2);border-radius:var(--r-xl);padding:14px 16px;margin:12px 0;text-align:start;word-break:normal;white-space:normal;direction:rtl;font-size:16px}
+.box{background:var(--sf);border-radius:var(--r-xl);padding:14px 16px;margin:12px 0;text-align:start;word-break:normal;white-space:normal;direction:rtl;font-size:16px}
 .hero .theme{font-size:26px;font-weight:700;margin:4px 0 12px}
-.bar{height:8px;border-radius:var(--r-pill);background:var(--ink-1);margin:10px 0;overflow:hidden}
-.fill{height:100%;background:var(--paper);border-radius:var(--r-pill)}
-.count{flex:1;border:0;color:var(--paper);font:inherit;display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;margin:0}
+.bar{height:8px;border-radius:var(--r-pill);background:var(--bg);margin:10px 0;overflow:hidden}
+.fill{height:100%;background:var(--acc);border-radius:var(--r-pill)}
+.count{flex:1;border:0;color:var(--tx);font:inherit;display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;margin:0}
 .count b{font-size:24px}
-.tabbar{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--ink-2);border-top:1px solid var(--ink-line);padding-bottom:env(safe-area-inset-bottom);z-index:5}
-.tab{flex:1;background:none;border:0;color:var(--paper-dim);font:inherit;font-size:12px;padding:10px 0;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer}
-.tab.on{color:var(--paper)}
+.tabbar{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--sf);padding-bottom:env(safe-area-inset-bottom);z-index:5}
+.tab{flex:1;background:none;border:0;color:var(--t2);font:inherit;font-size:12px;padding:10px 0;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer}
+.tab.on{color:var(--tx);font-weight:700;box-shadow:inset 0 3px 0 var(--tx)}
 .tile{border:0;padding:0;width:100%;display:block;text-align:start;color:inherit;font:inherit;cursor:pointer}
-.bigimg{width:100%;max-height:46dvh;object-fit:contain;display:block;border-radius:var(--r-md);background:var(--ink-1)}
+.bigimg{max-width:100%;max-height:46dvh;display:block;border-radius:var(--r-img)}
 .stage{padding-top:4px}
-.sortcard{background:var(--ink-2);border-radius:var(--r-xl);padding:12px;position:relative;display:flex;flex-direction:column;gap:10px}
-.stamp{position:absolute;top:14px;inset-inline-start:14px;background:var(--paper);color:var(--ink-1);border-radius:var(--r-md);padding:6px 12px;font-weight:700;opacity:0;z-index:2;pointer-events:none}
+.sortcard{background:var(--sf);border-radius:var(--r-xl);padding:12px;position:relative;display:flex;flex-direction:column;gap:10px}
+.stamp{position:absolute;top:14px;inset-inline-start:14px;background:var(--acc);color:var(--on-acc);border-radius:var(--r-md);padding:6px 12px;font-weight:700;opacity:0;z-index:2;pointer-events:none}
 .url{direction:ltr;text-align:left}
 .srclist{display:flex;flex-direction:column;gap:8px;margin-top:12px}
-.src{display:flex;justify-content:space-between;background:var(--ink-2);border-radius:var(--r-md);padding:14px;color:var(--paper);text-decoration:none}
-.warnmsg{white-space:pre-line;color:var(--paper);background:var(--ink-3);border-radius:var(--r-md);padding:10px;font-size:14px}
-.checkpanel{position:fixed;top:calc(60px + env(safe-area-inset-top));inset-inline:8px;background:var(--ink-0);border:1px solid var(--ink-line);border-radius:var(--r-md);padding:10px;white-space:pre-wrap;font-size:12px;direction:ltr;text-align:left;z-index:30;max-height:50dvh;overflow:auto}
+.src{display:flex;justify-content:space-between;background:var(--sf);border-radius:var(--r-md);padding:14px;color:var(--tx);text-decoration:none}
+.warnmsg{white-space:pre-line;color:var(--tx);background:var(--btn);border-radius:var(--r-md);padding:10px;font-size:14px}
+.checkpanel{position:fixed;top:calc(60px + env(safe-area-inset-top));inset-inline:8px;background:var(--dock);border-radius:var(--r-md);padding:10px;white-space:pre-wrap;font-size:12px;direction:ltr;text-align:left;z-index:30;max-height:50dvh;overflow:auto}
 .tags .chips{margin-bottom:6px}
 .chips{margin:6px 0}
-.toast{display:flex;gap:12px;align-items:center}
-.toastbtn{flex:none;background:transparent;border:0;color:var(--ink-1);font:inherit;font-weight:700;text-decoration:underline;cursor:pointer;padding:0}
+.toast{display:flex;gap:12px;align-items:center;box-shadow:0 0 0 3px var(--bg)} /* רווח בצבע הדף: ההודעה לא נדבקת לכפתור שחור שמתחתיה */
+.toastbtn{flex:none;background:transparent;border:0;color:var(--on-acc);font:inherit;font-weight:700;text-decoration:underline;cursor:pointer;padding:0}
 .syncform{display:flex;flex-direction:column;gap:10px;margin-top:10px}
 .box .row{margin-top:8px}
 .syncform[hidden]{display:none}
 /* כללי 12.12: מגע, מקלדת, מספרים, טקסט ארוך ותנועה מופחתת. לא משנים את המראה במצב רגיל */
 button,a,label,input{touch-action:manipulation}
-.btn,.chip,.tab,.tile,.toastbtn{-webkit-user-select:none;user-select:none}
-.btn:focus-visible,.chip:focus-visible,.tab:focus-visible,.tile:focus-visible,.toastbtn:focus-visible,.src:focus-visible,.count:focus-visible{outline:2px solid var(--paper);outline-offset:2px}
+.btn,.chip,.tab,.tile,.toastbtn,.add{-webkit-user-select:none;user-select:none}
+.btn:focus-visible,.chip:focus-visible,.tab:focus-visible,.tile:focus-visible,.toastbtn:focus-visible,.src:focus-visible,.count:focus-visible,.add:focus-visible{outline:2px solid var(--tx);outline-offset:2px}
 .tab:focus-visible{outline-offset:-2px}
-.btn:active,.chip:active,.tab:active,.tile:active,.toastbtn:active,.src:active,.count:active{opacity:.7}
+/* לחיצה: הצבע מתכהה. דהייה, כמו שהיה על הרקע הכהה, נראית על נייר כמו כפתור כבוי */
+.btn:active,.chip:active,.tab:active,.tile:active,.src:active,.count:active{background:var(--sf2)}
+.tile:not(.noimg):active{background:none}
+.btn.primary:active,.chip.on:active,.add:active{background:var(--acc-press)}
+.tile:active img{opacity:.8}
+.toastbtn:active{opacity:.7}
+.toastbtn:focus-visible{outline-color:var(--on-acc)}
 .count b,.box,.stage .dim{font-variant-numeric:tabular-nums}
 .meta,.sortcard p,.box,.warnmsg,.toast{overflow-wrap:anywhere}
 @media (prefers-reduced-motion:reduce){.sortcard{transition:none!important}}

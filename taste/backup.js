@@ -20,10 +20,10 @@ export async function doExport() {
   const { blob, name, count } = await buildExport();
   const file = new File([blob], name, { type: "application/zip" });
   if (navigator.canShare && navigator.canShare({ files: [file] })) {
-    try { await navigator.share({ files: [file], title: "Taste" }); return `יוצאו ${count} פריטים`; } catch (e) { if (e.name === "AbortError") return "בוטל"; }
+    try { await navigator.share({ files: [file], title: "Taste" }); return count === 1 ? "יוצא פריט אחד" : `יוצאו ${count} פריטים`; } catch (e) { if (e.name === "AbortError") return "בוטל"; }
   }
   const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove();
-  return `הורד ${name} (${count} פריטים)`;
+  return `הורד ${name} (${count === 1 ? "פריט אחד" : count + " פריטים"})`;
 }
 
 // Validate the whole file first; only then load anything.
@@ -60,5 +60,5 @@ export async function doImport(file) {
     if (it.image) await db.put("images", { id: it.id, blob: new Blob([files.get(`img/${it.id}.jpg`)], { type: "image/jpeg" }) });
     await db.put("items", it); markDirty(it.id, { img: !!it.image }); added++;
   }
-  return `יובאו ${added} פריטים חדשים, ${items.length - added} כבר היו`;
+  return `${added === 1 ? "יובא פריט חדש אחד" : `יובאו ${added} פריטים חדשים`}, ${items.length - added} כבר היו`;
 }

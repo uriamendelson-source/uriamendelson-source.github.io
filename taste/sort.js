@@ -14,10 +14,10 @@ export async function renderSort(root, onChange) {
     stage.textContent = "";
     if (!queue.length) { stage.appendChild(el("p", "dim", "אין מה למיין. כל הפריטים ממוינים.")); onChange && onChange(); return; }
     const it = queue[0];
-    stage.appendChild(el("p", "dim", `נשארו ${queue.length}`));
+    stage.appendChild(el("p", "dim", queue.length === 1 ? "נשאר פריט אחד" : `נשארו ${queue.length}`));
     const card = el("div", "sortcard");
     const stamp = el("div", "stamp"); card.appendChild(stamp);
-    if (it.image) { const b = await imageOf(it.id); if (b) { const im = el("img", "bigimg"); im.src = imgUrl(it.id, b); im.alt = ""; im.draggable = false; card.appendChild(im); } }
+    if (it.image) { const b = await imageOf(it.id); if (b) { const im = el("img", "bigimg"); im.src = imgUrl(it.id, b); im.alt = ""; im.draggable = false; const box = el("div", "imgbox"); box.appendChild(im); card.appendChild(box); } }
     else card.appendChild(el("p", "dim url", it.url ? it.url.replace(/^https?:\/\/(www\.)?/, "").slice(0, 60) : ""));
     if (it.name) card.appendChild(el("p", "name", it.name));
     if (it.why) card.appendChild(el("p", null, it.why));
@@ -44,7 +44,7 @@ export async function renderSort(root, onChange) {
     row.appendChild(b1); row.appendChild(b2); row.appendChild(b3); stage.appendChild(row);
 
     // swipe: right = sorted, left = skip. Drag only from the image area so chips stay tappable.
-    const handle = card.querySelector("img") || card.querySelector("p");
+    const handle = card.querySelector(".imgbox") || card.querySelector("p");
     let sx = null, dx = 0;
     handle.style.touchAction = "pan-y";
     handle.addEventListener("pointerdown", e => { sx = e.clientX; dx = 0; handle.setPointerCapture(e.pointerId); card.style.transition = "none"; });

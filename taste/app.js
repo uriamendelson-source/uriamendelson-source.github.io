@@ -69,7 +69,8 @@ function savedMessage(r) {
 }
 
 async function init() {
-  if ("serviceWorker" in navigator) { try { await navigator.serviceWorker.register("sw.js", { scope: "/taste/" }); } catch (e) { /* works without */ } }
+  // Not awaited: while a new version installs, register() waits for the whole download, and the screen stayed empty until then (29.12).
+  if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js", { scope: "/taste/" }).catch(() => { /* works without */ });
   const bar = document.getElementById("tabbar");
   TABS.forEach(([v, label, ic]) => {
     const b = el("button", "tab"); b.type = "button"; b.dataset.v = v;
