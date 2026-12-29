@@ -62,6 +62,22 @@
     ear:    '<rect x="4" y="10" width="40" height="28"/><path d="M12 10v28M20 10v28M28 10v28M36 10v28"/><path d="M10 10v16h4V10M26 10v16h4V10M34 10v16h4V10" style="fill:var(--tx)"/>',
     again:  '<path d="M42 24a18 18 0 1 1-5.3-12.7"/><path d="M38 4v9h-9"/>'
   };
+  // ציורי הכלים על המקשים של התופים (29.12, אוריה: "על המקש ציור של הכלי"). אותה שפה: קו אחיד, viewBox 48
+  const I = {
+    kick:  '<circle cx="24" cy="23" r="18"/><circle cx="24" cy="23" r="13.5"/><circle cx="24" cy="23" r="3.5" fill="currentColor"/><path d="M12 37l-5 7M36 37l5 7"/>',
+    snare: '<ellipse cx="24" cy="15" rx="18" ry="7"/><path d="M6 15v15c0 3.9 8 7 18 7s18-3.1 18-7V15"/><path d="M9 27l5 5 5-3 5 5 5-5 5 3 5-5"/>',
+    hat:   '<path d="M5 20c5-4 12-6 19-6s14 2 19 6z"/><path d="M5 26c5 4 12 6 19 6s14-2 19-6z"/><path d="M24 4v10M24 32v12M15 44h18"/>',
+    clap:  '<g transform="rotate(-24 17 30)"><path d="M10 42V21a3 3 0 0 1 6 0v-5a3 3 0 0 1 6 0v26"/></g><g transform="rotate(24 31 30)"><path d="M26 42V16a3 3 0 0 1 6 0v5a3 3 0 0 1 6 0v21"/></g><path d="M24 3v7M13 5l3 6M35 5l-3 6"/>',
+    tom:   '<ellipse cx="24" cy="13" rx="15" ry="6"/><path d="M9 13v20c0 3.3 6.700 6 15 6s15-2.700 15-6V13"/><path d="M12 38l-4 6M36 38l4 6"/>',
+    cym:   '<path d="M4 21l40-9"/><path d="M4 21c8 3 34-3 40-9"/><path d="M23 9l1.500 7M25 19v25M16 44h18"/>',
+    bass:  '<path d="M29 19L42 6"/><path d="M38 4l6 6"/><path d="M29 19c-3-3-7-3-8 1-1 3-3 3-6 3-7 0-11 6-9 13 1 5 6 8 11 7 6-1 8-5 8-9 0-3 1-4 4-5 4-2 3-7 0-10z"/><path d="M13 31l6 6"/><path d="M19 29L31 17"/>',
+    guitar:'<path d="M28 20L41 7M38 4l6 6"/><path d="M28 20c-3-3-8-3-10 0-1 2-2 3-5 4-7 2-9 10-4 15s13 3 15-4c1-3 2-4 4-5 3-2 3-7 0-10z"/><circle cx="19" cy="29" r="3.500"/>',
+    piano: '<rect x="5" y="9" width="38" height="30"/><path d="M17.700 27v12M30.300 27v12"/><path d="M14 9v18h7V9M27 9v18h7V9" fill="currentColor"/>'
+  };
+  I.openhat = I.hat;
+  window.inst = function(voice){
+    return '<svg class="inst" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="butt" stroke-linejoin="round" aria-hidden="true" focusable="false">' + (I[voice] || I.piano) + "</svg>";
+  };
   window.ticon = function(name){
     return '<svg class="tic" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="butt" aria-hidden="true" focusable="false">' + (T[name] || "") + "</svg>";
   };

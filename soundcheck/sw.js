@@ -1,12 +1,14 @@
 // Service worker: makes סאונדצ'ק (ביט + אוזן) work offline.
 // Bump VERSION on every deploy: since v15 the pages come from the cache too, so without a new VERSION a phone never sees the change.
-const VERSION = "soundcheck-v18";
-const FILES = ["./", "index.html", "beat.html", "ear.html", "drums.html", "drums.js", "modes.js", "sync.js", "shared.js", "icons.js", "ui.css", "manifest.webmanifest", "icon.svg", "icon-192.png", "icon-512.png", "../design.css", "../fonts/arimo.woff",
+const VERSION = "soundcheck-v19";
+const FILES = ["./", "index.html", "beat.html", "ear.html", "drums.html", "drums.js", "lines.js", "voices.js", "modes.js", "sync.js", "shared.js", "icons.js", "ui.css", "manifest.webmanifest", "icon.svg", "icon-192.png", "icon-512.png", "../design.css", "../fonts/arimo.woff",
   ...[629173, 548260, 574346, 444443, 705257].map(n => `loops/${n}.m4a`)];
 
 self.addEventListener("install", e => {
   // cache:"reload" skips the browser's HTTP cache, so a fresh install never stores a stale copy of a shared file (design.css)
-  e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES.map(f => new Request(f, {cache: "reload"})))).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES.map(f => new Request(f, {cache: "reload"}))))
+    // עדכון: מחכים שהדף הפתוח יסיים להיטען, אחרת הוא מקבל קבצים משתי גרסאות (קרה בבמה MA, 29.12)
+    .then(() => self.registration.active && new Promise(r => setTimeout(r, 5000))).then(() => self.skipWaiting()));
 });
 // Delete only our own old caches: the other apps on this site (beat, ear, stage, play) keep theirs.
 self.addEventListener("activate", e => {

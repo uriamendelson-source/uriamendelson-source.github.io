@@ -3,58 +3,166 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#140E0C">
 <title>סאונדצ'ק: תופים</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
 <link rel="stylesheet" href="../design.css">
 <link rel="stylesheet" href="ui.css">
 <style>
-*{box-sizing:border-box}
-html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none}
-body,body#home{height:100dvh;display:flex;flex-direction:column;padding:8px max(16px,env(safe-area-inset-right,0px)) 8px max(16px,env(safe-area-inset-left,0px))}
-body .ds-tabs{margin:6px 0 -8px;width:auto;align-self:stretch}
-body.playing .ds-tabs{display:none}
-.bar{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
-.bar button{min-height:40px;padding:0 12px;border:0;border-radius:var(--r-sm);background:var(--sf2);color:var(--tx);font:400 14px var(--f-body);touch-action:manipulation}
-.bar button:active{opacity:.7}
-.bar button:focus-visible,.dkey:focus-visible{outline:2px solid var(--tx);outline-offset:2px}
-.bar button.go{box-shadow:inset 0 0 0 1px var(--ring);background:var(--acc);color:var(--on-acc);font-weight:700;min-width:96px}
-.note{text-align:center;color:var(--t2);font-size:13px;margin:6px 0 0;min-height:18px}
-.keys{flex:1;min-height:0;display:flex;direction:ltr;align-items:center;justify-content:space-evenly;padding-inline:8px}
-.keys.right{flex-direction:row}
-.keys.left{flex-direction:row-reverse}
-.slot{position:relative;width:min(18vw,42vh);aspect-ratio:1}
-.ring,.dkey{position:absolute;inset:0;border-radius:50%}
-.ring{border:3px solid var(--fill);opacity:0;pointer-events:none}
-.dkey{border:0;background:var(--sf2);color:var(--tx);font:700 16px var(--f-body);touch-action:none;user-select:none;-webkit-tap-highlight-color:transparent}
-.dkey small{display:block;color:var(--t2);font-weight:400;font-size:12px}
-.dkey.hit{background:var(--acc);color:var(--on-acc)}
-.dkey.hit small{color:var(--on-acc)}
-.dkey.off{opacity:.4}
-@media (orientation:portrait){
-  .keys{align-items:flex-end;padding:0 0 22vh}
-  .keys .slot{width:21vw}
-  .keys.three .slot{width:27vw}
-  .dkey{font-size:14px}
+/* מקש עגול עם עומק: אותו מבנה כמו המקשים העגולים של במה MA (כיפה, אור דק למעלה, צל בתחתית), בצבעים של ביט ובמידות של מקש גדול */
+:root{
+  --kn:#2B1713; --knoff:#1A110F; --cue:#E54C61; --hit:#EADBC8; --on-hit:#140E0C;
+  --dome:linear-gradient(rgba(255,255,255,.08),rgba(255,255,255,.035) 50%,rgba(0,0,0,.38));
+  --up:inset 0 3px 2px rgba(255,255,255,.09),inset 0 -10px 14px rgba(0,0,0,.32),0 7px 0 rgba(0,0,0,.6);
+  --in:inset 0 5px 10px rgba(0,0,0,.45),0 1px 0 rgba(0,0,0,.6);
+  --zone:rgba(234,219,200,.12);
+  --k:min(20vw,46dvh);
 }
-@media (prefers-reduced-motion:reduce){.ring{transform:none!important}}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+body#home{height:100dvh;display:flex;flex-direction:column;padding:max(8px,env(safe-area-inset-top,0px)) 0 env(safe-area-inset-bottom,0px);-webkit-tap-highlight-color:transparent}
+.gear{position:absolute;z-index:1;top:calc(8px + env(safe-area-inset-top,0px));left:calc(10px + env(safe-area-inset-left,0px))}
+.gear .ic{width:26px;height:26px}
+.floor{position:relative;flex:1;min-height:0;display:flex;flex-direction:column;padding:0 max(12px,env(safe-area-inset-right,0px)) 14px max(12px,env(safe-area-inset-left,0px))}
+.fall{flex:1;min-height:0;display:grid;place-items:center} /* מעל המקשים: ▶, ובזמן נגינה התווים שיורדים */
+.round{border-radius:50%;display:grid;place-items:center;background:var(--dome),var(--kn);box-shadow:var(--up);touch-action:none}
+.round:active,.round.down{transform:translateY(5px);box-shadow:var(--in)}
+.go{flex:none;width:76px;height:76px;background:var(--dome),var(--acc);color:var(--on-acc);touch-action:manipulation}
+.go .ic{width:34px;height:34px}
+.keys{flex:none;width:100%;display:flex;direction:ltr;align-items:center;justify-content:space-evenly}
+.keys.left{flex-direction:row-reverse}
+.slot{position:relative;width:var(--k);aspect-ratio:1}
+.lane{position:absolute;inset:auto 0 100%;height:var(--fall,0px);overflow:hidden;pointer-events:none}
+.note{position:absolute;inset:auto 21% 0;height:12px;border-radius:var(--r-sm);background:var(--cue);opacity:0;will-change:transform}
+.ring{position:absolute;inset:0;border-radius:50%;border:4px solid var(--cue);opacity:0;pointer-events:none;will-change:transform,opacity}
+.dkey{position:absolute;inset:0;width:100%;align-content:center;gap:1px;padding:4px;color:var(--tx);text-align:center;direction:rtl;-webkit-touch-callout:none}
+.dkey::after{content:"";position:absolute;inset:-8px;border-radius:50%}
+.dkey .insts{display:flex;justify-content:center;gap:4%;width:100%}
+.dkey .inst{width:62%;height:auto;flex:none}
+.dkey .insts.two .inst{width:41%}
+.dkey b{font-size:clamp(13px,calc(var(--k)*.15),22px);line-height:1.1;font-weight:700;max-width:82%}
+.dkey.named .inst{width:44%}
+.dkey.named .insts.two .inst{width:32%}
+.dkey.off>*{opacity:.35}
+.dkey.hit{background:var(--hit);color:var(--on-hit)}
+body.playing .gear,body.playing .ds-tabs{visibility:hidden}
+body.playing .go{position:absolute;z-index:1;top:4px;right:calc(10px + env(safe-area-inset-right,0px));width:52px;height:52px;background:var(--sf2);box-shadow:none;color:var(--tx)}
+body.playing .go .ic{width:24px;height:24px}
+@media (orientation:portrait){ :root{--k:22vw} .three{--k:29vw} .go{width:104px;height:104px} .go .ic{width:46px;height:46px} .floor{padding-bottom:7dvh} }
+@media (orientation:landscape){ .ds-tab{flex-direction:row;justify-content:center;gap:8px;padding:7px 0;font-size:13px} }
+
+/* ---------- מסכים מעל המקשים: כיול, סיכום, הגדרות ---------- */
+.over{position:fixed;inset:0;z-index:5;background:var(--bg);overflow-y:auto;overscroll-behavior:contain;
+  padding:calc(10px + env(safe-area-inset-top,0px)) max(20px,env(safe-area-inset-right,0px)) calc(16px + env(safe-area-inset-bottom,0px)) max(20px,env(safe-area-inset-left,0px))}
+.over header{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px}
+.over h2{margin:0;font-size:24px;line-height:1.15}
+.over .iconbtn{margin-inline-end:-10px}
+
+#cal{display:flex;flex-direction:column;overflow:hidden}
+.calmid{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:space-evenly;gap:10px;text-align:center}
+.calmid p{margin:0;font-size:19px;line-height:1.4;max-width:24em;text-wrap:balance}
+.calkey{width:min(38vw,42dvh);aspect-ratio:1;font-size:20px;font-weight:700}
+.calkey .ic{width:44px;height:44px}
+.calkey .inst{width:54%;height:auto}
+.dots8{display:flex;gap:10px}
+.dots8 i{width:12px;height:12px;border-radius:50%;border:2px solid var(--t2)}
+.dots8 i.on{background:var(--hit);border-color:var(--hit)}
+.pair{display:flex;gap:10px}
+.plain{min-height:48px;padding:0 18px;border-radius:var(--r-sm);background:var(--sf2);color:var(--tx);font-weight:700}
+.plain:active{background:var(--press)}
+
+/* הסיכום: אחוז, משפט אחד, ציון לכל מקש, ומה עושים עכשיו. הכול ממורכז */
+#end{display:flex;flex-direction:column}
+.endx{position:absolute;top:calc(8px + env(safe-area-inset-top,0px));left:calc(10px + env(safe-area-inset-left,0px));z-index:1}
+.end{flex:1;display:grid;gap:clamp(16px,4dvh,40px);align-content:space-evenly;justify-items:center;text-align:center;padding-top:36px}
+.end .pct{margin:0;font-size:min(27vw,120px);font-weight:700;line-height:.85;letter-spacing:-3px;direction:ltr}
+.say{margin:clamp(10px,2.4dvh,22px) 0 0;font-size:20px;line-height:1.35;text-wrap:balance;max-width:20em}
+.end .keys{--k:min(26vw,30dvh)}
+.done{display:grid;justify-items:center;gap:8px;width:var(--k)}
+.done .insts{display:flex;gap:6px;height:34px;color:var(--t2)}
+.done .inst{width:34px;height:34px}
+.done .slot{width:100%}
+.done .dkey{touch-action:auto;font-size:calc(var(--k)*.42);font-weight:700;line-height:1;letter-spacing:-1px}
+.done p{margin:0;font-size:15px;line-height:1.25;min-height:1.25em;color:var(--t2)}
+.done.weak p,.done.weak .insts{color:var(--acc-tx)}
+.acts{display:flex;flex-wrap:wrap;gap:10px;width:100%;max-width:560px}
+.acts button{flex:1 1 40%;min-height:60px;padding:8px 14px;border-radius:var(--r-sm);background:var(--sf2);color:var(--tx);font-size:18px;font-weight:700;line-height:1.2;text-align:center}
+.acts button:active{background:var(--press)}
+.acts .main{flex-basis:100%;min-height:72px;font-size:22px;background:var(--acc);color:var(--on-acc)}
+.acts .main:active{background:var(--acc-deep)}
+
+.group{padding:14px 0 0}
+.group>h3{margin:0 0 8px;font-size:15px;font-weight:400;color:var(--t2);display:flex;align-items:center;justify-content:space-between;gap:10px}
+.st{display:flex;align-items:center;gap:12px;width:100%;min-height:46px;padding:6px 12px;text-align:start;font-size:17px;border-radius:var(--r-sm)}
+.st b{flex:1;min-width:0;font-weight:400;overflow-wrap:anywhere}
+.st small{display:block;color:var(--t2);font-size:13px;line-height:1.25}
+.st .num{color:var(--t2);font-size:15px}
+.st[aria-pressed=true]{background:var(--acc);color:var(--on-acc)}
+.st[aria-pressed=true] b{font-weight:700}
+.st[aria-pressed=true] .num,.st[aria-pressed=true] small{color:var(--on-acc)}
+.st:active{background:var(--press)}
+.opt2{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:52px;font-size:16px}
+.opt2>span small{display:block;color:var(--t2);font-size:13px}
+.opt2 input[type=range]{width:min(52%,240px)}
+.opt2 input[type=checkbox]{width:24px;height:24px}
+.seg{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:2px}
+.seg button{min-height:40px;padding:0 11px;border-radius:var(--r-sm);color:var(--t2);font-size:15px}
+.seg button[aria-pressed=true]{background:var(--sf2);color:var(--tx);font-weight:700}
+.seg button:active{background:var(--press)}
+.wipe{display:grid;place-items:center;width:40px;height:40px;color:var(--t2)}
+.wipe .ic{width:18px;height:18px}
+.wipe.sure{width:auto;padding:0 10px;color:var(--acc-tx);font-weight:700}
+.err{margin:6px 0 0;color:var(--acc-tx);font-size:15px}
+.err:empty{display:none}
+@media (orientation:landscape){
+  .end{grid-template-columns:minmax(0,5fr) minmax(0,7fr);align-items:center;gap:14px 28px;padding-top:0}
+  .end .keys{--k:min(12.5vw,32dvh)}
+  .end .pct{font-size:88px}
+  .acts{grid-column:1/3;max-width:none;flex-wrap:nowrap}
+  .acts button{flex:1 1 0;min-height:56px}
+  .acts .main{flex:2 1 0;min-height:56px;font-size:20px}
+  .cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:36px;align-items:start}
+}
+
+#ask{display:grid;place-content:center;gap:16px;text-align:center}
+#ask p{margin:0;font-size:20px}
 </style>
 </head>
 <body id="home">
-<div class="bar">
-  <button class="go" id="go">נגן</button>
-  <button id="mode"></button>
-  <button id="level"></button>
-  <button id="speed"></button>
-  <button id="hand"></button>
-  <button id="hat"></button>
-  <button id="backing"></button>
-  <button id="orient"></button>
-  <button id="buzz"></button>
+<button class="iconbtn gear" id="gear" aria-label="הגדרות" data-icon="gear"></button>
+<div class="floor">
+  <div class="fall" id="fall"><button class="round go" id="go"></button></div>
+  <div class="keys" id="keys"></div>
 </div>
-<div class="keys" id="keys"></div>
-<p class="note" id="note" aria-live="polite">גרסה ראשונה: גרוב אחד, צלילים מסונתזים, בלי ניקוד</p>
+<p class="sr" id="live" aria-live="polite"></p>
+
+<section class="over" id="cal" hidden>
+  <header><h2>כיול קצר</h2><button class="iconbtn" id="calX" aria-label="סגירה" data-icon="x"></button></header>
+  <div class="calmid">
+    <p id="calSay"></p>
+    <button class="round calkey" id="calKey" aria-label="קיק"></button>
+    <div class="dots8" id="calDots" aria-hidden="true"></div>
+    <div class="pair" id="calFail" hidden><button class="plain" id="calAgain">שוב</button><button class="plain" id="calSkip">לנגן בלי כיול</button></div>
+  </div>
+</section>
+
+<section class="over" id="end" hidden></section>
+<section class="over" id="set" hidden></section>
+<input type="file" id="file" accept=".json,application/json" hidden>
+
+<section class="over" id="ask" hidden></section>
+
+<script src="icons.js"></script>
 <script src="modes.js"></script>
+<script src="shared.js"></script>
+<script src="lines.js"></script>
+<script src="voices.js"></script>
 <script src="drums.js"></script>
 </body>
 </html>

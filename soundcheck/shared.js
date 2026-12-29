@@ -1,9 +1,9 @@
-/* סאונדצ'ק: מה שמשותף לביט ולאוזן (13.12, אוריה: "לאחד הכל").
-   עוצמה ורטט נקבעים פעם אחת לשני המשחקים. קוד גיבוי אחד לשניהם. נטען לפני הסקריפט של כל דף. */
+/* סאונדצ'ק: מה שמשותף לתופים, לביט ולאוזן (13.12, אוריה: "לאחד הכל").
+   עוצמה ורטט נקבעים פעם אחת לכולם. קוד גיבוי אחד לכולם. נטען לפני הסקריפט של כל דף. */
 (function(){
   "use strict";
   const SET = "sc.set";
-  const KEYS = {beat:["beat.v1","beat.log"], ear:["ear.v1","ear.log"]};
+  const KEYS = {beat:["beat.v1","beat.log"], ear:["ear.v1","ear.log"], drums:["drums.v1","drums.log"]}; // הכיול של התופים (drums.lat) שייך לטלפון ולאוזניות, ולא נכנס לגיבוי
   const isObj = x => !!x && typeof x==="object" && !Array.isArray(x);
   const parse = k => { try{ return JSON.parse(localStorage.getItem(k)||"null"); }catch(e){ return null; } };
   const put = (k,v) => localStorage.setItem(k, JSON.stringify(v));
@@ -42,10 +42,10 @@
   }
 
   /* the "general" part of the settings sheet, the same in both games */
-  const rows = (appName, hapNote) => `<h4 class="seth">כללי, לשני המשחקים</h4>
+  const rows = (appName, hapNote) => `<h4 class="seth">כללי, לכל סאונדצ'ק</h4>
    <div class="field"><span>עוצמה</span><input type="range" id="setVol" min="0" max="1" step="0.05"></div>
    <div class="field"><span>רטט<small>${hapNote}</small></span><input type="checkbox" id="setHap"></div>
-   <p class="muted bkline">גיבוי: קוד אחד לשני המשחקים. ההתקדמות נשמרת רק בטלפון הזה, אז שמור את הקוד בצד.</p>
+   <p class="muted bkline">גיבוי: קוד אחד לתופים, לביט ולאוזן. ההתקדמות נשמרת רק בטלפון הזה, אז שמור את הקוד בצד.</p>
    <textarea id="backup" spellcheck="false" placeholder="כאן מדביקים קוד לשחזור" aria-label="קוד לשחזור"></textarea>
    <div class="row"><button class="btn" id="bkCopy">${icon("copy")}<span>העתק קוד</span></button><button class="btn" id="bkLoad">${icon("load")}<span>שחזר מהקוד</span></button></div>
    <div class="row"><button class="btn danger" id="bkReset">${icon("trash")}<span>איפוס ההתקדמות ב${appName}</span></button></div>`;

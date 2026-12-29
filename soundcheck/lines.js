@@ -1,0 +1,152 @@
+/* סאונדצ'ק, ליינים (29.12): מה מנגנים ואיך שופטים. בלי מסך ובלי סאונד, ולכן נבדק גם ב-node.
+
+   קטע = {id, name, bpm, beats, roles, events, steps, fold}
+     roles:  [{id, name, voice, n}]      תפקיד: תוף, תו או אקורד. voice = איך הוא נשמע (voices.js) ואיך הוא מצויר (icons.js). n = תו ברירת מחדל (MIDI), או מערך = אקורד
+                                          the = השם עם ה"א הידיעה, לכפתור "רק ההייהט" (רשות)
+     events: [{t, r, n, d}]              t = זמן בפעמות מתחילת הקטע, r = תפקיד, n = תו (רשות), d = אורך בפעמות (רשות)
+     steps:  [{id, name, desc, play:[r...], cue}]   רשות. תמיד אותו קטע, ורק מה שלוחצים נוסף בהדרגה. desc = הסבר קצר.
+                                          cue = אחרי כמה פעמות הסימון נעלם ונשארת האוזן (בלי cue הוא נשאר)
+     fold:   {תפקיד: תפקיד}              רשות. מי מצטרף למי כשיש יותר תפקידים ממקשים
+
+   אותו מבנה בדיוק בקובץ שנטען לטלפון (JSON). סדר התפקידים = סדר האצבעות, מהאצבע המורה אל הזרת. */
+(function(root){
+  "use strict";
+  const LIMIT = {roles:8, events:4000, beats:1024, name:40, text:400000};
+  const VOICES = ["kick","snare","clap","hat","openhat","tom","cym","bass","piano","guitar"];
+  const isObj = x => !!x && typeof x==="object" && !Array.isArray(x);
+  const num = (x,lo,hi) => typeof x==="number" && Number.isFinite(x) && x>=lo && x<=hi;
+
+  /* ---------- הקטעים המוכנים: טראנס ---------- */
+  // כל תו במחרוזת = חלק 16. x = מכה. מחרוזת אחת לכל התיבות, או רשימה של תיבות
+  function write(bars, parts){
+    const events=[];
+    for(const [r,pat,notes,d] of parts) for(let b=0;b<bars;b++){
+      const p=Array.isArray(pat)? pat[b%pat.length] : pat, n=notes && notes[b%notes.length];
+      for(let i=0;i<16;i++) if(p[i]==="x") events.push({t:b*4+i/4, r, ...(n? {n:Array.isArray(n)? n[i>>2] : n} : {}), ...(d? {d} : {})});
+    }
+    return events.sort((a,b)=>a.t-b.t);
+  }
+  const KICK={id:"kick",name:"קיק",the:"הקיק",voice:"kick"}, HAT={id:"hat",name:"הייהט",the:"ההייהט",voice:"openhat"}, CLAP={id:"clap",name:"קלאפ",the:"הקלאפ",voice:"clap"}, BASS={id:"bass",name:"בס",the:"הבס",voice:"bass",n:45};
+  const FLOOR="x...x...x...x...", OFF="..x...x...x...x.", BACK="....x.......x...", ROLL=".xxx.xxx.xxx.xxx";
+  const A=45, F=41, G=43, E=52;
+  // הבס בקמיצה והקלאפ בזרת: הבס הוא הצליל הצפוף, והזרת חלשה. לאורך יש שלושה מקשים, והקלאפ מצטרף לקיק כי הוא תמיד נופל עליו
+  const PIECES = [
+    {id:"t1", name:"טראנס", bpm:138, beats:32, roles:[KICK,HAT,BASS,CLAP], fold:{clap:"kick"},
+      events:write(8,[["kick",FLOOR],["hat",OFF],["clap",BACK],["bass",ROLL,[A,A,F,G],.2]]),
+      steps:[{id:"kick",name:"פור און דה פלור",desc:"קיק על כל פעמה",play:["kick"]}, {id:"hat",name:"אוף-ביט",desc:"הייהט בין הקיקים",play:["kick","hat"]},
+             {id:"clap",name:"בקביט",desc:"קלאפ על 2 ו-4",play:["kick","hat","clap"]}, {id:"roll",name:"רולינג בס",desc:"שלושה תווי בס אחרי כל קיק",play:["kick","bass"],cue:8},
+             {id:"all",name:"גרוב מלא",desc:"קיק, הייהט, בס וקלאפ יחד",play:["kick","hat","bass","clap"],cue:8}]},
+    {id:"t2", name:"טראנס, בס בין הקיקים", bpm:136, beats:32, roles:[KICK,HAT,BASS,CLAP], fold:{clap:"kick"},
+      events:write(8,[["kick",FLOOR],["hat","..x...x...x...xx"],["clap",BACK],["bass",OFF,[A,A,F,G],.4]]),
+      steps:[{id:"off",name:"בס אוף-ביט",desc:"תו בס אחד בין הקיקים",play:["kick","bass"]}]},
+    // כאן מקש הוא תו ולא תוף: שני מקשים, שני תווים של אותו בס
+    {id:"t3", name:"טראנס, שני תווי בס", bpm:134, beats:32, roles:[KICK,{id:"low",name:"בס נמוך, לה",the:"הבס הנמוך",voice:"bass",n:A},{id:"high",name:"בס גבוה, מי",the:"הבס הגבוה",voice:"bass",n:E},CLAP], fold:{clap:"kick"},
+      events:write(8,[["kick",FLOOR],["clap",BACK],["low",["..x...x.......x.","..x...x...x.....","..x.......x.....","..x...x...x.....",],null,.4],["high",["..........x.....","..............x.","......x.......x.","..............x."],null,.4]]),
+      steps:[{id:"two",name:"בסליין",desc:"כל מקש הוא תו: בס נמוך ובס גבוה",play:["kick","low","high"],cue:16}]}
+  ];
+  // הסדר של השלבים, מהקל לקשה
+  const COURSE = ["t1.kick","t1.hat","t1.clap","t2.off","t1.roll","t1.all","t3.two"];
+
+  /* ---------- קטע מקובץ ---------- */
+  // מחזיר קטע נקי, או זורק שגיאה בעברית. שום טקסט מהקובץ לא נכנס למסך כ-HTML, ושדות לא מוכרים נזרקים
+  function parse(text){
+    if(typeof text!=="string" || text.length>LIMIT.text) throw new Error("הקובץ גדול מדי");
+    let o; try{ o=JSON.parse(text.replace(/^\uFEFF/,"")); }catch(e){ throw new Error("זה לא קובץ של קטע"); }
+    return check(o);
+  }
+  function check(o){
+    if(!isObj(o) || !Array.isArray(o.roles) || !Array.isArray(o.events)) throw new Error("זה לא קובץ של קטע");
+    const str = (s,def) => typeof s==="string" && s.trim()? s.trim().slice(0,LIMIT.name) : def;
+    const note = n => num(n,12,108)? n : Array.isArray(n) && n.length && n.length<=8 && n.every(x=>num(x,12,108))? n.slice() : undefined;
+    if(!num(o.bpm,30,300)) throw new Error("חסר קצב (bpm) בין 30 ל-300");
+    if(!o.roles.length || o.roles.length>LIMIT.roles) throw new Error(`צריך בין תפקיד אחד ל-${LIMIT.roles}`);
+    const ids=new Set(), roles=o.roles.map((r,i)=>{
+      if(!isObj(r) || typeof r.id!=="string" || !/^[a-z0-9_-]{1,16}$/i.test(r.id) || ids.has(r.id)) throw new Error(`תפקיד ${i+1}: שם פנימי חסר או כפול`);
+      ids.add(r.id); const n=note(r.n);
+      return {id:r.id, name:str(r.name,r.id), voice:VOICES.includes(r.voice)? r.voice : VOICES.includes(r.id)? r.id : "piano", ...(n!==undefined? {n} : {})};
+    });
+    if(!o.events.length || o.events.length>LIMIT.events) throw new Error(`צריך בין מכה אחת ל-${LIMIT.events}`);
+    const events=o.events.map((e,i)=>{
+      const [t,r,n,d] = Array.isArray(e)? e : isObj(e)? [e.t,e.r,e.n,e.d] : [];
+      if(!num(t,0,LIMIT.beats) || !ids.has(r)) throw new Error(`מכה ${i+1}: זמן או תפקיד לא תקינים`);
+      const nn=note(n); return {t, r, ...(nn!==undefined? {n:nn} : {}), ...(num(d,.02,64)? {d} : {})};
+    }).sort((a,b)=>a.t-b.t);
+    const last=events[events.length-1].t, beats=num(o.beats,1,LIMIT.beats) && o.beats>last? o.beats : Math.ceil((last+.01)/4)*4;
+    const fold={}; if(isObj(o.fold)) for(const [k,v] of Object.entries(o.fold)) if(ids.has(k) && ids.has(v) && k!==v) fold[k]=v;
+    const steps=[]; if(Array.isArray(o.steps)) for(const s of o.steps.slice(0,12)){
+      const play=isObj(s) && Array.isArray(s.play)? [...new Set(s.play.filter(r=>ids.has(r)))] : [];
+      if(play.length) steps.push({id:"s"+(steps.length+1), name:str(s.name, play.map(r=>roles.find(x=>x.id===r).name).join(", ")), desc:str(s.desc,""), play, ...(num(s.cue,1,LIMIT.beats)? {cue:s.cue} : {})});
+    }
+    return {name:str(o.name,"קטע בלי שם"), bpm:o.bpm, beats, roles, events, fold, steps:steps.length? steps : autoSteps(roles)};
+  }
+  // בלי steps בקובץ: כל שלב מוסיף תפקיד אחד
+  function autoSteps(roles){
+    return roles.map((r,i)=>({id:"s"+(i+1), name:i && i===roles.length-1? "הכול יחד" : roles.slice(0,i+1).map(x=>x.name).join(", "), play:roles.slice(0,i+1).map(x=>x.id)}));
+  }
+
+  /* ---------- מקשים ---------- */
+  // כל מקש = תפקיד אחד או יותר. hat = על איזו אצבע ההייהט (1 עד 4)
+  function keysOf(piece, max, hat){
+    let ids=piece.roles.map(r=>r.id);
+    if(hat && ids.includes("hat")){ ids=ids.filter(x=>x!=="hat"); ids.splice(Math.min(hat-1,ids.length),0,"hat"); }
+    const keys=ids.map(id=>[id]);
+    for(const [from,to] of Object.entries(piece.fold||{})){
+      if(keys.length<=max) break;
+      const i=keys.findIndex(k=>k.includes(from)), j=keys.findIndex(k=>k.includes(to));
+      if(i>=0 && j>=0 && i!==j){ keys[j].push(...keys[i]); keys.splice(i,1); }
+    }
+    while(keys.length>max){ const k=keys.pop(); keys[keys.length-1].push(...k); }
+    return keys;
+  }
+
+  /* ---------- סיבוב ---------- */
+  const OK=.045, WIDE=.14; // עד 45ms = בזמן. חלון הפגיעה: 140ms, וצר יותר כשהמכות באותו מקש צפופות
+  // מכות שנופלות יחד על אותו מקש הן לחיצה אחת. sec = שניות לפעמה, reps = כמה פעמים הקטע חוזר
+  function makeRun(piece, play, keys, sec, reps){
+    const targets=[], by=new Map();
+    for(let l=0;l<reps;l++) for(const e of piece.events){
+      if(!play.includes(e.r)) continue;
+      const key=keys.findIndex(k=>k.includes(e.r)), t=(l*piece.beats+e.t)*sec, id=key+"|"+Math.round(t*200);
+      const same=by.get(id); if(same){ if(!same.roles.includes(e.r)) same.roles.push(e.r); continue; }
+      const g={t, key, roles:[e.r], off:null}; by.set(id,g); targets.push(g);
+    }
+    targets.sort((a,b)=>a.t-b.t);
+    const gap=keys.map((_,k)=>{ const ts=targets.filter(x=>x.key===k).map(x=>x.t); let m=Infinity; for(let i=1;i<ts.length;i++) m=Math.min(m,ts[i]-ts[i-1]); return m; });
+    return {targets, extras:[], gap, win:gap.map(g=>Math.min(WIDE,g/2)), end:reps*piece.beats*sec, play, keys};
+  }
+  // לחיצה: מחזיר את המכה שנפגעה, או null
+  function tap(run, key, t){
+    let best=null, bd=run.win[key]; // ההשוואה לפי המכה הקרובה, ורק אם עוד לא נלחצה
+    for(const g of run.targets){ if(g.key!==key || g.off!==null) continue; const d=Math.abs(t-g.t); if(d<=bd){ bd=d; best=g; } if(g.t>t+WIDE) break; }
+    if(best){ best.off=t-best.t; return best; }
+    run.extras.push({key, t}); return null;
+  }
+  const mean = a => a.reduce((x,y)=>x+y,0)/a.length;
+  // הסיכום. until = עד איפה שיחקו (אם עצרו באמצע)
+  function summary(run, until=Infinity){
+    const seen=run.targets.filter(g=>g.t<=until-WIDE || g.off!==null), hits=seen.filter(g=>g.off!==null), offs=hits.map(g=>g.off);
+    const roles=run.play.map(r=>{ const mine=seen.filter(g=>g.roles.includes(r)), h=mine.filter(g=>g.off!==null).map(g=>g.off);
+      return {r, n:mine.length, hit:h.length, early:h.filter(x=>x<-OK).length, late:h.filter(x=>x>OK).length, mean:h.length? mean(h) : 0, offs:h}; }).filter(x=>x.n);
+    // ציון לכל מקש: פגיעות מתוך המכות שלו ועוד הלחיצות המיותרות עליו, כמו הציון הכללי
+    const keys=run.keys.map((_,k)=>{ const mine=seen.filter(g=>g.key===k), h=mine.filter(g=>g.off!==null).map(g=>g.off), ex=run.extras.filter(x=>x.key===k).length;
+      return {key:k, n:mine.length, hit:h.length, early:h.filter(x=>x<-OK).length, late:h.filter(x=>x>OK).length, extras:ex, acc:mine.length? h.length/(mine.length+ex) : 0}; }).filter(x=>x.n);
+    // לחיצה על מקש אחד ברגע של מכה שהוחמצה במקש אחר = בלבול בין צלילים
+    const mix={}, free=run.extras.slice();
+    for(const g of seen){ if(g.off!==null) continue; const i=free.findIndex(x=>x.key!==g.key && Math.abs(x.t-g.t)<=WIDE); if(i<0) continue;
+      const k=g.roles[0]+">"+free[i].key; mix[k]=(mix[k]||0)+1; free.splice(i,1); }
+    const m=offs.length? mean(offs) : 0, sd=offs.length>1? Math.sqrt(offs.reduce((a,x)=>a+(x-m)**2,0)/(offs.length-1)) : 0;
+    const weak=roles.length>1? roles.slice().sort((a,b)=>a.hit/a.n-b.hit/b.n || (b.early+b.late)/b.n-(a.early+a.late)/a.n)[0] : null;
+    return {n:seen.length, hit:hits.length, extras:run.extras.length, acc:seen.length? hits.length/(seen.length+run.extras.length) : 0, mean:m, sd, roles, keys,
+      weak:weak && (weak.hit<weak.n || weak.early+weak.late>weak.n/4)? weak.r : null, mix:Object.entries(mix).map(([k,c])=>({r:k.split(">")[0], key:+k.split(">")[1], c})).sort((a,b)=>b.c-a.c)};
+  }
+
+  /* ---------- כיול ---------- */
+  // הפרש קבוע בין הצליל ללחיצה. לוקחים 8 לחיצות אחרונות, ורק אם הן יציבות. מחזיר שניות, או null
+  function steady(offs, need=8, spread=.055){
+    if(offs.length<need) return null;
+    const a=offs.slice(-need).sort((x,y)=>x-y), med=(a[need/2-1]+a[need/2])/2, mad=a.map(x=>Math.abs(x-med)).sort((x,y)=>x-y)[Math.floor(need*.75)-1];
+    return mad<=spread? med : null;
+  }
+
+  root.Lines = {PIECES, COURSE, VOICES, OK, WIDE, parse, check, keysOf, makeRun, tap, summary, steady};
+})(typeof window==="undefined"? globalThis : window);
