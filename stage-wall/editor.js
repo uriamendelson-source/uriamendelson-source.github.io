@@ -88,3 +88,10 @@ $("viewBoard").onclick=()=>{ buzz(8); setView("board"); };
 boot();
 if(/[?&]test=1/.test(location.search)) selfTest(); else renderHome();
 requestAnimationFrame(frame);
+
+// עבודה בלי רשת (sw.js). כשנכנסת גרסה חדשה מרעננים פעם אחת, ורק אם נמצאים בבית
+if("serviceWorker" in navigator){
+  const had=!!navigator.serviceWorker.controller; let reloaded=false;
+  navigator.serviceWorker.register("sw.js").catch(()=>{});
+  navigator.serviceWorker.addEventListener("controllerchange",()=>{ if(had&&!reloaded&&!G&&$("play").hidden){ reloaded=true; location.reload(); } });
+}

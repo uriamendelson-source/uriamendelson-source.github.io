@@ -6,8 +6,8 @@
   --bg:#121212; --sf:#2B2B2B; --sf2:#3A3A3A; --con:#1E1E1E; --dock:#121212; --line:#555555;
   --tx:#EDEDED; --t2:#B4B4B4;
   /* פעולה: משתנה אחד */
-  --acc:#EDEDED; --on-acc:#121212;
-  --link:var(--acc); --sel:var(--acc); --lit:var(--acc); --star:var(--acc);
+  --acc:#6B7434; --on-acc:#FFFFFF; /* זית עמוק (אוריה, 29.12). לבן עליו: ניגודיות 5.0 */
+  --link:var(--tx); --sel:var(--tx); --lit:var(--tx); --star:var(--tx); /* טקסט וסימנים קטנים: זית על שחור חלש מדי */
   --off:#2B2B2B; --on-off:#B4B4B4; --bad:#FF7A6E; --good:#8FD694;
   /* אזורים כהים: התמונה וחלון הקוד */
   --beam-bg:#000000; --scr:#000000; --glow:#EDEDED; --on-dark:#EDEDED;
@@ -35,7 +35,7 @@ a{color:var(--link)}
 .muted{color:var(--t2)}
 
 /* ---------- מקשים ---------- */
-.key{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1;min-height:var(--k);min-width:56px;padding:4px 14px;background:var(--cap);border-radius:var(--r);box-shadow:var(--volw)}
+.key{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1;min-height:var(--k);min-width:56px;padding:4px 16px;background:var(--cap);border-radius:var(--r);box-shadow:var(--volw)}
 .key b{font-size:15px}
 .key small{font-size:11px;color:var(--ks)}
 .key.n{background:var(--dome),var(--kn);border-radius:50%;box-shadow:var(--voln);width:var(--k);min-width:0;height:var(--k);min-height:0;padding:0}
@@ -47,7 +47,7 @@ a{color:var(--link)}
 .key.sw.none{background:repeating-linear-gradient(45deg,var(--sf2) 0 5px,var(--bg) 5px 10px)}
 .key.sw[aria-pressed="true"]{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--tx)}
 .key.wide{width:100%;min-height:52px}
-.primary{display:flex;align-items:center;justify-content:center;width:100%;min-height:52px;padding:12px 16px;border-radius:var(--r);background:var(--acc);color:var(--on-acc);font-weight:700;font-size:18px;box-shadow:var(--volw)}
+.primary{display:flex;align-items:center;justify-content:center;width:100%;min-height:52px;padding:8px 16px;border-radius:var(--r);background:var(--acc);color:var(--on-acc);font-weight:700;font-size:18px;box-shadow:var(--volw)}
 .primary:disabled{background:var(--off);color:var(--on-off);opacity:1}
 .primary:active:not(:disabled){transform:translateY(2px);box-shadow:none}
 .iconbtn{display:inline-flex;align-items:center;justify-content:center;flex:none;width:44px;height:44px;border-radius:var(--r);font-size:18px;font-weight:700}
@@ -58,24 +58,24 @@ a{color:var(--link)}
 .tabs{background:var(--dock)}
 .tabs a{color:var(--t2);text-decoration:none;font-weight:700}
 .tabs a[aria-current="page"]{color:var(--on-acc);background:var(--acc)}
-.block{background:var(--acc);color:var(--on-acc);text-align:start;font-weight:400}
+.block{background:var(--acc);color:var(--on-acc);text-align:center;font-weight:400}
 .block span{font-weight:700;font-size:18px}
 .block b{font-size:104px;line-height:.9}
-.block strong{font-size:22px;line-height:1.2;direction:ltr;text-align:right}
+.block strong{font-size:22px;line-height:1.2;unicode-bidi:plaintext;text-align:center}
 .block small{font-size:15px}
 .lvls .key.n small{font-size:9px;line-height:1;min-height:9px;color:var(--star)}
 .lvls .key.next small{color:var(--on-acc)}
-.about{font-size:13px;color:var(--t2)}
+.about{font-size:13px;color:var(--t2);text-align:center}
 
 /* ---------- משחק ---------- */
 .title h2{font-size:18px;line-height:1.15;unicode-bidi:plaintext;text-align:right}
 .title small{display:block;font-size:13px;color:var(--t2)}
 .stars-sm{color:var(--star);font-size:15px;letter-spacing:2px;direction:ltr;white-space:nowrap}
 .a-wall{background:var(--beam-bg);overflow:hidden}
-.walldown{background:var(--shade);border:1px solid var(--line);border-radius:var(--r);padding:10px 14px;font-size:14px;text-align:center;color:var(--on-dark)}
-.target-frame{border:3px dashed var(--acc)}
+.walldown{background:var(--shade);border:1px solid var(--line);border-radius:var(--r);padding:8px 16px;font-size:14px;text-align:center;color:var(--on-dark)}
+.target-frame{border:3px dashed var(--tx)}
 .show-target canvas{transform:scale(.86)} /* המטרה: תמונה מוקטנת בתוך מסגרת מקווקוות, כדי שלא תתבלבל עם שלך */
-.target-frame b{background:var(--acc);color:var(--on-acc);font-size:18px;padding:2px 18px;border-radius:0 0 var(--r) var(--r)}
+.target-frame b{background:var(--tx);color:var(--bg);font-size:18px;padding:4px 16px;border-radius:0 0 var(--r) var(--r)}
 #btnPeek[aria-pressed="true"]{background:var(--acc);color:var(--on-acc)}
 .beats i{width:9px;height:9px;border-radius:50%;background:var(--idle)}
 .beats i.on{background:var(--lit)}
@@ -92,22 +92,22 @@ a{color:var(--link)}
 .domains button[aria-pressed="true"]{background:var(--sf2);box-shadow:inset 0 -3px 0 var(--acc)}
 .cinfo{width:44px;height:44px;border-radius:50%;background:var(--acc);color:var(--on-acc);font-weight:700}
 .hint{font-size:14px;color:var(--t2)}
-.tip{font-size:14px;color:var(--t2);margin-top:6px}
+.tip{font-size:14px;color:var(--t2);margin-top:4px}
 .tip b{color:var(--tx)}
 .tip:empty{display:none}
-.code-err{color:var(--bad);font-size:14px;font-weight:700;margin-top:6px}
+.code-err{color:var(--bad);font-size:14px;font-weight:700;margin-top:4px}
 .tools small{color:var(--t2);font-size:13px}
-.prow{margin-top:14px}
+.prow{margin-top:16px}
 .prow .lbl{display:flex;align-items:flex-end;justify-content:space-between;gap:8px;margin-bottom:4px}
 .term bdi{display:block;font-weight:700;font-size:15px;direction:ltr;text-align:right}
 .term small{display:block;font-size:12px;color:var(--t2)}
 .prow.wrong .term bdi{color:var(--bad)}
 .prow.wrong .term::after{content:"לא תואם";font-size:12px;font-weight:700;color:var(--bad)}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
-.vt{display:inline-flex;gap:2px;flex:none;direction:ltr}
-.vt button{min-height:44px;padding:2px 10px;font-size:12px;font-weight:700;background:var(--sf);border-radius:var(--r)}
+.vt{display:inline-flex;gap:4px;flex:none;direction:ltr}
+.vt button{min-height:44px;padding:4px 8px;font-size:12px;font-weight:700;background:var(--sf);border-radius:var(--r)}
 .vt button[aria-pressed="true"]{background:var(--acc);color:var(--on-acc)}
-.fixed{margin-top:14px;font-size:13px;color:var(--t2)}
+.fixed{margin-top:16px;font-size:13px;color:var(--t2)}
 .msg{text-align:center;font-weight:700;font-size:15px}
 .msg.bad{color:var(--bad)}
 .keys .key{min-width:0;padding:0}
@@ -132,19 +132,19 @@ output{font-weight:700;font-size:20px;color:var(--tx);direction:ltr}
 .sheet h3{font-size:22px}
 .stars{text-align:center;font-size:40px;letter-spacing:6px;color:var(--star);direction:ltr}
 #resText{text-align:center}
-.res-code{display:block;text-align:center;background:var(--scr);box-shadow:var(--deep);border-radius:var(--r);color:var(--glow);padding:12px}
-.cx-fn{background:var(--sf2);border-radius:var(--r);padding:10px 12px;margin-top:8px}
+.res-code{display:block;text-align:center;background:var(--scr);box-shadow:var(--deep);border-radius:var(--r);color:var(--glow);padding:8px}
+.cx-fn{background:var(--sf2);border-radius:var(--r);padding:8px 8px;margin-top:8px}
 .cx-fn.play{box-shadow:inset 0 0 0 2px var(--acc)}
-.cx-fn code{display:block;text-align:left;color:var(--glow)}
-.cx-fn p{font-size:14px;margin:4px 0}
+.cx-fn code{display:block;text-align:center;color:var(--glow)}
+.cx-fn p{text-align:center;font-size:14px;margin:4px 0}
 .cx-arg{display:flex;gap:8px;align-items:baseline;font-size:14px;padding:3px 0}
 .cx-arg .v{font-weight:700;min-width:44px;direction:ltr;text-align:left}
 .cx-arg .t{flex:1}
 .cx-arg .k{font-size:12px;font-weight:700;color:var(--t2);flex:none}
-.cx-arg.play .k{color:var(--acc)}
+.cx-arg.play .k{color:var(--tx)}
 
 /* ---------- בדיקה עצמית ---------- */
-.selftest{position:fixed;inset:0;z-index:30;background:var(--bg);overflow:auto;padding:14px;font-size:12px;line-height:1.5;user-select:text;-webkit-user-select:text}
+.selftest{position:fixed;inset:0;z-index:30;background:var(--bg);overflow:auto;padding:16px;font-size:12px;line-height:1.5;user-select:text;-webkit-user-select:text}
 .selftest .bad{color:var(--bad)} .selftest .good{color:var(--good)}
 .selftest .st-row{padding:3px 0;border-bottom:1px solid var(--line);direction:ltr;text-align:left}
 

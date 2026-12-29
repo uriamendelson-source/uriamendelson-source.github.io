@@ -6,13 +6,13 @@
 
 /* ---------- בית ---------- */
 #home{display:flex;flex-direction:column;height:100dvh}
-.tabs{display:grid;grid-template-columns:1fr 1fr;gap:2px;flex:none;padding:calc(6px + env(safe-area-inset-top)) 8px 6px;padding-inline-start:60px}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;flex:none;padding:calc(4px + env(safe-area-inset-top)) 8px 4px;padding-inline-start:calc(var(--k) + 16px)}
 .tabs a{display:flex;align-items:center;justify-content:center;min-height:44px;border-radius:var(--r)}
 .home-scroll{flex:1;min-height:0;overflow-y:auto;width:100%;max-width:560px;margin-inline:auto}
 .domains{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:8px}
-.block{display:flex;flex-direction:column;align-items:stretch;gap:6px;width:100%;padding:14px 16px}
-.rest{display:flex;flex-direction:column;gap:16px;padding:16px 12px calc(16px + env(safe-area-inset-bottom))}
-.lvls{display:grid;grid-template-columns:repeat(var(--lvl-cols),1fr);gap:10px 4px;justify-items:center}
+.block{display:flex;flex-direction:column;align-items:stretch;gap:4px;width:100%;padding:16px 16px}
+.rest{display:flex;flex-direction:column;gap:16px;padding:16px 8px calc(16px + env(safe-area-inset-bottom))}
+.lvls{display:grid;grid-template-columns:repeat(var(--lvl-cols),1fr);gap:8px 4px;justify-items:center}
 
 /* ---------- משחק: לאורך. התמונה קטנה, רוב המסך לקוד ולפקדים ---------- */
 #play{display:grid;height:100dvh;max-width:560px;margin-inline:auto;
@@ -23,59 +23,68 @@
     "panel" minmax(0,1fr)
     "actions" auto
     / minmax(0,1fr)}
-.a-head{grid-area:head;display:flex;align-items:center;gap:8px;padding:calc(6px + env(safe-area-inset-top)) 8px 6px}
+.a-head{grid-area:head;display:flex;align-items:center;gap:8px;padding:calc(4px + env(safe-area-inset-top)) 8px 4px}
 .a-head .title{flex:1;min-width:0}
 .a-wall{grid-area:wall;position:relative;direction:ltr;touch-action:none;cursor:pointer;-webkit-touch-callout:none}
-.a-code{grid-area:code;display:flex;align-items:stretch;gap:8px;margin:8px 8px 2px;min-width:0}
-.screen-code{flex:1;min-width:0;display:flex;align-items:center;gap:8px;padding:6px 10px;min-height:52px}
+.a-code{grid-area:code;display:flex;align-items:stretch;gap:8px;margin:8px 8px 4px;min-width:0}
+.screen-code{flex:1;min-width:0;display:flex;align-items:center;gap:8px;padding:4px 8px;min-height:52px}
 .a-code code,.a-code textarea{flex:1;min-width:0;width:100%;text-align:left;margin:0;padding:0;overflow-wrap:anywhere}
 .a-code textarea{height:41px}
 .multiline .a-code textarea{height:61px}
-.views{display:flex;align-items:center;gap:2px;flex:none;direction:rtl}
+.views{display:flex;align-items:center;gap:4px;flex:none;direction:rtl}
 .cinfo{flex:none}
-.a-panel{grid-area:panel;overflow-y:auto;padding:8px 12px 16px}
-.a-actions{grid-area:actions;padding:4px 12px calc(10px + env(safe-area-inset-bottom))}
+.a-panel{grid-area:panel;overflow-y:auto;padding:8px 8px 16px}
+.a-actions{grid-area:actions;padding:4px 8px calc(8px + env(safe-area-inset-bottom))}
 .actions{display:grid;grid-template-columns:2fr 3fr;gap:8px;padding-top:4px}
 #btnPeek{touch-action:none;-webkit-touch-callout:none}
 
 /* מצב קוד: בלי הסברים, והמקלדת תופסת את כל הגובה שהיא צריכה; הקיר מתכווץ */
 @media (orientation:portrait){
   #play.codemode{grid-template-rows:auto minmax(56px,var(--wall-h)) auto auto auto;align-content:start}
-  #play.codemode .a-panel{overflow:visible;padding-bottom:6px}
+  #play.codemode .a-panel{overflow:visible;padding-bottom:4px}
   #play.codemode .a-actions{align-self:end}
 }
 #play.codemode .tip,#play.codemode .hint{display:none}
-.keys{display:grid;grid-template-columns:repeat(20,1fr);gap:6px 4px;max-width:420px;margin:8px auto 0}
+.keys{display:grid;grid-template-columns:repeat(20,1fr);gap:4px 4px;max-width:420px;margin:8px auto 0}
 .keys .key{grid-column:span 4;min-height:44px;justify-self:stretch}
 .keys .key.fn{grid-column:span 5}
 .keys .key.n{width:44px;height:44px;min-height:0;justify-self:center}
 .keys .key.phone{grid-column:span 12}
 .tools{display:flex;align-items:center;gap:8px;margin-bottom:8px}
 .ticks{display:flex;justify-content:space-between;margin-top:-6px}
-.rgb{display:flex;align-items:center;gap:10px}
+.rgb{display:flex;align-items:center;gap:8px}
 .prow .lbl output{margin-inline-start:auto}
 
 /* שכבות על התמונה */
 #wall,#react{position:absolute;inset:0;width:100%;height:100%;display:block}
 .walldown{position:absolute;left:12px;right:12px;top:50%;transform:translateY(-50%);z-index:3;direction:rtl}
 .target-frame{position:absolute;inset:0;z-index:2;pointer-events:none;display:flex;justify-content:center;align-items:flex-start;direction:rtl}
-.beats{position:absolute;bottom:10px;left:50%;transform:translateX(-50%);display:flex;gap:7px;z-index:1}
+.beats{position:absolute;bottom:10px;left:50%;transform:translateX(-50%);display:flex;gap:8px;z-index:1}
 
-/* ---------- משחק: לרוחב (תמונה וקוד משמאל, פקדים מימין) ---------- */
+/* ---------- משחק: לרוחב. בצד אחד כותרת, תמונה וקוד; בצד השני הפקדים לכל הגובה, כדי שהמקלדת תיכנס שלמה ---------- */
 @media (orientation:landscape){
   #play{max-width:none;grid-template:
-    "head head" auto
-    "panel wall" minmax(0,1fr)
-    "actions code" auto
-    / minmax(0,3fr) minmax(0,2fr)}
+    "head panel" auto
+    "wall panel" minmax(0,1fr)
+    "code actions" auto
+    / minmax(0,2fr) minmax(0,3fr)}
+  .a-panel{padding-block:4px}
+  /* מקלדת רחבה: הפקודות בשני טורים משמאל, והמספרים לידן. ארבע שורות במקום שבע */
+  .keys{grid-template-columns:repeat(28,1fr);max-width:none;margin-top:0}
+  .keys .key.fn{grid-column:1 / span 4}
+  .keys .key.fn:nth-child(even){grid-column:5 / span 4}
+  .keys .key.fn:nth-child(-n+2){grid-row:1}
+  .keys .key.fn:nth-child(n+3):nth-child(-n+4){grid-row:2}
+  .keys .key.fn:nth-child(n+5):nth-child(-n+6){grid-row:3}
+  .keys .key.fn:nth-child(n+7):nth-child(-n+8){grid-row:4}
   .a-code{margin-block-end:calc(8px + env(safe-area-inset-bottom))}
 }
 
 /* ---------- השתקה: קבועה בפינה ---------- */
 .mutebtn{position:fixed;top:calc(6px + env(safe-area-inset-top));right:8px;z-index:20}
-.playing .a-head{padding-inline-start:60px}
+.playing .a-head{padding-inline-start:calc(var(--k) + 16px)}
 
 /* ---------- גיליונות ---------- */
 .sheet{position:fixed;inset:0;z-index:25;display:flex;align-items:flex-end;justify-content:center}
-.sheet .card{width:100%;max-width:560px;max-height:85dvh;overflow-y:auto;display:flex;flex-direction:column;gap:12px;padding:20px 18px calc(18px + env(safe-area-inset-bottom))}
+.sheet .card{width:100%;max-width:560px;max-height:85dvh;overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding:16px 16px calc(16px + env(safe-area-inset-bottom))}
 .sheet-head{display:flex;justify-content:space-between;align-items:center}
