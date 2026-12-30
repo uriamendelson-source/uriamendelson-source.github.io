@@ -102,3 +102,39 @@ select{max-width:62%;min-height:44px;padding:0 8px;font:inherit;background:var(-
 .scs label{display:flex;flex-direction:column;gap:4px;color:var(--t2)}
 .scs input{font:16px/1.3 var(--f-body);padding:12px;border:0;box-shadow:var(--well);border-radius:var(--r-sm);background:var(--dock);color:var(--tx)}
 .scs .row{margin-top:8px}
+
+/* ---------- טקסט בעברית (אוריה, 30.12): ממורכז, Heebo, גדול. הסבר 22 בגובה שורה 1.4, מונח 34. לא נכנס: מקצרים, ורק אז 19 ----------
+   הפונט רק לאותיות עבריות. אנגלית ומספרים נופלים ל-Arimo. חל על: הוראת תרגיל, הסבר אחרי תשובה, חלונות, הגדרות והודעות */
+@font-face{font-family:"Heebo";src:url("../fonts/heebo-hebrew.woff2") format("woff2");font-weight:400 700;font-display:swap;unicode-range:U+0590-05FF,U+200C-2010,U+20AA}
+:root{--f-he:"Heebo",var(--f-body);--he:22px;--he-s:19px;--he-t:34px}
+.ins,.fb,.say,.card,.bd,#ask{font-family:var(--f-he)}
+.ins{height:auto;min-height:64px;padding:0 16px;font-size:var(--he);line-height:1.4}
+.fb,.say{font-size:var(--he);line-height:1.4}
+#ask{font-size:var(--he)}
+/* חלונות */
+.card{font-size:var(--he);line-height:1.4;text-align:center}
+.card h3{flex-wrap:wrap;justify-content:center;font-size:var(--he-t);line-height:1.15}
+.card .patinfo,.card .how{font-size:var(--he-s);line-height:1.4}
+.card .field{font-size:var(--he-s)}
+.card .btn{font-size:18px}
+/* שורת הגדרה: שם, הסבר, ומתחתיהם הפקד */
+.bd .gr{font-size:var(--he-s);text-align:center}
+.bd .li{position:relative;flex-direction:column;flex-wrap:nowrap;justify-content:center;gap:12px;padding:16px 0;font-size:var(--he);line-height:1.3;text-align:center}
+.bd .li>span:first-child,.bd .li>span:first-child:has(small){flex:none;max-width:100%}
+.bd .li>:last-child:not(:first-child){margin-inline-start:0}
+.bd .li small{margin-top:4px;font-size:var(--he-s);line-height:1.4;text-wrap:balance}
+.bd button.li{padding-inline:32px}
+.bd .li>.ic{position:absolute;left:0;top:calc(50% - 12px)}
+.bd .bt small{margin-top:0;font-size:15px}
+.bd .sg button{font-size:17px}
+.bd .sub{padding-inline-start:0}
+.bd .sub>p{font-size:var(--he-s);text-align:center;text-wrap:balance}
+.bd .sub .pv{margin-inline-start:0}
+.bd .err{font-size:var(--he-s);text-align:center}
+@media (orientation:landscape) and (max-height:560px){.ex>.ins{min-height:0;font-size:var(--he-s);line-height:1.2;text-align:center}}
+@media (max-height:760px){.say{font-size:var(--he-s)}}
+/* חלון ה-ⓘ של התקליט ושל הסיכום (disc.css נטען אחרי, ולכן .dh לפני) */
+.dh .dh-sheet{font-family:var(--f-he);text-align:center}
+.dh .dh-sheet h3{font-size:var(--he-t);line-height:1.15;text-align:center}
+.dh .dh-sheet p{font-size:var(--he)}
+.dh .dh-sheet .dh-note{font-size:var(--he-s)}

@@ -3,7 +3,7 @@
    רשומה, מבנה 1:
      v מספר המבנה · ts זמן, וגם המזהה · id שלב · only תרגול של תפקיד אחד · whole הסיבוב נגמר · mode, guide, backing איך ניגנו · acc ציון
      bpm המהירות בסוף · tempo [[פעמה, BPM]...] · hand יד · orient · keys [[תפקידים]...] לפי אצבעות, מהמורה אל הזרת · lat הכיול
-     hits  [[פעמה, תפקידים עם "+", מקש, סטייה באלפיות או null כשהוחמצה]...]      סטייה חיובית = מאוחר
+     hits  [[פעמה, תפקידים עם "+", מקש, סטייה באלפיות או null כשהוחמצה, ואם לחצו באצבע השנייה של אותו צליל: המקש שלחצו]...]      סטייה חיובית = מאוחר
      extra [[פעמה, מקש]...]                                                     לחיצות מיותרות */
 "use strict";
 (function(){
@@ -22,7 +22,7 @@
     const {until, ...rest}=o, beat=x=>Math.round(x*1000)/1000; last=Math.max(Date.now(), last+1);
     const seen=run.targets.filter(g=>g.off!==null || g.t<=until-Lines.WIDE);
     return put([{v:V, ts:last, ...rest, tempo:run.segs.map(s=>[s.b, Math.round(60/s.sec)]), keys:run.keys.map(k=>k.slice()),
-      hits:seen.map(g=>[beat(g.b), g.roles.join("+"), g.key, g.off===null? null : Math.round(g.off*1000)]), extra:run.extras.map(x=>[beat(Lines.beatAt(run,x.t)), x.key])}]);
+      hits:seen.map(g=>[beat(g.b), g.roles.join("+"), g.key, g.off===null? null : Math.round(g.off*1000), ...(g.via!==undefined? [g.via] : [])]), extra:run.extras.map(x=>[beat(Lines.beatAt(run,x.t)), x.key])}]);
   }
 
   /* ---------- גיבוי: gzip בתוך הקוד הרגיל ---------- */

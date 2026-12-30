@@ -157,7 +157,7 @@ const PAT_INFO = {
 };
 
 const UNITS = [
- {id:"u1", name:"הביט", sub:"לנעול על הביט, ולשמור עליו גם כשהוא נעלם.",
+ {id:"u1", en:"The Beat", name:"הביט", sub:"לנעול על הביט, ולשמור עליו גם כשהוא נעלם.",
   theory:`<p><b>ביט</b> (Beat) הוא הדופק של השיר: מה שהרגל רוצה לתופף. רוב המוזיקה שתשמע במופעים בנויה מ<b>תיבות</b> (ברים, Bars) של 4 ביטים: אחת, שתיים, שלוש, ארבע.</p>
   <p><b>BPM</b> = ביטים בדקה. 120 BPM = שני ביטים בשנייה.</p>
   <p>בפופ וברוק, התוף הגדול (קיק) נופל על 1 ו-3, והסנר על <b>2 ו-4</b>: זה ה"בקביט". בטכנו הקיק נופל על כל ביט, וזה נקרא <b>Four on the floor</b> ("ארבע על הרצפה").</p>
@@ -170,7 +170,7 @@ const UNITS = [
    {id:"1-5", name:"בקביט", mode:"play", bpm:96, bars:6, m:M44, pat:"backbeat", desc:"בקביט (Backbeat) = הדגש על ביטים 2 ו-4, איפה שהסנר מכה בפופ וברוק. הקש רק עליהם, לא על 1."},
    {id:"1-6", name:"שעון פנימי, ארוך", mode:"silent", bpm:100, m:M44, pat:"quarters", sched:[1,1,0,0,1,0,0,0,1], desc:"עד שלוש תיבות בלי קליק."}
   ]},
- {id:"u2", name:"שמיניות", sub:"לחלק את הביט לשניים: אחת-ו-שתיים-ו.",
+ {id:"u2", en:"Eighths", name:"שמיניות", sub:"לחלק את הביט לשניים: אחת-ו-שתיים-ו.",
   theory:`<p>כל ביט אפשר לחלק לשניים: <b>שמיניות</b>. סופרים "אחת-<b>ו</b>-שתיים-<b>ו</b>". בשיטת קודאי: <b>טָה</b> לרבע, <b>טִי-טִי</b> לשתי שמיניות.</p>
   <p>ברשת: כל 4 משבצות = ביט אחד. משבצת כהה יותר = תחילת ביט. משבצת צבועה = הקשה.</p>
   <p><b>אוף-ביט</b> (Off-beat, על ה"ו") הוא ההיי-האט הפתוח בטכנו ובהאוס: "טס-טס-טס". הרבה קיוז של סטרובים ואפקטים יושבים עליו.</p>`,
@@ -182,7 +182,7 @@ const UNITS = [
    {id:"2-5", name:"הד לפי שמיעה", short:"הד (רשות)", mode:"echo", bpm:84, m:M44, pool:["qqeeq","eeqeeq","qeeqee","eeqqq","qqqee","eighths"], rounds:5, show:false, opt:true, after:"2-3", desc:"רשות, לא חוסם את ההמשך. אותו הד, בלי לראות את הרשת. צליל נמוך = מקשיבים, שני צלילים גבוהים = תורך."},
    {id:"2-6", name:"אוף-ביט בשקט", mode:"silent", bpm:92, m:M44, pat:"offbeats", sched:[1,1,0,1,0,0,1], desc:"אוף-ביט, והקליק נעלם מדי פעם."}
   ]},
- {id:"u3", name:"הפסקות וסינקופה", sub:"שקט הוא חלק מהקצב, ודגש יכול ליפול במקום לא צפוי.",
+ {id:"u3", en:"Rests & Syncopation", name:"הפסקות וסינקופה", sub:"שקט הוא חלק מהקצב, ודגש יכול ליפול במקום לא צפוי.",
   theory:`<p><b>הפסקה</b> היא ביט שלא מקישים בו, אבל הוא עדיין קיים. ממשיכים לספור אותו בראש.</p>
   <p><b>סינקופה</b>: הדגש נופל בין הביטים במקום עליהם. זה מה שגורם לשיר "לזוז". הדוגמה הקלאסית: <b>טרסיו</b> (Tresillo, 3+3+2), הבסיס של רגאטון, של מוזיקה לטינית ושל אפרו.</p>
   <p><b>קלאבה</b> (Clave): תבנית של 5 מכות, השלד של סלסה ובוסה נובה.</p>`,
@@ -194,7 +194,7 @@ const UNITS = [
    {id:"3-5", name:"קלאבה", mode:"play", bpm:84, bars:6, m:M44, pat:"clave", sub:true, desc:"חמש מכות. אל תמהר במכה השלישית."},
    {id:"3-6", name:"טרסיו בשקט", mode:"silent", bpm:92, m:M44, pat:"tresillo", sched:[1,1,0,1,0,0,1], desc:"תחזיק את ה-3+3+2 בלי עזרה."}
   ]},
- {id:"u4", name:"שש-עשריות", sub:"לחלק את הביט לארבע.",
+ {id:"u4", en:"Sixteenths", name:"שש-עשריות", sub:"לחלק את הביט לארבע.",
   theory:`<p><b>שש-עשריות</b>: ארבע הקשות בכל ביט. סופרים באנגלית "<b>1-e-&amp;-a</b>" (וואן-אי-אנד-אה), ובשיטת קודאי: <b>טִי-קָה-טִי-קָה</b>.</p>
   <p><b>גאלופ</b> (Gallop, טָה-טִיקָה): הקצב של סוס דוהר, ושל הרבה רוק ומטאל.</p>
   <p>בטמפו גבוה זה מהיר מאוד. לכן השלבים פה איטיים.</p>`,
@@ -204,7 +204,7 @@ const UNITS = [
    {id:"4-3", name:"הד שש-עשריות", mode:"echo", bpm:70, m:M44, pool:["sixteenths1","sixteenths2","gallop","revGallop","eeqeeq"], rounds:4, show:true, desc:"שמע תיבה והחזר אותה."},
    {id:"4-4", name:"גאלופ וגאלופ הפוך", short:"גאלופ הפוך", mode:"identify", bpm:72, m:M44, pool:["gallop","revGallop","sixteenths1","sixteenths2","eighths","eeqeeq"], q:6, desc:"זהה את התבנית."}
   ]},
- {id:"u5", name:"טריולות ומשקל משולש", sub:"לחלק לשלושה, ולספור עד שלוש.",
+ {id:"u5", en:"Triplets & 3/4", name:"טריולות ומשקל משולש", sub:"לחלק לשלושה, ולספור עד שלוש.",
   theory:`<p><b>טריולה</b>: שלוש הקשות שוות בביט אחד. סופרים "<b>1-&amp;-a</b>" (וואן-אנד-אה). ברשת של טריולות כל ביט = 3 משבצות.</p>
   <p><b>שאפל / סווינג</b> (Shuffle / Swing): טריולה בלי האמצעית. זו ה"קפיצה" של בלוז, ג'אז והרבה היפ-הופ.</p>
   <p><b>3/4</b> (שלושה רבעים): תיבה של 3 ביטים. ואלס: "אום-פה-פה".</p>`,
@@ -761,7 +761,7 @@ function renderHome(){
   SCHome.render({units:UNITS, levels:LEVELS, next:nextUp(), passed:l=>(S.stars[l.id]||0)>=1, unlocked:isUnlocked, best, hint:l=>!ready && l.mode!=="identify"? "קודם כיול קצר" : "", word:Object.keys(S.stars).length? "" : "מתחילים",
     about:l=>(l.desc.split(". ")[0].length<=48? l.desc.split(". ")[0].replace(/\.$/,"") : `${MODE_NAME[l.mode]}, ${bpmTxt(l.bpm)}`)+(!ready && l.mode!=="identify"? ". קודם כיול קצר, שמונה לחיצות" : ""),
     open:(i,b)=>{ const l=LEVELS[i], go=()=> S.best[l.id]!=null? (currentIndex=i, startLevel(l)) : openLevel(i); return !ready && l.mode!=="identify"? Frame.calibrate(go) : SCHome.grow(b, go); },
-    info:u=>openSheet(`<h3>${u.name}</h3><p class="muted">${u.sub}</p>${u.theory}<div class="row"><button class="btn" data-act="read">${icon("sound")}הקרא לי</button><button class="btn primary" data-act="close">הבנתי</button></div>`)});
+    info:u=>openSheet(`<h3>${u.en}</h3><p class="muted">${u.sub}</p>${u.theory}<div class="row"><button class="btn" data-act="read">${icon("sound")}הקרא לי</button><button class="btn primary" data-act="close">הבנתי</button></div>`)});
 }
 
 let currentIndex = 0;

@@ -147,7 +147,8 @@
     targets.sort((a,b)=>a.t-b.t);
     // gapB: המרווח הקטן ביותר בין מכות על אותו מקש, בפעמות. ממנו חלון הפגיעה של כל מכה, לפי המהירות שלה
     const gapB=keys.map((_,k)=>{ const bs=targets.filter(x=>x.key===k).map(x=>x.b); let m=Infinity; for(let i=1;i<bs.length;i++) m=Math.min(m,bs[i]-bs[i-1]); return m; });
-    const run={targets, extras:[], gapB, beats:reps*piece.beats, end:reps*piece.beats*sec, segs:[{b:0,t:0,sec}], play, keys};
+    const pairB={}; for(const k of keys){ const ids=k.join(), bs=targets.filter(x=>keys[x.key].join()===ids).map(x=>x.b); let m=Infinity; for(let i=1;i<bs.length;i++) m=Math.min(m,bs[i]-bs[i-1]); pairB[ids]=m; } // אותו דבר, לשתי האצבעות של אותו צליל יחד
+    const run={targets, extras:[], gapB, pairB, beats:reps*piece.beats, end:reps*piece.beats*sec, segs:[{b:0,t:0,sec}], play, keys};
     targets.forEach(g=>{ g.win=Math.min(WIDE,gapB[g.key]*sec/2); }); return run;
   }
   const segOf = (run, ok) => { let s=run.segs[0]; for(const x of run.segs) if(ok(x)) s=x; return s; };
@@ -171,14 +172,16 @@
   // חזרה אחרי הקפאה: מתחילת התיבה שבה עצרו (ולא לפני floor). מה שנוגן מאותה תיבה נמחק ומנגנים אותו שוב, ולכן הקפאה לא נספרת כהחמצות. מחזיר את הפעמה
   function rewind(run, t, floor){
     const b=Math.min(run.beats-BAR, Math.max(floor||0, Math.floor(beatAt(run,t)/BAR+1e-6)*BAR)), at=timeAt(run,b);
-    for(const g of run.targets) if(g.b>=b-1e-9) g.off=null;
+    for(const g of run.targets) if(g.b>=b-1e-9){ g.off=null; delete g.via; }
     run.extras=run.extras.filter(x=>x.t<at-1e-6); return b;
   }
-  // לחיצה: מחזיר את המכה שנפגעה, או null
+  /* לחיצה: מחזיר את המכה שנפגעה, או null. ההשוואה לפי המכה הקרובה, ורק אם עוד לא נלחצה.
+     צליל על שתי אצבעות לסירוגין: גם האצבע השנייה מתקבלת (אוריה, 30.12), עד חצי מהמרחק בין מכות של הצליל, ונרשם באיזה מקש לחצו (via). רחוק מזה: רק המכות של המקש עצמו */
+  function nearest(run, t, ok){ let best=null, bd=Infinity; for(const g of run.targets){ const w=ok(g); if(w && g.off===null){ const d=Math.abs(t-g.t); if(d<=w && d<=bd){ bd=d; best=g; } } if(g.t>t+WIDE) break; } return best; }
   function tap(run, key, t){
-    let best=null, bd=Infinity; // ההשוואה לפי המכה הקרובה, ורק אם עוד לא נלחצה
-    for(const g of run.targets){ if(g.key!==key || g.off!==null) continue; const d=Math.abs(t-g.t); if(d<=g.win && d<=bd){ bd=d; best=g; } if(g.t>t+WIDE) break; }
-    if(best){ best.off=t-best.t; return best; }
+    const ids=run.keys[key].join(), two=run.keys.some((k,i)=>i!==key && k.join()===ids);
+    const best=(two && nearest(run,t,g=>run.keys[g.key].join()===ids && Math.min(g.win, run.pairB[ids]*secAt(run,g.b)/2))) || nearest(run,t,g=>g.key===key && g.win);
+    if(best){ best.off=t-best.t; if(best.key!==key) best.via=key; return best; }
     run.extras.push({key, t}); return null;
   }
   const mean = a => a.reduce((x,y)=>x+y,0)/a.length;
@@ -196,7 +199,7 @@
       const k=g.roles[0]+">"+free[i].key; mix[k]=(mix[k]||0)+1; free.splice(i,1); }
     const m=offs.length? mean(offs) : 0, sd=offs.length>1? Math.sqrt(offs.reduce((a,x)=>a+(x-m)**2,0)/(offs.length-1)) : 0;
     const weak=roles.length>1? roles.slice().sort((a,b)=>a.hit/a.n-b.hit/b.n || (b.early+b.late)/b.n-(a.early+a.late)/a.n)[0] : null;
-    return {n:seen.length, hit:hits.length, extras:run.extras.length, acc:seen.length? hits.length/(seen.length+run.extras.length) : 0, mean:m, sd, roles, keys,
+    return {n:seen.length, hit:hits.length, extras:run.extras.length, swap:hits.filter(g=>g.via!==undefined).length, acc:seen.length? hits.length/(seen.length+run.extras.length) : 0, mean:m, sd, roles, keys,
       weak:weak && (weak.hit<weak.n || weak.early+weak.late>weak.n/4)? weak.r : null, mix:Object.entries(mix).map(([k,c])=>({r:k.split(">")[0], key:+k.split(">")[1], c})).sort((a,b)=>b.c-a.c)};
   }
 

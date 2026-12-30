@@ -5,6 +5,14 @@
 (function(){
   const el = (tag, cls, html) => { const e=document.createElement(tag); if(cls) e.className=cls; if(html!=null) e.innerHTML=html; return e; };
 
+  /* החלפת גרסה בדיוק בזמן מעבר בין דפים: הדף מגרסה אחת והקבצים מאחרת, ו-names.js או disc.js חסרים (קרה ב-v26). מרעננים פעם אחת. עד הרענון הבית ריק, ולא קורס.
+     גם אחרי הרענון אין שמות: ממשיכים עם השמות שבקוד */
+  const HEAL="soundcheck.heal", flag=v=>{ try{ if(v===undefined) return sessionStorage.getItem(HEAL); v? sessionStorage.setItem(HEAL,v) : sessionStorage.removeItem(HEAL); }catch(e){ return "1"; } };
+  if(!window.DiscNames || !window.Disc){
+    if(!flag()){ flag("1"); if(flag()){ window.SCHome={render(){},title(e,u,l,more){ e.textContent=l.name+(more||""); },at(){},summary(){},name:(id,fallback)=>fallback,grow(b,go){ go(); }}; location.reload(); return; } }
+    window.DiscNames=window.DiscNames||{drums:{ch:{},st:{}}, beat:{ch:{},st:{}}, ear:{ch:{},st:{}}};
+  } else flag("");
+
   let unit=null, sel=null; // הפרק שעל המסך (זה שחזרת ממנו), והשלב שנבחר בו. בלי בחירה: השלב הבא
   let disc=null, o=null;    // התקליט (disc.js) נוצר פעם אחת, ואז רק מתעדכן: ככה הוא זוכר מאיפה להתמלא ולהסתובב
   const no = (u, l) => u.levels.indexOf(l)+1;

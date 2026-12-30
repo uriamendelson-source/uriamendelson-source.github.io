@@ -23,7 +23,7 @@
 #play .pic{grid-template-rows:minmax(90px,190px) minmax(78px,auto);gap:16px}
 .kb{width:100%;max-width:560px;height:100%}
 .kb .was{box-shadow:inset 0 0 0 4px var(--acc-lit)}
-.fb{font-size:20px;line-height:1.3;text-align:center;text-wrap:balance}
+.fb{text-align:center;text-wrap:balance}
 .fb span{white-space:pre-line}
 #play .tch{height:auto;min-height:min(300px,40dvh)}
 .answers{--c:2;display:grid;gap:8px;min-height:0;grid-template-columns:repeat(var(--c),minmax(0,1fr));grid-auto-rows:minmax(72px,1fr)}
@@ -31,7 +31,7 @@
 .answers.c3{--c:3}
 .answers:not(.c3)>:last-child:nth-child(odd){grid-column:1/-1} /* תשובה אחרונה לבד בשורה: לכל הרוחב */
 .ans{flex-direction:column;gap:8px}
-.ans small{margin:0}
+.ans small{margin:0;direction:ltr}
 .c3 .ans{gap:4px;font-size:15px}
 /* מסך נמוך והרבה תשובות: שלוש בשורה ובלי השורה הקטנה, כדי שיישאר מקום לפסנתר ולהסבר */
 @media (max-height:760px){
@@ -41,7 +41,7 @@
   .answers.many>:last-child:nth-child(3n){grid-column:auto}
   .answers.many>:last-child:nth-child(3n+2){grid-column:span 2}
   #play .pic{gap:8px;grid-template-rows:minmax(72px,190px) minmax(66px,auto)}
-  .fb{font-size:16px}
+  #play .fb{font-size:19px;line-height:1.3}
 }
 .way{width:48px;height:48px}
 .way4 .way{width:32px;height:32px}
@@ -151,7 +151,7 @@ const QUALITY = {maj:["Major","שמח ובהיר"], min:["Minor","עצוב או 
 
 /* ---------- 2. CURRICULUM ---------- */
 const UNITS = [
- {id:"u1", name:"גובה צליל", sub:"לשמוע מי גבוה ומי נמוך. הבסיס של הכול.",
+ {id:"u1", en:"Pitch", name:"גובה צליל", sub:"לשמוע מי גבוה ומי נמוך. הבסיס של הכול.",
   theory:`<p>כל צליל הוא רטט בתדר מסוים. תדר גבוה = צליל <b>גבוה</b>. A שמכוונים לפיו כלים = 440 רטטים בשנייה (440Hz).</p>
   <p>הצלילים בשמות: <b dir="ltr">C D E F G A B</b>, ואז שוב C, גבוה יותר. בעברית: דו, רה, מי, פה, סול, לה, סי.</p>
   <p><b>אוקטבה</b> = אותו צליל, בתדר כפול. C נמוך ו-C גבוה נשמעים כמו "אותו צליל", רק בגובה אחר.</p>
@@ -164,7 +164,7 @@ const UNITS = [
    {id:"1-h", name:"חצי טון", mode:"hilo", gap:[1,1], q:10},
    {id:"1-c2", name:"קונטור בצעדים", mode:"contour", gap:[1,3], q:10}
   ]},
- {id:"u2", name:"מז'ור ומינור", sub:"שמח או עצוב: ההבדל הכי חשוב בשמיעה.",
+ {id:"u2", en:"Major & Minor", name:"מז'ור ומינור", sub:"שמח או עצוב: ההבדל הכי חשוב בשמיעה.",
   theory:`<p><b>אקורד</b> = שלושה צלילים או יותר שמתנגנים יחד.</p>
   <p><b>מז'ור</b>: טרצה גדולה (4 חצאי טונים) ואז קטנה (3). נשמע שמח ובהיר.</p>
   <p><b>מינור</b>: ההפך. טרצה קטנה (3) ואז גדולה (4). נשמע עצוב, כהה או רציני.</p>
@@ -181,7 +181,7 @@ const UNITS = [
    {id:"2-i", name:"היפוכים", mode:"chord", inv:true, q:8},
    {id:"2-w", name:"רגיסטרים", mode:"chord", wide:true, fast:true, q:10}
   ]},
- {id:"u3", name:"מרווחים", sub:"המרחק בין שני צלילים. כל מנגינה בנויה מהם.",
+ {id:"u3", en:"Intervals", name:"מרווחים", sub:"המרחק בין שני צלילים. כל מנגינה בנויה מהם.",
   theory:`<p><b>מרווח</b> = המרחק בין שני צלילים, בחצאי טונים. לכל מרווח יש "צבע" משלו.</p>
   <p>הטריק: לזכור כל מרווח לפי תחושה. קווינטה יציבה וחזקה, טרצה גדולה שמחה, טרצה קטנה עצובה, סקונדה קטנה צורמת.</p>
   <p>אחרי כל טעות לחץ <b>Compare</b>: תשמע את מה שבחרת, ואת ההבדל מהתשובה הנכונה.</p>`,
@@ -196,7 +196,7 @@ const UNITS = [
    {id:"3-h2", name:"מרווחים הרמוניים", mode:"interval", harm:true, ivals:[1,2,3,4,5,7,12], q:12}
   ]},
  // 3.12: real songs (Uria: "אפשר גם ליישם את ההצעה לשילוב שירים באוזן"). 30-second previews from iTunes, and since 24.12 five loops, see 5b.
- {id:"u4", name:"שירים אמיתיים", sub:"קטע של 30 שניות משיר מוכר: מז'ור או מינור?",
+ {id:"u4", en:"Real Songs", name:"שירים אמיתיים", sub:"קטע של 30 שניות משיר מוכר: מז'ור או מינור?",
   theory:`<p>כאן שומעים קטע של 30 שניות משיר אמיתי, ומחליטים: <b>מז'ור</b> (שמח, בהיר) או <b>מינור</b> (עצוב, כהה)?</p>
   <p>הטריק: לחפש את ה"בית" של השיר, הצליל שהכול נח עליו, ולשאול אם האקורד שלו שמח או עצוב. מנגינה שמחה יכולה לשבת על מינור, אז מקשיבים להרמוניה ולא רק לקצב.</p>
   <p>אחרי התשובה, <b>Compare</b> מנגן את שני האקורדים על הצליל של הבית: מז'ור ואז מינור. נסה לשמוע איזה מהם יושב על השיר.</p>
@@ -469,7 +469,7 @@ function renderHome(){
   const n=nextIndex();
   SCHome.render({units:UNITS, levels:LEVELS, next:S.stars[LEVELS[n].id]>=1? -1 : n, passed:l=>(S.stars[l.id]||0)>=1, unlocked, word:Object.keys(S.stars).length? "" : "מתחילים",
     about:l=>(ASK[l.mode]||{twin:"המתג מחליף סולם. איפה זה שמח?",song:"השיר שמח או עצוב?"}[l.mode]||`${l.q} שאלות`), open:(i,b)=>SCHome.grow(b, ()=>startLevel(i)),
-    info:u=>openSheet(`<h3>${u.name}</h3><p class="muted">${u.sub}</p>${u.theory}<div class="row"><button class="btn primary" data-act="close">הבנתי</button></div>`)});
+    info:u=>openSheet(`<h3>${u.en}</h3><p class="muted">${u.sub}</p>${u.theory}<div class="row"><button class="btn primary" data-act="close">הבנתי</button></div>`)});
 }
 /* 4.12: הנתונים שלי. What is weak, what gets mixed up, and hints whether a problem is the game or you. */
 const pct=(ok,n)=> n? Math.round(ok/n*100) : 0;

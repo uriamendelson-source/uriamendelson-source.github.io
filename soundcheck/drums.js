@@ -191,6 +191,7 @@
     if(mix && mix.c>2) return `${name(mix.r)}: ${mix.c} פעמים לחצת במקומו על ${r.keys[mix.key].map(name).join(" ו")}`;
     if(w && w.n-w.hit>w.n/10) return `${name(w.r)}: הוחמצו ${w.n-w.hit} מתוך ${w.n}${how==="early"? ", ורוב השאר מוקדמות" : how==="late"? ", ורוב השאר מאוחרות" : ""}`;
     if(how) return name(w.r)+": "+{early:"רוב הלחיצות מוקדמות", late:"רוב הלחיצות מאוחרות", loose:"פעם מוקדם ופעם מאוחר"}[how];
+    if(s.swap>2) return `ב-${s.swap} לחיצות התחלפו שתי האצבעות. זה נחשב פגיעה`; // לא טעות, ומציינים רק כאן
     if(s.extras>2) return `${s.extras} לחיצות מיותרות`;
     return s.hit<s.n? "כמעט הכול במקום" : "הכול במקום";
   }
