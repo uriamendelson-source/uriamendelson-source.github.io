@@ -1,0 +1,51 @@
+/* תקליט השלבים והריבוע החי. ההסבר ב-parts.js. הצבעים מגיעים מהאפליקציה: --bg --sf --sf2 --tx --t2 --acc --on-acc --dock, ו---tile לכל ריבוע */
+
+/* ---------- התקליט ---------- */
+.rec{position:relative;width:100%;aspect-ratio:1;border-radius:50%;container-type:inline-size;direction:ltr;
+  background:repeating-radial-gradient(var(--dock) 0 5px,color-mix(in srgb,var(--sf) 45%,var(--dock)) 5px 7px)}
+.rec .way{position:absolute;inset:0;width:100%;height:100%;fill:color-mix(in srgb,var(--tx) 22%,var(--dock))}
+.rec .way .on{fill:var(--tx)}
+.hub{position:absolute;left:50%;top:50%;translate:-50% -50%;width:29%;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;background:var(--acc);color:var(--on-acc);font-size:13cqw;font-weight:700;line-height:1}
+.node{--x:50;--y:50;--s:27;position:absolute;left:calc(var(--x)*1%);top:calc(var(--y)*1%);translate:-50% -50%;width:calc(var(--s)*1%);aspect-ratio:1;border-radius:50%;
+  display:grid;grid-template-columns:minmax(0,1fr);place-content:center;justify-items:center;gap:0;padding:0;direction:rtl;text-align:center;
+  background:var(--sf2);color:var(--tx);transition:transform .12s ease-out}
+.node i{font-style:normal;font-size:clamp(16px,6cqw,24px);font-weight:700;line-height:1.1}
+.node i svg{display:block;width:1em;height:1em}
+.node b{max-width:80%;font-size:clamp(12px,4.1cqw,16px);line-height:1.12;text-wrap:balance}
+.node:active{transform:scale(.94)}
+.node.done{background:color-mix(in srgb,var(--tx) 9%,var(--sf2))}
+.node.next{width:calc(var(--s)*1.12%);z-index:1;background:var(--acc);color:var(--on-acc);box-shadow:0 0 0 3px var(--bg),0 0 22px 2px color-mix(in srgb,var(--acc) 75%,transparent)}
+.node.locked{width:calc(var(--s)*.9%);background:var(--sf);color:var(--t2)}
+.node.locked b{font-weight:400;font-size:clamp(12px,3.7cqw,14px)}
+.node.locked:active{transform:none}
+.rec-sides{display:flex;justify-content:center;gap:8px;padding-top:16px}
+.rec-sides button{min-width:96px;min-height:48px;padding:8px 16px;border-radius:24px;background:var(--sf);color:var(--t2);font-size:16px;font-weight:700}
+.rec-sides [aria-pressed=true]{background:var(--sf2);color:var(--tx)}
+
+/* ---------- בולט כמו מקש. בלחיצה שוקע ---------- */
+:where(.raised){--tile:var(--sf2)}
+.raised{background:linear-gradient(165deg,color-mix(in srgb,var(--tx) 13%,var(--tile)),var(--tile) 60%) var(--tile);transition:transform .12s ease-out,box-shadow .12s ease-out;
+  box-shadow:inset 0 2px 1px color-mix(in srgb,var(--tx) 28%,transparent),inset 0 -3px 5px color-mix(in srgb,var(--dock) 25%,transparent),0 5px 0 color-mix(in srgb,var(--tile) 48%,var(--dock)),0 9px 12px color-mix(in srgb,var(--dock) 60%,transparent)}
+.raised:active{transform:translateY(5px);
+  box-shadow:inset 0 2px 1px color-mix(in srgb,var(--tx) 10%,transparent),inset 0 -3px 5px color-mix(in srgb,var(--dock) 25%,transparent),0 0 0 color-mix(in srgb,var(--tile) 48%,var(--dock)),0 1px 2px color-mix(in srgb,var(--dock) 60%,transparent)}
+.sq{aspect-ratio:1;display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;align-content:center;gap:8px;padding:8px;border-radius:var(--r-sm);color:var(--tx);text-align:center}
+.sq b{font-size:19px;line-height:1.2;text-wrap:balance}
+.sq small{font-size:14px;line-height:1.2}
+.p-live{position:relative;display:block;width:58%;aspect-ratio:4/3;margin-bottom:8px}
+.p-live svg,.p-wipe{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.p-wipe{overflow:hidden}
+
+/* ---------- רק הציור זז, לאט (פי שניים מהלוח). רק transform ו-opacity ---------- */
+@keyframes p-blink{50%{opacity:.15}}
+@keyframes p-wipe{from{transform:translateX(-100%)}55%,100%{transform:none}}
+@keyframes p-stay{from{transform:translateX(100%)}55%,100%{transform:none}}
+@keyframes p-up{from{transform:translateY(-16.7%)}to{transform:translateY(16.7%)}}
+@keyframes p-pulse{from{transform:scale(.5);opacity:1}to{transform:scale(1.35);opacity:0}}
+.p-blink{animation:p-blink 2.8s ease-in-out infinite}
+.p-wipe{animation:p-wipe 6.8s ease-in-out infinite}
+.p-stay{animation:p-stay 6.8s ease-in-out infinite}
+.p-up{animation:p-up 4.8s ease-in-out infinite alternate}
+.p-up.b{animation-delay:-2.2s}
+.p-up.c{animation-delay:-3.8s}
+.p-pulse{animation:p-pulse 2.2s ease-out infinite}
+@media (prefers-reduced-motion:reduce){.p-blink,.p-wipe,.p-stay,.p-up,.p-pulse{animation:none}.node,.raised{transition:none}}

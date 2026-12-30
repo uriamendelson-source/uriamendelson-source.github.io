@@ -21,6 +21,7 @@
   --shade:rgba(0,0,0,.7); --shade-2:rgba(0,0,0,.8); --idle:rgba(255,255,255,.3); --edge-hi:rgba(255,255,255,.3);
   --c-hydra:#1F6F86; --c-audio:#96406A; --c-free:#8A6214; /* ריבועי הבית */
   --pic-1:#EDEDED; --pic-2:#8C8C8C; /* התמונה של תחום "תגובה למוזיקה" */
+  --barbg:#0B0C0C; --bar-on:#FFFFFF; /* סרגל הלשוניות: לבן על שחור, תמיד אותו דבר (אוריה, 30.12) */
   --r:4px; --k:44px;
   color-scheme:dark;
 }
@@ -56,9 +57,12 @@ a{color:var(--link)}
 .mutebtn[aria-pressed="true"]{color:var(--t2);text-decoration:line-through;background:var(--sf2)}
 
 /* ---------- בית ---------- */
-.tabs{background:var(--dock)}
-.tabs a{color:var(--t2);text-decoration:none;font-weight:700}
-.tabs a[aria-current="page"]{color:var(--on-acc);background:var(--acc)}
+.tabs{background:var(--barbg);border-bottom:1px solid var(--line)}
+.tabs a{color:var(--t2);text-decoration:none;font-weight:700;font-size:16px}
+.tabs a[aria-current="page"]{color:var(--bar-on)}
+.tabs a[aria-current="page"]::before{content:"";position:absolute;left:25%;right:25%;bottom:0;height:3px;background:var(--bar-on)}
+.tabs svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2}
+.home-head h1{margin:0;font-size:20px}
 /* ריבועים: בולטים כמו מקש (צד כהה מתחת), ובלחיצה שוקעים. צבע לכל ריבוע, טקסט לבן (ניגודיות 5 ומעלה). רק הציור זז */
 .sq{--c:var(--sf2);--edge:#000;background:var(--c);color:var(--on-acc);border-radius:16px;font-weight:700;box-shadow:inset 0 2px 1px rgba(255,255,255,.22),inset 0 -3px 5px rgba(0,0,0,.18),0 6px 0 var(--edge),0 9px 12px rgba(0,0,0,.45);transition:transform .15s,box-shadow .15s}
 .sq:active{transform:translateY(6px);box-shadow:inset 0 2px 1px rgba(255,255,255,.22),0 0 0 var(--edge)}
@@ -107,6 +111,15 @@ a{color:var(--link)}
 .about{font-size:13px;color:var(--t2);text-align:center}
 
 /* ---------- משחק ---------- */
+.g-ask{text-align:center;font-weight:700;font-size:17px;line-height:1.3}
+.g-card{background:var(--sf);border-radius:var(--r);box-shadow:var(--volw);font-weight:700}
+.pics .g-card{background:var(--beam-bg);outline:1px solid var(--line)}
+.g-card:disabled{opacity:1;cursor:default}
+.g-card.right{outline:4px solid var(--good)}
+.g-card.wrong{outline:4px dashed var(--bad)}
+.g-card.right::after,.g-card.wrong::after{content:"✓";position:absolute;top:2px;right:6px;font-size:22px;font-weight:700;color:var(--good);text-shadow:0 0 4px var(--beam-bg),0 0 4px var(--beam-bg)}
+.g-card.wrong::after{content:"✕";color:var(--bad)}
+.g-msg{text-align:center;font-size:15px;min-height:21px}
 .title h2{font-size:18px;line-height:1.15;unicode-bidi:plaintext;text-align:right}
 .title small{display:block;font-size:13px;color:var(--t2)}
 .stars-sm{color:var(--star);font-size:15px;letter-spacing:2px;direction:ltr;white-space:nowrap}

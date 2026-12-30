@@ -1,5 +1,5 @@
 /* סאונדצ'ק: מה שמשותף לתופים, לביט ולאוזן (13.12, אוריה: "לאחד הכל").
-   עוצמה ורטט נקבעים פעם אחת לכולם. קוד גיבוי אחד לכולם. נטען לפני הסקריפט של כל דף. */
+   עוצמה ורטט נקבעים פעם אחת לכולם. קוד גיבוי אחד לכולם. נטען לפני הסקריפט של כל דף. מסך ההגדרות עצמו: settings.js. */
 (function(){
   "use strict";
   const SET = "sc.set";
@@ -41,29 +41,5 @@
     return done;
   }
 
-  /* the "general" part of the settings sheet, the same in both games */
-  const rows = (appName, hapNote) => `<h4 class="seth">כללי, לכל סאונדצ'ק</h4>
-   <div class="field"><span>עוצמה</span><input type="range" id="setVol" min="0" max="1" step="0.05"></div>
-   <div class="field"><span>רטט<small>${hapNote}</small></span><input type="checkbox" id="setHap"></div>
-   <p class="muted bkline">גיבוי: קוד אחד לתופים, לביט ולאוזן. ההתקדמות נשמרת רק בטלפון הזה, אז שמור את הקוד בצד.</p>
-   <textarea id="backup" spellcheck="false" placeholder="כאן מדביקים קוד לשחזור" aria-label="קוד לשחזור"></textarea>
-   <div class="row"><button class="btn" id="bkCopy">${icon("copy")}<span>העתק קוד</span></button><button class="btn" id="bkLoad">${icon("load")}<span>שחזר מהקוד</span></button></div>
-   <div class="row"><button class="btn danger" id="bkReset">${icon("trash")}<span>איפוס ההתקדמות ב${appName}</span></button></div>`;
-
-  function bind(onReset){
-    const $ = id => document.getElementById(id), bk = $("backup");
-    const label = (id, t) => { $(id).lastElementChild.textContent = t; };
-    $("bkCopy").onclick = async () => { const c = code();
-      try{ await navigator.clipboard.writeText(c); label("bkCopy","הועתק"); }catch(e){ bk.value = c; bk.select(); label("bkCopy","סמן והעתק"); } };
-    let sure = false; // restoring replaces the progress in both games, so it asks twice
-    $("bkLoad").onclick = () => {
-      if(!bk.value.trim()){ label("bkLoad","קודם הדבק קוד"); return; }
-      if(!sure){ sure = true; label("bkLoad","יחליף הכול. שוב?"); return; }
-      try{ restore(bk.value); label("bkLoad","שוחזר"); location.reload(); }catch(e){ sure = false; label("bkLoad","קוד לא תקין. הדבק שוב"); } };
-    bk.oninput = () => { sure = false; label("bkLoad","שחזר מהקוד"); };
-    let armed = false;
-    $("bkReset").onclick = () => { if(!armed){ armed = true; label("bkReset","בטוח? לחץ שוב"); return; } onReset(); };
-  }
-
-  window.SC = {apply, set, code, restore, rows, bind};
+  window.SC = {apply, set, code, restore};
 })();

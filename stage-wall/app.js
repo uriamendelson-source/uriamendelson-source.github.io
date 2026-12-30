@@ -43,7 +43,7 @@ const levelLabel=L=>String(placeOf(D,L).no);
 
 /* ---------- בית ---------- */
 function goHome(){
-  endTyping(false); endCelebrate(); stopMusic(); showTarget(false); G=null;
+  endTyping(false); endGuess(); endCelebrate(); stopMusic(); showTarget(false); G=null;
   ["play","sheet","intro","codeSheet"].forEach(id=>{ $(id).hidden=true; });
   document.body.classList.remove("playing");
   $("home").hidden=false; homeReset(); renderHome();
@@ -94,12 +94,14 @@ function openPlay(){
   buildKeys(); setView(S.view);
   applyWall();
   const panel=$("play").querySelector(".a-panel"); panel.style.removeProperty("--under"); panel.scrollTop=0;
+  // שלב מתחיל בניחוש (guess.js), ואז הלוח
+  if(free) endGuess(); else showGuess();
 }
 const shown=()=> G.showing? G.target : G.mine;
 function applyWall(){ D.draw(shown()); showCode(); }
 // המטרה מוצגת רק כל עוד מחזיקים, עם מסגרת וכיתוב שלא משאירים ספק
 function showTarget(on){
-  if(!G||G.mode!=="level"||endParty) on=false;
+  if(!G||G.mode!=="level"||endParty||G.guess) on=false;
   $("targetFrame").hidden=!on; $("stage").classList.toggle("show-target",on); $("btnPeek").setAttribute("aria-pressed",on);
   if(G && G.showing!==on){ G.showing=on; applyWall(); }
 }
@@ -136,7 +138,7 @@ function showCodeInfo(){
 /* ---------- GO ---------- */
 const wrongKeys=()=> G.L.open.filter(k=>D.relevant(k,G.target) && G.mine[k]!==G.target[k]);
 function go(){
-  if(!G||G.mode!=="level"||endParty) return;
+  if(!G||G.mode!=="level"||endParty||G.guess) return;
   if(S.view==="code"&&codeError){ setMsg("יש טעות בקוד. תקן אותה ואז GO.", true); return; }
   G.tries++; const wrong=wrongKeys();
   if(!wrong.length){ buzz(30); return finish(); }

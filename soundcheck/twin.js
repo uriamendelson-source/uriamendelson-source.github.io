@@ -58,7 +58,7 @@
     if(on) for(const k of ["1","2"]) on.bus[k].gain.setTargetAtTime(k===q.side? 1 : 0, ctx.currentTime, .008);
     draw(q); if(q.told){ keys(q); document.getElementById("fb").lastElementChild.textContent=q.explain; q.stay=true; const d=document.querySelector("#after .drain"); if(d) d.remove(); } // מקשיב עוד פעם: לא ממשיכים לבד
   }
-  function buttons(q, box){ const b=document.createElement("button"); b.className="ans moodbtn"; b.innerHTML=MOOD; b.setAttribute("aria-label","זה השמח"); box.style.gridTemplateColumns="1fr"; b.onclick=()=>answer(q.side,b); box.appendChild(b); draw(q); }
+  function buttons(q, box){ const b=document.createElement("button"); b.className="raised big ans moodbtn"; b.innerHTML=MOOD; b.setAttribute("aria-label","זה השמח"); b.onclick=()=>answer(q.side,b); box.appendChild(b); draw(q); }
   function told(q){ q.told=true; document.querySelector(".moodbtn").classList.add("told"); draw(q); keys(q); }
 
   // מסך כבוי או אפליקציה אחרת: הקטע לא ממשיך לנגן, וכשחוזרים הוא מתחיל שוב

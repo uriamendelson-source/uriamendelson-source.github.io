@@ -17,7 +17,8 @@
 
 <!-- ================= בית ================= -->
 <section id="home" class="screen">
-  <nav class="tabs" aria-label="לשוניות"><a id="tabConsole" href="../">קונסולה</a><a aria-current="page">קיר</a></nav>
+  <nav class="tabs" aria-label="לשוניות"><a id="tabConsole" href="../"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3v18M12 3v18M18 3v18M3 15h6M9 8h6M15 13h6"/></svg>קונסולה</a><a aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v14H3zM8 5v14M12 5v14M16 5v14"/></svg>קיר</a></nav>
+  <header class="home-head"><h1>קיר</h1></header>
   <div class="home-scroll">
     <button class="sq wide next" id="btnContinue" type="button"></button>
     <div class="squares" id="domains" role="group" aria-label="תחום"></div>
@@ -53,6 +54,7 @@
     </div>
   </div>
   <div class="a-panel">
+    <div id="guess" hidden></div>
     <div class="tools" id="tools" hidden></div>
     <p class="hint" id="hint"></p>
     <p class="code-err" id="codeErr" role="status" hidden></p>
@@ -66,6 +68,7 @@
       <button class="key" id="btnPeek" aria-label="החזק כדי לראות את המטרה" title="החזק כדי לראות את המטרה"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12S6 6 12 6s9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6z"/><circle cx="12" cy="12" r="2.8"/></svg></button>
       <button class="primary" id="btnGo">GO</button>
     </div>
+    <button class="primary" id="btnBoard">ללוח</button>
   </footer>
   <div class="a-pad" id="pad" hidden><p id="padMsg" role="status"></p><div class="keys padkeys" id="padKeys" dir="ltr"></div></div>
 </section>
@@ -117,6 +120,7 @@
 <script src="valuebox.js"></script>
 <script src="board.js"></script>
 <script src="app.js"></script>
+<script src="guess.js"></script>
 <script src="home.js"></script>
 <script src="editor.js"></script>
 </body>

@@ -1,5 +1,6 @@
-// סאונדצ'ק: מעבר בין ביט לאוזן. סרגל לשוניות בתחתית המסך הראשי, בסגנון חד ומונוכרומטי (אוריה, 4.12).
-// קודם (2.12) היה תפריט שנפתח מתחת לשם, ובאוזן גם קובייה "ביט". הסרגל מחליף את שניהם, כדי ששני התפריטים יהיו זהים.
+// סאונדצ'ק: מעבר בין תופים, ביט ואוזן. מ-30.12 (אוריה) הסרגל הוא השורה העליונה של הבית, כמו בקיר, והגלגל בקצה השמאלי שלה.
+// הלשונית הפעילה היא גם שם המסך. בתרגיל, בסיכום, בהגדרות ובכיול אין סרגל, והכותרת עם ה-X יושבת באותו גובה.
+// בדף: <header class="ds-tabs" id="tabs"> עם כותרת לקורא מסך והגלגל. כאן נוספות הלשוניות.
 // Loaded before each page's own script, so its back-gesture listener runs first.
 "use strict";
 (function(){
@@ -15,8 +16,7 @@
     ear:  '<rect x="3" y="5" width="18" height="14"/><path d="M7.5 13v6M12 5v14M16.5 13v6"/><path d="M6 5h3v8H6zM15 5h3v8h-3z" fill="currentColor"/>'
   };
   const glyph = id => '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="butt" stroke-linejoin="miter" aria-hidden="true" focusable="false">' + GLYPH[id] + '</svg>';
-  // תופים משתמש בצבעים של ביט (data-app), ולכן המצב עצמו ב-data-mode
-  const cur = document.documentElement.dataset.mode || document.documentElement.dataset.app;
+  const cur = document.documentElement.dataset.app;
   try{ localStorage.setItem("soundcheck.mode", cur); }catch(e){} // index.html opens the last mode
   let switchTo = null;
 
@@ -30,17 +30,16 @@
   window.scGo = id => { const m = MODES.find(x=>x.id===id); if(m && m.id!==cur) go(m); };
 
   function init(){
-    const home = document.getElementById("home");
-    if(!home || home.querySelector(".ds-tabs")) return;
-    const nav = document.createElement("nav"); nav.className = "ds-tabs"; nav.setAttribute("aria-label","מעבר בין תופים, ביט ואוזן");
+    const bar = document.getElementById("tabs"); if(!bar || bar.querySelector("nav")) return;
+    const nav = document.createElement("nav"); nav.setAttribute("aria-label","מעבר בין תופים, ביט ואוזן");
     for(const m of MODES){
-      const b = document.createElement("button"); b.className = "ds-tab" + (m.id===cur ? " is-current" : ""); b.dataset.app = m.id==="drums"? "beat" : m.id;
+      const b = document.createElement("button"); b.className = "ds-tab" + (m.id===cur ? " is-current" : ""); b.dataset.app = m.id;
       if(m.id===cur) b.setAttribute("aria-current","page");
       b.innerHTML = glyph(m.id) + `<span>${m.name}</span>`;
       b.addEventListener("click", ()=>{ if(m.id!==cur) go(m); });
       nav.appendChild(b);
     }
-    home.appendChild(nav);
+    bar.prepend(nav);
   }
   window.addEventListener("popstate", e=>{
     if(switchTo){ const h = switchTo; switchTo = null; e.stopImmediatePropagation(); location.replace(h); }
