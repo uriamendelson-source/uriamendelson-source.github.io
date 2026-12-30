@@ -51,7 +51,7 @@ const KEYBOARD_ICON='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 6h2
 function buildKeys(){
   const box=$("keys"); box.textContent="";
   const key=(...a)=>box.appendChild(keyBtn(...a)); // valuebox.js
-  D.codeKeys.forEach(([n,t])=>key(`<b>${n}</b>`,"fn",()=>insert(t), t==="\n"? "שורה חדשה" : ""));
+  (D.keysFor? D.keysFor(G) : D.codeKeys).forEach(([n,t])=>key(`<b>${n}</b>`,"fn",()=>insert(t), t==="\n"? "שורה חדשה" : ""));
   [["7"],["8"],["9"],["(","sym"],["⌫","sym"],["4"],["5"],["6"],[")","sym"],["◀","sym"],["1"],["2"],["3"],[",","sym"],["▶","sym"],["0"],["."]].forEach(([c,sym])=>{
     const run= c==="⌫"? erase : c==="◀"? ()=>move(-1) : c==="▶"? ()=>move(1) : ()=>insert(c===","? ", " : c);
     key(`<b>${c}</b>`, sym? "sym" : "n", run, c==="⌫"? "מחק" : c==="◀"? "סמן שמאלה" : c==="▶"? "סמן ימינה" : "");

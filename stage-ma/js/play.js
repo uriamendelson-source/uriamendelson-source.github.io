@@ -189,7 +189,7 @@ export function playScreen({ root, data, stage, next, unit }) {
   function check() {
     const diff = session.diff();
     if (!diff.length) { after({ advanced: session.advance() }); return draw(); }
-    miss({ what: "לחצת \"בדוק\" לפני שהכול התאים", detail: diff.slice(0, 2).join(" · ") + (diff.length > 2 ? ` · ועוד ${diff.length - 2}` : "") });
+    miss({ what: "לחצת \"Check\" לפני שהכול התאים", detail: diff.slice(0, 2).join(" · ") + (diff.length > 2 ? ` · ועוד ${diff.length - 2}` : "") });
     state.hint = state.misses < 2 ? { title: `עוד לא. ${diff.length === 1 ? "דבר אחד לא תואם" : `${diff.length} דברים לא תואמים`}.`, rows: [] } : { title: "מה עוד לא תואם:", rows: diff.slice(0, 6) };
     draw();
   }
@@ -325,10 +325,10 @@ export function playScreen({ root, data, stage, next, unit }) {
     return h("div", { class: "task", "data-solo": session.solo }, currentFixture(), fixtureLine(), isPatch && unpin(pinKind, draw),
       session.solo ? h("p", null, h("b", { dir: "ltr", class: "count" }, `${layers.filter(l => session.ready(l)).length}/${layers.length}`), bidi(soloText())) : h("p", null, total > 1 && h("b", { dir: "ltr", class: "count" }, `${session.cp + 1}/${total}`), inline(cp.say)),
       h("div", { class: "tools" },
-        h("button", { type: "button", onclick: check }, "בדוק"),
+        h("button", { type: "button", onclick: check }, "Check"),
         layers.length > 0 && h("button", { type: "button", onclick: () => setSolo(!session.solo) }, session.solo ? "בשלבים" : "לבד"),
-        h("button", { type: "button", onclick: showHint }, "רמז"),
-        h("button", { type: "button", "aria-expanded": String(state.more), onclick: () => { state.more = !state.more; state.hint = null; draw(); } }, "עוד")),
+        h("button", { type: "button", onclick: showHint }, "Hint"),
+        h("button", { type: "button", "aria-expanded": String(state.more), onclick: () => { state.more = !state.more; state.hint = null; draw(); } }, "More")),
       state.more && h("div", { class: "hint menu" },
         !isPatch && h("button", { type: "button", onclick: () => { state.target = !state.target; state.goal = null; state.more = false; draw(); } }, state.target ? "לחזור לבמה שלי" : "להראות את המטרה"),
         isPatch && pinButtons(pinKind, draw),

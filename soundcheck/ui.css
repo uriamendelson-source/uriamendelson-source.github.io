@@ -1,50 +1,38 @@
-/* סאונדצ'ק: הבית, הלשוניות, החלונות והנתונים (30.12, v23). נטען אחרון.
-   הצבעים והתרגיל, הסיכום, ההגדרות והכיול: frame.css. הבלוק הגדול (.hblock) מגיע מ-design.css, והתקליט והריבועים מ-parts.css.
-   הבית כאן הוא זה של 29.12, בלי שינוי חוץ מהסרגל שעבר למעלה. הוא בסבב בחירה נוסף אצל אוריה. */
+/* סאונדצ'ק: הבית, הסרגל, החלונות והנתונים. נטען אחרון. הצבעים, הכפתורים והתרגיל: frame.css. התקליט: parts.css. */
 
-/* ---------- הבית: גריד אחד. 2 טורים, רווח 8, שוליים 16. מרווחים רק 4, 8, 16, 24, 32 ---------- */
-.hb-streak{display:flex;align-items:center;gap:4px;font-size:20px;font-weight:700;line-height:1}
-.hb-streak:empty{display:none}
-.hb-streak .ic{width:24px;height:24px;fill:currentColor;stroke:none}
+/* ---------- הבית (סבב 3): למעלה משטח בצבע הכלי עם התקליט, ומתחתיו כהה עם שני ריבועים ---------- */
 .hscroll{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain}
-.hgrid{display:grid;gap:8px;max-width:480px;margin-inline:auto;padding:16px max(16px,var(--sr)) calc(16px + var(--sb)) max(16px,var(--sl))}
-.hgrid .hblock{min-height:0;gap:16px;padding:24px 16px;border-radius:var(--r-sm);overflow:hidden}
-.hblock.raised{--tile:var(--acc);background:linear-gradient(165deg,color-mix(in srgb,var(--tx) 13%,var(--tile)),var(--tile) 60%) var(--tile)}
-.hblock:focus-visible{outline-offset:-6px}
-.hb-go{display:flex;align-items:center;justify-content:center;gap:16px}
-.hb-play{flex:none;width:72px;height:72px;border-radius:50%;background:var(--on-acc);color:var(--acc);display:grid;place-items:center;box-shadow:0 4px 0 var(--acc-edge)}
-.hb-play .ic{width:34px;height:34px;transform:translateX(3px)}
-.hblock:active .hb-play{transform:translateY(3px);box-shadow:0 1px 0 var(--acc-edge)}
-.hb-say{font-family:var(--f-display);font-size:clamp(38px,11.5vw,52px);font-weight:700;line-height:1}
-.hb-low{display:grid;gap:16px}
-.hblock .hb-art{margin:0;min-height:0;justify-content:center}
-#hbArt{justify-content:space-between;min-height:54px}
-.hb-art svg{width:100%;height:36px}
-.hb-where{font-size:20px;font-weight:700;line-height:1.2;text-align:center;text-wrap:balance}
-.lno{margin-inline-end:4px}
-/* הפרקים: ספרה לכל פרק. הספרה הגדולה עצמה במרכז התקליט */
-.hunits{display:grid;gap:8px;padding-top:24px}
-.hnums{display:flex;justify-content:center;gap:8px}
-.hnum{flex:none;width:48px;height:48px;border-radius:50%;color:var(--t2);font-size:20px;font-weight:700;line-height:1}
-.hnum[aria-pressed=true]{color:var(--tx);box-shadow:inset 0 0 0 2px var(--tx)}
-.hnum:active{background:var(--sf2)}
-.hhead{display:flex;align-items:center;justify-content:center}
-.hhead::before{content:"";width:40px}
-.hhead h2{font-size:22px;text-align:center}
+.hero{background:var(--top)}
+.hunits{display:grid;justify-items:center;max-width:480px;margin-inline:auto;padding:16px max(16px,var(--sr)) 24px max(16px,var(--sl));text-align:center}
+.hnums{display:flex;justify-content:center;width:100%}
+.hnum{position:relative;flex:0 1 48px;min-width:0;height:48px;color:var(--t2);font-size:18px;font-weight:700;line-height:1}
+.hnum[aria-pressed=true]{color:var(--tx)}
+.hnum[aria-pressed=true]::after{content:"";position:absolute;inset:auto 6px 4px;height:2px;background:var(--tx)}
+.hnum:active{opacity:.6}
+.hhead{display:flex;align-items:center;justify-content:center;min-height:40px;margin-bottom:8px}
+.hhead h2{font-size:16px;font-weight:400;color:var(--t2)}
+.hhead:has(.theory)::before{content:"";width:40px}
 .theory{flex:none;width:40px;height:40px;display:grid;place-items:center;color:var(--t2)}
 .theory .ic{width:20px;height:20px}
 .theory:active{opacity:.5}
-.hbar{display:block;height:6px;border-radius:var(--r-pill);background:var(--sf2);overflow:hidden}
-.hbar i{display:block;height:100%;border-radius:var(--r-pill);background:var(--tx)}
-.hprog{padding-bottom:16px}
-#home .htiles{display:grid;grid-template:none;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:24px 0 8px}
-.t-free{--tile:var(--c-free)}
-.t-data{--tile:var(--c-data)}
-@media (max-width:340px){.sq b{font-size:17px}}
-.stars3{display:inline-flex;gap:2px;direction:ltr}
-.stars3 .ic{width:15px;height:15px}
-.stars3 .on{color:var(--star);fill:var(--star)}
-.stars3 .off{color:var(--t2);fill:none;stroke-dasharray:2.5 2.5}
+.hnow{min-height:58px;margin-top:24px}
+.hnow b{display:block;font-size:26px;line-height:1.15;text-wrap:balance}
+.hnow span:not(.lno){display:block;margin-top:4px;color:var(--t2);text-wrap:balance}
+.lno{margin-inline-end:4px}
+.htiles{display:grid;grid-template:none;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;max-width:480px;margin-inline:auto;padding:24px max(16px,var(--sr)) calc(24px + var(--sb)) max(16px,var(--sl))}
+.sq{--tile:var(--btn-sq-tile);aspect-ratio:var(--btn-sq);display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;align-content:center;gap:var(--btn-sq-gap);padding:8px;border-radius:var(--btn-r);font-size:var(--btn-sq-fs);text-align:center}
+.sq>svg{width:var(--btn-tile-ic);height:calc(var(--btn-tile-ic)*.75);color:var(--t2)}
+/* לרוחב: תקליט, לידו הפרק והשלב, ובקצה הריבועים */
+@media (orientation:landscape) and (max-height:560px){
+  .hscroll{display:grid;grid-template-columns:minmax(0,1fr) minmax(130px,22%)}
+  .hero{display:grid;align-items:center;min-height:100%}
+  .hunits{--d:min(calc(100dvh - 88px),44vw);grid-template:"r ." 1fr "r n" auto "r h" auto "r w" auto "r ." 1fr/var(--d) minmax(0,1fr);align-content:center;column-gap:16px;max-width:none;width:100%;margin:0;padding-block:16px}
+  .hunits .rec{grid-area:r}
+  .hnums{grid-area:n}
+  .hhead{grid-area:h;margin:0}
+  .hnow{grid-area:w;margin-top:8px}
+  .htiles{grid-template-columns:minmax(0,1fr);align-content:center;width:100%;margin:0;padding:16px 8px 16px max(8px,var(--sl))}
+}
 /* המעבר מהבית לשלב: הבלוק גדל ונהיה המסך */
 .morph{position:fixed;z-index:31;pointer-events:none;border-radius:var(--r-sm);overflow:hidden}
 .morph .face{position:absolute;inset:auto;left:50%;top:50%;translate:-50% -50%;margin:0;background:none!important;box-shadow:none;outline:0}
@@ -53,14 +41,15 @@
 .ghost.dim::after{content:"";position:absolute;inset:0;background:color-mix(in srgb,var(--bg) 82%,transparent)}
 
 /* ---------- הסרגל העליון של הבית (modes.js): אותו גובה ואותו מקום לאייקון כמו בכותרת (.hd) ---------- */
-.ds-tabs{flex:none;height:56px;display:grid;grid-template-columns:minmax(0,1fr) 48px;align-items:center;gap:8px;padding:0 max(8px,var(--sr)) 0 max(8px,var(--sl));background:var(--dock)}
-.ds-tabs nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;max-width:480px}
+.ds-tabs{flex:none;height:56px;display:grid;grid-template-columns:minmax(0,1fr) 48px;align-items:center;gap:8px;padding:0 var(--sr) 0 max(8px,var(--sl));background:var(--top)}
+.ds-tabs nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));max-width:560px}
 .ds-tabs>button{width:48px;height:48px;display:grid;place-items:center;border-radius:var(--r-sm)}
 .ds-tabs>button:active{background:var(--sf2)}
-.ds-tab{height:44px;display:flex;align-items:center;justify-content:center;gap:6px;border-radius:var(--r-sm);color:var(--t2);font-size:16px;font-weight:700}
-.ds-tab .ic{width:20px;height:20px}
+.ds-tab{height:56px;display:flex;align-items:center;justify-content:center;gap:8px;color:var(--t2);font-size:17px}
+.ds-tab .ic{width:24px;height:24px}
 .ds-tab:active{background:var(--sf2)}
-.ds-tab.is-current{background:var(--acc);color:var(--on-acc)}
+.ds-tab.is-current{color:var(--tx);font-weight:700;box-shadow:inset 0 -3px 0 var(--acc-lit)}
+@media (max-width:340px){.ds-tab{gap:4px;font-size:16px}}
 
 /* ---------- חלונות שעולים מלמטה: פתיחת שלב, אימון חופשי, הסבר ---------- */
 .sheet{position:absolute;inset:0;z-index:20;display:flex;align-items:flex-end;background:color-mix(in srgb,var(--bg) 82%,transparent)}
@@ -73,15 +62,14 @@
 .how p{margin:0}
 .how p+p{margin-top:8px}
 .row{display:flex;gap:8px;margin-top:24px}
-.btn{--tile:var(--sf2);flex:1;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:8px;border-radius:var(--r-sm);background:var(--tile);font-weight:700;line-height:1.2}
-.btn .ic{width:20px;height:20px}
+.btn{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:var(--btn-s-gap);min-height:var(--btn-s-h);padding:8px;border-radius:var(--btn-r);background:var(--btn-tile);font-weight:700;line-height:1.2}
+.btn .ic{width:var(--btn-s-ic);height:var(--btn-s-ic)}
 .btn small{display:block;font-size:15px;font-weight:400}
 .btn:active{background:var(--press)}
-.btn.primary{background:var(--acc);color:var(--on-acc)}
+.btn.primary{background:var(--btn-main);color:var(--btn-main-on)}
 .btn.primary:active{background:var(--acc-deep)}
 .btn.danger{color:var(--t2)}
 .btn[disabled]{opacity:.4}
-.card .btn:not(.primary){--tile:var(--sf2)}
 .field{display:flex;justify-content:space-between;align-items:center;gap:16px;min-height:64px;border-bottom:1px solid var(--line)}
 select{max-width:62%;min-height:44px;padding:0 8px;font:inherit;background:var(--dock);color:var(--tx);border:0;box-shadow:var(--well);border-radius:var(--r-sm)}
 
@@ -110,7 +98,7 @@ select{max-width:62%;min-height:44px;padding:0 8px;font:inherit;background:var(-
 /* שיתוף הנתונים (sync.js) */
 .scs{display:flex;flex-direction:column;gap:8px;margin:24px 0 8px;padding:16px;border-radius:var(--r-sm);background:var(--sf);font-size:15px;line-height:1.45}
 .scs p{color:var(--t2)}
-.scs .scs-msg{color:var(--weak)}
+.scs .scs-msg{color:var(--tx);font-weight:700}
 .scs label{display:flex;flex-direction:column;gap:4px;color:var(--t2)}
 .scs input{font:16px/1.3 var(--f-body);padding:12px;border:0;box-shadow:var(--well);border-radius:var(--r-sm);background:var(--dock);color:var(--tx)}
 .scs .row{margin-top:8px}

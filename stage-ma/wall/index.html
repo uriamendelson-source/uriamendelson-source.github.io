@@ -19,17 +19,12 @@
 
 <!-- ================= בית ================= -->
 <section id="home" class="screen">
-  <nav class="tabs" aria-label="לשוניות"><a id="tabConsole" href="../"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3v18M12 3v18M18 3v18M3 15h6M9 8h6M15 13h6"/></svg>קונסולה</a><a aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v14H3zM8 5v14M12 5v14M16 5v14"/></svg>קיר</a></nav>
-  <header class="home-head"><h1>קיר</h1></header>
-  <div class="home-scroll">
-    <button class="sq wide next" id="btnContinue" type="button"></button>
-    <div class="squares" id="domains" role="group" aria-label="תחום"></div>
-    <div class="rest">
-      <div id="record"></div>
-      <button class="sq wide free" id="btnFree" type="button"></button>
-      <p class="about">קיר הווידאו נבנה עם Hydra (רישיון <a href="vendor/HYDRA-LICENSE.txt">AGPL</a>). הפונט Arimo (רישיון <a href="fonts/OFL.txt">OFL</a>).</p>
-    </div>
-  </div>
+  <nav class="tabs" aria-label="לשוניות"><a id="tabConsole" href="../"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3v18M12 3v18M18 3v18M3 15h6M9 8h6M15 13h6"/></svg>Console</a><a aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v14H3zM8 5v14M12 5v14M16 5v14"/></svg>Wall</a></nav>
+  <div class="chs" id="chapters" dir="ltr" role="group" aria-label="פרק"></div>
+  <div class="unithead" dir="ltr"><h1 id="chName"></h1><bdi id="chCount" dir="ltr"></bdi></div>
+  <div class="wheel" id="wheel"></div>
+  <div class="dock" id="dock" dir="ltr" role="group" aria-label="תחום"></div>
+  <p class="about" dir="ltr">Hydra (<a href="vendor/HYDRA-LICENSE.txt">AGPL</a>) · Arimo (<a href="fonts/OFL.txt">OFL</a>)</p>
 </section>
 
 <!-- ================= משחק ================= -->
@@ -45,7 +40,7 @@
     <canvas id="wall"></canvas>
     <canvas id="react" hidden></canvas>
     <div class="walldown" id="wallDown" hidden>הקיר נפל בכרטיס הגרפי של המכשיר. כדי להחזיר אותו: לסגור את כרום לגמרי ולפתוח שוב.</div>
-    <div class="target-frame" id="targetFrame" hidden><b>מטרה</b></div>
+    <div class="target-frame" id="targetFrame" hidden><b>Target</b></div>
     <div class="beats" id="beats"><i></i><i></i><i></i><i></i></div>
   </div>
   <div class="a-code">
@@ -70,7 +65,7 @@
       <button class="key" id="btnPeek" aria-label="החזק כדי לראות את המטרה" title="החזק כדי לראות את המטרה"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12S6 6 12 6s9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6z"/><circle cx="12" cy="12" r="2.8"/></svg></button>
       <button class="primary" id="btnGo">GO</button>
     </div>
-    <button class="primary" id="btnBoard">ללוח</button>
+    <button class="primary" id="btnBoard">Board</button>
   </footer>
   <div class="a-pad" id="pad" hidden><p id="padMsg" role="status"></p><div class="keys padkeys" id="padKeys" dir="ltr"></div></div>
 </section>
@@ -82,7 +77,7 @@
   <div class="card">
     <h3 id="inTitle"></h3>
     <div id="inBody"></div>
-    <button class="primary" id="btnStart">לשלב</button>
+    <button class="primary" id="btnStart">Start</button>
   </div>
 </div>
 
@@ -93,9 +88,9 @@
     <div class="stars" id="resStars"></div>
     <p id="resText"></p>
     <code class="res-code" id="resCode"></code>
-    <button class="primary" id="btnNext">הבא</button>
-    <button class="key wide" id="btnAgain"><b>שוב</b></button>
-    <button class="key wide" id="btnToHome"><b>לרשימת השלבים</b></button>
+    <button class="primary" id="btnNext">Next</button>
+    <button class="key wide" id="btnAgain"><b>Again</b></button>
+    <button class="key wide" id="btnToHome"><b>Home</b></button>
   </div>
 </div>
 

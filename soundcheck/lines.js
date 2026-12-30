@@ -124,12 +124,22 @@
   // מהירות חדשה מתחילת התיבה הראשונה שאחרי הזמן after. מחזיר את הפעמה שבה היא מתחילה, או null אם הסיבוב נגמר קודם
   const BAR=4;
   function retime(run, after, sec){
-    const last=run.segs[run.segs.length-1], k=Math.max(0,Math.ceil((after-last.t)/(BAR*last.sec)-1e-9)), b=last.b+k*BAR, t=last.t+k*BAR*last.sec;
+    const last=run.segs[run.segs.length-1], k=Math.max(0,Math.ceil((after-last.t)/(BAR*last.sec)-1e-9)), b=last.b+k*BAR;
     if(b>=run.beats) return null;
-    if(k===0) run.segs.pop(); // התיבה עוד לא התחילה: השינוי האחרון מחליף את הקודם
+    return retimeAt(run, b, sec);
+  }
+  // מהירות חדשה מפעמה מסוימת. מה שנקבע ממנה והלאה מתבטל
+  function retimeAt(run, b, sec){
+    const t=timeAt(run,b); while(run.segs.length && run.segs[run.segs.length-1].b>=b-1e-9) run.segs.pop();
     const prev=run.segs[run.segs.length-1]; if(!prev || prev.sec!==sec) run.segs.push({b,t,sec});
     for(const g of run.targets) if(g.b>=b-1e-9){ g.t=timeAt(run,g.b); g.win=Math.min(WIDE,run.gapB[g.key]*sec/2); }
     run.end=timeAt(run,run.beats); return b;
+  }
+  // חזרה אחרי הקפאה: מתחילת התיבה שבה עצרו (ולא לפני floor). מה שנוגן מאותה תיבה נמחק ומנגנים אותו שוב, ולכן הקפאה לא נספרת כהחמצות. מחזיר את הפעמה
+  function rewind(run, t, floor){
+    const b=Math.min(run.beats-BAR, Math.max(floor||0, Math.floor(beatAt(run,t)/BAR+1e-6)*BAR)), at=timeAt(run,b);
+    for(const g of run.targets) if(g.b>=b-1e-9) g.off=null;
+    run.extras=run.extras.filter(x=>x.t<at-1e-6); return b;
   }
   // לחיצה: מחזיר את המכה שנפגעה, או null
   function tap(run, key, t){
@@ -165,5 +175,5 @@
     return mad<=spread? med : null;
   }
 
-  root.Lines = {PIECES, COURSE, VOICES, OK, WIDE, parse, check, keysOf, makeRun, retime, timeAt, secAt, beatAt, tap, summary, steady};
+  root.Lines = {PIECES, COURSE, VOICES, OK, WIDE, parse, check, keysOf, makeRun, retime, retimeAt, rewind, timeAt, secAt, beatAt, tap, summary, steady};
 })(typeof window==="undefined"? globalThis : window);

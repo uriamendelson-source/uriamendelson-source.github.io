@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://itunes.apple.com https://*.itunes.apple.com https://*.mzstatic.com https://script.google.com https://script.googleusercontent.com; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
-<meta name="theme-color" content="#181514">
+<meta name="theme-color" content="#161413">
 <title>סאונדצ'ק: אוזן</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
@@ -16,18 +16,14 @@
 <link rel="stylesheet" href="frame.css">
 <link rel="stylesheet" href="parts.css">
 <link rel="stylesheet" href="ui.css">
+<link rel="stylesheet" href="play.css">
 <style>
 /* אוזן בלבד: הפסנתר, התשובות והמתג של שני הסולמות. כל השאר ב-frame.css. המראה של הקלידים: .ds-key-* ב-design.css */
 #play .pic{grid-template-rows:minmax(90px,190px) minmax(78px,auto);gap:16px}
 .kb{width:100%;max-width:560px;height:100%}
-.kb .lbl{position:absolute;inset:auto 0 8px;text-align:center;font-size:12px;opacity:.75}
-.kb .w{position:relative}
-.kb .on .lbl{opacity:1}
-.kb.bare .lbl{display:none}
 .kb .was{box-shadow:inset 0 0 0 4px var(--acc-lit)}
 .fb{font-size:20px;line-height:1.3;text-align:center;text-wrap:balance}
 .fb span{white-space:pre-line}
-.fb .no{color:var(--weak)}
 #play .tch{height:auto;min-height:min(300px,40dvh)}
 .answers{--c:2;display:grid;gap:8px;min-height:0;grid-template-columns:repeat(var(--c),minmax(0,1fr));grid-auto-rows:minmax(72px,1fr)}
 .answers.c1{--c:1}
@@ -63,7 +59,7 @@
 .ab.told i .ic{visibility:hidden}
 .ab.told[aria-checked=false] span:nth-of-type(1),.ab.told[aria-checked=true] span:nth-of-type(2){color:var(--tx)}
 .moodbtn:not(.told){--tile:var(--acc);color:var(--on-acc)}
-.moodbtn.told.right{--tile:var(--sf2)} /* אחרי התשובה הכפתור הצבוע הוא "הבא" */
+.moodbtn.told.right{--tile:var(--sf2);color:var(--tx)} /* אחרי התשובה הכפתור הצבוע הוא "הבא" */
 .mood{width:72px;height:72px}
 /* אימון חופשי: בחירת נושא */
 .pickl{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:16px}
@@ -82,21 +78,13 @@
 <section class="screen" id="home">
   <!-- 4.12 ערב (אוריה): בלי מספר שלב ובלי "נוגעים כדי להתחיל". הכי בולט: "ממשיכים" עם כפתור הפעלה. רצף = להבה. הגדרות בפינה, כמו בביט -->
   <header class="ds-tabs" id="tabs"><button id="btnSettings" aria-label="הגדרות" data-icon="gear"></button><h1 class="sr">אוזן</h1></header>
-  <div class="hscroll"><div class="hgrid">
-  <div class="hb-streak" id="stStreak"></div>
-  <div class="hblock tex raised" id="btnContinue" role="button" tabindex="0">
-    <div class="hb-go"><span class="hb-play" aria-hidden="true" data-icon="play"></span><b class="hb-say" id="hbSay">ממשיכים</b></div>
-    <div class="hb-low">
-      <div class="hb-art" aria-hidden="true"><svg viewBox="0 0 280 70" preserveAspectRatio="none"><g fill="none" stroke="var(--on-acc)" stroke-width="2"><rect x="1" y="1" width="278" height="68"/><path d="M41 1v68M81 1v68M121 1v68M161 1v68M201 1v68M241 1v68"/></g><g fill="var(--on-acc)"><rect x="1" y="1" width="40" height="68"/><rect x="81" y="1" width="40" height="68"/><rect x="161" y="1" width="40" height="68"/></g><g fill="var(--acc-deep)"><rect x="29" y="1" width="24" height="40"/><rect x="69" y="1" width="24" height="40"/><rect x="149" y="1" width="24" height="40"/><rect x="189" y="1" width="24" height="40"/><rect x="229" y="1" width="24" height="40"/></g></svg></div>
-      <div class="hb-where" id="hbWhere"></div>
+  <div class="hscroll">
+    <div class="hero"><div class="hunits" id="hunits"></div></div>
+    <div class="htiles">
+      <button class="raised sq" id="btnFree"><span data-live="faders"></span><b>אימון חופשי</b></button>
+      <button class="raised sq" id="btnStats"><svg viewBox="0 0 48 36" fill="currentColor" aria-hidden="true"><path d="M4 20h9v14H4zM19.500 11h9v23h-9zM35 2h9v32h-9z"/></svg><b>הנתונים שלי</b></button>
     </div>
   </div>
-  <div class="hunits" id="hunits"></div>
-  <div class="htiles">
-    <button class="raised sq t-free" id="btnFree"><span data-live="faders"></span><b>אימון חופשי</b><small>בלי שלבים</small></button>
-    <button class="raised sq t-data" id="btnStats"><span data-live="line"></span><b>הנתונים שלי</b><small id="tlData"></small></button>
-  </div>
-  </div></div>
 </section>
 
 <section class="screen" id="stats" hidden>
@@ -221,7 +209,7 @@ const RANKS = [[0,"מאזין מתחיל"],[400,"מאזין"],[1200,"אוזן ח
 /* ---------- 3. STORAGE (device only) ---------- */
 const KEY="ear.v1", DEF={xp:0, stars:{}, streak:0, lastDay:"", todayXp:0, lastUnit:"", vol:.8, hap:true, adv:"auto", names:true, free:"all"}; // names = שמות התווים על הקלידים (30.12)
 // 4.12 ערב: settings (Uria: "חייבים תפריט הגדרות נגיש גם באוזן"). adv = after a right answer: "auto" moves on by itself after time to read, "tap" waits for "הבא"
-const ADV=["auto","slow","tap"], FREE_AREAS=["all","u1","u2","u3","u4","weak"];
+const ADV=["auto","tap"], /* slow ירד ב-v25: מי ששמור אצלו עובר ל-auto */ FREE_AREAS=["all","u1","u2","u3","u4","weak"];
 let S = load();
 SC.apply(S, "hap"); // volume and vibration are shared with beat
 function load(){ try{ const o=JSON.parse(localStorage.getItem(KEY)||"null"); if(o&&typeof o==="object"){ const s={...DEF};
@@ -473,16 +461,10 @@ function nextIndex(){ // the next new level in the track you played last, then i
 
 function renderHome(){
   rollDay(); save();
-  // 4.12 ערב (אוריה): הבלוק = "ממשיכים" ואיפה. בלי מספר שלב, בלי מספר שאלות. רצף = להבה ומספר
-  setStreak($("stStreak"), S.streak);
-  $("tlData").textContent = LOG.length===1? "תשובה אחת" : LOG.length? `${LOG.length} תשובות` : "עוד ריק";
-  const ni=nextIndex(), L=LEVELS[ni], u0=unitOf(L), fresh=!Object.keys(S.stars).length;
-  $("hbSay").textContent = fresh? "מתחילים" : "ממשיכים";
-  SCHome.title($("hbWhere"), UNITS, L);
-  $("btnContinue").onclick=()=>SCHome.grow($("btnContinue"), ()=>startLevel(ni));
-  $("btnContinue").onkeydown=e=>{ if(e.target!==e.currentTarget) return; if(e.key==="Enter"||e.key===" "){ e.preventDefault(); $("btnContinue").onclick(); } };
-  $("btnContinue").setAttribute("aria-label", `${$("hbSay").textContent}: ${u0.name}, ${L.name}`);
-  SCHome.render({units:UNITS, levels:LEVELS, next:ni, stars:S.stars, unlocked, about:()=>"", open:startLevel,
+  // 30.12: בית אחד לכל הכלים (home.js). לחיצה בוחרת שלב, והמרכז מתחיל אותו
+  const n=nextIndex();
+  SCHome.render({units:UNITS, levels:LEVELS, next:S.stars[LEVELS[n].id]>=1? -1 : n, passed:l=>(S.stars[l.id]||0)>=1, unlocked, word:Object.keys(S.stars).length? "" : "מתחילים",
+    about:l=>(ASK[l.mode]||{twin:"המתג מחליף סולם. איפה זה שמח?",song:"השיר שמח או עצוב?"}[l.mode]||`${l.q} שאלות`), open:(i,b)=>SCHome.grow(b, ()=>startLevel(i)),
     info:u=>openSheet(`<h3>${u.name}</h3><p class="muted">${u.sub}</p>${u.theory}<div class="row"><button class="btn primary" data-act="close">הבנתי</button></div>`)});
 }
 /* 4.12: הנתונים שלי. What is weak, what gets mixed up, and hints whether a problem is the game or you. */
@@ -516,7 +498,7 @@ function insights(){
 function renderStats(){
   const b=$("stBody"), rk=rankOf(S.xp), n=LOG.length, ok=LOG.reduce((s,e)=>s+e.ok,0);
   const wk=Date.now()-7*864e5, rec=LOG.filter(e=>e.ts>=wk), old=LOG.filter(e=>e.ts<wk);
-  let h=`<p class="rankline">${rk.name}, <span class="num" dir="ltr">${S.xp} XP</span>${rk.to? `, עוד ${rk.to-S.xp} לדרגה הבאה` : ""}</p><div class="xpline"><i style="width:${rk.to? (S.xp-rk.from)/(rk.to-rk.from)*100 : 100}%"></i></div>`;
+  let h=`<p class="rankline">${rk.name}, <span class="num" dir="ltr">${S.xp} XP</span>${rk.to? `, עוד ${rk.to-S.xp} לדרגה הבאה` : ""}${S.streak>1? `, ${S.streak} ימים ברצף` : ""}</p><div class="xpline"><i style="width:${rk.to? (S.xp-rk.from)/(rk.to-rk.from)*100 : 100}%"></i></div>`;
   if(!n){ b.innerHTML=h+`<p class="stline">עוד אין נתונים. מהשאלה הבאה כל תשובה נשמרת כאן בטלפון, ואחרי כמה סיבובים תראה איפה אתה חזק, איפה חלש, ומה מתבלבל במה.</p><div id="stSync"></div>`; SCSync.mount($("stSync")); return; }
   h+=`<p class="stline">${n===1? "תשובה אחת" : n+" תשובות"}, ${pct(ok,n)}% נכון.${rec.length&&old.length? ` השבוע ${pct(rec.reduce((s,e)=>s+e.ok,0),rec.length)}%, לפני כן ${pct(old.reduce((s,e)=>s+e.ok,0),old.length)}%.` : ""}</p>`;
   const sk=tally(LOG).filter(x=>x.n>=4).sort((a,b)=>pct(a.ok,a.n)-pct(b.ok,b.n));
@@ -665,7 +647,7 @@ function answer(key,btn){
   const mk=grp(src)+"|"+was; G.asked[mk]=(G.asked[mk]||0)+1;
   if(ok && !q.song){ G.correct++; buzz(15); btn.classList.add("right"); setFb("נכון.", q.explain, "ok");
     // 4.12 ערב (אוריה: "ההסברים עוברים מהר מדי"): זמן לפי אורך ההסבר, לפחות 4 שניות. "הבא" עם פס שמתרוקן, ללחוץ מוקדם. בהגדרות: לאט, או רק בלחיצה
-    const ms = S.adv==="tap"? 0 : Math.max(4000, 2000 + q.explain.length*50) * (S.adv==="slow"? 1.8 : 1);
+    const ms = S.adv==="tap"? 0 : Math.max(4000, 2000 + q.explain.length*50);
     const nx=document.createElement("button"); nx.className="raised big n nx"; nx.innerHTML="הבא"+icon("next")+(ms? `<i class="drain" style="animation-duration:${ms}ms"></i>` : ""); nx.onclick=tapNext; $("after").appendChild(nx);
     if(ms){ const g=G; setTimeout(()=>{ if(G===g && G.q===q && !q.stay) nextQ(); }, ms); } }
   else if(ok){ G.correct++; buzz(15); btn.classList.add("right"); setFb("נכון.", q.explain, "ok");

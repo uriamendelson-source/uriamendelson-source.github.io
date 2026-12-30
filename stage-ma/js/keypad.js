@@ -48,9 +48,9 @@ export function tap(tokens, word, id, selected) {
 }
 
 const KEYS = [
-  [["Fixture", "פנס"], ["Group", "קבוצה"], ["Thru", "עד"], ["+", "ועוד"], ["-", "פחות"]],
-  [["7"], ["8"], ["9"], ["At", "ל-"], ["Full", "מלא"]],
-  [["4"], ["5"], ["6"], ["Store", "שמור"], ["Clear", "ניקוי"]],
+  [["Fixture"], ["Group"], ["Thru"], ["+"], ["-"]],
+  [["7"], ["8"], ["9"], ["At"], ["Full"]],
+  [["4"], ["5"], ["6"], ["Store"], ["Clear"]],
   [["1"], ["2"], ["3"], ["0"], ["."]]
 ];
 const key = (label, sub, onclick, extra) => h("button", { type: "button", class: "key" + (/^[\d.]$/.test(label) ? " n" : label === "Store" || label === "Clear" ? " a" : ""), "data-k": label, onclick, ...extra }, h("b", null, label), sub && h("small", null, sub));
@@ -59,14 +59,14 @@ const key = (label, sub, onclick, extra) => h("button", { type: "button", class:
 function clearKey(run) {
   let timer = null, long = false;
   const stop = () => clearTimeout(timer);
-  return key("Clear", "ניקוי", () => { stop(); if (!long) run("Clear"); long = false; }, {
+  return key("Clear", null, () => { stop(); if (!long) run("Clear"); long = false; }, {
     onpointerdown: () => { long = false; timer = setTimeout(() => { long = true; run("ClearAll"); }, 600); },
     onpointerleave: stop, onpointercancel: stop, oncontextmenu: e => e.preventDefault()
   });
 }
 
-const please = onclick => key("Please", "בצע", onclick, { class: "key please" });
-const backspace = (onclick, empty) => key("⌫", "מחק", onclick, { class: "key back", "aria-label": "מחיקת המילה האחרונה", disabled: empty });
+const please = onclick => key("Please", null, onclick, { class: "key please" });
+const backspace = (onclick, empty) => key("⌫", null, onclick, { class: "key back", "aria-label": "מחיקת המילה האחרונה", disabled: empty });
 
 /** מחיקה ו-Please יושבים ליד שורת הפקודה */
 export const lineKeys = ({ erase, submit, empty = false }) => [backspace(erase, empty), please(submit)];
@@ -81,7 +81,7 @@ export function numPad({ digit, erase, next, ok, okLabel, close, dot = "." }) {
   return h("div", { class: "numpad", dir: "ltr" },
     h("button", { type: "button", class: "padclose", "aria-label": "לסגור את המקלדת", ...stay, onclick: close }, icon("more")),
     h("div", { class: "numgrid" },
-      ["7", "8", "9"].map(digit_), pad("⌫", "מחק", erase, { class: "key back", "aria-label": "מחיקת ספרה" }), next ? pad("Next", "הבא", next) : h("span"),
+      ["7", "8", "9"].map(digit_), pad("⌫", null, erase, { class: "key back", "aria-label": "מחיקת ספרה" }), next ? pad("Next", null, next) : h("span"),
       ["4", "5", "6"].map(digit_), pad(okLabel, null, ok, { class: "key ok" }),
       ["1", "2", "3", "0"].map(digit_), dot ? digit_(dot) : h("span")));
 }
@@ -135,5 +135,5 @@ export function gapPanel({ lines, at, gap, pick, runLine, near, run, full, type 
     !current ? h("p", null, "כל השורות רצו.") :
       !current.cmd ? h("p", null, byHand(current)) :
         blank && h("div", { class: "chips big", dir: "ltr" }, options.map(w => h("button", { type: "button", onclick: () => pick(w) }, w))),
-    h("div", { class: "gapkeys", dir: "ltr" }, clearKey(run), key("Full", "מלא", full), key("100", null, () => type("100")), h("button", { type: "button", class: "key flat", "aria-label": "להקליד לבד", onclick: () => type() }, icon("keys"))));
+    h("div", { class: "gapkeys", dir: "ltr" }, clearKey(run), key("Full", null, full), key("100", null, () => type("100")), h("button", { type: "button", class: "key flat", "aria-label": "להקליד לבד", onclick: () => type() }, icon("keys"))));
 }

@@ -33,7 +33,7 @@
     const bar = document.getElementById("tabs"); if(!bar || bar.querySelector("nav")) return;
     const nav = document.createElement("nav"); nav.setAttribute("aria-label","מעבר בין תופים, ביט ואוזן");
     for(const m of MODES){
-      const b = document.createElement("button"); b.className = "ds-tab" + (m.id===cur ? " is-current" : ""); b.dataset.app = m.id;
+      const b = document.createElement("button"); b.className = "ds-tab" + (m.id===cur ? " is-current" : ""); b.dataset.mode = m.id;
       if(m.id===cur) b.setAttribute("aria-current","page");
       b.innerHTML = glyph(m.id) + `<span>${m.name}</span>`;
       b.addEventListener("click", ()=>{ if(m.id!==cur) go(m); });

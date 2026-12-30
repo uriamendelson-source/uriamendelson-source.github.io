@@ -43,16 +43,18 @@ const levelLabel=L=>String(placeOf(D,L).no);
 
 /* ---------- בית ---------- */
 function goHome(){
-  endTyping(false); endGuess(); endCelebrate(); stopMusic(); showTarget(false); G=null;
+  restoreView(); endTyping(false); endGuess(); endCelebrate(); stopMusic(); showTarget(false); const left=G&&G.mode==="level"? G.L.key : null; G=null;
   ["play","sheet","intro","codeSheet"].forEach(id=>{ $(id).hidden=true; });
   document.body.classList.remove("playing");
-  $("home").hidden=false; homeReset(); renderHome();
+  $("home").hidden=false; if(left) cameFrom(left); else homeReset(); renderHome();
 }
 
 /* ---------- משחק ---------- */
+// בשלב כתיבה (write) מוצג הקוד, ואחריו חוזרים לתצוגה שהייתה
+function restoreView(){ if(G&&G.back){ S.view=G.back; G.back=null; save(); } }
 const lastStart={}; // כדי ש"שוב" יתחיל ממקום אחר
 function startLevel(i){
-  const L=D.levels[i]; D.prepare(L);
+  restoreView(); const L=D.levels[i]; D.prepare(L);
   const target={...D.def,...L.t}, from=lastStart[L.key]=pickStart(D,L,lastStart[L.key]), mine={...target,...from}; // start.js
   G={mode:"level", L, i, target, mine, showing:false, tries:0, wrong:[]};
   S.cur[D.id]=L.key; save();
@@ -69,9 +71,9 @@ function showIntro(before){
     if(fresh){ parts.push(`<p><b>חדש:</b> ${fresh.html}</p>`); S.seenFn=[...new Set([...S.seenFn, fresh.id])]; save(); }
     parts.push(`<p>${L.tip}</p>`);
   }
-  $("inTitle").textContent= G.mode==="free"? "מצב חופשי" : `שלב ${levelLabel(L)}`;
+  $("inTitle").textContent= G.mode==="free"? "Free" : `שלב ${levelLabel(L)}`;
   $("inBody").innerHTML=parts.join("");
-  $("btnStart").textContent= before? "▶ לשלב" : "חזרה";
+  $("btnStart").textContent= before? "▶ Start" : "Back";
   $("btnStart").onclick=()=>{ buzz(8); $("intro").hidden=true; if(before){ S.howSeen=true; save(); openPlay(); } };
   $("intro").hidden=false;
 }
@@ -82,20 +84,20 @@ function openPlay(){
   $("home").hidden=true; $("sheet").hidden=true; $("play").hidden=false;
   document.body.classList.add("playing");
   $("play").classList.toggle("free", free);
-  $("lvTitle").textContent= free? "חופשי · "+D.name : levelName(G.L);
-  $("lvSub").textContent= free? "" : `${D.chapters[placeOf(D,G.L).c][0]} · שלב ${levelLabel(G.L)}`;
-  $("tip").innerHTML= free? "" : G.L.tip;
-  $("hint").textContent= free? "כל שינוי נראה מיד." : "מחזיקים את התמונה או את העין כדי לראות את המטרה.";
+  $("lvTitle").textContent= free? "Free · "+D.name : levelName(G.L);
+  $("lvSub").textContent= free? "" : `${D.chapters[placeOf(D,G.L).c][0]} · ${levelLabel(G.L)}`;
+  $("tip").innerHTML= free? "" : G.L.write? "כותבים בקוד, ואז GO." : "מכוונים עד ה-Target, ואז GO."; // שורה אחת. ההסבר בחלון ה-?
+  $("hint").textContent="";
   $("actions").hidden=free; $("beats").hidden=false; setMsg("");
   renderLvStars(); setPhoneKeys(false);
   DOMAINS.forEach(d=>{ if(d!==D) d.show(false); });
   D.show(true); D.start();
   startMusic(G.L.bpm, D.music.train); renderTools();
-  buildKeys(); setView(S.view);
+  buildKeys(); $("play").classList.toggle("writing", !!G.L.write); if(G.L.write){ G.back=G.back||S.view; setView("code"); } else setView(S.view);
   applyWall();
   const panel=$("play").querySelector(".a-panel"); panel.style.removeProperty("--under"); panel.scrollTop=0;
   // שלב מתחיל בניחוש (guess.js), ואז הלוח
-  if(free) endGuess(); else showGuess();
+  if(free||G.L.write) endGuess(); else showGuess();
 }
 const shown=()=> G.showing? G.target : G.mine;
 function applyWall(){ D.draw(shown()); showCode(); }
@@ -107,7 +109,7 @@ function showTarget(on){
 }
 // שורת הקוד: כשמוצגת המטרה הקוד שלה מוסתר
 function showCode(){
-  const hidden=G.showing, t= hidden? "קוד המטרה מוסתר" : D.toCode(G.mine);
+  const hidden=G.showing, t= hidden? "Target" : D.toCode(G.mine);
   $("codeTxt").textContent=t; $("codeTxt").classList.toggle("hidden-code", hidden);
   $("codeIn").classList.toggle("target-on", hidden);
   $("codeInfo").hidden=hidden;
@@ -131,7 +133,8 @@ function choose(k,v){
 function showCodeInfo(){
   if(!G) return;
   const free=G.mode==="free";
-  $("cxBody").innerHTML=`<p>${free? "במצב החופשי הכול פתוח לשינוי." : `בשלב הזה משנים: <b>${G.L.open.map(D.shortName).join(", ")}</b>. כל השאר קבוע, כדי שתראה רק מה זה עושה.`}</p>`+D.explain(G.mine, G.L.open, free);
+  $("cxBody").innerHTML=`<p>${free? "במצב החופשי הכול פתוח לשינוי." : `בשלב הזה משנים: <b>${G.L.open.map(D.shortName).join(", ")}</b>. כל השאר קבוע, כדי שתראה רק מה זה עושה.`}</p>`+D.explain(G.mine, G.L.open, free)
+    +(free? D.keys : G.L.open).map(k=>`<p class="muted"><bdi>${D.params[k].en}</bdi>: ${D.params[k].he}</p>`).join("");
   $("codeSheet").hidden=false;
 }
 
@@ -218,8 +221,6 @@ function holdToShow(el, delay){
 }
 holdToShow($("stage"),300); holdToShow($("btnPeek"),0);
 $("muteBtn").onclick=()=>{ S.muted=!S.muted; save(); buzz(6); applyMute(); };
-$("btnContinue").onclick=()=>{ buzz(8); growInto($("btnContinue"),()=>startLevel(curIndex())); };
-$("btnFree").onclick=()=>{ buzz(8); startFree(); };
 $("btnBack").onclick=goHome;
 $("btnToHome").onclick=goHome;
 $("btnHelp").onclick=()=>{ if(G) showIntro(false); };

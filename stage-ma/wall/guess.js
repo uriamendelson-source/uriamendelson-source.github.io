@@ -3,6 +3,7 @@
    הערך ששואלים עליו מוגרל מכל הערכים חוץ מזה שעל המסך, ולפעמים הוא התשובה ולפעמים לא. כך השאלה לא מגלה אותה.
    תשובות: תמונות כשאפשר לראות את ההבדל בתמונה עומדת; בתנועה ובמוזיקה, מילים. הניחוש לא משפיע על הכוכבים. */
 const GUESS_WORDS={
+  nspd:v=> v===0? "הכתמים עומדים" : v<.3? "הכתמים זזים לאט" : "הכתמים זזים מהר",
   sync:v=> v===0? "הפסים עומדים" : v<.3? "הפסים זזים לאט" : "הפסים זזים מהר",
   rot:v=> v===0? "לא מסתובב" : v<.3? "מסתובב לאט" : "מסתובב מהר",
   cs:v=>({off:"העיגול לא זז", vol:"העיגול גדל עם כל הסאונד", bass:"העיגול קופץ על הקיק", high:"העיגול קופץ עם ההיי-האט"})[v],
@@ -54,16 +55,16 @@ function makeGuess(){
   }
   return null;
 }
-function valueName(k,v){ const o=stopsOf(D,G.L,k).find(x=>x.v===v); return o? o.n : String(v); }
+function valueName(k,v){ const o=stopsOf(D,G.L,k).find(x=>x.v===v); return G.L.fft&&D.fft&&D.fft[v] || (o? o.n : String(v)); }
 
 function showGuess(){
   const q=G.guess=makeGuess(); if(!q) return endGuess();
   const P=D.params[q.key], box=$("guess"); box.textContent="";
   $("play").classList.add("asking"); box.hidden=false;
-  $("lvSub").textContent=`${D.chapters[placeOf(D,G.L).c][0]} · ניחוש`;
-  const ask=make("p","g-ask",`<bdi>${P.en}</bdi> ישתנה מ-<bdi>${valueName(q.key,q.from)}</bdi> ל-<bdi>${valueName(q.key,q.to)}</bdi>. מה תראה?`);
+  $("lvSub").textContent=`${D.chapters[placeOf(D,G.L).c][0]} · Guess`;
+  const ask=make("p","g-ask",`<bdi dir="ltr">${P.en}: ${valueName(q.key,q.from)} → ${valueName(q.key,q.to)}</bdi><br>מה תראה?`);
   const cards=make("div","g-cards"+(q.options[0].canvas? " pics" : "")), msg=make("p","g-msg"); msg.setAttribute("role","status");
-  const go=$("btnBoard"); go.disabled=true; go.textContent="קודם ניחוש";
+  const go=$("btnBoard"); go.disabled=true; go.textContent="Pick one";
   q.options.forEach((o,i)=>{
     const b=make("button","g-card"); b.type="button";
     if(o.canvas){ b.setAttribute("aria-label",`תמונה ${i+1}`); b.appendChild(o.canvas); } else b.textContent=o.label;
@@ -72,7 +73,7 @@ function showGuess(){
       const right=o.right; buzz(right? 30 : [40,60,40]);
       [...cards.children].forEach(c=>{ c.disabled=true; if(c.dataset.right) c.classList.add("right"); }); if(!right) b.classList.add("wrong");
       msg.textContent=`${right? "נכון." : "לא. הנכון מסומן ב-✓."} ${P.he}.`;
-      go.disabled=false; go.textContent="ללוח";
+      go.disabled=false; go.textContent="Board";
     };
     cards.appendChild(b);
   });
@@ -80,6 +81,6 @@ function showGuess(){
 }
 function endGuess(){
   $("play").classList.remove("asking"); $("guess").hidden=true; $("guess").textContent="";
-  if(G&&G.mode==="level"){ G.guess=null; $("lvSub").textContent=`${D.chapters[placeOf(D,G.L).c][0]} · שלב ${levelLabel(G.L)}`; }
+  if(G&&G.mode==="level"){ G.guess=null; $("lvSub").textContent=`${D.chapters[placeOf(D,G.L).c][0]} · ${levelLabel(G.L)}`; }
 }
 $("btnBoard").onclick=()=>{ buzz(8); endGuess(); };

@@ -55,17 +55,18 @@ function noiseFn(){ if(!SAFE_NOISE) return H.noise;
 
 // הגוון: שם מהרשימה, או שלושה מספרים (מהקיר החופשי)
 const tintRGB = p => Array.isArray(p.tint)? p.tint : p.tint&&Object.hasOwn(TINT,p.tint)? TINT[p.tint] : null;
-const wallSrc = p => p.src==="shape"? `shape(${p.sides}, 0.4, 0.01)` : p.src==="noise"? `noise(${p.scale}, 0.1)` : `osc(${p.freq}, ${p.sync}, ${p.offset})`;
-const wallCode = p => wallSrc(p) + (p.rot?`.rotate(0, ${p.rot})`:"") + (p.kal&&p.src!=="shape"?`.kaleid(${p.kal})`:"")
-  + (tintRGB(p)?`.color(${tintRGB(p).join(", ")})`:"") + (useMod(p)?`.modulate(noise(3), ${p.mod})`:"") + ".out()";
+const wallSrc = p => p.src==="shape"? `shape(${p.sides}, 0.4, ${p.soft})` : p.src==="noise"? `noise(${p.scale}, ${p.nspd})` : `osc(${p.freq}, ${p.sync}, ${p.offset})`;
+const wallCode = p => wallSrc(p) + (p.rot||p.ang?`.rotate(${p.ang}, ${p.rot})`:"") + (p.kal&&p.src!=="shape"?`.kaleid(${p.kal})`:"")
+  + (tintRGB(p)?`.color(${tintRGB(p).join(", ")})`:"") + (p.inv?`.invert(${p.inv})`:"") + (useMod(p)?`.modulate(noise(3), ${p.mod})`:"") + ".out()";
 
 function wallDraw(p){
   wallRoom(); if(!H) return; wallLast=()=>wallDraw(p);
   const N=noiseFn();
-  let c= p.src==="shape"? H.shape(p.sides,.4,.01) : p.src==="noise"? N(p.scale,.1) : H.osc(p.freq,p.sync,p.offset);
-  if(p.rot) c=c.rotate(0,p.rot);
+  let c= p.src==="shape"? H.shape(p.sides,.4,p.soft) : p.src==="noise"? N(p.scale,p.nspd) : H.osc(p.freq,p.sync,p.offset);
+  if(p.rot||p.ang) c=c.rotate(p.ang,p.rot);
   if(p.kal && p.src!=="shape") c=c.kaleid(p.kal);
   if(tintRGB(p)) c=c.color(...tintRGB(p));
+  if(p.inv) c=c.invert(p.inv);
   if(useMod(p)) c=c.modulate(N(3),p.mod);
   c.out();
 }

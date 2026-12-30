@@ -17,20 +17,27 @@
   const head = (title, ic, label, fn) => el("header",{class:"hd"}, el("i"), el("h2",{},title), el("button",{"aria-label":label, svg:ic, onclick:fn}));
 
   /* ---------- פקדים ---------- */
-  /* נוב BPM ותיבה. o = {get(), set(v, done), range()→[מינימום, מקסימום]}. done = הפסיקו לגרור, או שהערך נכתב */
+  /* נוב BPM ותיבה. o = {get(), set(v, done), range()→[מינימום, מקסימום], hold(), release()}. hold / release = התחילו וגמרו לכתוב בתיבה. done = הפסיקו לגרור, או שהערך נכתב */
   function tempo(o){
     const knob=el("div",{class:"knob",role:"slider",tabindex:0,"aria-label":"מהירות, BPM"}), box=el("input",{class:"val",inputmode:"numeric",maxlength:3,autocomplete:"off","aria-label":"מהירות, כתיבת ערך"});
     let drag=null;
     function draw(){ const v=o.get(), [lo,hi]=o.range(); knob.style.setProperty("--a", ((v-lo)/(hi-lo)*270-135).toFixed(1)+"deg");
       knob.setAttribute("aria-valuemin",lo); knob.setAttribute("aria-valuemax",hi); knob.setAttribute("aria-valuenow",v); if(document.activeElement!==box) box.value=v; }
     function put(v, done){ const [lo,hi]=o.range(); v=Math.round(Math.min(hi,Math.max(lo,v))); if(v!==o.get() || done) o.set(v, !!done); draw(); }
-    knob.onpointerdown=e=>{ e.preventDefault(); knob.focus({preventScroll:true}); try{ knob.setPointerCapture(e.pointerId); }catch(x){} drag={x:e.clientX, y:e.clientY, v:o.get()}; };
-    knob.onpointermove=e=>{ if(drag) put(drag.v+((drag.y-e.clientY)+(e.clientX-drag.x))*.6); };
-    knob.onpointerup=knob.onpointercancel=()=>{ if(!drag) return; const was=drag.v; drag=null; if(o.get()!==was) put(o.get(), true); };
+    /* סיבוב (אוריה, מהסרטון, 30.12): הערך הולך לפי הזווית של האצבע סביב המרכז, בהצטברות, ולכן קשת ימינה ולמטה ממשיכה להעלות. ליד המרכז (14px) הזווית לא יציבה, ולא סופרים אותה.
+       גרירה ישרה למעלה ולמטה עובדת כמו קודם. ההחלטה נופלת ב-6 הפיקסלים הראשונים: התחילו במרכז, או זזים בעיקר לגובה = ישר. אחרת = סיבוב. ישר שנהיה רוחבי עובר לסיבוב, ולא חוזר */
+    knob.onpointerdown=e=>{ e.preventDefault(); knob.focus({preventScroll:true}); try{ knob.setPointerCapture(e.pointerId); }catch(x){} const r=knob.getBoundingClientRect(), cx=r.x+r.width/2, cy=r.y+r.height/2;
+      drag={cx, cy, x:e.clientX, y:e.clientY, v:o.get(), was:o.get(), mid:Math.hypot(e.clientX-cx,e.clientY-cy)<14, mode:"", a:Math.atan2(e.clientY-cy,e.clientX-cx)}; };
+    knob.onpointermove=e=>{ const d=drag; if(!d) return; const dx=e.clientX-d.x, dy=d.y-e.clientY;
+      if(!d.mode){ if(Math.hypot(dx,dy)<6) return; d.mode=d.mid || Math.abs(dy)>Math.abs(dx)*1.6? "line" : "turn"; }
+      if(d.mode==="line"){ if(Math.abs(dx)<12 || Math.abs(dx)<Math.abs(dy)) return put(d.was+dy*.6); d.mode="turn"; d.v=o.get(); d.a=null; } // התחיל ישר ונהיה קשת: ממשיכים מהערך של עכשיו
+      const px=e.clientX-d.cx, py=e.clientY-d.cy; if(Math.hypot(px,py)<14){ d.a=null; return; }
+      const a=Math.atan2(py,px); if(d.a!==null){ let t=a-d.a; if(t>Math.PI) t-=2*Math.PI; if(t<-Math.PI) t+=2*Math.PI; const [lo,hi]=o.range(); d.v=Math.min(hi,Math.max(lo,d.v+t*180/Math.PI/270*(hi-lo))); put(d.v); } d.a=a; };
+    knob.onpointerup=knob.onpointercancel=()=>{ if(!drag) return; const was=drag.was; drag=null; if(o.get()!==was) put(o.get(), true); };
     knob.onkeydown=e=>{ const d={ArrowUp:1,ArrowRight:1,ArrowDown:-1,ArrowLeft:-1,PageUp:10,PageDown:-10}[e.key]; if(d){ e.preventDefault(); put(o.get()+d, true); } };
-    box.onfocus=()=>box.select();
+    box.onfocus=()=>{ box.select(); if(o.hold) o.hold(); };
     box.onkeydown=e=>{ if(e.key==="Enter") box.blur(); };
-    box.onblur=()=>{ const v=parseInt(box.value,10); if(Number.isFinite(v) && v!==o.get()) put(v, true); else box.value=o.get(); draw(); };
+    box.onblur=()=>{ const v=parseInt(box.value,10); if(Number.isFinite(v) && v!==o.get()) put(v, true); else box.value=o.get(); draw(); if(o.release) o.release(); };
     const root=el("div",{class:"tm"}, knob, box, el("small",{},"BPM")); root.draw=draw; draw(); return root;
   }
   function fader(label, [min,max,step], value, oninput, onchange){ const f=el("input",{type:"range",class:"fad",min,max,step,"aria-label":label}); f.value=value; f.oninput=()=>oninput(+f.value); if(onchange) f.onchange=()=>onchange(+f.value); return f; }
@@ -54,12 +61,12 @@
   /* o = {title, pct, say, parts:[{name, pct, weak, drill}], home, again:{text,label,go}, next:{label,go}|null}
      parts: רק נתונים שנמדדו. פחות משניים = בלי פירוט, כי הוא חוזר על הטבעת הגדולה. drill = לחיצה על הטבעת החלשה מתרגלת רק אותה */
   function summary(box, o){
-    const parts=o.parts||[], btn=(ic,text,label,go,main)=>{ const b=el("button",{class:"raised"+(main? " n" : ""),"aria-label":label||null,onclick:go}, text); b.prepend(pic(ic)); return b; };
+    const parts=o.parts||[], some=parts.some(p=>p.weak), btn=(ic,text,label,go,main)=>{ const b=el("button",{class:"raised"+(main? " n" : ""),"aria-label":label||null,onclick:go}, text); b.prepend(pic(ic)); return b; };
     const small=p=>{ const cap=el("span",{},p.name); if(p.drill) cap.prepend(pic("play"));
-      return el(p.drill? "button" : "div",{class:p.weak? "wk" : null,role:p.drill? null : "img","aria-label":p.drill? `לתרגל רק ${p.name}, ${Math.round(p.pct)} אחוז` : `${p.name}: ${Math.round(p.pct)} אחוז`,onclick:p.drill||null}, ring(p.pct), cap); };
-    box.replaceChildren(head(o.title,"x","לבית",o.home),
+      return el(p.drill? "button" : "div",{class:p.weak? "wk" : some? "dm" : null,role:p.drill? null : "img","aria-label":p.drill? `לתרגל רק ${p.name}, ${Math.round(p.pct)} אחוז` : `${p.name}: ${Math.round(p.pct)} אחוז`,onclick:p.drill||null}, ring(p.pct), cap); };
+    box.classList.add("sum"); box.replaceChildren(head(o.title,"x","לבית",o.home),
       el("div",{class:"sm"}, ring(o.pct,"%"), el("div",{class:"smr"}, el("p",{class:"say"},o.say), parts.length>1? el("div",{class:"parts"+(parts.length>3? " n4" : "")}, ...parts.map(small)) : null)),
-      el("div",{class:"act"}, btn("home","בית",null,o.home), btn("again",o.again.text||"שוב",o.again.label,o.again.go,!o.next), o.next? btn("next",o.next.text||"הבא",o.next.label,o.next.go,true) : null));
+      el("div",{class:"act"}, btn("home","Home","בית",o.home), btn("again",o.again.text||"Again",o.again.label||"שוב",o.again.go,!o.next), o.next? btn("next",o.next.text||"Next",o.next.label,o.next.go,true) : null));
   }
 
   // מסמן את החלק החלש, רק כשהוא באמת בולט: מתחת ל-90, ונמוך בלפחות 5 מהכי טוב. אחרת אין חלש

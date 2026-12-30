@@ -1,5 +1,5 @@
 /* תופים (29.12, המסגרת 30.12). מקשים ביד אחת, בלי אגודל, שורה ישרה.
-   בבית: ▶ וגלגל הגדרות. בתרגיל, לפי ההדגמה שאוריה אישר ב-30.12: שם השלב ו-X, נוב BPM ותיבה לכתיבת ערך, התקדמות, שורת הוראה, מסלולים, ומקשים.
+   הבית: home.js, אותו בית כמו בביט ובאוזן. בתרגיל, לפי ההדגמה שאוריה אישר ב-30.12: שם השלב ו-X, נוב BPM ותיבה לכתיבת ערך, התקדמות, שורת הוראה, מסלולים, ומקשים.
    על המקש ציור של הכלי, תווים יורדים במסלול שמעליו, ופגיעה = המקש בהיר לרגע. הפירוט רק בסיכום.
    התוכן והשיפוט ב-lines.js, הצלילים ב-voices.js, מה ששמור (הגדרות, שיאים, מהירות) ב-kit.js, והכיול ב-frame.js. כאן: מסך, שעון ונגינה. */
 "use strict";
@@ -12,8 +12,7 @@
   function log(e){ const a=read("drums.log"), list=Array.isArray(a)? a : []; list.push({ts:Date.now(), ...e}); write("drums.log", list.slice(-LOG_MAX)); }
   Frame.onCal = r => { if(r.ok) log({k:"c", ms:r.med, n:r.taps}); };
 
-  const keysNow = () => Lines.keysOf(now().piece, opt.orient==="portrait"? 3 : 4, opt.hat); // לאורך שלושה מקשים (אוריה, 29.12)
-  const role = r => now().piece.roles.find(x=>x.id===r);
+  const keysNow = Kit.keys, role = Kit.role, label = Kit.label;
 
   /* ---------- סאונד ושעון ---------- */
   let ctx=null, bus=null;
@@ -35,21 +34,12 @@
   const voice = (r, t, e, sec) => Voices.play(ctx, bus, r.voice, t, {n:e.n!==undefined && e.n!==null? e.n : r.n, d:(e.d||.5)*sec});
 
   /* ---------- מקשים ומסלולים ---------- */
-  const EN={kick:"Kick",snare:"Snare",clap:"Clap",hat:"Hi-hat",openhat:"Hi-hat",tom:"Tom",cym:"Cymbal",bass:"Bass",piano:"Piano",guitar:"Guitar"};
-  const NOTE={en:["C","C#","D","D#","E","F","F#","G","G#","A","A#","B"], he:["דו","דו דיאז","רה","רה דיאז","מי","פה","פה דיאז","סול","סול דיאז","לה","לה דיאז","סי"]};
-  // מה כתוב על המקש. בלי שמות: כלום, חוץ ממקשים עם אותו ציור (שני תווים של אותו בס), ששם התו הוא מה שמבדיל ביניהם
-  function label(ids, lang=opt.names){
-    if(ids.length>1) return lang==="he"? ids.map(r=>role(r).name).join(" ו") : lang? ids.map(r=>EN[role(r).voice]).join(" + ") : "";
-    const r=role(ids[0]), twin=now().piece.roles.some(x=>x!==r && x.voice===r.voice), note=twin && Number.isInteger(r.n)? NOTE[lang==="he"? "he" : "en"][r.n%12] : "";
-    if(lang==="he" || (twin && !note)) return r.name;
-    return lang? (EN[r.voice]+" "+note).trim() : note;
-  }
   const drawings = ids => { const s=el("span",{class:"insts"+(ids.length>1? " two" : "")}); s.innerHTML=[...new Set(ids.map(r=>role(r).voice))].slice(0,2).map(inst).join(""); return s; };
   const RINGS=5, NOTES=16;
   let pads=[], fallH=0;
   function build(){
-    const keys=keysNow(), {step}=now(), box=$("keys"), lanes=$("lanes"), three=keys.length<4? " three" : "", notes=opt.guide==="notes";
-    box.className="tch keys "+opt.hand+three; lanes.className="ln "+opt.hand; for(const b of [box,lanes]){ b.textContent=""; b.style.setProperty("--n",keys.length); }
+    const keys=keysNow(), {step}=now(), box=$("keys"), lanes=$("lanes"), three=keys.length<4? " three" : " four", notes=opt.guide==="notes";
+    box.className="tch keys "+opt.hand+three; lanes.className="ln "+opt.hand+three; for(const b of [box,lanes]){ b.textContent=""; b.style.setProperty("--n",keys.length); }
     pads=keys.map((ids,i)=>{
       const live=ids.filter(r=>step.play.includes(r)), on=live.length? live : ids, text=label(on);
       const key=el("button",{class:"knk dkey"+(live.length? "" : " off"),"aria-label":on.map(r=>role(r).name).join(" ו")+", "+FINGERS[i]}, drawings(on), text? el("b",{},text) : null);
@@ -70,9 +60,10 @@
   function press(e,i){
     const p=pads[i]; sink(p.key); buzz();
     if(!run){ audio(); const sec=60/now().piece.bpm; p.on.forEach(r=>voice(role(r), ctx.currentTime, {}, sec)); flash(p.key); return; } // לפני שמתחילים: שומעים מה יש בכל מקש
+    if(run.frozen){ if(run.frozen==="type") bpmKnob.querySelector(".val").blur(); return; }
     if(opt.mode===0) return;
     const t=heardAt(e)-run.t0-lat.ms/1000;
-    if(t>-Lines.WIDE && t<run.end+Lines.WIDE && Lines.tap(run,i,t)) flash(p.key);
+    if(t>run.from-Lines.WIDE && t<run.end+Lines.WIDE && Lines.tap(run,i,t)) flash(p.key);
   }
 
   /* ---------- סיבוב ---------- */
@@ -89,14 +80,37 @@
     if(run) return; audio();
     const {piece,step,id}=now(), bpm=Kit.tempo(), sec=60/bpm, reps=Math.max(1,Math.ceil(20/(piece.beats*sec))), play=only? [only] : step.play;
     run=Lines.makeRun(piece, play, keysNow(), sec, reps);
-    run.id=id; run.bpm=bpm; run.only=only||null; run.cue=opt.mode===1 && step.cue || Infinity; run.t0=ctx.currentTime+.5+4*sec;
-    run.sound=[]; for(let i=0;i<4;i++) run.sound.push({b:i-4, t:(i-4)*sec, count:true, first:i===0});
-    for(let l=0;l<reps;l++) for(const e of piece.events) if(opt.backing || step.play.includes(e.r)) run.sound.push({b:l*piece.beats+e.t, t:(l*piece.beats+e.t)*sec, e, r:role(e.r)});
-    run.next=0; mark();
-    pads.forEach((p,k)=>{ p.i=0; p.list=run.targets.filter(g=>g.key===k); p.gapB=run.gapB[k]; }); measure();
-    schedule(); timer=setInterval(schedule,25); raf=requestAnimationFrame(draw);
+    run.id=id; run.bpm=bpm; run.only=only||null; run.cue=cueOf(); run.mode=opt.mode; run.t0=ctx.currentTime+.5+4*sec;
+    run.reps=reps; run.from=0; run.first=0; run.frozen=null; score(0); mark(); wire(0);
+    roll();
     navigator.wakeLock && navigator.wakeLock.request("screen").then(w=>{ if(run) wake=w; else w.release(); }).catch(()=>{});
   }
+  const roll = () => { schedule(); timer=setInterval(schedule,25); raf=requestAnimationFrame(draw); };
+  // מה שהמשחק מנגן, מפעמה b והלאה: ספירה של תיבה, ואחריה הקטע
+  function score(b){
+    const {piece,step}=now(), at=Lines.timeAt(run,b), sec=Lines.secAt(run,b); run.sound=[]; run.next=0;
+    for(let i=0;i<4;i++) run.sound.push({b:b+i-4, t:at+(i-4)*sec, count:true, first:i===0});
+    for(let l=0;l<run.reps;l++) for(const e of piece.events){ const x=l*piece.beats+e.t; if(x>=b-1e-9 && (opt.backing || step.play.includes(e.r))) run.sound.push({b:x, t:Lines.timeAt(run,x), e, r:role(e.r)}); }
+  }
+  function wire(b){ pads.forEach((p,k)=>{ p.list=run.targets.filter(g=>g.key===k); p.i=p.list.findIndex(g=>g.b>=b-1e-9); if(p.i<0) p.i=p.list.length; p.gapB=run.gapB[k]; }); measure(); }
+
+  /* ---------- הקפאה (אוריה, 30.12) ----------
+     "menu" = כפתור העצירה, מחוות חזור, או יציאה מהאפליקציה. "type" = כותבים מהירות בתיבה. הכול עומד: שמע, תווים ושיפוט.
+     ממשיכים אחרי ספירה של תיבה, מתחילת התיבה שבה עצרו: מי שעצר באמצע תיבה מנגן אותה שוב */
+  function freeze(why){
+    if(!run) return;
+    if(!run.frozen){ run.at=heard()-run.t0; clearInterval(timer); cancelAnimationFrame(raf); hush(); }
+    run.frozen=why; $("pause").hidden=why!=="menu"; $("ins").textContent = why==="type"? "עצרנו. ממשיכים כשגומרים לכתוב" : $("ins").textContent;
+    if(why==="menu") $("pause").querySelector("button").focus({preventScroll:true});
+  }
+  function resume(){
+    if(!run || !run.frozen) return; $("pause").hidden=true;
+    if(run.stale){ if(run.mode!==opt.mode || JSON.stringify(run.keys)!==JSON.stringify(keysNow())) return again0(); build(); } // הוחלפו המקשים: אי אפשר להמשיך את אותו סיבוב
+    audio(); const b=Lines.rewind(run, run.at, run.first); Lines.retimeAt(run, b, 60/Kit.tempo()); run.bpm=Kit.tempo(); run.cue=cueOf(); run.first=b; run.from=Lines.timeAt(run,b); run.frozen=null; run.stale=false;
+    run.t0=ctx.currentTime+.5+4*Lines.secAt(run,b)-run.from; score(b); mark(); wire(b); roll();
+  }
+  const cueOf = () => opt.mode===1 && now().step.cue || Infinity;
+  function again0(){ const only=run.only; halt(); build(); start(only); } // מההתחלה
   function schedule(){
     while(run.next<run.sound.length && run.t0+run.sound[run.next].t<ctx.currentTime+.15){
       const s=run.sound[run.next++], t=Math.max(run.t0+s.t, ctx.currentTime);
@@ -123,7 +137,7 @@
   }
   const SEGS=8; $("segs").append(...Array.from({length:SEGS},()=>el("i")));
   function segs(part){ const n=Math.max(0,Math.min(SEGS,Math.floor(part*SEGS+.001))), box=$("segs"); if(box._n===n) return; box._n=n; [...box.children].forEach((x,i)=>x.classList.toggle("on",i<n)); }
-  function halt(){ const r=run; run=null; clearInterval(timer); cancelAnimationFrame(raf); hush(); if(wake){ wake.release().catch(()=>{}); wake=null; }
+  function halt(){ const r=run; run=null; $("pause").hidden=true; clearInterval(timer); cancelAnimationFrame(raf); hush(); if(wake){ wake.release().catch(()=>{}); wake=null; }
     pads.forEach(p=>p.marks.forEach(x=>{ x.on=0; x.style.opacity="0"; })); mark(); return r; }
   function record(r, until){
     const s=Lines.summary(r,until), acc=Math.round(s.acc*100), whole=until===Infinity; // שיא רק לסיבוב שרץ כולו במהירות אחת
@@ -134,16 +148,35 @@
     return [s, acc];
   }
   // X באמצע: חוזרים לבית. מה שנוגן נרשם ביומן, בלי שיא ובלי סיכום
-  function quit(){ if(!run) return; const t=heard()-run.t0, r=halt(); if(opt.mode!==0 && r.targets.filter(g=>g.t<t).length>=8) record(r,t); }
-  function finish(until){ const r=halt(); if(opt.mode===0) return; const [s,acc]=record(r,until); showEnd(r,s,acc); }
-  const bpmKnob=Frame.tempo({get:()=>Kit.tempo(), range:()=>Kit.range(), set:(v,done)=>{ Kit.setTempo(v,done); if(run) live(v); }});
+  function quit(){ if(!run) return; const t=run.frozen? run.at : heard()-run.t0, r=halt(); if(opt.mode!==0 && r.targets.filter(g=>g.t<t).length>=8) record(r,t); build(); showStep(); home(); }
+  function finish(until){ const r=halt(); if(opt.mode===0) return home(); const [s,acc]=record(r,until); showEnd(r,s,acc); }
+  const bpmKnob=Frame.tempo({get:()=>Kit.tempo(), range:()=>Kit.range(), set:(v,done)=>{ Kit.setTempo(v,done); if(run && !run.frozen) live(v); },
+    hold:()=>{ if(run && !run.frozen) freeze("type"); }, release:()=>{ if(run && run.frozen==="type") resume(); }});
+  // המקלדת נסגרה בלי "סיום" (מחוות חזור): גם זה סוף הכתיבה
+  { let h=innerHeight; addEventListener("resize",()=>{ const box=bpmKnob.querySelector(".val"); if(innerHeight>h+100 && document.activeElement===box) box.blur(); h=innerHeight; }); }
   $("bar").prepend(bpmKnob);
   function mark(){
     const {step}=now(), on=!!run; document.body.classList.toggle("ex",on);
     if(on) $("title").textContent = run.only? "רק "+(role(run.only).the||role(run.only).name) : step.name; // הסיכום משתמש באותו שם
     $("ins").textContent = !on? "" : opt.mode===0? "מנגן לבד. מקשיבים ומסתכלים" : step.desc || step.play.map(r=>role(r).name).join(", ");
-    $("go").innerHTML=icon("play"); $("go").setAttribute("aria-label","לנגן: "+step.name); bpmKnob.draw(); if(on){ $("segs")._n=-1; segs(0); }
+    bpmKnob.draw(); if(on && !run.first){ $("segs")._n=-1; segs(0); }
   }
+  // הבית: פרק ראשון = השלבים, ואחריו פרק לכל קטע מהטלפון. השלב הנבחר הוא זה ששמור
+  function home(){
+    const units=[{id:"course", name:"טראנס", levels:Lines.COURSE.map(id=>({...find(id).step, id}))}, ...Kit.mine.map(p=>({id:p.id, name:p.name, levels:p.steps.map(s=>({...s, id:p.id+"."+s.id}))}))], levels=units.flatMap(u=>u.levels);
+    const id=now().id, u=units.find(x=>x.levels.some(l=>l.id===id)), next=u.levels.find(l=>!Kit.passed(l.id));
+    SCHome.render({units, levels, next:next? levels.indexOf(next) : -1, passed:l=>Kit.passed(l.id), unlocked:()=>true, about:l=>l.desc||l.play.map(r=>find(l.id).piece.roles.find(x=>x.id===r).name).join(", "),
+      best:l=>{ const t=Kit.top(l.id); return t? `שיא ${t.pct}% ב-${t.bpm} BPM` : ""; }, pick:l=>{ opt.step=l.id; Kit.save(); build(); }, open:i=>{ if(levels[i].id!==opt.step) Kit.pick(levels[i].id); turn(); }});
+  }
+  const showStep = () => { const id=now().id; SCHome.at(id.startsWith("t")&&Lines.COURSE.includes(id)? "course" : id.split(".")[0], id); };
+  // ▶ בבית שואל איך מחזיקים את הטלפון (אוריה, 30.12). הבחירה הקודמת מודגשת. "שוב" ו"הבא" לא שואלים
+  const PHONE = {landscape:'<svg viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><rect x="8" y="30" width="104" height="60" rx="8"/><path d="M27 40v22M49 40v22M71 40v22M95 40v22" opacity=".5"/><g fill="currentColor" stroke="none"><circle cx="27" cy="74" r="8"/><circle cx="49" cy="74" r="8"/><circle cx="71" cy="74" r="8"/><circle cx="95" cy="74" r="8"/></g></svg>',
+    portrait:'<svg viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><rect x="30" y="8" width="60" height="104" rx="8"/><path d="M43 20v52M60 20v52M77 20v52" opacity=".5"/><g fill="currentColor" stroke="none"><circle cx="43" cy="88" r="7"/><circle cx="60" cy="88" r="7"/><circle cx="77" cy="88" r="7"/></g></svg>'};
+  function turn(){
+    const one=(o,t)=>{ const b=el("button",{class:"raised big way2","aria-label":t,"aria-pressed":String(opt.orient===o),onclick:()=>{ $("turn").hidden=true; if(opt.orient!==o) Kit.change(()=>{ opt.orient=o; }); start(); }}); b.innerHTML=PHONE[o]; return b; };
+    $("turn").replaceChildren(Frame.head(el("span",{class:"sr"},"איך מחזיקים את הטלפון?"),"x","לבית",()=>{ $("turn").hidden=true; }), el("div",{class:"ways"}, one("landscape","לרוחב"), one("portrait","לאורך"))); $("turn").hidden=false;
+  }
+  Frame.over.push({open:()=>!$("turn").hidden, close(){ $("turn").hidden=true; }});
   // נעילה לרוחב או לאורך עובדת רק במסך מלא ומתוך לחיצה. במחשב אין נעילה
   async function fit(){ try{ if(!document.fullscreenElement) await document.documentElement.requestFullscreen(); await screen.orientation.lock(opt.orient); }catch(e){} }
 
@@ -164,24 +197,26 @@
   function again(r, acc, go){
     const bpm=Kit.tempo(), full=now().piece.bpm, v=acc<70? Math.max(Kit.range()[0],Math.round(bpm*.9)) : acc>90 && bpm<full? Math.min(full,Math.round(bpm*1.1)) : bpm;
     if(v===bpm) return {go:go(()=>start(r.only))};
-    const t=v<bpm? "לאט יותר" : "מהר יותר", f=document.createDocumentFragment(); f.append(t, el("small",{dir:"ltr"},v+" BPM"));
-    return {text:f, label:t+", "+v+" BPM", go:go(()=>{ Kit.setTempo(v,true); start(r.only); })};
+    const t=v<bpm? "Slower" : "Faster", f=document.createDocumentFragment(); f.append(t, el("small",{dir:"ltr"},v+" BPM"));
+    return {text:f, label:(v<bpm? "לאט יותר, " : "מהר יותר, ")+v+" BPM", go:go(()=>{ Kit.setTempo(v,true); start(r.only); })};
   }
+  // יוצאים לבית: מי שעבר את השלב מוצא שם את הבא
+  function leave(r){ if(!r.only && Kit.passed(r.id)){ const u=r.id.split(".")[0], list=Lines.COURSE.includes(r.id)? Lines.COURSE : Kit.find(r.id).piece.steps.map(s=>u+"."+s.id), n=list.find(x=>!Kit.passed(x)); if(n) opt.step=n; Kit.save(); } showStep(); build(); home(); }
   function showEnd(r,s,acc){
     const nx=after(r), go=fn=>()=>{ $("end").hidden=true; fn(); };
     const keys=opt.hand==="left"? s.keys : s.keys.slice().reverse(); // אותו סדר כמו המקשים על המסך
     Frame.summary($("end"), {title:$("title").textContent, pct:acc, say:advice(r,s),
       parts:keys.map(k=>{ const ids=r.keys[k.key].filter(x=>r.play.includes(x)), weak=!!s.weak && ids.includes(s.weak);
-        return {name:label(ids,"he"), pct:k.acc*100, weak, drill:weak && !r.only? go(()=>start(s.weak)) : null}; }),
-      home:go(()=>{}), again:again(r,acc,go), next:nx && {text:nx.text, label:nx.label, go:go(nx.go)}});
+        return {name:label(ids,"en"), pct:k.acc*100, weak, drill:weak && !r.only? go(()=>start(s.weak)) : null}; }),
+      home:go(()=>leave(r)), again:again(r,acc,go), next:nx && {text:nx.text, label:nx.label, go:go(nx.go)}});
     $("end").hidden=false; $("live").textContent=`${acc} אחוז`;
   }
   // הבא: השלב הבא. אחרי תרגול של כלי אחד הוא מחזיר לשלב המלא, ובשלב האחרון אין הבא
-  function after(r){ if(r.only) return {text:"הכול יחד", label:null, go:()=>start()};
-    const n=Kit.after(r.id); return n && {text:"הבא", label:"הבא: "+n.step.name, go:()=>{ Kit.pick(n.id); start(); }}; }
+  function after(r){ if(r.only) return {text:"All", label:"הכול יחד", go:()=>start()};
+    const n=Kit.after(r.id); return n && {text:"Next", label:"הבא: "+n.step.name, go:()=>{ Kit.pick(n.id); start(); }}; }
 
   /* ---------- הגדרות ---------- */
-  Kit.onchange=()=>{ if(run) return; build(); mark(); }; // באמצע נגינה משתנה רק המהירות, והמקשים נשארים
+  Kit.onchange=()=>{ if(run){ if(run.frozen) run.stale=true; return; } showStep(); build(); mark(); home(); }; // באמצע נגינה משתנה רק המהירות, והמקשים נשארים
   Settings.init("drums", {shared:()=>S, vol(v){ S.vol=v; if(bus) bus.gain.value=v; }, hap(v){ S.hap=v; }, quiet:hush,
     test(short){ audio(); const t=ctx.currentTime+.05; ["kick","clap","hat"].slice(0,short? 1 : 3).forEach((v,i)=>Voices.play(ctx,bus,v,t+i*.35)); },
     after(k){ if(k==="orient" && document.fullscreenElement) fit(); }});
@@ -198,15 +233,21 @@
   addEventListener("popstate", ()=>{ // modes.js קודם: מעבר בין לשוניות עוצר את האירוע לפני שהוא מגיע לכאן
     if(!$("ask").hidden) return;
     if(Frame.back()) return arm();
-    if(!$("end").hidden){ $("end").hidden=true; return arm(); }
-    if(run){ quit(); return arm(); }
+    if(!$("end").hidden){ $("end").querySelector(".hd button").click(); return arm(); }
+    if(run){ if(run.frozen==="menu") quit(); else freeze("menu"); return arm(); } // חזור פעם אחת עוצר, ופעם שנייה יוצא
     askExit();
   });
-  document.addEventListener("visibilitychange", ()=>{ if(!document.hidden) return; quit(); if(ctx) ctx.suspend(); });
+  document.addEventListener("visibilitychange", ()=>{ if(!document.hidden) return; if(run) freeze("menu"); if(ctx) ctx.suspend(); });
 
-  $("go").onclick=()=>start(); $("quit").onclick=quit; $("gear").onclick=()=>Settings.open();
-  build(); mark();
-  Kit.ready.then(()=>{ if(Kit.mine.length && !run){ build(); mark(); } });
+  $("quit").onclick=()=>freeze("menu");
+  // התפריט של העצירה (אוריה, 30.12): אייקון ומילה באנגלית. Tempo פותח את הנוב במקום, ו-Rotate הופך את הכיוון. כיוון אחר = מקשים אחרים, ולכן אחריו Resume מתחיל את הסיבוב מחדש
+  { const tm=Frame.tempo({get:()=>Kit.tempo(), range:()=>Kit.range(), set:(v,done)=>Kit.setTempo(v,done)}); tm.id="ptm"; tm.hidden=true;
+    const list=[["play","Resume","להמשיך",resume],["again","Restart","מההתחלה",()=>again0()],["tempo","Tempo","קצב",()=>{ tm.hidden=!tm.hidden; tm.draw(); }],["rotate","Rotate","כיוון המסך",()=>{ Kit.change(()=>{ opt.orient=opt.orient==="portrait"? "landscape" : "portrait"; }); fit(); }],["home","Exit","יציאה",quit]];
+    $("pause").append(el("div",{class:"pmenu"}, ...list.map(([ic,t,label,fn],i)=>{ const b=el("button",{class:"raised big"+(i? "" : " n"),"aria-label":label,"data-do":t,onclick:fn},t); b.prepend(Frame.pic(ic)); return b; }), tm)); }
+  $("btnCal").onclick=()=>Frame.calibrate(null); $("btnLoad").onclick=()=>$("file").click();
+  $("file").onchange=async()=>{ const f=$("file").files[0]; $("file").value=""; if(!f) return; try{ await Kit.add(f); }catch(e){ $("ask").replaceChildren(el("p",{},`${e.message}. הקטע לא נטען.`), el("button",{class:"bt raised",onclick:()=>{ $("ask").hidden=true; }},"הבנתי")); $("ask").hidden=false; } }; $("gear").onclick=()=>Settings.open();
+  showStep(); build(); mark(); home(); // הבית מצויר רק כשרואים אותו, כדי שהחריצים יזוזו מול העיניים
+  Kit.ready.then(()=>{ if(Kit.mine.length && !run){ showStep(); build(); mark(); home(); } });
   window.Drums={end:()=>run && finish(Infinity)}; // לבודק הרצפה: להגיע לסיכום בלי לחכות 20 שניות
 
   // כמו בביט ובאוזן: כשגרסה חדשה נכנסת, רענון אחד, ורק אם לא באמצע משהו

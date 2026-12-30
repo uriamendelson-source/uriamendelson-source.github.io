@@ -33,6 +33,19 @@
   const now = () => find(opt.step) || find(Lines.COURSE[0]);
   function after(id){ const {piece}=find(id), list=Lines.COURSE.includes(id)? Lines.COURSE : piece.steps.map(s=>piece.id+"."+s.id); return find(list[list.indexOf(id)+1]); }
 
+  /* ---------- מה כתוב על המקש ---------- */
+  const EN={kick:"Kick",snare:"Snare",clap:"Clap",hat:"Hat",openhat:"Hat",tom:"Tom",cym:"Cymbal",bass:"Bass",piano:"Piano",guitar:"Guitar"};
+  const NOTE={en:["C","C#","D","D#","E","F","F#","G","G#","A","A#","B"], he:["דו","דו דיאז","רה","רה דיאז","מי","פה","פה דיאז","סול","סול דיאז","לה","לה דיאז","סי"]};
+  const role = r => now().piece.roles.find(x=>x.id===r);
+  // בלי שמות: כלום, חוץ ממקשים עם אותו ציור (שני תווים של אותו בס), ששם התו הוא מה שמבדיל ביניהם
+  function label(ids, lang=opt.names){
+    if(ids.length>1) return lang==="he"? ids.map(r=>role(r).name).join(" ו") : lang? ids.map(r=>EN[role(r).voice]).join(" + ") : "";
+    const r=role(ids[0]), twin=now().piece.roles.some(x=>x!==r && x.voice===r.voice), note=twin && Number.isInteger(r.n)? NOTE[lang==="he"? "he" : "en"][r.n%12] : "";
+    if(lang==="he" || (twin && !note)) return r.name;
+    return lang? (EN[r.voice]+" "+note).trim() : note;
+  }
+  const keys = () => Lines.keysOf(now().piece, opt.orient==="portrait"? 3 : 4, opt.hat); // לאורך שלושה מקשים (אוריה, 29.12)
+
   /* ---------- מהירות ---------- */
   const course = p => Lines.PIECES.includes(p), slot = p => course(p)? "course" : p.id;
   const tempo = (p=now().piece) => opt.bpm[slot(p)] || Math.round((course(p)? Lines.PIECES[0] : p).bpm*opt.speed/100);
@@ -44,9 +57,11 @@
       if(!t || pct>t.pct || (pct===t.pct && bpm>t.bpm)) t={pct, bpm}; }
     return t; }
 
+  // שלב נחשב שעבר: סיבוב שלם ב-60% ומעלה, בכל מהירות. אותו סף כמו בביט ובאוזן. בתופים אין נעילה, וזה רק ממלא את התקליט ובוחר את השלב הבא
+  const PASS=60, passed = id => { const t=top(id); return !!t && t.pct>=PASS; };
   const save = () => write("drums.v1", opt);
   const change = fn => { fn(opt); save(); if(Kit.onchange) Kit.onchange(); };
-  const Kit = window.Kit = {opt, pieces, find, now, after, tempo, range, keyOf, top, save, change,
+  const Kit = window.Kit = {opt, pieces, find, now, role, label, keys, after, tempo, range, keyOf, top, passed, save, change,
     legacyBuzz: saved.buzz===false, // אב-הטיפוס שמר רטט לבד
     get mine(){ return mine; },
     pick: id => change(()=>{ opt.step=id; }),

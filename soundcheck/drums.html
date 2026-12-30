@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
-<meta name="theme-color" content="#181514">
+<meta name="theme-color" content="#161413">
 <title>סאונדצ'ק: תופים</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
@@ -14,64 +14,89 @@
 <link rel="stylesheet" href="frame.css">
 <link rel="stylesheet" href="parts.css">
 <link rel="stylesheet" href="ui.css">
+<link rel="stylesheet" href="play.css">
 <style>
-/* תופים בלבד: המקשים, המסלולים שמעליהם, וכפתור הנגינה שבבית. כל השאר ב-frame.css */
-:root{--k:22vw;--n:4}
+/* תופים בלבד: המקשים, המסלולים שמעליהם, כל השאר ב-frame.css */
 .three{--k:min(29vw,120px)}
-body#home{position:relative;height:100dvh;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top,0px)}
+body{position:relative;height:100dvh;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top,0px)}
+/* הנוב: 64 לאורך, 72 לרוחב, ושטח נגיעה של 88. ליד התקדמות */
+#bar{height:88px}
+#bar .tm{--kz:64px;gap:14px}
 #fall{position:relative;gap:0}
-.go{width:104px;height:104px;border-radius:50%;display:grid;place-items:center;background:var(--dome),var(--acc);color:var(--on-acc);box-shadow:var(--up)}
-.go:active{transform:translateY(5px);box-shadow:var(--in)}
-.go .ic{width:46px;height:46px}
 .ln{position:absolute;inset:0 max(16px,var(--sr)) 0 max(16px,var(--sl));display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:8px}
-.lane{position:relative;overflow:hidden;border-bottom:6px solid var(--sf2);background:linear-gradient(var(--sf2),var(--sf2)) center/2px 100% no-repeat}
-.note{position:absolute;inset:auto 18% 0;height:18px;border-radius:var(--r-pill);background:var(--tx);opacity:0;will-change:transform}
-.lane:nth-child(even) .note{background:var(--acc-lit)}
 .keys{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:8px;align-items:center;justify-items:center}
 .left{direction:rtl}
 .right{direction:ltr}
-.slot{position:relative;width:var(--k);aspect-ratio:1}
-.ring{position:absolute;inset:0;border-radius:50%;border:4px solid var(--tx);opacity:0;pointer-events:none;will-change:transform,opacity}
-.dkey{position:absolute;inset:0;width:100%;padding:4px;direction:rtl}
-.dkey::after{content:"";position:absolute;inset:-4px;border-radius:50%}
-.dkey .insts{display:flex;justify-content:center;gap:4%}
-.dkey .inst{width:calc(var(--k)*.46);height:auto}
-.dkey .two .inst{width:calc(var(--k)*.36)}
-.dkey b{max-width:calc(var(--k)*.8)}
-.dkey.off>*{opacity:.35}
-.dkey.hit{background:var(--tx);color:var(--bg)}
-body:not(.ex)>.hd,body:not(.ex)>.st,body:not(.ex)>.ins,body:not(.ex) .ln,body.ex .go,body.ex .ds-tabs{display:none}
-/* לפני שמנגנים אין צורך בכל הגובה של אזור הלחיצה */
-body:not(.ex)>.tch{height:min(236px,34dvh)}
+body:not(.ex)>:is(.hd,.st,.ins,.pic,.tch),body.ex>#home{display:none}
 @media (orientation:landscape){
-  /* ארבע אצבעות של יד אחת (אוריה, 30.12): מקש 122, רווח 18. צעד של 140 = בערך 22 מ"מ, כמו קליד לבן. הקבוצה במרכז, והמסלולים מיושרים אליה */
-  :root,.three{--k:min(122px,19vw,38dvh)}
-  .ln,.keys{grid-template-columns:repeat(var(--n),var(--k));justify-content:center;column-gap:18px}
-  .ex>.tch,body:not(.ex)>.tch{height:calc(var(--k) + 60px + var(--sb));padding-block:0 var(--sb)}
-  /* אזור הנגיעה: כל גובה הרצועה, וחצי הרווח לכל צד. בלי חפיפה */
-  .dkey::after{inset:-30px -9px;border-radius:0}
-  .go{width:76px;height:76px}
-  .go .ic{width:34px;height:34px}
+  /* ארבע אצבעות של יד אחת (אוריה, 30.12, אחרי בדיקה בטלפון): מקש עד 122, רווח 26, ולפני הזרת רווח כפול. הקבוצה במרכז, גבוה יותר בפריים, והמסלולים מיושרים אליה */
+  :root,.three{--k:min(122px,16vw,37dvh);--g:min(26px,3.4vw);--lift:min(36px,9dvh)}
+  .ln,.keys{grid-template-columns:repeat(var(--n),var(--k));justify-content:center;column-gap:var(--g)}
+  .ln.four,.keys.four{grid-template-columns:repeat(3,var(--k)) 0 var(--k)}
+  .four>:last-child{grid-column:5}
+  .ex>.tch{height:calc(var(--k) + 60px + var(--lift) + var(--sb));padding-block:0 calc(var(--lift) + var(--sb))}
+  /* אזור הנגיעה: כל גובה הרצועה, וחצי הרווח לכל צד. בלי חפיפה. הרווח הכפול מתחלק בין הקמיצה לזרת */
+  .keys .dkey::after{inset:-30px calc(var(--g)/-2) calc(-30px - var(--lift));border-radius:0}
+  .left.four>:nth-child(3) .dkey::after,.right.four>:last-child .dkey::after{left:calc(var(--g)*-1)}
+  .left.four>:last-child .dkey::after,.right.four>:nth-child(3) .dkey::after{right:calc(var(--g)*-1)}
+  /* הנוב בצד הפנוי, ליד היד השנייה, ולא בשורה הדקה שלמעלה */
+  #bar{height:auto}
+  #bar .tm{--kz:72px;position:absolute;top:calc(env(safe-area-inset-top,0px) + 66px);flex-direction:column;gap:10px;z-index:1;pointer-events:none}
+  #bar .tm>*{pointer-events:auto}
+  #bar .tm small{pointer-events:none}
+  body:has(.keys.left) #bar .tm{right:max(8px,var(--sr))}
+  body:has(.keys.right) #bar .tm{left:max(8px,var(--sl))}
 }
+@media (orientation:landscape) and (max-width:640px){
+  #bar .tm{--kz:56px;gap:6px}
+  #bar .knob::before{inset:-4px}
+  #bar .val{width:48px;height:40px;font-size:18px}
+  body:has(.keys.left) #bar .tm{right:4px}
+  body:has(.keys.right) #bar .tm{left:4px}
+}
+/* התפריט שבעצירה, ושאלת הכיוון */
+#pause{justify-content:center;padding:16px;background:color-mix(in srgb,var(--bg) 86%,transparent)}
+.pmenu{display:grid;gap:12px;width:100%;max-width:400px;margin:auto;text-align:center}
+.pmenu .big{min-height:64px}
+#ptm{--kz:72px;justify-content:center;gap:16px;padding:8px}
+.ways{flex:1;min-height:0;display:grid;gap:16px;width:100%;max-width:480px;margin:auto;padding:16px max(16px,var(--sr)) calc(24px + var(--sb)) max(16px,var(--sl))}
+.way2{flex-direction:column;gap:4px}
+.way2 svg{width:auto;height:min(240px,30dvh)}
+.way2[aria-pressed=true]{--tile:var(--btn-main);color:var(--btn-main-on)}
+@media (orientation:landscape) and (max-height:560px){.pmenu{grid-template-columns:1fr 1fr;max-width:520px}.pmenu>.n{grid-column:1/-1}.pmenu .big{min-height:52px}.ways{grid-template-columns:1fr 1fr;max-width:720px}.way2 svg{height:50dvh}}
 #ask{align-items:center;justify-content:center;gap:24px;padding:24px;text-align:center;font-size:20px}
 #ask .two{width:100%;max-width:400px;padding:0}
 </style>
 </head>
-<body id="home">
-<header class="ds-tabs" id="tabs"><button id="gear" aria-label="הגדרות" data-icon="gear"></button><h1 class="sr">תופים</h1></header>
-<header class="hd"><i></i><h2 id="title"></h2><button id="quit" aria-label="לבית" data-icon="x"></button></header>
+<body>
+<section class="screen" id="home">
+  <header class="ds-tabs" id="tabs"><button id="gear" aria-label="הגדרות" data-icon="gear"></button><h1 class="sr">תופים</h1></header>
+  <div class="hscroll">
+    <div class="hero"><div class="hunits" id="hunits"></div></div>
+    <div class="htiles">
+      <button class="raised sq" id="btnLoad"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M42 30v8a4 4 0 0 1-4 4H10a4 4 0 0 1-4-4v-8M14 20l10 10 10-10M24 30V6"/></svg><b>קטע מהטלפון</b></button>
+      <button class="raised sq" id="btnCal"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><circle cx="24" cy="24" r="19"/><circle cx="24" cy="24" r="11"/><circle cx="24" cy="24" r="3" fill="currentColor"/></svg><b>כיול</b></button>
+    </div>
+  </div>
+  <input type="file" id="file" accept=".json,application/json" hidden aria-label="קובץ של קטע">
+</section>
+<header class="hd"><i></i><h2 id="title"></h2><button id="quit" aria-label="עצירה ותפריט" data-icon="pause"></button></header>
 <div class="st" id="bar"><div class="seg8" id="segs" role="img" aria-label="התקדמות"></div></div>
 <p class="ins" id="ins"></p>
-<div class="pic" id="fall"><div class="ln" id="lanes" aria-hidden="true"></div><button class="go" id="go"></button></div>
+<div class="pic" id="fall"><div class="ln" id="lanes" aria-hidden="true"></div></div>
 <div class="tch keys" id="keys"></div>
 <p class="sr" id="live" aria-live="polite"></p>
 
 <section class="screen over" id="end" aria-label="סיכום" hidden></section>
 <section class="screen over" id="ask" hidden></section>
+<section class="screen over" id="turn" aria-label="איך מחזיקים את הטלפון" hidden></section>
+<section class="screen over" id="pause" role="dialog" aria-label="עצירה" hidden></section>
 
 <script src="icons.js"></script>
 <script src="modes.js"></script>
 <script src="shared.js"></script>
+<script src="parts.js"></script>
+<script src="home.js"></script>
 <script src="runs.js"></script>
 <script src="frame.js"></script>
 <script src="lines.js"></script>

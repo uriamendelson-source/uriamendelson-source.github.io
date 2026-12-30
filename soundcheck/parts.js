@@ -1,38 +1,36 @@
-// שני חלקים שאפשר להעתיק לכל אפליקציה (אוריה, סבב 3, 29.12). מעתיקים את parts.js ואת parts.css יחד. אין תלות בקובץ אחר.
+// שני חלקים שאפשר להעתיק לכל אפליקציה. מעתיקים את parts.js ואת parts.css יחד. אין תלות בקובץ אחר.
 //
-// תקליט השלבים:
-//   Parts.record({digit, items, at}) מחזיר אלמנט, ומכניסים אותו לדף. הגודל לפי הרוחב של ההורה.
-//     digit = מה כתוב במרכז (מספר הפרק)
-//     items = השלבים לפי הסדר: {name, state, label, go(button)}.  state: "done" ✓ / "next" ▶ / "open" / "locked".  label = מה שקורא מסך אומר
-//     at    = השלב שממנו מתחילים (קובע איזה צד רואים כשיש יותר מ-8: "צד א" ו"צד ב")
-// ריבוע חי:
-//   <button class="raised sq" style="--tile:צבע"> עם Parts.live(שם) ואחריו <b>כותרת</b>.  שמות: steps, line, faders, pulse.
-//   רק הציור זז, ובלחיצה הריבוע שוקע. class="raised" לבד נותן לכל בלוק את אותו מראה בולט.
+// תקליט השלבים (אוריה, סבב 3, 30.12): על התקליט רק מספרים, הכפתור במרכז, והחריצים מתמלאים לפי השלבים שעברו.
+//   Parts.record({items, hub, done, from}) מחזיר אלמנט, ומכניסים אותו לדף. הגודל לפי הרוחב של ההורה. עד 12 שלבים.
+//     items = השלבים לפי הסדר: {state, label, on, go()}.  state: "done" / "next" / "open" / "locked".  on = הנבחר.  label = מה שקורא מסך אומר
+//     hub   = {text, label, off, go(button)}, הכפתור שבמרכז
+//     done  = כמה שלבים עברו.  from = כמה עברו בפעם הקודמת שהתקליט הוצג: החריצים זזים משם. בלי from אין תנועה
+// ציור חי לריבוע: Parts.live(שם). שמות: steps, line, faders, pulse. רק הציור זז.
 "use strict";
 (function(){
   const el = (tag, cls, html) => { const e=document.createElement(tag); if(cls) e.className=cls; if(html!=null) e.innerHTML=html; return e; };
-  const TICK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" aria-hidden="true"><path d="M4 13 L10 19 L20 6"/></svg>';
-  const PLAY = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 3 L21 12 L7 21 Z"/></svg>';
-  const MAX=8, GAP=4.5, BIG=27; // בצד אחד עד 8. הרווח והגודל באחוזים מקוטר התקליט
+  const PLAY = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg>';
+  const HUB=37, NODE=15.5, R=39; // באחוזים מקוטר התקליט
 
-  function disc(digit, items, first){
-    const n=items.length, step=2*Math.PI/Math.max(n,2), half=Math.sin(step/2), size=Math.min(BIG,(98*half-GAP)/(1+half)), r=49-size/2;
-    const angle=i=>i*step-Math.PI/2, at=(a)=>[50+r*Math.cos(a), 50+r*Math.sin(a)], box=el("div","rec");
-    // הנקודות: רק במרווח שבין שני עיגולים. בהיר = כבר עברת שם
-    const edge=2*Math.asin(size/4/r), free=step-2*edge, k=Math.max(1,Math.round(free*r/4.4)); let dots="";
-    for(let i=1;i<n;i++) for(let j=0;j<k;j++){ const [x,y]=at(angle(i-1)+edge+free*(j+.5)/k); dots+=`<circle cx="${x.toFixed(2)}" cy="${y.toFixed(2)}" r="1.2"${items[i-1].state==="done"&&items[i].state!=="locked"? ' class="on"' : ""}/>`; }
-    box.innerHTML=`<svg class="way" viewBox="0 0 100 100" aria-hidden="true">${dots}</svg>`;
-    box.append(el("div","hub num",String(digit)));
-    items.forEach((it,i)=>{ const [x,y]=at(angle(i)), b=el("button","node "+it.state, `<i class="num">${it.state==="done"? TICK : it.state==="next"? PLAY : first+i+1}</i><b></b>`);
-      b.type="button"; b.querySelector("b").textContent=it.name; b.setAttribute("aria-label",it.label||it.name); if(it.state==="locked") b.setAttribute("aria-disabled","true"); else b.onclick=()=>it.go(b);
-      b.style.cssText=`--x:${x.toFixed(2)};--y:${y.toFixed(2)};--s:${size.toFixed(2)}`; box.append(b); });
-    return box;
+  /* החריצים: קבוצות של ארבעה באותו אורך, ורווח בין הקבוצות כמו בין שירים. כל קבוצה עוצרת במקום קצת אחר, תמיד אותו מקום */
+  const STOP=[.2,.95,.45,0,.75,.3,1,.55,.1,.85,.4], pt=(r,t)=>`${(50+r*Math.sin(t)).toFixed(2)} ${(50-r*Math.cos(t)).toFixed(2)}`;
+  function grooves(n, done, from){
+    let out="", r=HUB/2+2.6;
+    for(let i=0;r<48.7;i++){
+      const q=i>>2, k=STOP[q%STOP.length], wob=done>=n? 0 : (k-.5)*(100/n)*1.15, at=x=>x<=0? 0 : x>=n? 100 : Math.max(1.5,Math.min(99,x/n*100-50/n+wob)), v=at(done), v0=from==null? v : at(from);
+      out+=`<circle cx="50" cy="50" r="${r.toFixed(2)}"/>`+(v||v0? `<path d="M${pt(r,0)}A${r.toFixed(2)} ${r.toFixed(2)} 0 1 1 ${pt(r,Math.PI*2-.0005)}" pathLength="100" data-v="${v.toFixed(2)}" stroke-dasharray="${v0.toFixed(2)} 200" opacity="${q%2? .62 : .95}" style="transition-duration:${(.7+k).toFixed(2)}s"/>` : "");
+      r+=(i+1)%4? 1.12 : 2.25;
+    }
+    return `<svg class="grv" viewBox="0 0 100 100" aria-hidden="true">${out}</svg>`;
   }
   function record(o){
-    const root=el("div","rec-box"), sides=Math.max(1,Math.ceil(o.items.length/MAX)), per=Math.ceil(o.items.length/sides);
-    const draw=side=>{ root.replaceChildren(disc(o.digit, o.items.slice(side*per,(side+1)*per), side*per));
-      if(sides>1){ const t=el("div","rec-sides"); for(let i=0;i<sides;i++){ const b=el("button","","צד "+"אבגד"[i]); b.type="button"; b.setAttribute("aria-pressed",String(i===side)); b.onclick=()=>{ draw(i); root.querySelectorAll(".rec-sides button")[i].focus({preventScroll:true}); }; t.append(b); } root.append(t); } };
-    draw(Math.floor(Math.max(0,o.at||0)/per)); return root;
+    const n=o.items.length, box=el("div","rec",grooves(n,o.done,o.from)+'<div class="shine"></div>');
+    o.items.forEach((it,i)=>{ const a=i*2*Math.PI/n-Math.PI/2, b=el("button","node num "+it.state+(it.on? " on" : ""),String(i+1)); b.type="button"; b.setAttribute("aria-label",it.label); b.setAttribute("aria-pressed",String(!!it.on)); b.onclick=()=>it.go();
+      b.style.cssText=`left:${(50+R*Math.cos(a)).toFixed(2)}%;top:${(50+R*Math.sin(a)).toFixed(2)}%;width:${NODE}%`; box.append(b); });
+    const h=el("button","hub",PLAY+"<b></b>"); h.type="button"; h.id="go"; h.lastChild.textContent=o.hub.text; h.setAttribute("aria-label",o.hub.label); if(o.hub.off) h.setAttribute("aria-disabled","true"); else h.onclick=()=>o.hub.go(h);
+    box.append(h);
+    if(o.from!=null && o.from!==o.done) requestAnimationFrame(()=>requestAnimationFrame(()=>box.querySelectorAll("path[data-v]").forEach(x=>x.style.strokeDasharray=x.dataset.v+" 200")));
+    return box;
   }
 
   // כל חלק שזז הוא svg שלם בשכבה משלו, ורק הוא מקבל תנועה: ככה הכרטיס הגרפי מזיז, והדף לא מצויר מחדש בכל פריים (נמדד: פי 2 עד 4 פחות עבודה)

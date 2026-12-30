@@ -1,7 +1,7 @@
 // Service worker: makes סאונדצ'ק (ביט + אוזן) work offline.
 // Bump VERSION on every deploy: since v15 the pages come from the cache too, so without a new VERSION a phone never sees the change.
-const VERSION = "soundcheck-v24";
-const FILES = ["./", "index.html", "beat.html", "ear.html", "drums.html", "drums.js", "frame.js", "settings.js", "kit.js", "runs.js", "lines.js", "voices.js", "twin.js", "modes.js", "sync.js", "shared.js", "parts.js", "home.js", "icons.js", "frame.css", "ui.css", "parts.css", "manifest.webmanifest", "icon.svg", "icon-192.png", "icon-512.png", "../design.css", "../fonts/arimo.woff",
+const VERSION = "soundcheck-v25";
+const FILES = ["./", "index.html", "beat.html", "ear.html", "drums.html", "drums.js", "frame.js", "settings.js", "kit.js", "runs.js", "lines.js", "voices.js", "twin.js", "modes.js", "sync.js", "shared.js", "parts.js", "home.js", "icons.js", "frame.css", "ui.css", "play.css", "parts.css", "manifest.webmanifest", "icon.svg", "icon-192.png", "icon-512.png", "../design.css", "../fonts/arimo.woff",
   ...[629173, 548260, 574346, 444443, 705257].map(n => `loops/${n}.m4a`)];
 
 self.addEventListener("install", e => {

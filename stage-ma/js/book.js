@@ -13,6 +13,7 @@ export function initBook(d) {
 export const entryOf = id => entries.get(id);
 
 /** חלון אחד בכל פעם. נסגר ב-X, בכפתור "חזרה" של הטלפון ובנגיעה מחוץ לו */
+export function sheet(dialog) { return show(dialog); }
 function show(dialog) {
   document.querySelectorAll("dialog.book, dialog.tip").forEach(d => d.remove());
   dialog.addEventListener("close", () => dialog.remove());

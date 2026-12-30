@@ -19,12 +19,13 @@
    ============================================================================ */
 const HYDRA_DOMAIN = {
   id:"hydra", name:"Hydra", icon:'<path d="M8 7l-5 5 5 5M16 7l5 5-5 5M13.5 5l-3 14"/>',
-  chapters:[["osc",4],["צורות וצבע",5],["תרגול א",12],["תרגול ב",11]], // [שם, כמה שלבים]
+  chapters:[["osc",4],["Shape & Color",8],["Motion & Invert",9],["Practice A",12],["Practice B",11]], // [שם, כמה שלבים]
   params:PARAMS, keys:WALL_KEYS, def:WALL_DEF, range:RANGE, levels:LEVELS, music:{bpm:128, train:false},
   prepare(L){ if(L.gen) genTarget(L); },
+  keysFor(G){ return this.codeKeys.filter(k=>k[0]!=="invert" || G.mode==="free" || G.L.open.includes("inv") || !!G.target.inv); }, // מקש invert רק כשצריך, כדי לא להוסיף שורה
   relevant:wallRelevant, shortName,
   toCode:wallCode, parse:parseWall, multiline:false,
-  codeKeys:[["osc","osc("],["shape","shape("],["noise","noise("],["out",".out()"],["rotate",".rotate("],["kaleid",".kaleid("],["color",".color("],["modulate",".modulate(noise(3), "]],
+  codeKeys:[["osc","osc("],["shape","shape("],["noise","noise("],["out",".out()"],["rotate",".rotate("],["kaleid",".kaleid("],["color",".color("],["invert",".invert("],["modulate",".modulate(noise(3), "]],
   sanitize(o){
     const p={...WALL_DEF};
     WALL_KEYS.forEach(k=>{ const v=o[k];
@@ -45,13 +46,14 @@ const HYDRA_DOMAIN = {
   },
   explain(p, open, free){
     const F=[]; // [קוד, מה הוא עושה, [[ערך, משמעות, מפתח או null]], מפתח הפונקציה]
-    if(p.src==="shape") F.push([`shape(${p.sides}, 0.4, 0.01)`,"<b>מקור</b>: מצייר צורה אחת במרכז.",[[p.sides,"כמה צלעות: 3 משולש, 4 ריבוע, 6 משושה","sides"],["0.4","רדיוס: גודל הצורה",null],["0.01","ריכוך: כמה הקצה רך",null]],"src"]);
-    else if(p.src==="noise") F.push([`noise(${p.scale}, 0.1)`,"<b>מקור</b>: רעש רך שזז כמו עשן.",[[p.scale,"גודל: מספר קטן = כתמים גדולים","scale"],["0.1","מהירות התנועה",null]],"src"]);
+    if(p.src==="shape") F.push([`shape(${p.sides}, 0.4, ${p.soft})`,"<b>מקור</b>: מצייר צורה אחת במרכז.",[[p.sides,"כמה צלעות: 3 משולש, 4 ריבוע, 6 משושה","sides"],["0.4","רדיוס: גודל הצורה",null],[p.soft,"ריכוך: כמה הקצה רך","soft"]],"src"]);
+    else if(p.src==="noise") F.push([`noise(${p.scale}, ${p.nspd})`,"<b>מקור</b>: רעש רך שזז כמו עשן.",[[p.scale,"גודל: מספר קטן = כתמים גדולים","scale"],[p.nspd,"מהירות התנועה","nspd"]],"src"]);
     else F.push([`osc(${p.freq}, ${p.sync}, ${p.offset})`,"<b>מקור</b>: מצייר פסים שזזים.",[[p.freq,"כמה פסים","freq"],[p.sync,"מהירות: 0 = קפוא","sync"],[p.offset,"הפרש צבע בין הערוצים: 0 = אפור","offset"]],"src"]);
-    if(p.rot) F.push([`.rotate(0, ${p.rot})`,"מסובב את כל התמונה.",[["0","זווית התחלה",null],[p.rot,"מהירות סיבוב","rot"]],"rot"]);
+    if(p.rot||p.ang) F.push([`.rotate(${p.ang}, ${p.rot})`,"מסובב את כל התמונה.",[[p.ang,"זווית","ang"],[p.rot,"מהירות סיבוב","rot"]],"rot"]);
     if(p.kal&&p.src!=="shape") F.push([`.kaleid(${p.kal})`,"מקפל את התמונה כמו קלידוסקופ.",[[p.kal,"כמה צלעות","kal"]],"kal"]);
     const rgb=tintRGB(p);
     if(rgb) F.push([`.color(${rgb.join(", ")})`,"צובע את התמונה.",[[rgb.join(", "),"אדום, ירוק, כחול. כל אחד בין 0 ל-1","tint"]],"tint"]);
+    if(p.inv) F.push([`.invert(${p.inv})`,"הופך את הצבעים.",[[p.inv,"כמה להפוך","inv"]],"inv"]);
     if(useMod(p)) F.push([`.modulate(noise(3), ${p.mod})`,"מעוות את התמונה לפי תמונה אחרת.",[["noise(3)","התמונה שלפיה מעוותים: רעש",null],[p.mod,"כמה עיוות","mod"]],"mod"]);
     F.push([".out()","מציג את התמונה על הקיר. מופיע בסוף כל קוד.",[],null]);
     const mine=k=>k&&open.includes(k);

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://script.google.com https://script.googleusercontent.com; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
-<meta name="theme-color" content="#181514">
+<meta name="theme-color" content="#161413">
 <title>סאונדצ'ק: ביט</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
@@ -16,6 +16,7 @@
 <link rel="stylesheet" href="frame.css">
 <link rel="stylesheet" href="parts.css">
 <link rel="stylesheet" href="ui.css">
+<link rel="stylesheet" href="play.css">
 <style>
 /* ביט בלבד: התבנית, המד, והמשטח שמנגנים עליו. כל השאר ב-frame.css */
 /* התבנית: תיבה לכל ביט. עיגול גדול = לוחצים, נקודה = לא. מה שעכשיו: טבעת בצבע מסביב לעיגול, ותיבה בהירה יותר */
@@ -28,7 +29,7 @@
 .cell::after{content:"";width:26%;max-width:14px;aspect-ratio:1;border-radius:50%;background:var(--t2)}
 .cell.hit::after{width:74%;max-width:56px;background:var(--tx)}
 .cell.now{--cbg:color-mix(in srgb,var(--tx) 24%,var(--sf))}
-.cell.hit.now::after{box-shadow:0 0 0 min(6px,1cqw) var(--acc)}
+.cell.hit.now::after{box-shadow:0 0 0 min(6px,1cqw) var(--acc-lit)}
 .cell.hit.ok::after{background:var(--acc);box-shadow:0 0 0 2px var(--tx)}
 .cell.miss::after{background:none;border:2px dashed var(--tx)}
 .grid.hidden .cell.hit::after{width:26%;max-width:14px;background:var(--t2);border:0;box-shadow:none}
@@ -39,14 +40,11 @@
 .mt{width:88%;max-width:400px;display:grid;grid-template-columns:1fr auto 1fr;gap:4px 0;font-size:15px;color:var(--t2)}
 .mt span:last-of-type{text-align:end}
 .mt .on{color:var(--tx);font-weight:700}
-.mt .bad{color:var(--weak);font-weight:700}
+.mt .bad{color:var(--tx);font-weight:700}
 .mt u{grid-column:1/4;position:relative;height:18px;container-type:inline-size;background:repeating-linear-gradient(90deg,var(--t2) 0 2px,transparent 2px calc((100% - 2px)/12)) 0 0/100% 100%}
 .mt u::after{content:"";position:absolute;left:50%;top:-8px;width:6px;height:34px;margin-left:-3px;border-radius:var(--r-xs);background:var(--acc-lit);transform:translateX(var(--x,0));opacity:0;transition:transform .28s cubic-bezier(.2,.7,.3,1)}
 .mt u.on::after{opacity:1}
 /* המשטח: כל השטח מקבל לחיצה. הטבעת המקדימה נסגרת על העיגול */
-.pad{--tile:var(--acc);position:relative;display:grid;place-items:center;height:100%;min-height:0;border-radius:var(--r-sm);touch-action:none;cursor:pointer;-webkit-user-select:none;user-select:none}
-.pad i,.pad .cue{position:absolute;left:50%;top:50%;height:min(150px,58%);aspect-ratio:1;border-radius:50%;transform:translate(-50%,-50%);box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--tx) 55%,transparent)}
-.pad .cue{box-shadow:inset 0 0 0 3px var(--on-acc);opacity:0;pointer-events:none;will-change:transform,opacity}
 .pad.down{transform:translateY(5px);box-shadow:inset 0 2px 1px color-mix(in srgb,var(--tx) 10%,transparent),0 1px 2px color-mix(in srgb,var(--dock) 60%,transparent)}
 .pad.wait{--tile:var(--acc-deep)}
 .pad.wait i{opacity:.4}
@@ -70,18 +68,13 @@
 <!-- HOME (מייקאובר 3.12): בלוק אחד שהוא הכפתור, וקוביות מתחתיו. 4.12 ערב (אוריה): בלי מספר שלב, "ממשיכים" הכי בולט, רצף = להבה -->
 <section class="screen" id="home">
   <header class="ds-tabs" id="tabs"><button id="btnSettings" aria-label="הגדרות" data-icon="gear"></button><h1 class="sr">ביט</h1></header>
-  <div class="hscroll"><div class="hgrid">
-  <div class="hb-streak" id="stStreak"></div>
-  <div class="hblock raised" id="btnContinue" role="button" tabindex="0">
-    <div class="hb-go"><span class="hb-play" aria-hidden="true" data-icon="play"></span><b class="hb-say" id="hbSay">ממשיכים</b></div>
-    <div class="hb-low"><div class="hb-art" id="hbArt" aria-hidden="true"></div><div class="hb-where" id="hbWhere"></div></div>
+  <div class="hscroll">
+    <div class="hero"><div class="hunits" id="hunits"></div></div>
+    <div class="htiles">
+      <button class="raised sq" id="btnFree"><span data-live="faders"></span><b>אימון חופשי</b></button>
+      <button class="raised sq" id="btnStats"><svg viewBox="0 0 48 36" fill="currentColor" aria-hidden="true"><path d="M4 20h9v14H4zM19.500 11h9v23h-9zM35 2h9v32h-9z"/></svg><b>הנתונים שלי</b></button>
+    </div>
   </div>
-  <div class="hunits" id="hunits"></div>
-  <div class="htiles">
-    <button class="raised sq t-free" id="btnFree"><span data-live="faders"></span><b>אימון חופשי</b><small>בלי שלבים</small></button>
-    <button class="raised sq t-data" id="btnStats"><span data-live="line"></span><b>הנתונים שלי</b><small id="tlData"></small></button>
-  </div>
-  </div></div>
 </section>
 
 <section class="screen" id="stats" hidden>
@@ -738,6 +731,8 @@ function rankOf(xp){ let r=RANKS[0], next=null; for(let i=0;i<RANKS.length;i++){
 function isUnlocked(i){ if(i===0) return true; const l=LEVELS[i]; if((S.stars[l.id]||0) >= 1) return true; if(l.after) return (S.stars[l.after]||0) >= 1;
   if(LEVELS[i-1].unit!==l.unit) return (S.stars[LEVELS[0].id]||0) >= 1;
   let j=i-1; while(j>0 && LEVELS[j].opt) j--; return (S.stars[LEVELS[j].id]||0) >= 1; }
+// השלב הבא שעוד לא עברו, או -1 כשעברו הכול
+function nextUp(){ const i=nextLevelIndex(); return S.stars[LEVELS[i].id]>=1? -1 : i; }
 function nextLevelIndex(){
   for(let i=0;i<LEVELS.length;i++){ if(!LEVELS[i].opt && isUnlocked(i) && !(S.stars[LEVELS[i].id]>=1)) return i; }
   // all passed: suggest the weakest unlocked level
@@ -758,23 +753,11 @@ const MODE_HOW = {
 
 function renderHome(){
   rollDay(); save();
-  // 4.12 ערב (אוריה): הבלוק = "ממשיכים" ואיפה (פרק ותרגיל), והתבנית בעיגולים. בלי מספר שלב, בלי BPM, בלי "נוגעים כדי להתחיל"
-  setStreak($("stStreak"), S.streak);
-  const ng=doneGames().length; $("tlData").textContent = ng===1? "משחק אחד" : ng? `${ng} משחקים` : "עוד ריק";
-  const ni = nextLevelIndex(), L = LEVELS[ni], u0 = UNITS.find(u=>u.id===L.unit), fresh = !Object.keys(S.stars).length;
-  $("hbSay").textContent = !Frame.lat.ok? "כיול קצר" : fresh? "מתחילים" : "ממשיכים";
-  if(Frame.lat.ok) SCHome.title($("hbWhere"), UNITS, L); else $("hbWhere").textContent = "שמונה לחיצות, פעם אחת, ומתחילים";
-  let pat = P[L.pat || (L.pool && L.pool[0])] || [], steps = L.m.beats*L.m.spb;
-  if(pat.every(x=>x%L.m.spb===0)){ pat = pat.map(x=>x/L.m.spb); steps = L.m.beats; } // only on the beat: one mark per beat, like the play screen
-  const sz = Math.min(54, Math.floor(330/steps)-6); // 4.12 ערב: the row spans the block (space-between in ui.css), bigger marks
-  let art=""; for(let i=0;i<steps;i++){ const hit = pat.includes(i), d = hit? sz : Math.max(8, Math.round(sz*.3)); art += `<i class="${hit?"":"d"}" style="width:${d}px;height:${d}px"></i>`; }
-  $("hbArt").innerHTML = art; $("hbArt").style.gap = Math.max(4, Math.round((300-steps*sz)/steps))+"px";
-  // One tap into play: a level you already know starts at once; a new one shows its window (with the rhythm explanation) first.
-  const go = ()=> S.best[L.id]!=null? (currentIndex=ni, startLevel(L)) : openLevel(ni);
-  $("btnContinue").onclick = ()=> Frame.lat.ok? SCHome.grow($("btnContinue"), go) : Frame.calibrate(go);
-  $("btnContinue").onkeydown = e=>{ if(e.target!==e.currentTarget) return; if(e.key==="Enter"||e.key===" "){ e.preventDefault(); $("btnContinue").onclick(); } };
-  $("btnContinue").setAttribute("aria-label", `${$("hbSay").textContent}: ${u0.name}, ${L.name}`);
-  SCHome.render({units:UNITS, levels:LEVELS, next:ni, stars:S.stars, unlocked:isUnlocked, about:l=>`, ${MODE_NAME[l.mode]}${l.opt? ", רשות" : ""}`, open:openLevel,
+  // 30.12: בית אחד לכל הכלים (home.js). לחיצה בוחרת שלב, והמרכז מתחיל אותו. שלב שכבר ניגנו מתחיל מיד, וחדש פותח קודם את ההסבר שלו
+  const best=l=>S.best[l.id]!=null? `שיא ${Math.round(S.best[l.id]*100)}%` : "", ready=Frame.lat.ok;
+  SCHome.render({units:UNITS, levels:LEVELS, next:nextUp(), passed:l=>(S.stars[l.id]||0)>=1, unlocked:isUnlocked, best, word:Object.keys(S.stars).length? "" : "מתחילים",
+    about:l=>(l.desc.split(". ")[0].length<=48? l.desc.split(". ")[0].replace(/\.$/,"") : `${MODE_NAME[l.mode]}, ${bpmTxt(l.bpm)}`)+(!ready && l.mode!=="identify"? ". קודם כיול קצר, שמונה לחיצות" : ""),
+    open:(i,b)=>{ const l=LEVELS[i], go=()=> S.best[l.id]!=null? (currentIndex=i, startLevel(l)) : openLevel(i); return !ready && l.mode!=="identify"? Frame.calibrate(go) : SCHome.grow(b, go); },
     info:u=>openSheet(`<h3>${u.name}</h3><p class="muted">${u.sub}</p>${u.theory}<div class="row"><button class="btn" data-act="read">${icon("sound")}הקרא לי</button><button class="btn primary" data-act="close">הבנתי</button></div>`)});
 }
 
@@ -851,7 +834,7 @@ function insights(){
 function renderStats(){
   const b=$("stBody"), rk=rankOf(S.xp), games=doneGames(), n=games.length;
   rollDay();
-  let h=`<p class="rankline">${rk.name}, <span class="num" dir="ltr">${S.xp} XP</span>${rk.to? `, עוד ${rk.to-S.xp} לדרגה הבאה` : ""}</p><div class="xpline"><i style="width:${rk.to? (S.xp-rk.from)/(rk.to-rk.from)*100 : 100}%"></i></div>`
+  let h=`<p class="rankline">${rk.name}, <span class="num" dir="ltr">${S.xp} XP</span>${rk.to? `, עוד ${rk.to-S.xp} לדרגה הבאה` : ""}${S.streak>1? `, ${S.streak} ימים ברצף` : ""}</p><div class="xpline"><i style="width:${rk.to? (S.xp-rk.from)/(rk.to-rk.from)*100 : 100}%"></i></div>`
     +`<p class="stline">היום <span class="num" dir="ltr">${Math.min(S.todayXp,9999)} XP</span>, והיעד ${DAILY_GOAL}</p>`;
   if(!LOG.length){ b.innerHTML=h+`<p class="stline">עוד אין נתונים. מהמשחק הבא כל תוצאה נשמרת כאן בטלפון, ואחרי כמה משחקים תראה איפה אתה חזק ואיפה חלש.</p><div id="stSync"></div>`; SCSync.mount($("stSync")); return; }
   const wk=Date.now()-7*864e5, rec=games.filter(e=>e.ts>=wk), old=games.filter(e=>e.ts<wk);
@@ -933,9 +916,9 @@ function showResults(level, acc, info){ SCSync.flush();
   SCHome.title(title, UNITS, level.slowOf||level, slow? ", לאט" : "");
   const last = currentIndex >= LEVELS.length-1, noNext = level.free || last || !isUnlocked(currentIndex+1), tapped = !info.identify && !level.free;
   // אחרי כישלון הכפתור האמצעי הוא "לאט יותר", ואחרי הצלחה לאט "בקצב המקורי"
-  const again = tapped && slow && stars? {lv:level.slowOf, text:"בקצב המקורי"} : tapped && !stars && sl.bpm < level.bpm? {lv:sl, text:"לאט יותר"} : {lv:level, text:"שוב"};
+  const again = tapped && slow && stars? {lv:level.slowOf, text:"Full speed", he:"בקצב המקורי"} : tapped && !stars && sl.bpm < level.bpm? {lv:sl, text:"Slower", he:"לאט יותר"} : {lv:level, text:"Again", he:"שוב"};
   Frame.summary($("results"), {title, pct, say:say1, parts:Frame.weakest(info.parts||[]), home:()=>show("home"),
-    again:{text:again.text, label:tapped? `${again.text}, ${again.lv.bpm} BPM` : null, go:()=>startLevel(again.lv)},
+    again:{text:again.text, label:tapped? `${again.he}, ${again.lv.bpm} BPM` : again.he, go:()=>startLevel(again.lv)},
     next:noNext? null : {label:"הבא: "+LEVELS[currentIndex+1].name, go:nextLevel}});
   say(`דיוק ${pct} אחוז. ${say1}`);
 }

@@ -35,7 +35,7 @@ async function start() {
     delete root.dataset.stage;
     window.scrollTo(0, 0);
     if (i < 0) { root.className = "home"; homeScreen({ root, data }); }
-    else { if (root.className === "home") fromHome(); root.className = "play"; const unit = data.units.units.find(u => u.stages.includes(stages[i])); showUnit(unit.n); playScreen({ root, data, stage: stages[i], next: stages[i + 1]?.id, unit }); }
+    else { if (root.className === "home") fromHome(); root.className = "play"; const unit = data.units.units.find(u => u.stages.includes(stages[i])); showUnit(unit.n, stages[i].id); playScreen({ root, data, stage: stages[i], next: stages[i + 1]?.id, unit }); }
   };
   addEventListener("hashchange", route);
   route();

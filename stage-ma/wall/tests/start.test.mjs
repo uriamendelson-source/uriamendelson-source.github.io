@@ -4,14 +4,14 @@
 import fs from "node:fs"; import vm from "node:vm"; import { fileURLToPath } from "node:url";
 const app = vm.createContext({ document: { getElementById: () => null }, location: { search: "" }, matchMedia: () => ({}) });
 for (const f of ["levels", "engine", "parser", "domain-hydra", "domain-audio", "start"]) vm.runInContext(fs.readFileSync(fileURLToPath(new URL(`../${f}.js`, import.meta.url)), "utf8"), app, { filename: f + ".js" });
-const { DOMAINS, stopsOf, startsOf, pickStart, openSet, genCount, wallRelevant } = vm.runInContext("({DOMAINS, stopsOf, startsOf, pickStart, openSet, genCount, wallRelevant})", app);
+const { DOMAINS, stopsOf, startsOf, pickStart, openSet, genCount, wallRelevant, GEN_KEYS } = vm.runInContext("({DOMAINS, stopsOf, startsOf, pickStart, openSet, genCount, wallRelevant, GEN_KEYS})", app);
 const subsets = (a, n) => n === 0 ? [[]] : a.length < n ? [] : [...subsets(a.slice(1), n - 1).map(s => [a[0], ...s]), ...subsets(a.slice(1), n)];
 
 const bad = [], must = (ok, L, m) => { if (!ok) bad.push(`${L.key} [${L.open}]: ${m}`); };
 let levels = 0, starts = 0, variants = 0; const single = [];
 for (const D of DOMAINS) for (const level of D.levels) {
   D.prepare(level); levels++;
-  const w = { ...D.def, ...level.t }, cand = D.keys.filter(k => wallRelevant(k, w));
+  const w = { ...D.def, ...level.t }, cand = (D.id === "hydra" ? GEN_KEYS : D.keys).filter(k => wallRelevant(k, w));
   const opens = level.gen ? subsets(cand, Math.min(cand.length, genCount(level))).map(openSet) : [level.open];
   for (const open of opens) check(D, { ...level, open });
 }
@@ -35,6 +35,6 @@ function check(D, L) {
   // "שוב" מתחיל ממקום אחר, כשיש יותר מאחד
   let last; for (let i = 0; i < 30; i++) { const s = pickStart(D, L, last); must(all.some(a => JSON.stringify(a) === JSON.stringify(s)), L, "הוגרלה פתיחה שלא ברשימה"); if (all.length > 1) must(JSON.stringify(s) !== JSON.stringify(last), L, "אותה פתיחה פעמיים ברצף"); last = s; }
 }
-if (levels !== 44) bad.push(`יש ${levels} שלבים ולא 44. לעדכן את המבחן`);
+if (levels !== 59) bad.push(`יש ${levels} שלבים ולא 59. לעדכן את המבחן`);
 console.log(bad.length ? `נכשל: ${bad.length}\n` + bad.slice(0, 30).join("\n") : `עבר: ${levels} שלבים, ${variants} צירופי מכוונים, ${starts} נקודות פתיחה. שלבים עם פתיחה אחת בלבד: ${single.join(", ") || "אין"}`);
 process.exit(bad.length ? 1 : 0);

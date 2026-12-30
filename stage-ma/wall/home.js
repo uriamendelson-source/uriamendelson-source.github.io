@@ -1,6 +1,6 @@
 "use strict";
-/* מסך הבית. סבב 3 (אוריה, 29.12): ריבועים בולטים כמו מקש, צבע לכל ריבוע, ציור חי (SVG + CSS, לא Hydra);
-   סידור השלבים כתקליט: עיגולים מסביב, נקודות ביניהם, ספרת הפרק במרכז. הפרקים מוגדרים בכל תחום (chapters). */
+/* מסך הבית (אוריה, 30.12, 20:41): "אותו גלגל בדיוק" כמו בבמה MA, בצבעים של היום (אפור וזית). המידות מ-stage-ma/js/home.js ו-app.css.
+   גלגל שלבים של הפרק, השלב הנבחר תמיד למעלה, ופליי שממלא את המרכז. רק הפליי מתחיל שלב. הפרקים מוגדרים בכל תחום (chapters). */
 
 // איזה פרק ואיזה מספר בתוך הפרק
 function placeOf(d, L){
@@ -9,62 +9,90 @@ function placeOf(d, L){
   return {c, no:i+1};
 }
 const chapterStart=(d,c)=>d.chapters.slice(0,c).reduce((a,x)=>a+x[1],0);
-const SIDE_MAX=8, SIDE_NAMES=["צד א","צד ב","צד ג"];
-
-const ART={ // ציור לכל ריבוע. רק הוא זז (theme.css)
-  hydra:'<g class="stripes">'+[-24,-8,8,24,40,56,72].map(x=>`<path d="M${x} 6v36"/>`).join("")+'</g>',
-  audio:'<g class="eq">'+[8,20,32,44,56].map(x=>`<path d="M${x} 40V10"/>`).join("")+'</g>',
-  free:'<path class="thin" d="M6 12h52M6 24h52M6 36h52"/><circle class="k1" cx="20" cy="12" r="5"/><circle class="k2" cx="44" cy="24" r="5"/><circle class="k3" cx="28" cy="36" r="5"/>',
-};
-const art=id=>`<svg class="art ${id}" viewBox="0 0 64 48" aria-hidden="true">${ART[id]}</svg>`;
 const make=(tag,cls,html)=>{ const e=document.createElement(tag); if(cls) e.className=cls; if(html!=null) e.innerHTML=html; return e; };
+const svg=d=>`<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
 
-let chap=null, side=0; // מה שמוצג על התקליט. null = הפרק של השלב הבא
-function homeReset(){ chap=null; }
+// השורה למטה: Hydra, תגובה למוזיקה, מצב חופשי. הצורה שלה עוד לא נסגרה עם אוריה, ולכן היא רק כאן
+const DOCK_ICONS={hydra:'<path d="M5 4v16M10 4v16M14 4v16M19 4v16"/>', audio:'<path d="M4 20v-6M9 20V8M14 20v-9M19 20V4"/>', free:'<path d="M3 7h18M3 17h18"/><circle cx="9" cy="7" r="2.5"/><circle cx="16" cy="17" r="2.5"/>'};
+function renderDock(){
+  const box=$("dock"); box.textContent="";
+  const add=(id,label,pressed,run)=>{ const b=make("button","dkey "+id, svg(DOCK_ICONS[id])+`<span>${label}</span>`); b.type="button"; if(pressed!==null) b.setAttribute("aria-pressed",pressed); b.onclick=()=>{ buzz(8); run(); }; box.appendChild(b); };
+  DOMAINS.forEach(d=>add(d.id, d.name, d===D, ()=>{ D=d; S.domain=d.id; homeReset(); save(); renderHome(); box.querySelector("."+d.id).focus({preventScroll:true}); }));
+  add("free","Free",null,startFree);
+}
+
+const STEP=25; // מעלות בין שלב לשלב, כמו בבמה: עד 14 שלבים בפרק בלי חפיפה
+let chap=null;       // הפרק שעל המסך. null = הפרק של השלב הנוכחי
+let came=null;       // המפתח של השלב שממנו חזרנו
+let wheelWatch=null;
+function homeReset(){ chap=null; came=null; }
+function cameFrom(key){ came=key; chap=null; }
 
 function renderHome(){
   const next=curIndex(), NL=D.levels[next]; D.prepare(NL);
-  const at=placeOf(D,NL);
-  if(chap===null){ chap=at.c; side=Math.floor((at.no-1)/Math.ceil(D.chapters[at.c][1]/Math.ceil(D.chapters[at.c][1]/SIDE_MAX))); }
+  if(chap===null) chap=placeOf(D,NL).c;
+  renderDock();
+  const [name,n]=D.chapters[chap], start=chapterStart(D,chap), list=D.levels.slice(start,start+n);
+  const passed=l=>list.filter(x=>S.stars[x.key]).length;
 
-  $("btnContinue").innerHTML=`<b><i aria-hidden="true">▶</i> <bdi>${levelName(NL)}</bdi></b><small>${D.chapters[at.c][0]} · שלב ${at.no}</small>`;
-  const dom=$("domains"); dom.textContent="";
-  DOMAINS.forEach(d=>{ const b=make("button","sq "+d.id, art(d.id)+`<b>${d.name}</b>`); b.type="button"; b.setAttribute("aria-pressed", d===D);
-    b.onclick=()=>{ buzz(8); D=d; S.domain=d.id; homeReset(); save(); renderHome(); $("domains").querySelector("."+d.id).focus({preventScroll:true}); }; dom.appendChild(b); });
-  $("btnFree").innerHTML=art("free")+"<b>מצב חופשי</b>";
-  renderRecord(next);
-}
+  const chs=$("chapters"); chs.textContent="";
+  D.chapters.forEach(([cn,len],i)=>{ const a=chapterStart(D,i), done=D.levels.slice(a,a+len).filter(l=>S.stars[l.key]).length;
+    const b=make("button","",`<b>${i+1}</b><i></i>`); b.type="button"; b.setAttribute("aria-pressed",i===chap); b.setAttribute("aria-label",`פרק ${i+1}, ${cn}, עברת ${done} מתוך ${len}`);
+    b.style.setProperty("--v",Math.round(100*done/len)+"%");
+    b.onclick=()=>{ buzz(6); chap=i; came=null; renderHome(); chs.querySelector('[aria-pressed="true"]').focus({preventScroll:true}); }; chs.appendChild(b); });
+  $("chName").textContent=name; $("chCount").textContent=`${passed()} / ${n}`;
 
-function renderRecord(next){
-  const box=$("record"); box.textContent="";
-  const [name,n]=D.chapters[chap], start=chapterStart(D,chap), sides=Math.ceil(n/SIDE_MAX), per=Math.ceil(n/sides);
-  if(side>=sides) side=0;
-  const again=(sel)=>{ renderRecord(next); box.querySelector(sel)?.focus({preventScroll:true}); };
+  // איפה הגלגל עומד: על השלב הנוכחי אם הוא בפרק, אחרת על הראשון שלא עברת
+  const inChap=i=>i>=0&&i<n, open=list.findIndex(l=>!S.stars[l.key]);
+  let at=inChap(next-start)? next-start : Math.max(0,open);
+  const back=list.findIndex(l=>l.key===came); came=null;
+  if(back>=0 && !S.stars[list[back].key]) at=back;
 
-  const nums=make("div","chapters"); nums.setAttribute("role","group"); nums.setAttribute("aria-label","פרקים");
-  D.chapters.forEach(([cn],i)=>{ const b=make("button","",String(i+1)); b.type="button"; b.setAttribute("aria-pressed", i===chap); b.setAttribute("aria-label",`פרק ${i+1}, ${cn}`);
-    b.onclick=()=>{ buzz(6); chap=i; side=0; again('.chapters [aria-pressed="true"]'); }; nums.appendChild(b); });
-  const did=D.levels.slice(start,start+n).filter(l=>S.stars[l.key]).length;
-  const bar=make("div","bar",`<i></i>`); bar.setAttribute("role","img"); bar.setAttribute("aria-label",`עברת ${did} מתוך ${n}`); bar.firstChild.style.setProperty("width",did/n*100+"%");
-  box.append(nums, make("h2","",name), bar);
-
-  if(sides>1){
-    const sw=make("div","sides"); sw.setAttribute("role","group"); sw.setAttribute("aria-label","צדדים");
-    for(let s=0;s<sides;s++){ const b=make("button","",SIDE_NAMES[s]); b.type="button"; b.setAttribute("aria-pressed",s===side);
-      b.onclick=()=>{ buzz(6); side=s; again('.sides [aria-pressed="true"]'); }; sw.appendChild(b); }
-    box.appendChild(sw);
+  const wheel=$("wheel"); wheel.textContent="";
+  const rim=make("div","rim"); rim.setAttribute("aria-hidden","true");
+  const spin=make("div","stages"); spin.setAttribute("role","group"); spin.setAttribute("aria-label","שלבים");
+  const number=make("b"); number.dir="ltr";
+  const go=make("button","block"); go.type="button";
+  const inner=make("span","in"), no=make("span","no",svg('<path d="M7 4v16l13-8z"/>')); no.dir="ltr"; no.appendChild(number); inner.appendChild(no); go.appendChild(inner);
+  let grab=null, dragged=false, R=300;
+  const nodes=list.map((L,i)=>{
+    const stars=S.stars[L.key]||0, b=make("button","nw"+(stars?" ok":""),`<span><b>${i+1}</b>${stars?`<i>${"★".repeat(stars)}</i>`:""}</span>`); b.type="button";
+    D.prepare(L); b.setAttribute("aria-label",`שלב ${i+1}, ${levelName(L)}${stars?`, עברת, ${stars} כוכבים`:""}`);
+    b.onclick=()=>{ if(!dragged){ buzz(6); turn(i); } }; spin.appendChild(b); return b;
+  });
+  const spinTo=deg=>wheel.style.setProperty("--turn",deg+"deg");
+  function turn(i,focus){
+    at=Math.max(0,Math.min(n-1,i)); spinTo(-at*STEP);
+    nodes.forEach((b,k)=>{ b.classList.toggle("on",k===at); b.setAttribute("aria-pressed",k===at); b.tabIndex=k===at?0:-1; });
+    number.textContent=at+1; go.setAttribute("aria-label",`להתחיל את שלב ${at+1}, ${levelName(list[at])}`);
+    if(focus) nodes[at].focus({preventScroll:true});
   }
+  go.onclick=()=>{ if(dragged) return; buzz(8); S.cur[D.id]=list[at].key; save(); growInto(go,()=>startLevel(start+at)); };
+  // גרירה לרוחב מסובבת, ובהרמה הגלגל נצמד לשלב הקרוב. גרירה שמתחילה על הפליי לא מתחילה שלב
+  wheel.onpointerdown=e=>{ grab={x:e.clientX,y:e.clientY,deg:-at*STEP,now:-at*STEP}; dragged=false; };
+  wheel.onpointermove=e=>{
+    if(!grab) return; const dx=e.clientX-grab.x;
+    if(!dragged){ if(Math.hypot(dx,e.clientY-grab.y)<8) return; dragged=true; wheel.classList.add("live"); try{ wheel.setPointerCapture(e.pointerId); }catch(x){} }
+    grab.now=Math.max(-(n-1)*STEP-10,Math.min(10,grab.deg+dx/R*180/Math.PI)); spinTo(grab.now);
+  };
+  wheel.onpointerup=wheel.onpointercancel=()=>{ if(!grab) return; const g=grab; grab=null; if(!dragged) return; wheel.classList.remove("live"); turn(Math.round(-g.now/STEP)); setTimeout(()=>{ dragged=false; },60); };
+  wheel.onkeydown=e=>{ const d={ArrowRight:1,ArrowDown:1,ArrowLeft:-1,ArrowUp:-1}[e.key]; if(d){ e.preventDefault(); turn(at+d,true); } };
+  wheel.append(rim,go,spin);
 
-  const disc=make("div","disc",'<svg viewBox="0 0 308 308" aria-hidden="true"><circle cx="154" cy="154" r="118"/></svg>'); disc.dir="ltr";
-  disc.appendChild(make("span","hole",String(chap+1)));
-  const from=side*per, count=Math.min(per, n-from);
-  for(let k=0;k<count;k++){
-    const i=start+from+k, L=D.levels[i], stars=S.stars[L.key]||0, no=from+k+1;
-    const state= i===next? "next" : stars? "done" : i>next? "far" : "open"; // כל השלבים פתוחים; "far" רק נראה רחוק
-    const a=-Math.PI/2+k*2*Math.PI/count, b=make("button","node "+state, state==="next"? "▶" : state==="done"? "✓" : String(no));
-    b.type="button"; b.style.setProperty("left",(50+38.3*Math.cos(a))+"%"); b.style.setProperty("top",(50+38.3*Math.sin(a))+"%");
-    D.prepare(L); b.setAttribute("aria-label",`שלב ${no}, ${levelName(L)}${state==="next"? ", השלב הבא" : stars? `, עברת, ${stars} כוכבים` : ""}`);
-    b.onclick=()=>{ buzz(8); growInto(b,()=>startLevel(i)); }; disc.appendChild(b);
+  /* הגלגל לפי המקום שנשאר: R = רדיוס השלבים, k = קוטר שלב, g = רדיוס הפליי עד קרוב לשלבים (כמו בבמה) */
+  function lay(){
+    const W=wheel.clientWidth, H=wheel.clientHeight; if(!W||!H) return;
+    const k=Math.round(Math.max(60,Math.min(96,W*.233,H*.2))); R=Math.round(Math.min(W*.855,360));
+    const cy=k/2+4+R, g=R-k/2-10, top=cy-g, px=v=>Math.round(v)+"px";
+    wheel.style.setProperty("--n",px(k));
+    nodes.forEach((b,i)=>{ const a=i*STEP*Math.PI/180; b.style.setProperty("left",px(R*Math.sin(a))); b.style.setProperty("top",px(-R*Math.cos(a))); });
+    spin.style.setProperty("left",px(W/2)); spin.style.setProperty("top",px(cy));
+    const outer=R+k/2+8;
+    [["width",2*outer],["height",2*outer],["left",W/2-outer],["top",cy-outer]].forEach(([p,v])=>rim.style.setProperty(p,px(v)));
+    go.style.setProperty("top",px(top)); go.style.setProperty("height",px(Math.max(120,H-top))); go.style.setProperty("clip-path",`circle(${px(g)} at 50% ${px(g)})`);
   }
-  box.appendChild(disc);
+  wheelWatch?.disconnect(); wheelWatch=new ResizeObserver(lay); wheelWatch.observe(wheel); lay();
+  // חזרה משלב שעברת: מציירים את המקום שממנו באת, ואז הגלגל מסתובב לשלב הבא
+  if(back>=0 && back!==at){ const to=at; wheel.classList.add("live"); turn(back); wheel.getBoundingClientRect(); requestAnimationFrame(()=>requestAnimationFrame(()=>{ wheel.classList.remove("live"); turn(to); })); }
+  else turn(at);
 }

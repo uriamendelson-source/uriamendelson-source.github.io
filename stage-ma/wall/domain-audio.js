@@ -32,10 +32,19 @@ const A_LEVELS=[
   {open:["sm","cs","cg","bs","bg"], t:{sm:.95,cs:"high",cg:1,bs:"bass",bg:2}, choices:{cs:BANDS,bs:BANDS}, tip:"מבחן מסכם: הכול פתוח."},
 ].map((l,i)=>({...l, key:`a${i+1}`, name:String(i+1), bpm:118, t:{...A_DEF,...l.t}}));
 
+// v9: a.fft, הדרך של Hydra לשמוע תדרים. אחרי פרק התדרים: חזרה, אז a.fft (ניחוש ולוח), אז כתיבה. מפתחות נפרדים, כדי ש-a1 עד a12 לא יזוזו
+const FFT={bass:"a.fft[0]", high:"a.fft[3]"};
+A_LEVELS.splice(8,0,...[
+  {key:"fft-r", t:{cs:"bass"}, tip:"<b>חזרה</b>: bass = הקיק. מי מקשיב לו?"},
+  {key:"fft-1", fft:true, t:{bs:"bass"}, tip:"<b>חדש: a.fft.</b> ב-Hydra לא כותבים bass אלא <b>a.fft[0]</b> (הנמוכים), ו-<b>a.fft[3]</b> (הגבוהים). המספר בסוגריים המרובעים בוחר את פס התדרים."},
+  {key:"fft-w", fft:true, write:true, t:{cs:"high",bs:"bass"}, tip:"<b>כותבים</b> עם a.fft: העיגול על הגבוהים, העמודות על הנמוכים."},
+].map(l=>({...l, open:["cs","bs"], choices:{cs:BANDS,bs:BANDS}, name:l.key, bpm:118, t:{...A_DEF,...l.t}})));
+
 const aRelevant=(k,p)=> k==="cg"? p.cs!=="off" : k==="bg"? p.bs!=="off" : true;
 const aShort=k=>A_PARAMS[k].en;
 function aCode(p){
-  const line=(n,s,g)=> s==="off"? "" : `\n${n}(${s} * ${g})`;
+  const fft=typeof G!=="undefined"&&G&&G.L.fft;
+  const line=(n,s,g)=> s==="off"? "" : `\n${n}(${fft&&FFT[s]||s} * ${g})`;
   return `smooth(${p.sm})`+line("circle",p.cs,p.cg)+line("bars",p.bs,p.bg);
 }
 function aParse(text, base){
@@ -51,7 +60,8 @@ function aParse(text, base){
       eat("(",`אחרי ${name} צריך (`);
       if(name==="smooth") p.sm=num(name,"sm");
       else {
-        const s=eat("id",`בתוך ${name}: vol, bass או high`).v;
+        let s=eat("id",`בתוך ${name}: vol, bass או high`).v;
+        if(s==="a"){ eat(".","כותבים a.fft"); if(eat("id","כותבים a.fft").v!=="fft") bad("כותבים a.fft"); eat("[","אחרי fft צריך ["); const n=eat("num","בתוך [ ] צריך מספר").v; eat("]","חסר ]"); s=n===0? "bass" : n===3? "high" : bad("כאן יש a.fft[0] (נמוכים) ו-a.fft[3] (גבוהים)"); }
         if(!["vol","bass","high"].includes(s)) bad(`${name} יכול להקשיב ל-vol, bass או high`);
         const c=name==="circle"; p[c?"cs":"bs"]=s;
         let g=1; if(q[i]&&q[i].t==="*"){ i++; g=num(name, c?"cg":"bg"); }
@@ -97,8 +107,9 @@ function reactPaint(p){
 let reactLast={...A_DEF};
 
 const AUDIO_DOMAIN={
-  id:"audio", name:"תגובה למוזיקה", icon:'<path d="M3 10v4M7 6v12M11 3v18M15 8v8M19 11v2"/>',
-  chapters:[["עוצמה",4],["פסי תדרים",4],["החלקה",4]],
+  id:"audio", name:"Audio", icon:'<path d="M3 10v4M7 6v12M11 3v18M15 8v8M19 11v2"/>',
+  chapters:[["Volume",4],["Bands",7],["Smooth",4]],
+  fft:FFT, keysFor(G){ return G.L.fft? this.codeKeys.map(k=>k[0]==="bass"? ["a.fft[0]","a.fft[0]"] : k[0]==="high"? ["a.fft[3]","a.fft[3]"] : k) : this.codeKeys; },
   params:A_PARAMS, keys:A_KEYS, def:A_DEF, range:A_RANGE, levels:A_LEVELS, music:{bpm:118, train:true},
   prepare(){}, relevant:aRelevant, shortName:aShort,
   still:p=>p.cs==="off"&&p.bs==="off", // המוזיקה מנגנת ושום דבר לא זז: נראה כמו תקלה

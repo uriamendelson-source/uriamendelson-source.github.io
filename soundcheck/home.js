@@ -1,26 +1,33 @@
-// סאונדצ'ק: מסך הבית של ביט ושל אוזן. סבב 3 (אוריה, 29.12): השלבים על תקליט (parts.js), ספרת הפרק במרכז. מסבב 2: שלב = מספר אחד והמונח,
-// התקדמות = פס, הכול ממורכז. אף פעם לא שני מספרים עם סימן ביניהם. הגריד: 2 טורים, רווח 8, שוליים 16, ריבועים.
-// כאן גם המעבר: הבלוק שלחצו עליו גדל ונהיה המסך.
+// סאונדצ'ק: בית אחד לתופים, לביט ולאוזן (אוריה, סבב 3, 30.12). מלמעלה: ספרות הפרקים, שם הפרק, תקליט, ומתחתיו מספר השלב והשם.
+// לחיצה על מספר בתקליט בוחרת שלב, והכפתור שבמרכז מתחיל אותו: "ממשיכים" בשלב הבא, "שוב" בשלב שעבר.
+// כאן גם המעבר: הכפתור שלחצו עליו גדל ונהיה המסך.
 "use strict";
 (function(){
   const el = (tag, cls, html) => { const e=document.createElement(tag); if(cls) e.className=cls; if(html!=null) e.innerHTML=html; return e; };
 
-  let unit=null; // הפרק שעל המסך: זה שחזרת ממנו, ובפתיחה זה של השלב הבא
+  let unit=null, sel=null; // הפרק שעל המסך (זה שחזרת ממנו), והשלב שנבחר בו. בלי בחירה: השלב הבא
+  const seen={};            // כמה שלבים עברו בכל פרק בפעם הקודמת שהוצג. מזה התקליט יודע מאיפה לזוז
   const no = (u, l) => u.levels.indexOf(l)+1;
-  const bar = (n, did) => `<span class="hbar" role="img" aria-label="עברת ${did} מתוך ${n}"><i style="width:${did/n*100}%"></i></span>`;
-  /* o = {units, levels, next, stars, unlocked(i), about(level), open(i), info(unit)} */
+  /* o = {units, levels, next, passed(level), unlocked(i), about(level), best(level), open(i, button), info(unit), pick(level), word}
+     next = המקום של השלב הבא ברשימה, או -1.  info, best, pick ו-word (מילה אחרת ל"ממשיכים") הם רשות */
   function render(o){
-    const box=document.getElementById("hunits"), did=u=>u.levels.filter(l=>(o.stars[l.id]||0)>=1).length;
-    const u=o.units.find(x=>x.id===unit) || o.units.find(x=>x.levels.includes(o.levels[o.next]));
-    const nums=el("div","hnums"); nums.setAttribute("role","group"); nums.setAttribute("aria-label","פרקים");
-    o.units.forEach((x,i)=>{ const b=el("button","hnum num",String(i+1)); b.type="button"; b.setAttribute("aria-pressed",String(x===u)); b.setAttribute("aria-label",`פרק ${i+1}, ${x.name}, עברת ${did(x)} מתוך ${x.levels.length}`);
-      b.onclick=()=>{ unit=x.id; render(o); box.querySelectorAll(".hnum")[i].focus({preventScroll:true}); }; nums.appendChild(b); });
-    const head=el("div","hhead"), h=el("h2"), th=el("button","theory",icon("info")); h.textContent=u.name; th.type="button"; th.setAttribute("aria-label",`מה זה ${u.name}? הסבר קצר`); th.onclick=()=>o.info(u); head.append(h,th);
-    // שם ארוך מדי לעיגול: level.short על התקליט בלבד. הכוכבים נשמרים ופותחים שלבים, ולא מוצגים (30.12)
-    const items=u.levels.map(l=>{ const i=o.levels.indexOf(l), st=o.stars[l.id]||0, open=o.unlocked(i);
-      return {name:l.short||l.name, state:!open? "locked" : i===o.next? "next" : st>=1? "done" : "open", go:b=>grow(b, ()=>o.open(i)),
-        label:`שלב ${no(u,l)}, ${l.name}${o.about(l)}${!open? ", נעול" : i===o.next? ", השלב הבא" : st>=1? ", עברת" : ", פתוח"}`}; });
-    box.replaceChildren(nums, head, el("div","hprog",bar(u.levels.length, did(u))), Parts.record({digit:o.units.indexOf(u)+1, items, at:items.findIndex(x=>x.state==="next")}));
+    const box=document.getElementById("hunits"), next=o.levels[o.next], u=o.units.find(x=>x.id===unit) || o.units.find(x=>x.levels.includes(next)) || o.units[0], did=x=>x.levels.filter(o.passed).length;
+    const state=l=>!o.unlocked(o.levels.indexOf(l))? "locked" : o.passed(l)? "done" : l===next? "next" : "open";
+    const cur=u.levels.find(l=>l.id===sel) || (u.levels.includes(next)? next : u.levels.find(l=>state(l)==="open") || u.levels[u.levels.length-1]), st=state(cur), again=focus=>{ render(o); const f=box.querySelector(focus); if(f) f.focus({preventScroll:true}); };
+    const kids=[];
+    if(o.units.length>1){ const nums=el("div","hnums"); nums.setAttribute("role","group"); nums.setAttribute("aria-label","פרקים");
+      o.units.forEach((x,i)=>{ const b=el("button","hnum num",String(i+1)); b.type="button"; b.setAttribute("aria-pressed",String(x===u)); b.setAttribute("aria-label",`פרק ${i+1}, ${x.name}, עברת ${did(x)} מתוך ${x.levels.length}`);
+        b.onclick=()=>{ unit=x.id; sel=null; again(`.hnum:nth-child(${i+1})`); }; nums.append(b); }); kids.push(nums); }
+    const head=el("div","hhead"), h=el("h2"); h.textContent=u.name; head.append(h);
+    if(o.info){ const th=el("button","theory",icon("info")); th.type="button"; th.setAttribute("aria-label",`מה זה ${u.name}? הסבר קצר`); th.onclick=()=>o.info(u); head.append(th); }
+    const word=st==="done"? "שוב" : st==="locked"? "נעול" : o.word || (st==="next"? "ממשיכים" : "מתחילים"), best=o.best && o.best(cur), d=did(u);
+    const items=u.levels.map((l,i)=>{ const s=state(l); return {state:s, on:l===cur, label:`שלב ${i+1}, ${l.name}${s==="locked"? ", נעול" : s==="next"? ", השלב הבא" : s==="done"? ", עברת" : ", פתוח"}`,
+      go(){ unit=u.id; sel=l.id; if(o.pick) o.pick(l); again(`.node:nth-of-type(${i+1})`); }}; });
+    const rec=Parts.record({items, done:d, from:seen[u.id], hub:{text:word, label:`${word}: ${u.name}, ${cur.name}`, off:st==="locked", go:b=>o.open(o.levels.indexOf(cur), b)}});
+    if(seen[u.id]===undefined) seen[u.id]=d;
+    else if(seen[u.id]!==d) setTimeout(()=>{ const r=rec.getBoundingClientRect(), x=document.elementFromPoint(r.x+r.width/2, r.y+r.height/2); if(x && rec.contains(x)) seen[u.id]=d; }, 300); // רק אם התקליט באמת על המסך, ולא מתחת לסיכום או רגע לפני תרגיל
+    const now=el("div","hnow"), b=el("b"), s=el("span"); title(b,o.units,cur); s.textContent = st==="locked"? "נפתח אחרי השלב שלפניו" : [o.about(cur), best].filter(Boolean).join(", "); now.append(b,s);
+    box.replaceChildren(...kids, head, rec, now);
   }
   // שם של שלב בכל מקום אחר: מספר אחד והמונח
   function title(e, units, l, more){ const u=units.find(x=>x.levels.includes(l)); e.textContent=l.name+(more||""); if(u) e.prepend(el("span","lno num",String(no(u,l))), " "); }
@@ -46,5 +53,5 @@
       if(sheet) to.animate([{opacity:0},{opacity:0,offset:up-.03},{opacity:1,offset:up},{opacity:1}], {duration:MS});
     }
   }
-  window.SCHome = {render, grow, title, bar, at(id){ unit=id; }};
+  window.SCHome = {render, grow, title, at(id, level){ unit=id; sel=level||null; }};
 })();

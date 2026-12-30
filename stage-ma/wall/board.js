@@ -1,7 +1,7 @@
 "use strict";
 /* לוח המכוונים: פיידר (נקודה שזזה על סקאלה עם סימונים) ולידו תיבת ערך (valuebox.js) לכל פרמטר מספרי, כפתורים לבחירות. עורך את G.mine דרך choose().
    בשלב הנקודה זזה בין הערכים של השלב. במצב חופשי היא רציפה, בטווחים של התחום. */
-const term=(en,he)=>`<span class="term"><bdi>${en}</bdi><small>${he}</small></span>`;
+const term=(en,he)=>`<span class="term"><bdi>${en}</bdi></span>`;
 const optionsOf=k=> G.mode==="level"? stopsOf(D,G.L,k) : D.params[k].opts;
 
 function fader(min,max,step,value,marks,label,onInput){
@@ -11,7 +11,7 @@ function fader(min,max,step,value,marks,label,onInput){
 // מה מותר לכתוב במצב חופשי: כל הטווח
 const rangeRule=r=>({ok:v=>v>=r.min&&v<=r.max&&(!r.int||Number.isInteger(v)), text:`${r.min} – ${r.max}`, whole:r.int});
 function faderRow(row,k,free){
-  const P=D.params[k], show=v=> v===0&&["rot","kal","mod"].includes(k)? "Off" : String(v), get=()=>G.mine[k];
+  const P=D.params[k], show=v=> v===0&&["rot","kal","mod","inv"].includes(k)? "Off" : String(v), get=()=>G.mine[k];
   const addBox=(put,rule)=>{ const b=valueBox(P.en,get,put,show,rule); row.querySelector(".lbl").appendChild(b); return b; };
   if(free){
     const r=D.range[k], f=fader(r.min,r.max,r.step,get(),10,P.en,v=>{ choose(k,round3(v)); box.refresh(); });
@@ -34,8 +34,8 @@ function choiceRow(row,k){
     const b=document.createElement("button"), sw=P.swatch&&!val;
     b.setAttribute("aria-pressed", G.mine[k]===o.v); b.dataset.k=k; b.dataset.v=o.v;
     if(sw){ b.className="key sw"+(o.v==="none"?" none":""); if(o.c) b.style.setProperty("--c",o.c); b.setAttribute("aria-label",o.n); b.title=o.n; }
-    else if(val){ b.className="key"; b.innerHTML=`<b><bdi dir="ltr">${o.v==="none"?"בלי":P.values[o.v].join(", ")}</bdi></b>`; b.setAttribute("aria-label",o.n); }
-    else { b.className="key"; b.innerHTML=`<b>${o.n}</b>`+(o.h&&D.id==="audio"? `<small>${o.h}</small>` : ""); }
+    else if(val){ b.className="key"; b.innerHTML=`<b><bdi dir="ltr">${o.v==="none"?"Off":P.values[o.v].join(", ")}</bdi></b>`; b.setAttribute("aria-label",o.n); }
+    else { b.className="key"; b.innerHTML=`<b><bdi>${G.L.fft&&D.fft&&D.fft[o.v]||o.n}</bdi></b>`; }
     b.onclick=()=>{ buzz(8); choose(k,o.v); renderBoard(); };
     chips.appendChild(b);
   });
@@ -70,8 +70,8 @@ function renderBoard(){
   if(!free) fixedLine(box);
 }
 function fixedLine(box){
-  const t=G.target, skip=k=> !D.relevant(k,t) || (D.id==="hydra" && ((["rot","kal","mod"].includes(k)&&!t[k]) || (k==="tint"&&t.tint==="none")));
+  const t=G.target, skip=k=> !D.relevant(k,t) || (D.id==="hydra" && ((["ang","inv","nspd","soft"].includes(k)&&t[k]===D.def[k]) || (["rot","kal","mod"].includes(k)&&!t[k]) || (k==="tint"&&t.tint==="none")));
   const fixed=D.keys.filter(k=>!G.L.open.includes(k)&&!skip(k)).map(k=>{ const P=D.params[k], o=P.opts.find(x=>x.v===t[k]);
     return `<bdi dir="ltr">${D.shortName(k)}: ${P.swatch&&S.colorView==="val"&&o? P.values[t[k]].join(", ") : o? o.n : t[k]}</bdi>`; });
-  if(fixed.length){ const d=document.createElement("p"); d.className="fixed"; d.innerHTML="קבוע בשלב הזה: "+fixed.join(" · "); box.appendChild(d); }
+  if(fixed.length){ const d=document.createElement("p"); d.className="fixed"; d.dir="ltr"; d.innerHTML="Fixed: "+fixed.join(" · "); box.appendChild(d); }
 }

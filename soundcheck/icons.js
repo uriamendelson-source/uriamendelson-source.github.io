@@ -82,22 +82,13 @@
     return '<svg class="tic" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="butt" aria-hidden="true" focusable="false">' + (T[name] || "") + "</svg>";
   };
   // "שקט" = עיגול מלא ליד עיגול מקווקו (סבב 3, בחירה א). מחליף את הרמקול עם האיקס בשלבים השקטים.
+  P.rotate = '<rect x="8" y="6" width="8" height="12"/><path d="M2 9a10 10 0 0 1 6-6M22 15a10 10 0 0 1-6 6M2 3v6h6M22 21v-6h-6"/>';
+  P.tempo = '<path d="M4 18a9 9 0 1 1 16 0M12 14l4-6"/><circle cx="12" cy="14" r="1.500" fill="currentColor"/>';
+  P.pause = '<path d="M8 4v16M16 4v16" stroke-width="5"/>';
   P.mute = '<circle cx="7" cy="12" r="4.5" fill="currentColor" stroke="none"/><circle cx="17" cy="12" r="4.5" stroke-dasharray="2 2"/>';
   P.lock = '<rect x="4" y="11" width="16" height="10" stroke-dasharray="2.5 2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>';
   window.icon = function(name, cls){
     return '<svg class="ic' + (cls ? " " + cls : "") + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="butt" stroke-linejoin="miter" aria-hidden="true" focusable="false">' + (P[name] || "") + "</svg>";
-  };
-  // 3 small stars: filled ones are earned
-  window.starsSvg = function(n){
-    let s = '<span class="stars3" role="img" aria-label="' + n + ' מתוך 3 כוכבים">';
-    for(let i = 0; i < 3; i++) s += icon("star", i < n ? "on" : "off");
-    return s + "</span>";
-  };
-  // 4.12 ערב (אוריה: "רצף של ימים צריך לקבל סימון חזותי"): להבה ומספר הימים
-  window.setStreak = function(el, n){
-    if(!n){ el.innerHTML = ""; el.removeAttribute("aria-label"); return; }
-    el.innerHTML = icon("flame") + '<b class="num">' + n + "</b>";
-    el.setAttribute("role", "img"); el.setAttribute("aria-label", n === 1 ? "יום ראשון ברצף" : "רצף של " + n + " ימים");
   };
   /* 4.12 ערב (אוריה: "כפתור פיזי של לצאת ליד להישאר"). Chrome lets a page close itself only when its history has one entry,
      and the back-gesture guard adds one. So: try to close; in a tab that came from another page, go back to it;
