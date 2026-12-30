@@ -19,6 +19,7 @@
   --voln:inset 0 2px 1px rgba(255,255,255,.07),inset 0 -5px 7px rgba(0,0,0,.3),0 3px 0 rgba(0,0,0,.55);
   --volb:inset 2px 0 0 rgba(0,0,0,.62),inset -2px 0 0 rgba(0,0,0,.62),0 2px 0 rgba(0,0,0,.55);
   --deep:inset 0 7px 13px 3px #000,inset 0 0 0 2px #000,0 2px 0 rgba(255,255,255,.26);
+  --sunk:inset 0 3px 7px 1px #000; --sill:0 1px 0 rgba(255,255,255,.2);
   --metal:#56666A; --yoke:#7B8F94; --bulb:#FFD79A;
   --more:linear-gradient(#000 calc(100% - 28px),transparent);
   --star:#F0B763; --lamp:#000; --fog:#CFD3CF; --shade:rgba(0,0,0,.6);
@@ -241,14 +242,32 @@ figcaption{padding:2px 8px;font-size:13px;color:var(--t2)}
 .kitbox{flex:0 0 auto;display:flex;flex-direction:column;gap:8px}
 .do .kitbox{padding:8px 8px 0}
 .do .kitbox .readmore{align-self:flex-start}
-.kit{font-size:13px}
-.kit th{color:var(--t2);font-weight:400;font-size:12px}
-.kit th,.kit td{padding:4px 3px;text-align:right;unicode-bidi:isolate}
-.kit td:nth-child(5){white-space:nowrap}
-.do .kitbox .scroll table{font-size:13px}
-.do .kitbox .scroll :is(th,td){padding:4px 3px}
-.do .kitbox .scroll td{white-space:nowrap}
-.kit .in td:last-child{color:var(--good);font-weight:700;white-space:nowrap}
+.kitbox .wrap{overflow:auto;min-height:0;max-height:36dvh;overscroll-behavior:contain;scrollbar-width:thin}
+.gearhead{display:flex;align-items:center;gap:8px}
+.gearhead .fold{min-height:36px}
+.gearhead .fold b{flex:1}
+.gearhead .q{flex:none;margin-inline-end:4px}
+.kit{table-layout:fixed;font-size:13px}
+.kit th,.kit td{padding:0 2px;text-align:center;unicode-bidi:isolate}
+.kit th{height:22px;color:var(--t2);font-weight:400;font-size:12px;white-space:nowrap}
+.kit td{height:30px;line-height:1.15}
+.kit td.name{text-align:right;font-weight:700}
+.kit td.kind{color:var(--t2);font-size:12px}
+.c-m{width:24px}.c-k{width:46px}.c-q{width:32px}.c-c{width:44px}.c-a{width:56px}.c-x{width:62px}
+.kit tr.now td{background:var(--sf2)}
+.kit tr.in td{color:var(--t2)}
+.kit .ok{color:var(--good);font-weight:700}
+.lid{position:relative;width:100%;height:26px;min-height:0;padding:0;background:var(--line);color:var(--t2);font-weight:700}
+.lid::after{content:"";position:absolute;inset:-2px}
+.kit tr.now .lid{background:var(--edge);color:var(--tx)}
+.kit .lid.open{background:none;color:var(--sel)}
+.kit tr.in .lid.open{color:var(--t2)}
+.calc{color:var(--sel)}
+.bang{position:relative;width:20px;height:20px;min-height:0;padding:0;border-radius:50%;background:var(--sel);color:var(--on-acc);font-weight:700;font-size:14px;line-height:1}
+.bang::after{content:"";position:absolute;inset:-6px -2px}
+.kit .note td{height:auto;padding:6px 8px;text-align:right;background:var(--sf);font-size:14px;line-height:1.35}
+.kit .note b{color:var(--sel)}
+.do>.stagebox.line{height:32px;align-items:center;color:var(--t2);font-size:14px}
 .tools{display:flex;gap:4px;align-self:end}
 .count{margin-left:8px;unicode-bidi:isolate}
 .tools button{flex:1 0 auto;min-height:30px;font-size:13px;padding-inline:2px;white-space:nowrap}
@@ -332,7 +351,7 @@ input[type="range"]{accent-color:var(--acc);height:32px}
 .patch header{display:flex;align-items:center;gap:8px}
 .patch header b{flex:1;font-size:14px}
 .patch header button,.patch header select{min-height:34px;font-size:13px}
-.patch .row{display:grid;grid-template-columns:2.4em 7em 1fr auto;align-items:center;gap:8px;text-align:start;background:var(--sf);min-height:34px;font-size:14px}
+.patch .row{display:grid;grid-template-columns:16px 2.4em 6.5em 1fr auto;align-items:center;gap:6px;text-align:start;background:var(--sf);min-height:34px;font-size:14px}
 .patch .row.bad{outline:2px dashed var(--active);outline-offset:-2px}
 .fold{display:flex;align-items:center;gap:4px 8px;width:100%;min-height:40px;padding:4px 8px;background:var(--sf);font-size:14px;text-align:start}
 .fold .icon{width:18px;height:18px}
@@ -344,13 +363,13 @@ input[type="range"]{accent-color:var(--acc);height:32px}
 .rowedit{display:flex;flex-wrap:wrap;gap:8px;align-items:end;padding:8px;background:var(--sf)}
 .patchform{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
 .field{display:flex;flex-direction:column;gap:2px;font-size:12px;color:var(--t2);min-width:0}
-.field>div{display:flex;align-items:center;justify-content:space-between;gap:6px;min-height:26px}
+.field>div{display:flex;align-items:center;gap:6px;min-height:26px}
 .rowedit{gap:8px}
 .rowedit .q{margin:9px 2px}
 input[type="text"],select{background:var(--sf2);border:1px solid var(--line);border-radius:var(--r);min-height:40px;padding:4px 8px;width:100%;font-size:16px;color:var(--tx)}
 .patch header select{width:auto}
 ::placeholder{color:var(--t2);opacity:1}
-.patchform .primary,.patchform .error{grid-column:1/-1}
+.patchform .ck.go,.patchform .error{grid-column:1/-1}
 .patchform .error button{margin-inline-start:8px}
 
 /* ---------- שורת פקודה ומקשים ---------- */
@@ -442,7 +461,8 @@ input[type="text"],select{background:var(--sf2);border:1px solid var(--line);bor
   .do:has(.typed)>.stagebox{height:14dvh}
 }
 @media not all and (orientation:landscape) and (max-height:520px) and (min-width:560px){
-  .kbd .top,.kbd .tools,.kbd.no-task .task,.kbd.no-stage .stagebox,.kbd.no-kit .kitbox{display:none}
+  .kbd .top,.kbd .tools,.kbd .tabs,.kbd .patchform .ck.go,.kbd.no-task .task,.kbd.no-stage .stagebox,.kbd.no-kit .kitbox{display:none}
+  .kbd .kitbox .wrap{max-height:24dvh}
   .kbd .unpin{display:inline-flex;position:absolute;top:0;left:0;z-index:1}
   .kbd .fxbadge{padding-top:32px}
 }
@@ -653,3 +673,43 @@ dialog.book[open]{display:flex;flex-direction:column}
 .tests li::before{content:"✓ ";color:var(--good)}
 .tests li.bad{color:var(--tx)}
 .tests li.bad::before{content:"✗ ";color:var(--active)}
+
+/* ---------- קונסולה או משחק (30.12): מה שיש בקונסולה אמיתית הוא מקש בולט, מסך שקוע או באמפר. כל השאר שטוח ובעברית ---------- */
+.ck{background:var(--cap);box-shadow:var(--volw);font-weight:700}
+.ck.mem{background:var(--capa)}
+.ck.go{background:var(--acc);color:var(--on-acc);font-size:17px;min-height:48px}
+.ck[aria-pressed="true"]{background:var(--acc);color:var(--on-acc)}
+.ck:active:not(:disabled):not(.key){transform:translateY(2px);box-shadow:none;opacity:1}
+.patch input[type="text"],.patch select{background:var(--scr);color:var(--glow);font-weight:700;border:0;box-shadow:var(--sunk),inset 0 0 0 1px var(--lamp),var(--sill)}
+.patch ::placeholder{color:var(--t2);font-weight:400}
+.patch option{background:var(--scr);color:var(--tx)}
+.patch .row .icon{width:16px;height:16px}
+.tabs button[role="tab"]{background:var(--flat),var(--cap);box-shadow:var(--volb);border-radius:1px;font-weight:700}
+.tabs button[role="tab"][aria-selected="true"]{background:var(--flat),var(--acc)}
+.group>button{background:var(--cap);box-shadow:var(--volw)}
+.key.flat,.do .readmore{background:var(--sf2);box-shadow:none}
+.play summary::after,dialog.book summary::after{content:"";width:8px;height:8px;margin-bottom:4px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg)}
+.play details[open]>summary::after,dialog.book details[open]>summary::after{content:"";transform:rotate(225deg)}
+
+/* ---------- לוחית המספרים של ה-Patch ---------- */
+.patch input.on{box-shadow:var(--sunk),0 0 0 2px var(--glow)}
+.numpad{display:flex;flex-direction:column;gap:var(--gap)}
+.padclose{display:flex;align-items:center;justify-content:center;width:100%;min-height:24px;padding:0;background:none;color:var(--t2)}
+.numgrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:var(--gap)}
+.numgrid .key{min-height:var(--k);height:100%}
+.numgrid .key.n{min-height:0;height:var(--n)}
+.numgrid .ok{grid-column:span 2;background:var(--acc);color:var(--on-acc)}
+.controls.pad{padding-top:0;gap:0}
+@media (orientation:landscape) and (max-height:520px) and (min-width:560px){
+  :root{--n:44px}
+  .numpad{flex-direction:row;align-items:center}
+  .padclose{width:44px;min-height:44px}
+  .numgrid{flex:1;grid-template-columns:repeat(15,minmax(0,1fr))}
+  .numgrid>span{display:none}
+  .numgrid .key{min-height:44px}
+  .numgrid .key[data-k="1"]{order:1}.numgrid .key[data-k="2"]{order:2}.numgrid .key[data-k="3"]{order:3}.numgrid .key[data-k="4"]{order:4}.numgrid .key[data-k="5"]{order:5}
+  .numgrid .key[data-k="6"]{order:6}.numgrid .key[data-k="7"]{order:7}.numgrid .key[data-k="8"]{order:8}.numgrid .key[data-k="9"]{order:9}.numgrid .key[data-k="0"]{order:10}
+  .numgrid .key[data-k="."]{order:11}.numgrid .key.back{order:12}.numgrid .key[data-k="Next"]{order:13}.numgrid .ok{order:14}
+  .do>.controls.pad{padding:2px 8px}
+  .kbd .patchform .ck.go{display:none}
+}

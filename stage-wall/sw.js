@@ -1,8 +1,8 @@
 // Service worker: הקיר עובד בלי רשת. מעלים את VERSION בכל פרסום, אחרת הטלפון נשאר על הקבצים הישנים.
 // השם מתחיל ב-"wall-" ולא ב-"stage-" (ה-sw של הבמה הישנה מוחק כל מטמון שמתחיל כך). כל הנתיבים יחסיים, לקראת stage-ma/wall/.
-const PREFIX = "wall-", VERSION = PREFIX + "v3";
+const PREFIX = "wall-", VERSION = PREFIX + "v4";
 const FILES = ["./", "index.html", "theme.css", "layout.css", "icon.svg", "fonts/arimo.woff", "fonts/OFL.txt", "vendor/HYDRA-LICENSE.txt", "vendor/hydra-synth-1.4.0.js",
-  ...["levels", "engine", "audio", "parser", "domain-hydra", "domain-audio", "selftest", "board", "app", "home", "editor"].map(n => `${n}.js`)];
+  ...["levels", "engine", "audio", "parser", "domain-hydra", "domain-audio", "selftest", "start", "valuebox", "board", "app", "home", "editor"].map(n => `${n}.js`)];
 const mine = () => caches.open(VERSION);
 
 self.addEventListener("install", e => {

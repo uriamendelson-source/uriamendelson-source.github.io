@@ -157,10 +157,16 @@ a{color:var(--link)}
 .fader::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;margin-top:-7.5px;border:0;border-radius:50%;background:var(--acc)}
 .fader::-moz-range-track{height:1px;background:var(--line)}
 .fader::-moz-range-thumb{width:16px;height:16px;border:0;border-radius:50%;background:var(--acc)}
-output{font-weight:700;font-size:20px;color:var(--tx);direction:ltr}
+/* תיבת הערך ליד הפיידר, והמקשים שלה */
+.val{padding:0;border:1px solid var(--t2);border-radius:var(--r);background:var(--scr);color:var(--tx);font-family:inherit;font-weight:700;font-size:20px;line-height:1;text-align:center;user-select:text;-webkit-user-select:text}
+.val:focus{outline:2px solid var(--tx);outline-offset:1px}
+.a-pad{background:var(--con);border-top:1px solid var(--line)}
+#padMsg{font-size:14px;color:var(--t2);text-align:center}
+#padMsg.bad{color:var(--tx)}
+#padMsg b{color:var(--bad)}
 .ticks button{min-width:44px;min-height:44px;font-size:13px;color:var(--t2)}
 .rgb b{width:14px}
-.rgb output{min-width:40px;font-size:14px}
+.rgb .val{font-size:16px}
 
 /* ---------- גיליונות ---------- */
 .sheet{background:color-mix(in srgb,var(--bg) 80%,transparent)}

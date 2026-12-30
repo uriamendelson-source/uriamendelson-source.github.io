@@ -43,17 +43,17 @@ const levelLabel=L=>String(placeOf(D,L).no);
 
 /* ---------- בית ---------- */
 function goHome(){
-  endCelebrate(); stopMusic(); showTarget(false); G=null;
+  endTyping(false); endCelebrate(); stopMusic(); showTarget(false); G=null;
   ["play","sheet","intro","codeSheet"].forEach(id=>{ $(id).hidden=true; });
   document.body.classList.remove("playing");
   $("home").hidden=false; homeReset(); renderHome();
 }
 
 /* ---------- משחק ---------- */
+const lastStart={}; // כדי ש"שוב" יתחיל ממקום אחר
 function startLevel(i){
   const L=D.levels[i]; D.prepare(L);
-  const target={...D.def,...L.t}, mine={...target};
-  L.open.forEach(k=>{ const c=L.choices&&L.choices[k], o=D.params[k].opts.filter(x=>!c||c.includes(x.v)), ti=o.findIndex(x=>x.v===target[k]); mine[k]=o[(ti+1)%o.length].v; }); // מתחילים במקום אחר
+  const target={...D.def,...L.t}, from=lastStart[L.key]=pickStart(D,L,lastStart[L.key]), mine={...target,...from}; // start.js
   G={mode:"level", L, i, target, mine, showing:false, tries:0, wrong:[]};
   S.cur[D.id]=L.key; save();
   // פעם ראשונה: מסבירים לפני שהמוזיקה מתחילה
@@ -93,7 +93,7 @@ function openPlay(){
   startMusic(G.L.bpm, D.music.train); renderTools();
   buildKeys(); setView(S.view);
   applyWall();
-  $("play").querySelector(".a-panel").scrollTop=0;
+  const panel=$("play").querySelector(".a-panel"); panel.style.removeProperty("--under"); panel.scrollTop=0;
 }
 const shown=()=> G.showing? G.target : G.mine;
 function applyWall(){ D.draw(shown()); showCode(); }

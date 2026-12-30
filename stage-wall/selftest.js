@@ -39,6 +39,8 @@ async function selfTest(){
   const cases=[]; let ruledOut=0; // לפי כלל noise, קיר כזה לא מצויר במשחק, ולכן גם לא כאן
   SRC.forEach(s=>[0,.1,.5].forEach(mod=>(s.src==="shape"?[0]:[0,3,6]).forEach(kal=>[0,.5].forEach(rot=>["none","red"].forEach(tint=>{
     const c={...WALL_DEF,...s,mod,kal,rot,tint}; if(mod && !useMod(c)) ruledOut++; else cases.push(c); })))));
+  // ערכי הביניים של שלבים עם מכוון אחד (start.js)
+  LEVELS.forEach(l=>{ genTarget(l); if(l.open.length===1) stopsOf(HYDRA_DOMAIN,l,l.open[0]).forEach(o=>{ const c={...WALL_DEF,...l.t,[l.open[0]]:o.v}; if(!cases.some(x=>wallCode(x)===wallCode(c))) cases.push(c); }); });
   const res=[];
   // קיר שתוקע את הטלפון עוצר את כל הדף, ולכן זוכרים את הצירוף לפני שמציירים. בפתיחה הבאה הוא מדולג ונבדק עם noise קל
   const RK="wall-selftest";

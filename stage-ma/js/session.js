@@ -141,17 +141,19 @@ export class Session {
     const a = this.isPatch && this.checkpoints[0]?.acts[0]; if (!a) return null;
     return a.k === "add" ? a.type : a.k === "remove" ? this.block.given.find(g => g.k === "add" && a.fid >= g.fid && a.fid < g.fid + g.count)?.type : null;
   }
-  /** דף הציוד: מה צריך להיות ב-Patch בסוף, שורה לכל רצף של פנסים זהים. רק כשהכתובות לבחירתך, אז אין בו תשובה */
-  get kit() {
-    if (!this.block.free) return null;
+  /** שורה לכל רצף של פנסים זהים שצריכים להיות ב-Patch בסוף. ready: כמה מהם כבר נכנסו נכון. step: המרחק בין הכתובות (לדף של 1.7) */
+  get gear() {
     const rows = [], broken = new Set(this.show.patch.check().flatMap(p => [p.at, p.fid]));
     for (const w of this.checkpoints.at(-1).patch) {
-      const f = this.show.patch.get(w.fid), ready = f && f.type === w.type && f.mode === w.mode && !broken.has(w.fid) ? 1 : 0, last = rows.at(-1);
-      if (last && last.type === w.type && last.mode === w.mode && last.to === w.fid - 1) { last.to = w.fid; last.count++; last.ready += ready; }
-      else rows.push({ type: w.type, mode: w.mode, channels: this.lib.mode(w.type, w.mode).footprint, from: w.fid, to: w.fid, count: 1, ready });
+      const f = this.show.patch.get(w.fid), placed = this.block.free || f && f.universe === w.universe && f.address === w.address;
+      const ready = f && f.type === w.type && f.mode === w.mode && !broken.has(w.fid) && placed ? 1 : 0, last = rows.at(-1);
+      if (last && last.type === w.type && last.mode === w.mode && last.to === w.fid - 1) { if (last.count === 1) last.step = w.address - last.address; last.to = w.fid; last.count++; last.ready += ready; }
+      else rows.push({ type: w.type, mode: w.mode, channels: this.lib.mode(w.type, w.mode).footprint, from: w.fid, to: w.fid, count: 1, ready, universe: w.universe, address: w.address, step: 0 });
     }
     return rows;
   }
+  /** דף הציוד של שלב שהכתובות בו לבחירתך */
+  get kit() { return this.block.free ? this.gear : null; }
   /** סוגי הפנסים שהשלב עוסק בהם. ראשון: זה שהשאלה עליו */
   get types() {
     const all = this.isPatch ? [...this.block.given, ...this.block.steps].flatMap(x => x.k === "add" ? [x.type] : x.k === "rig" ? this.rigs.rigs.find(r => r.id === x.rig).positions.map(p => p.type) : []) : this.touched.map(f => this.goal.patch.get(f).type);

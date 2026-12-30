@@ -4,8 +4,9 @@
    canvas משלו ב-index.html אם צריך, והוספה ל-DOMAINS. לא משנים את המסך.
 
      id, name, icon (SVG path)
-     params {k:{en, he, opts:[{v,n,h?,c?}], choice?, swatch?, values?}}   keys (סדר)   def   range {k:{min,max,step}}
-     levels [{key, name, open, t, tip, bpm, choices?}]
+     params {k:{en, he, opts:[{v,n,h?,c?}], more?, choice?, swatch?, values?}}   keys (סדר)   def   range {k:{min,max,step}}
+     still?(p)              תמונה שלא פותחים בה שלב, כי שום דבר לא זז בה (start.js)
+     levels [{key, name, open, t, tip, bpm, choices?, more?}]
      prepare(L)             ממלא t/open/tip לשלב מחולל
      relevant(k,p)          האם לפרמטר יש השפעה במצב p (גם הבדיקה: רק פרמטרים רלוונטיים במטרה נבדקים)
      shortName(k)

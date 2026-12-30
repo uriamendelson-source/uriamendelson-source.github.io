@@ -7,17 +7,18 @@ const PAL = [
   {v:"congo",n:"קונגו",c:"#7a3dff"},{v:"magenta",n:"מג'נטה",c:"#ff3bd4"}];
 
 // en = המונח הראשי (כמו בקוד של Hydra), he = השורה הקטנה מתחתיו
+// more = ערכי ביניים, רק בשלב עם מכוון אחד (start.js). opts נשאר כמו שהיה, כי ממנו מוגרלות המטרות של התרגול
 const PARAMS = {
-  freq:   {en:"osc · frequency", he:"כמה פסים (מספר ראשון)", opts:[{v:3,n:"3"},{v:12,n:"12"},{v:40,n:"40"}]},
-  sync:   {en:"osc · sync", he:"מהירות (מספר שני)", opts:[{v:0,n:"0"},{v:.1,n:"0.1"},{v:.4,n:"0.4"}]},
-  offset: {en:"osc · offset", he:"הפרש צבע (מספר שלישי)", opts:[{v:0,n:"0"},{v:.8,n:"0.8"},{v:2,n:"2"}]},
-  kal:    {en:"kaleid · nSides", he:"צלעות הקלידוסקופ", opts:[{v:0,n:"Off",h:"בלי"},{v:3,n:"3"},{v:6,n:"6"}]},
+  freq:   {en:"osc · frequency", he:"כמה פסים (מספר ראשון)", opts:[{v:3,n:"3"},{v:12,n:"12"},{v:40,n:"40"}], more:[{v:6,n:"6"},{v:24,n:"24"}]},
+  sync:   {en:"osc · sync", he:"מהירות (מספר שני)", opts:[{v:0,n:"0"},{v:.1,n:"0.1"},{v:.4,n:"0.4"}], more:[{v:.2,n:"0.2"},{v:.8,n:"0.8"}]},
+  offset: {en:"osc · offset", he:"הפרש צבע (מספר שלישי)", opts:[{v:0,n:"0"},{v:.8,n:"0.8"},{v:2,n:"2"}], more:[{v:.4,n:"0.4"},{v:3,n:"3"}]},
+  kal:    {en:"kaleid · nSides", he:"צלעות הקלידוסקופ", opts:[{v:0,n:"Off",h:"בלי"},{v:3,n:"3"},{v:6,n:"6"}], more:[{v:4,n:"4"},{v:8,n:"8"}]},
   src:    {en:"Source", he:"הפונקציה הראשונה", opts:[{v:"osc",n:"osc"},{v:"shape",n:"shape"},{v:"noise",n:"noise"}]},
-  sides:  {en:"shape · sides", he:"צלעות", opts:[{v:3,n:"3"},{v:4,n:"4"},{v:6,n:"6"}]},
-  scale:  {en:"noise · scale", he:"גודל (מספר קטן = כתמים גדולים)", opts:[{v:3,n:"3"},{v:6,n:"6"},{v:10,n:"10"}]}, // לא 1: עם kaleid, noise(1) כמעט שחור
-  rot:    {en:"rotate · speed", he:"מהירות סיבוב", opts:[{v:0,n:"Off",h:"בלי"},{v:.1,n:"0.1"},{v:.5,n:"0.5"}]},
+  sides:  {en:"shape · sides", he:"צלעות", opts:[{v:3,n:"3"},{v:4,n:"4"},{v:6,n:"6"}], more:[{v:5,n:"5"},{v:8,n:"8"}]},
+  scale:  {en:"noise · scale", he:"גודל (מספר קטן = כתמים גדולים)", opts:[{v:3,n:"3"},{v:6,n:"6"},{v:10,n:"10"}], more:[{v:2,n:"2"},{v:4,n:"4"}]}, // לא 1: עם kaleid, noise(1) כמעט שחור
+  rot:    {en:"rotate · speed", he:"מהירות סיבוב", opts:[{v:0,n:"Off",h:"בלי"},{v:.1,n:"0.1"},{v:.5,n:"0.5"}], more:[{v:.25,n:"0.25"},{v:1,n:"1"}]},
   tint:   {en:"color", he:"גוון", swatch:true, opts:[{v:"none",n:"בלי"},...PAL]},
-  mod:    {en:"modulate · amount", he:"עיוות לפי noise", opts:[{v:0,n:"Off",h:"בלי"},{v:.1,n:"0.1"},{v:.5,n:"0.5"}]},
+  mod:    {en:"modulate · amount", he:"עיוות לפי noise", opts:[{v:0,n:"Off",h:"בלי"},{v:.1,n:"0.1"},{v:.5,n:"0.5"}], more:[{v:.25,n:"0.25"},{v:1,n:"1"}]},
 };
 const WALL_KEYS = ["src","freq","sync","offset","sides","scale","rot","kal","tint","mod"];
 const WALL_DEF = {src:"osc",freq:12,sync:.1,offset:.8,sides:4,scale:6,rot:0,kal:0,tint:"none",mod:0};
@@ -77,7 +78,11 @@ function rng(str){ let h=2166136261; for(let i=0;i<str.length;i++){ h^=str.charC
   return ()=>{ h=(h+0x6D2B79F5)|0; let t=Math.imul(h^h>>>15,1|h); t=(t+Math.imul(t^t>>>7,61|t))^t; return ((t^t>>>14)>>>0)/4294967296; }; }
 const SHORT = {freq:"osc frequency",sync:"osc sync",offset:"osc offset",kal:"kaleid",sides:"shape sides",scale:"noise scale",rot:"rotate",tint:"color",mod:"modulate"};
 const shortName = k => SHORT[k]||PARAMS[k].en;
+// כמה מכוונים פתוחים בשלב תרגול, ואילו. יש רק שלושה מקורות, ולבד "אחד הצידה" תמיד פוגע (start.js), ולכן נוסף הגוון, שנראה בכל מקור
+const genCount = L => 1+Math.round(L.tier*3);
+function openSet(keys){ const o=[...keys].sort((a,b)=>WALL_KEYS.indexOf(a)-WALL_KEYS.indexOf(b)); return o.join()==="src"? ["src","tint"] : o; }
 // המטרה של שלב תרגול, נבנית בפעם הראשונה שמשחקים בו
+// שים לב: המיון האקראי (sort למטה) תלוי בגרסת הדפדפן, ולכן המכוונים הפתוחים יכולים להשתנות איתה. המבחן בודק את כל הצירופים
 function genTarget(L){
   if(L.t) return L.t;
   const r=rng(L.key+"/t"), pick=a=>a[Math.floor(r()*a.length)];
@@ -87,7 +92,7 @@ function genTarget(L){
   if(NOISE_NO_MOD && w.src==="noise") w.mod=0; // אחרי כל ההגרלות, כדי ששאר השלבים לא ישתנו
   if(w.src==="shape") w.kal=0;
   const cand=WALL_KEYS.filter(k=> wallRelevant(k,w) && !(k==="kal"&&w.src==="shape")).sort(()=>r()-.5);
-  L.open=cand.slice(0, Math.min(cand.length, 1+Math.round(L.tier*3))).sort((a,b)=>WALL_KEYS.indexOf(a)-WALL_KEYS.indexOf(b));
+  L.open=openSet(cand.slice(0, genCount(L)));
   L.t=w; L.tip=`תרגול: משנים <b>${L.open.map(shortName).join(", ")}</b>.`;
   return w;
 }

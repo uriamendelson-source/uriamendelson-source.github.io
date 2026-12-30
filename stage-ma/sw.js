@@ -1,6 +1,6 @@
 // Service worker: במה MA עובדת בלי רשת. מעלים את VERSION בכל פרסום, אחרת הטלפון נשאר על הקבצים הישנים.
 // השם לא מתחיל ב-"stage-": ה-sw של הבמה הישנה מוחק כל מטמון שמתחיל כך.
-const PREFIX = "mastage-", VERSION = PREFIX + "v12";
+const PREFIX = "mastage-", VERSION = PREFIX + "v13";
 const FILES = ["./", "index.html", "app.css", "manifest.webmanifest", "icon.svg", "icon-192.png", "icon-512.png", "../fonts/arimo.woff",
   "data/fixtures.json", "data/rigs.json", "data/units.json", "data/book.json",
   ...["main", "nav", "home", "play", "changed", "spot", "pins", "briefsheet", "session", "checks", "dom", "icons", "fixart", "book", "store", "stageview", "windows", "patchwin", "keypad",

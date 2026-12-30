@@ -1,6 +1,7 @@
 // דף התדריך: שורה לכל שכבה בתמונה, מי היא, מה התפקיד שלה ומה צריך להיות בה. במסך הפתיחה, ובלשונית "תדריך" בקונסולה.
 import { h, s, md, inline, bidi } from "./dom.js";
 import { colorOf } from "./stageview.js";
+import { icon } from "./icons.js";
 
 const LINK = /\((fix|group|cue|now):(\d*)-?(\d*)\)/;
 /** שורות הטבלה מהמסמך: [שם](fix:101-106) | תפקיד | עוצמה | צבע, או [שם](group:1 · cue:1 · now:) | תפקיד | מה צריך להיות */
@@ -23,6 +24,6 @@ export function briefSheet({ session, layers, goal, deep, open, toggle, live = f
         live && h("b", { class: "tick", role: "img", "aria-label": ok ? "במקום" : "עוד לא" }, ok ? "✓" : "○"));
     })),
     live && aim,
-    deep && h("button", { type: "button", class: "fold", "aria-expanded": String(open), onclick: toggle }, h("b", null, open ? "פחות" : "להעמיק")),
+    deep && h("button", { type: "button", class: "fold", "aria-expanded": String(open), onclick: toggle }, icon(open ? "less" : "more"), h("b", null, open ? "פחות" : "להעמיק")),
     deep && open && h("div", { class: "deep" }, md(deep)));
 }

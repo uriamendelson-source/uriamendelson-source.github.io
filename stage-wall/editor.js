@@ -50,10 +50,7 @@ function pickNumber(){
 const KEYBOARD_ICON='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 6h20v12H2zM6 10h1M10 10h1M14 10h1M18 10h1M7 14h10"/></svg>';
 function buildKeys(){
   const box=$("keys"); box.textContent="";
-  const key=(label,cls,run,aria)=>{ const b=document.createElement("button"); b.className="key "+cls; b.dir="ltr"; b.innerHTML=label;
-    if(aria) b.setAttribute("aria-label",aria);
-    b.onpointerdown=e=>e.preventDefault(); // הסמן נשאר בשורת הקוד
-    b.onclick=()=>{ buzz(6); run(); }; box.appendChild(b); };
+  const key=(...a)=>box.appendChild(keyBtn(...a)); // valuebox.js
   D.codeKeys.forEach(([n,t])=>key(`<b>${n}</b>`,"fn",()=>insert(t), t==="\n"? "שורה חדשה" : ""));
   [["7"],["8"],["9"],["(","sym"],["⌫","sym"],["4"],["5"],["6"],[")","sym"],["◀","sym"],["1"],["2"],["3"],[",","sym"],["▶","sym"],["0"],["."]].forEach(([c,sym])=>{
     const run= c==="⌫"? erase : c==="◀"? ()=>move(-1) : c==="▶"? ()=>move(1) : ()=>insert(c===","? ", " : c);
@@ -68,7 +65,7 @@ function setPhoneKeys(on){
   if(on) el.focus();
 }
 function setView(view){
-  S.view=view; save();
+  endTyping(true); S.view=view; save();
   const code=view==="code";
   $("play").classList.toggle("codemode",code); $("play").classList.toggle("multiline",D.multiline);
   $("viewCode").setAttribute("aria-pressed",code); $("viewBoard").setAttribute("aria-pressed",!code);

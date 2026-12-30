@@ -3,26 +3,27 @@
    מצויר ב-canvas 2D (בלי GPU ובלי Hydra). הקוד כאן הוא כתיבה מקוצרת של האפליקציה, לא Hydra.
    הממשק מתואר בראש domain-hydra.js. */
 const SRC_OPTS=[{v:"off",n:"Off",h:"בלי"},{v:"vol",n:"vol",h:"עוצמה"},{v:"bass",n:"bass",h:"בס"},{v:"high",n:"high",h:"גבוהים"}];
-const GAIN_OPTS=[{v:.5,n:"0.5"},{v:1,n:"1"},{v:2,n:"2"}];
+const GAIN_OPTS=[{v:.5,n:"0.5"},{v:1,n:"1"},{v:2,n:"2"}], GAIN_MORE=[{v:1.5,n:"1.5"},{v:3,n:"3"}]; // more: start.js
 const A_PARAMS={
   cs:{en:"circle", he:"למה העיגול מקשיב", choice:true, opts:SRC_OPTS},
-  cg:{en:"circle · gain", he:"כמה חזק העיגול מגיב", opts:GAIN_OPTS},
+  cg:{en:"circle · gain", he:"כמה חזק העיגול מגיב", opts:GAIN_OPTS, more:GAIN_MORE},
   bs:{en:"bars", he:"למה העמודות מקשיבות", choice:true, opts:SRC_OPTS},
-  bg:{en:"bars · gain", he:"כמה חזק העמודות מגיבות", opts:GAIN_OPTS},
-  sm:{en:"smooth", he:"החלקה: 0 = קופץ, גבוה = רגוע ומאחר", opts:[{v:0,n:"0"},{v:.8,n:"0.8"},{v:.95,n:"0.95"}]},
+  bg:{en:"bars · gain", he:"כמה חזק העמודות מגיבות", opts:GAIN_OPTS, more:GAIN_MORE},
+  sm:{en:"smooth", he:"החלקה: 0 = קופץ, גבוה = רגוע ומאחר", opts:[{v:0,n:"0"},{v:.8,n:"0.8"},{v:.95,n:"0.95"}], more:[{v:.4,n:"0.4"},{v:.98,n:"0.98"}]},
 };
 const A_KEYS=["sm","cs","cg","bs","bg"];
 const A_DEF={cs:"off",cg:1,bs:"off",bg:1,sm:0};
 const A_RANGE={cg:{min:0,max:3,step:.1}, bg:{min:0,max:3,step:.1}, sm:{min:0,max:.98,step:.01}};
 
-const VOL2=["off","vol"], BANDS=["off","bass","high"];
+// בלופ האימון vol ו-bass נראים כמעט אותו דבר (הקיק), ולכן הם לא ביחד בשלב שאחד מהם הוא התשובה
+const VOLS=["off","vol","high"], BANDS=["off","bass","high"];
 const A_LEVELS=[
-  {open:["cs"], t:{cs:"vol"}, choices:{cs:VOL2}, tip:"<b>עוצמה</b> (vol) = כמה חזק עכשיו, בלי לדעת מה מנגן. כמו דימר שנע עם הסאונד. חבר אליה את העיגול."},
+  {open:["cs","bs"], t:{cs:"vol"}, choices:{cs:VOLS,bs:VOLS}, tip:"<b>עוצמה</b> (vol) = כמה חזק עכשיו, בלי לדעת מה מנגן. כמו דימר שנע עם הסאונד. חבר אליה את העיגול, וכבה את העמודות."},
   {open:["cg"], t:{cs:"vol",cg:2}, tip:"<b>gain</b> = כפל. אותה עוצמה, תגובה גדולה או קטנה יותר."},
   {open:["cg"], t:{cs:"vol",cg:.5}, tip:"לפעמים פחות הוא יותר: תגובה עדינה."},
-  {open:["cs","bs"], t:{bs:"vol"}, choices:{cs:VOL2,bs:VOL2}, tip:"יש שני דברים על המסך: עיגול ועמודות. מי מהם זז במטרה?"},
-  {open:["cs"], t:{cs:"bass"}, choices:{cs:BANDS}, tip:"<b>פסי תדרים</b> (FFT) מפרקים את הצליל לפי גובה. <b>bass</b> = הנמוכים. כאן זה הקיק, על הביט."},
-  {open:["bs"], t:{bs:"high"}, choices:{bs:BANDS}, tip:"<b>high</b> = הגבוהים. כאן זה ההיי-האט, בין הביטים."},
+  {open:["cs","bs"], t:{bs:"vol"}, choices:{cs:VOLS,bs:VOLS}, tip:"יש שני דברים על המסך: עיגול ועמודות. מי מהם זז במטרה?"},
+  {open:["cs","cg"], t:{cs:"bass"}, more:true, choices:{cs:BANDS}, tip:"<b>פסי תדרים</b> (FFT) מפרקים את הצליל לפי גובה. <b>bass</b> = הנמוכים. כאן זה הקיק, על הביט."},
+  {open:["bs"], t:{bs:"high"}, tip:"<b>high</b> = הגבוהים. כאן זה ההיי-האט, בין הביטים."},
   {open:["cs","bs"], t:{cs:"bass",bs:"high"}, choices:{cs:BANDS,bs:BANDS}, tip:"הבס מזיז דבר אחד, והגבוהים דבר אחר. זה תרגיל 4."},
   {open:["cs","cg","bs","bg"], t:{cs:"high",cg:2,bs:"bass",bg:.5}, choices:{cs:BANDS,bs:BANDS}, tip:"עכשיו גם כמה חזק כל אחד מגיב."},
   {open:["sm"], t:{sm:.95,cs:"bass"}, tip:"<b>החלקה</b> (smooth) מרגיעה קפיצות, כמו זמני Fade. ככל שמחליקים יותר, התגובה מאחרת יותר."},
@@ -100,6 +101,7 @@ const AUDIO_DOMAIN={
   chapters:[["עוצמה",4],["פסי תדרים",4],["החלקה",4]],
   params:A_PARAMS, keys:A_KEYS, def:A_DEF, range:A_RANGE, levels:A_LEVELS, music:{bpm:118, train:true},
   prepare(){}, relevant:aRelevant, shortName:aShort,
+  still:p=>p.cs==="off"&&p.bs==="off", // המוזיקה מנגנת ושום דבר לא זז: נראה כמו תקלה
   toCode:aCode, parse:aParse, multiline:true,
   codeKeys:[["smooth","smooth("],["circle","circle("],["bars","bars("],["*"," * "],["vol","vol"],["bass","bass"],["high","high"],["↵","\n"]],
   sanitize(o){

@@ -73,6 +73,18 @@ export const lineKeys = ({ erase, submit, empty = false }) => [backspace(erase, 
 /** בסוף הפיידר. כשאין פיידר, בסוף השורה שמעל המקשים */
 const key100 = press => key("100", null, () => press("100"), { class: "key h100" });
 
+/** לוחית המספרים של ה-Patch, במקום המקלדת של הטלפון. כמו המחשבון ב-MA. next ריק בשדה הכתובת של שורה */
+export function numPad({ digit, erase, next, ok, okLabel, close }) {
+  const hold = e => e.preventDefault(), stay = { onpointerdown: hold, onmousedown: hold }; // המקש לא לוקח את הפוקוס מהשדה
+  const pad = (label, sub, onclick, extra) => key(label, sub, onclick, { ...stay, ...extra }), digit_ = d => pad(d, null, () => digit(d));
+  return h("div", { class: "numpad", dir: "ltr" },
+    h("button", { type: "button", class: "padclose", "aria-label": "לסגור את המקלדת", ...stay, onclick: close }, icon("more")),
+    h("div", { class: "numgrid" },
+      ["7", "8", "9"].map(digit_), pad("⌫", "מחק", erase, { class: "key back", "aria-label": "מחיקת ספרה" }), next ? pad("Next", "הבא", next) : h("span"),
+      ["4", "5", "6"].map(digit_), pad(okLabel, null, ok, { class: "key ok" }),
+      ["1", "2", "3", "0", "."].map(digit_)));
+}
+
 export function keypad({ press, run }) {
   return h("div", { class: "keypad", dir: "ltr" },
     KEYS.map(row => row.map(([k, sub]) => k === "Clear" ? clearKey(run) : key(k, sub, () => press(k)))));
@@ -122,5 +134,5 @@ export function gapPanel({ lines, at, gap, pick, runLine, near, run, full, type 
       !current.cmd ? h("p", null, byHand(current)) :
         blank ? h("div", { class: "chips big", dir: "ltr" }, options.map(w => h("button", { type: "button", onclick: () => pick(w) }, w))) :
           h("button", { type: "button", class: "primary", onclick: runLine }, "Please (בצע את השורה)"),
-    h("div", { class: "gapkeys", dir: "ltr" }, clearKey(run), key("Full", "מלא", full), key("100", null, () => type("100")), h("button", { type: "button", class: "key", "aria-label": "להקליד לבד", onclick: () => type() }, icon("keys"))));
+    h("div", { class: "gapkeys", dir: "ltr" }, clearKey(run), key("Full", "מלא", full), key("100", null, () => type("100")), h("button", { type: "button", class: "key flat", "aria-label": "להקליד לבד", onclick: () => type() }, icon("keys"))));
 }
