@@ -57,12 +57,12 @@
       const lane=el("div",{class:"lane"}, ...(notes? marks : [])), slot=el("div",{class:"slot"}, ...(notes? [] : marks), key);
       key.addEventListener("pointerdown", e=>{ e.preventDefault(); press(e,i); });
       key.addEventListener("click", e=>{ if(e.detail===0) press(e,i); }); // מקלדת וקורא מסך
-      lanes.append(lane); box.append(slot); return {key, marks, on, i:0, lead:1};
+      lanes.append(lane); box.append(slot); return {key, marks, on, i:0};
     });
     measure();
   }
   // גובה המסלול: משם התווים יורדים, עד הקו שבתחתית
-  function measure(){ const l=$("lanes").firstElementChild; fallH=Math.max(60, l? l.clientHeight : 0); if(run) pads.forEach(p=>p.lead=lead(p)); }
+  function measure(){ const l=$("lanes").firstElementChild; fallH=Math.max(60, l? l.clientHeight : 0); }
   addEventListener("resize", measure);
   // השקיעה מיד, בכל לחיצה. ההבזק רק בפגיעה
   function sink(k){ k.classList.add("down"); clearTimeout(k._d); k._d=setTimeout(()=>k.classList.remove("down"),110); }
@@ -84,35 +84,40 @@
     go();
   }
   // כמה זמן מראש רואים את המכה. תווים: לפי הגובה, כדי שהמהירות על המסך תהיה נוחה. טבעות: פעמה וחצי, ופחות כשהמכות צפופות
-  const lead = p => opt.guide==="notes"? Math.min(1.4, Math.max(.85, fallH/330)) : Math.min(1.5*run.sec, Math.max(.75*run.sec, 2.5*p.gap));
+  const lead = (p,g) => { if(opt.guide==="notes") return Math.min(1.4, Math.max(.85, fallH/330)); const sec=Lines.secAt(run,g.b); return Math.min(1.5*sec, Math.max(.75*sec, 2.5*p.gapB*sec)); };
   function begin(only){
     if(run) return; audio();
     const {piece,step,id}=now(), bpm=Kit.tempo(), sec=60/bpm, reps=Math.max(1,Math.ceil(20/(piece.beats*sec))), play=only? [only] : step.play;
     run=Lines.makeRun(piece, play, keysNow(), sec, reps);
-    run.id=id; run.bpm=bpm; run.only=only||null; run.sec=sec; run.fade=opt.mode===1 && step.cue? step.cue*sec : Infinity; run.t0=ctx.currentTime+.5+4*sec;
-    run.sound=[]; for(let i=0;i<4;i++) run.sound.push({t:(i-4)*sec, count:true, first:i===0});
-    for(let l=0;l<reps;l++) for(const e of piece.events) if(opt.backing || step.play.includes(e.r)) run.sound.push({t:(l*piece.beats+e.t)*sec, e, r:role(e.r)});
+    run.id=id; run.bpm=bpm; run.only=only||null; run.cue=opt.mode===1 && step.cue || Infinity; run.t0=ctx.currentTime+.5+4*sec;
+    run.sound=[]; for(let i=0;i<4;i++) run.sound.push({b:i-4, t:(i-4)*sec, count:true, first:i===0});
+    for(let l=0;l<reps;l++) for(const e of piece.events) if(opt.backing || step.play.includes(e.r)) run.sound.push({b:l*piece.beats+e.t, t:(l*piece.beats+e.t)*sec, e, r:role(e.r)});
     run.next=0; mark();
-    pads.forEach((p,k)=>{ p.i=0; p.list=run.targets.filter(g=>g.key===k); p.gap=run.gap[k]; }); measure();
+    pads.forEach((p,k)=>{ p.i=0; p.list=run.targets.filter(g=>g.key===k); p.gapB=run.gapB[k]; }); measure();
     schedule(); timer=setInterval(schedule,25); raf=requestAnimationFrame(draw);
     navigator.wakeLock && navigator.wakeLock.request("screen").then(w=>{ if(run) wake=w; else w.release(); }).catch(()=>{});
   }
   function schedule(){
     while(run.next<run.sound.length && run.t0+run.sound[run.next].t<ctx.currentTime+.15){
       const s=run.sound[run.next++], t=Math.max(run.t0+s.t, ctx.currentTime);
-      if(s.count) Voices.count(ctx,bus,t,s.first); else voice(s.r,t,s.e,run.sec);
+      if(s.count) Voices.count(ctx,bus,t,s.first); else voice(s.r,t,s.e,Lines.secAt(run,s.b));
     }
+  }
+  // הנוב תוך כדי נגינה (אוריה, 30.12): המהירות מתחלפת מתחילת התיבה הבאה, בלי לעצור. 0.16 = אחרי כל מה שכבר תוזמן לרמקול
+  function live(bpm){
+    const b=Lines.retime(run, ctx.currentTime-run.t0+.16, 60/bpm); if(b===null) return;
+    run.bpm=bpm; for(let i=run.next;i<run.sound.length;i++){ const s=run.sound[i]; if(s.b>=b) s.t=Lines.timeAt(run,s.b); }
   }
   function draw(){
     const t=heard()-run.t0;
     pads.forEach(p=>{
       while(p.i<p.list.length && p.list[p.i].t<=t){ if(opt.mode===0) flash(p.key); p.i++; }
-      p.marks.forEach((m,n)=>{ const g=opt.mode!==2 && p.list[p.i+n], d=g? (g.t-t)/p.lead : 2, a=g? Math.min(1,(run.fade-g.t)/(4*run.sec)) : 0; // a: בשלבים מתקדמים הסימון דוהה, ונשארת האוזן
+      p.marks.forEach((m,n)=>{ const g=opt.mode!==2 && p.list[p.i+n], d=g? (g.t-t)/lead(p,g) : 2, a=g? Math.min(1,(run.cue-g.b)/4) : 0; // a: בשלבים מתקדמים הסימון דוהה, ונשארת האוזן
         if(d>=1 || a<=0 || g.off!==null){ if(m.on!==0){ m.on=0; m.style.opacity="0"; } return; }
         m.on=1; if(opt.guide==="notes"){ m.style.opacity=String(a); m.style.transform=`translateY(${(-d*fallH).toFixed(1)}px)`; }
         else { m.style.opacity=String(((1-d)*.95+.05)*a); m.style.transform=`scale(${1+d*.5})`; } });
     });
-    segs(t/run.end);
+    segs(Lines.beatAt(run,t)/run.beats);
     if(t>run.end+.35) return finish(Infinity);
     raf=requestAnimationFrame(draw);
   }
@@ -121,17 +126,17 @@
   function halt(){ const r=run; run=null; clearInterval(timer); cancelAnimationFrame(raf); hush(); if(wake){ wake.release().catch(()=>{}); wake=null; }
     pads.forEach(p=>p.marks.forEach(x=>{ x.on=0; x.style.opacity="0"; })); mark(); return r; }
   function record(r, until){
-    const s=Lines.summary(r,until), acc=Math.round(s.acc*100), whole=until===Infinity;
-    if(whole && !r.only) Kit.record(r.id, r.bpm, acc);
-    log({k:whole? "g" : "q", id:r.id, ...(r.only? {only:r.only} : {}), bpm:r.bpm, sp:Math.round(r.bpm/find(r.id).piece.bpm*100), mode:opt.mode, acc, n:s.n, hit:s.hit, ex:s.extras, mean:Math.round(s.mean*1000), sd:Math.round(s.sd*1000), lat:lat.ms, weak:s.weak||"",
+    const s=Lines.summary(r,until), acc=Math.round(s.acc*100), whole=until===Infinity; // שיא רק לסיבוב שרץ כולו במהירות אחת
+    if(whole && !r.only && r.segs.length===1) Kit.record(r.id, r.bpm, acc);
+    log({k:whole? "g" : "q", id:r.id, ...(r.only? {only:r.only} : {}), bpm:r.bpm, ...(r.segs.length>1? {tc:r.segs.length-1} : {}), sp:Math.round(r.bpm/find(r.id).piece.bpm*100), mode:opt.mode, acc, n:s.n, hit:s.hit, ex:s.extras, mean:Math.round(s.mean*1000), sd:Math.round(s.sd*1000), lat:lat.ms, weak:s.weak||"",
       roles:s.roles.map(x=>`${x.r}:${x.hit}/${x.n}/${x.early}/${x.late}`).join(" ")});
+    Runs.save(r, {until, id:r.id, only:r.only, whole, mode:opt.mode, guide:opt.guide, backing:opt.backing, acc, bpm:r.bpm, hand:opt.hand, orient:opt.orient, lat:lat.ms}).catch(()=>{}); // אין מקום בטלפון: ממשיכים לנגן
     return [s, acc];
   }
   // X באמצע: חוזרים לבית. מה שנוגן נרשם ביומן, בלי שיא ובלי סיכום
   function quit(){ if(!run) return; const t=heard()-run.t0, r=halt(); if(opt.mode!==0 && r.targets.filter(g=>g.t<t).length>=8) record(r,t); }
   function finish(until){ const r=halt(); if(opt.mode===0) return; const [s,acc]=record(r,until); showEnd(r,s,acc); }
-  // המהירות משתנה באמצע: הסיבוב מתחיל מחדש, עם ספירה, כשעוזבים את הנוב
-  const bpmKnob=Frame.tempo({get:()=>Kit.tempo(), range:()=>Kit.range(), set:(v,done)=>{ Kit.setTempo(v,done); if(done && run){ const only=run.only; halt(); begin(only); } }});
+  const bpmKnob=Frame.tempo({get:()=>Kit.tempo(), range:()=>Kit.range(), set:(v,done)=>{ Kit.setTempo(v,done); if(run) live(v); }});
   $("bar").prepend(bpmKnob);
   function mark(){
     const {step}=now(), on=!!run; document.body.classList.toggle("ex",on);
@@ -155,13 +160,20 @@
     if(s.extras>2) return `${s.extras} לחיצות מיותרות`;
     return s.hit<s.n? "כמעט הכול במקום" : "הכול במקום";
   }
+  // הכפתור האמצעי: מתחת ל-70 לאט יותר, מעל 90 מהר יותר (עד המהירות המקורית של הקטע), וביניהם שוב. צעד של 10%
+  function again(r, acc, go){
+    const bpm=Kit.tempo(), full=now().piece.bpm, v=acc<70? Math.max(Kit.range()[0],Math.round(bpm*.9)) : acc>90 && bpm<full? Math.min(full,Math.round(bpm*1.1)) : bpm;
+    if(v===bpm) return {go:go(()=>start(r.only))};
+    const t=v<bpm? "לאט יותר" : "מהר יותר", f=document.createDocumentFragment(); f.append(t, el("small",{dir:"ltr"},v+" BPM"));
+    return {text:f, label:t+", "+v+" BPM", go:go(()=>{ Kit.setTempo(v,true); start(r.only); })};
+  }
   function showEnd(r,s,acc){
     const nx=after(r), go=fn=>()=>{ $("end").hidden=true; fn(); };
     const keys=opt.hand==="left"? s.keys : s.keys.slice().reverse(); // אותו סדר כמו המקשים על המסך
     Frame.summary($("end"), {title:$("title").textContent, pct:acc, say:advice(r,s),
       parts:keys.map(k=>{ const ids=r.keys[k.key].filter(x=>r.play.includes(x)), weak=!!s.weak && ids.includes(s.weak);
         return {name:label(ids,"he"), pct:k.acc*100, weak, drill:weak && !r.only? go(()=>start(s.weak)) : null}; }),
-      home:go(()=>{}), again:{go:go(()=>start(r.only))}, next:nx && {text:nx.text, label:nx.label, go:go(nx.go)}});
+      home:go(()=>{}), again:again(r,acc,go), next:nx && {text:nx.text, label:nx.label, go:go(nx.go)}});
     $("end").hidden=false; $("live").textContent=`${acc} אחוז`;
   }
   // הבא: השלב הבא. אחרי תרגול של כלי אחד הוא מחזיר לשלב המלא, ובשלב האחרון אין הבא
@@ -169,7 +181,7 @@
     const n=Kit.after(r.id); return n && {text:"הבא", label:"הבא: "+n.step.name, go:()=>{ Kit.pick(n.id); start(); }}; }
 
   /* ---------- הגדרות ---------- */
-  Kit.onchange=()=>{ build(); mark(); };
+  Kit.onchange=()=>{ if(run) return; build(); mark(); }; // באמצע נגינה משתנה רק המהירות, והמקשים נשארים
   Settings.init("drums", {shared:()=>S, vol(v){ S.vol=v; if(bus) bus.gain.value=v; }, hap(v){ S.hap=v; }, quiet:hush,
     test(short){ audio(); const t=ctx.currentTime+.05; ["kick","clap","hat"].slice(0,short? 1 : 3).forEach((v,i)=>Voices.play(ctx,bus,v,t+i*.35)); },
     after(k){ if(k==="orient" && document.fullscreenElement) fit(); }});

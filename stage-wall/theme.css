@@ -164,6 +164,7 @@ a{color:var(--link)}
 .vt button{min-height:44px;padding:4px 8px;font-size:12px;font-weight:700;background:var(--sf);border-radius:var(--r)}
 .vt button[aria-pressed="true"]{background:var(--acc);color:var(--on-acc)}
 .fixed{margin-top:16px;font-size:13px;color:var(--t2)}
+.fixed bdi{white-space:nowrap} /* זוג שם וערך לא נשבר באמצע */
 .msg{text-align:center;font-weight:700;font-size:15px}
 .msg.bad{color:var(--bad)}
 .keys .key{min-width:0;padding:0}

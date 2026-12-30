@@ -22,6 +22,8 @@ export function homeScreen({ root, data }) {
   const count = list => list.filter(s => done[s.id]).length, name = x => x.title.replace(/^[^·]*· /, "");
   const pick = n => { showUnit(n); homeScreen({ root, data }); root.querySelector(`.dots [data-unit="${n}"]`).focus({ preventScroll: true }); };
   root.replaceChildren(
+    // אותו סרגל כמו בדף הקיר (stage-wall). קישור רגיל: לקיר CSP ו-service worker משלו
+    h("nav", { class: "apps", "aria-label": "לשוניות" }, h("a", { "aria-current": "page" }, icon("desk"), "קונסולה"), h("a", { href: "../stage-wall/" }, icon("wall"), "קיר")),
     h("a", { class: "block", href: `#${here.id}` },
       h("span", null, "במה MA"),
       h("b", { dir: "ltr" }, here.id),

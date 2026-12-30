@@ -3,6 +3,7 @@ import { h } from "./dom.js";
 import { rangeOf } from "./fixtures.js";
 import { help } from "./book.js";
 import { icon } from "./icons.js";
+import { knob } from "./dials.js";
 
 /* ---------- שורת הפקודה כרשימת מילים ---------- */
 export function push(tokens, key) {
@@ -74,7 +75,7 @@ export const lineKeys = ({ erase, submit, empty = false }) => [backspace(erase, 
 const key100 = press => key("100", null, () => press("100"), { class: "key h100" });
 
 /** לוחית המספרים של ה-Patch, במקום המקלדת של הטלפון. כמו המחשבון ב-MA. next ריק בשדה הכתובת של שורה */
-export function numPad({ digit, erase, next, ok, okLabel, close }) {
+export function numPad({ digit, erase, next, ok, okLabel, close, dot = "." }) {
   const hold = e => e.preventDefault(), stay = { onpointerdown: hold, onmousedown: hold }; // המקש לא לוקח את הפוקוס מהשדה
   const pad = (label, sub, onclick, extra) => key(label, sub, onclick, { ...stay, ...extra }), digit_ = d => pad(d, null, () => digit(d));
   return h("div", { class: "numpad", dir: "ltr" },
@@ -82,7 +83,7 @@ export function numPad({ digit, erase, next, ok, okLabel, close }) {
     h("div", { class: "numgrid" },
       ["7", "8", "9"].map(digit_), pad("⌫", "מחק", erase, { class: "key back", "aria-label": "מחיקת ספרה" }), next ? pad("Next", "הבא", next) : h("span"),
       ["4", "5", "6"].map(digit_), pad(okLabel, null, ok, { class: "key ok" }),
-      ["1", "2", "3", "0", "."].map(digit_)));
+      ["1", "2", "3", "0"].map(digit_), dot ? digit_(dot) : h("span")));
 }
 
 export function keypad({ press, run }) {
@@ -98,17 +99,18 @@ export const TEST_WORDS = ["Preset", "Cue", "CueFade", "Go+", "/Merge"]; // במ
 export const wordsPanel = ({ press, list = WORDS, with100 = false }) => h("div", { class: "words", dir: "ltr" }, list.map(w => { const [label, word] = Array.isArray(w) ? w : [w, w]; return h("button", { type: "button", onclick: () => press(word) }, label); }), with100 && key100(press));
 
 /** fader: false במבחן שבו מקלידים. נשארים רק הכפתורים של התכונות */
-export function encoder({ show, attr, choose, run, press, t = 0, fader = true }) {
+export function encoder({ show, attr, choose, run, press, t = 0, fader = true, typed = null, type, none }) {
   const fid = show.programmer.selection[0], base = attr, [min, max] = rangeOf(base);
   const has = fid && show.patch.mode(show.patch.get(fid)).attrs.find(a => a.base === base);
   const value = has ? Math.round(show.look(t)[fid][has.attr].v) : 0;
   const cmd = v => base === "Dimmer" ? `At ${v}` : `Attribute "${base}" At ${v}`;
-  const out = h("output", null, has ? String(value) : "–");
+  const out = h("b", null, typed ?? (has ? String(value) : "–")), tap = () => has ? type() : none();
   return h("div", { class: "encoder", dir: "ltr" },
     h("div", { class: "chips", role: "group", "aria-label": "תכונה" }, ENCODERS.map(([label, name]) => h("button", { type: "button", "aria-pressed": String(name === attr), onclick: () => choose(name) }, label)), help(base === "Dimmer" ? "at" : base.startsWith("Color") ? "color" : "pantilt"), !fader && key100(press)),
     fader && h("div", { class: "fader" },
-      h("input", { type: "range", min, max, step: 5, value, "aria-label": `ערך ${base}`, oninput: e => { out.textContent = e.target.value; }, onchange: e => run(cmd(+e.target.value)) }),
-      out, key100(press)));
+      h("button", { type: "button", class: "val" + (typed != null ? " on" : ""), "aria-label": `ערך ${base}, לכתוב מספר`, onclick: tap }, h("small", null, attr.replace("Color ", "")), out),
+      knob({ label: `אנקודר ${base}`, value, min, max, show: v => { if (has && typed == null) out.textContent = v; }, commit: v => has ? run(cmd(v)) : none(), tap }),
+      key100(press)));
 }
 
 /* ---------- יחידות 3–5: משלימים מילה חסרה ---------- */
@@ -126,13 +128,12 @@ export function gapPanel({ lines, at, gap, pick, runLine, near, run, full, type 
   const re = wordIn(gap), left = lines.slice(at).some(l => blankIn(l.cmd, gap)), window = !lines.some(l => blankIn(l.cmd, gap)), /* 5.5: מה שחסר הוא התשובה לחלון, לא מילה בשורה */ options = [gap, ...((near && NEAR[gap]) || DISTRACTORS.filter(w => w !== gap).slice(0, 3))].sort();
   const current = lines[at];
   const blank = current?.cmd?.match(re);
-  return h("div", { class: "gap" },
-    h("p", { class: "gaptitle" }, window ? "השורות מוכנות. הבחירה שלך היא בחלון שייפתח." : left ? "השורות מוכנות. חסרה בהן מילה אחת." : "המילה כבר במקום. נשאר להריץ."),
+  return h("div", { class: "gap", "data-ready": !!current?.cmd && !blank },
+    h("p", { class: "gaptitle" }, window ? "השורות מוכנות. הבחירה שלך היא בחלון שייפתח." : left ? "השורות מוכנות. חסרה בהן מילה אחת." : "המילה כבר במקום. נשאר ללחוץ Please."),
     h("ol", { dir: "ltr", class: "script" }, lines.map((l, i) => h("li", { class: i < at ? "past" : i === at ? "now" : null },
       h("code", null, i < at ? l.text : l.cmd ? l.cmd.replace(re, "____") : l.text)))),
     !current ? h("p", null, "כל השורות רצו.") :
       !current.cmd ? h("p", null, byHand(current)) :
-        blank ? h("div", { class: "chips big", dir: "ltr" }, options.map(w => h("button", { type: "button", onclick: () => pick(w) }, w))) :
-          h("button", { type: "button", class: "primary", onclick: runLine }, "Please (בצע את השורה)"),
+        blank && h("div", { class: "chips big", dir: "ltr" }, options.map(w => h("button", { type: "button", onclick: () => pick(w) }, w))),
     h("div", { class: "gapkeys", dir: "ltr" }, clearKey(run), key("Full", "מלא", full), key("100", null, () => type("100")), h("button", { type: "button", class: "key flat", "aria-label": "להקליד לבד", onclick: () => type() }, icon("keys"))));
 }

@@ -49,11 +49,14 @@
   function backup(){
     const text=el("textarea",{id:"backup",spellcheck:"false",placeholder:"כאן מדביקים קוד לשחזור","aria-label":"קוד לשחזור"});
     const copy=el("button",{class:"bt raised",id:"bkCopy"}, pic("copy"), el("span",{},"להעתיק קוד"));
-    copy.onclick=async()=>{ const c=SC.code(); try{ await navigator.clipboard.writeText(c); copy.lastChild.textContent="הועתק"; }catch(e){ text.value=c; text.select(); copy.lastChild.textContent="לסמן ולהעתיק"; } };
-    const load=twice("לשחזר","load","יחליף הכול. שוב?",()=>{ try{ SC.restore(text.value); location.reload(); }catch(e){ load.reset(); load.lastChild.textContent="קוד לא תקין"; } });
+    copy.onclick=async()=>{ const c=await SC.code(); try{ await navigator.clipboard.writeText(c); copy.lastChild.textContent="הועתק"; }catch(e){ text.value=c; text.select(); copy.lastChild.textContent="לסמן ולהעתיק"; } };
+    const load=twice("לשחזר","load","יחליף הכול. שוב?",async()=>{ try{ await SC.restore(text.value); location.reload(); }catch(e){ load.reset(); load.lastChild.textContent="קוד לא תקין"; } });
     const go=load.onclick; load.onclick=()=>{ if(!text.value.trim()){ load.lastChild.textContent="קודם להדביק"; return; } go(); };
+    const save=el("button",{class:"bt raised",id:"bkSave"}, el("span",{},"לשמור קובץ")), file=el("input",{type:"file",accept:".txt,text/plain",hidden:"",id:"bkFile","aria-label":"קובץ גיבוי"}), pick=el("button",{class:"bt raised",onclick:()=>file.click()}, el("span",{},"לפתוח קובץ"));
+    save.onclick=async()=>{ try{ const u=URL.createObjectURL(new Blob([await SC.code(true)],{type:"text/plain"})), a=el("a",{href:u,download:"soundcheck-"+new Date().toISOString().slice(0,10)+".txt"}); a.click(); setTimeout(()=>URL.revokeObjectURL(u),9000); save.lastChild.textContent="הקובץ נוצר"; }catch(e){ save.lastChild.textContent="לא הצליח"; } };
+    file.onchange=async()=>{ const f=file.files[0]; if(!f) return; text.value=(await f.text()).trim(); load.reset(); go(); }; // נשארה לחיצה אחת, "יחליף הכול"
     text.oninput=()=>load.reset(); load.id="bkLoad";
-    return [el("p",{},"קוד אחד לתופים, לביט ולאוזן. ההתקדמות נשמרת רק בטלפון הזה, אז כדאי לשמור את הקוד בצד. הכיול לא נכנס לקוד: הוא שייך לטלפון ולאוזניות."), text, el("div",{class:"two"}, copy, load)];
+    return [el("p",{},"קוד אחד לתופים, לביט ולאוזן. ההתקדמות נשמרת רק בטלפון הזה, אז כדאי לשמור אותו בצד. בקובץ נכנסות גם כל ההקשות בתופים, ובקוד רק האחרונות. הכיול לא נכנס לקוד: הוא שייך לטלפון ולאוזניות."), text, el("div",{class:"two"}, copy, load, save, pick), file];
   }
 
   /* ---------- כל כלי ---------- */

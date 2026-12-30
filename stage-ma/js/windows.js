@@ -4,6 +4,7 @@ import { h, s } from "./dom.js";
 import { FEATURE_GROUPS, findAttrs } from "./fixtures.js";
 import { addr } from "./patch.js";
 import { help } from "./book.js";
+import { stand } from "./dials.js";
 
 const COLS = [["Dim", "Dimmer"], ["Pan", "Pan"], ["Tilt", "Tilt"], ["R", "Color R"], ["G", "Color G"], ["B", "Color B"]];
 const typeOf = (show, fid) => show.lib.type(show.patch.get(fid).type);
@@ -40,12 +41,11 @@ export function groupsWindow({ show, onTap, onMaster, marks = NONE }) {
   const groups = [...show.groups.values()].sort((a, b) => a.id - b.id);
   if (!groups.length) return h("p", { class: "empty" }, "אין עדיין Groups. בוחרים פנסים, ואז Store Group ומספר.");
   return h("div", { class: "groups" }, groups.map((g, i) => {
-    const out = h("output", null, `${g.master}%`);
+    const [out, fader] = stand(`Master של Group ${g.id}`, g.master, v => onMaster(g.id, v));
     return h("div", { class: "group" + (marks.has(`group:${g.id}`) ? " marked" : "") },
       h("button", { type: "button", dir: "ltr", onclick: () => onTap(g.id) }, h("b", null, `Group ${g.id}`), h("span", null, g.name || "בלי שם"), h("small", null, h("strong", null, [...new Set(g.fixtures.map(f => typeOf(show, f).class))].join(", ")), " ", g.fixtures.join(" "))),
       h("div", { class: "master" }, h("div", null, "Master", i === 0 && help("master")),
-        h("input", { type: "range", dir: "ltr", min: 0, max: 100, step: 5, value: g.master, "aria-label": `Master של Group ${g.id}`, oninput: e => { out.textContent = `${e.target.value}%`; }, onchange: e => onMaster(g.id, +e.target.value) }),
-        out));
+        fader, out));
   }));
 }
 
@@ -81,15 +81,15 @@ export function cuesWindow({ show, peek, onPeek, onFader, marks = NONE }) {
       color.some(Boolean) && h("span", { class: color.some(c => c?.hard) ? "own" : null }, swatch(color.map((c, i) => (c && show.num(c.val, fid, RGB[i])) ?? 100))));
   };
   return h("div", { class: "cues" }, lists.map((seq, k) => {
-    const player = show.players.get(seq.id), cols = columnsOf(show, seq), out = h("output", null, `${player.fader}%`), exec = [...show.executors].find(([, id]) => id === seq.id)?.[0];
+    const player = show.players.get(seq.id), cols = columnsOf(show, seq), exec = [...show.executors].find(([, id]) => id === seq.id)?.[0];
+    const fader = exec && stand(`פיידר של Executor ${exec}`, player.fader, v => onFader(seq.id, v));
     return h("section", null,
-      h("header", { dir: "ltr" }, h("b", null, `Sequence ${seq.id}`), exec && [h("small", null, `Executor ${exec}`),
-        h("input", { type: "range", min: 0, max: 100, step: 5, value: player.fader, "aria-label": `פיידר של Executor ${exec}`, oninput: e => { out.textContent = `${e.target.value}%`; }, onchange: e => onFader(seq.id, +e.target.value) }), out], k === 0 && help("cuesheet")),
-      h("div", { class: "scroll" }, h("table", { dir: "ltr" },
+      h("header", { dir: "ltr" }, h("b", null, `Sequence ${seq.id}`), exec && h("small", null, `Executor ${exec}`), k === 0 && help("cuesheet")),
+      h("div", { class: "execrow", dir: "ltr" }, fader && h("div", { class: "exec" }, fader[1], fader[0]), h("div", { class: "scroll" }, h("table", { dir: "ltr" },
         h("tr", null, h("th", null, "Cue"), cols.map(c => h("th", null, c.name))),
         seq.cues.map(c => { const state = seq.resolve(c.no), id = `${seq.id}:${c.no}`; return h("tr", { class: (player.current === c.no ? "running" : "") + (marks.has(`cue:${id}`) ? " marked" : "") },
           h("th", null, h("button", { type: "button", "aria-pressed": String(peek === id), onclick: () => onPeek(id) }, player.current === c.no && "▶ ", `${c.no} ${c.name}`, c.fade ? h("small", null, ` ${typeof c.fade === "object" ? `${c.fade.in}/${c.fade.out}` : c.fade}s`) : null)),
-          cols.map(x => cell(seq, c, state, x.fid))); }))));
+          cols.map(x => cell(seq, c, state, x.fid))); })))));
   }), h("p", { class: "muted" }, "מספר בולט נכתב בקיו עצמו. ", h("bdi", { dir: "ltr" }, "‹"), " ממשיך מקיו קודם. נגיעה בקיו מראה אותו על הבמה."));
 }
 

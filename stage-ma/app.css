@@ -20,6 +20,7 @@
   --volb:inset 2px 0 0 rgba(0,0,0,.62),inset -2px 0 0 rgba(0,0,0,.62),0 2px 0 rgba(0,0,0,.55);
   --deep:inset 0 7px 13px 3px #000,inset 0 0 0 2px #000,0 2px 0 rgba(255,255,255,.26);
   --sunk:inset 0 3px 7px 1px #000; --sill:0 1px 0 rgba(255,255,255,.2);
+  --barbg:#0B0C0C; --bar-on:#FFFFFF; --bar-off:#B4B4B4; --bar-line:#555555; /* סרגל הלשוניות, כמו בקיר */
   --metal:#56666A; --yoke:#7B8F94; --bulb:#FFD79A;
   --more:linear-gradient(#000 calc(100% - 28px),transparent);
   --star:#F0B763; --lamp:#000; --fog:#CFD3CF; --shade:rgba(0,0,0,.6);
@@ -274,11 +275,11 @@ figcaption{padding:2px 8px;font-size:13px;color:var(--t2)}
 /* צף מעל החלון, כדי לא לדחוף את המקשים מהמסך */
 .hint{position:absolute;top:100%;inset-inline:6px;z-index:3;display:flex;flex-direction:column;gap:2px;font-size:14px;text-align:start;background:var(--sf2);border:1px solid var(--acc);padding:8px;max-height:180px;overflow-y:auto}
 .hint code{align-self:flex-start}
-.hint .iconbtn{position:absolute;top:0;inset-inline-end:0;width:40px;min-height:40px}
-.hint b{padding-inline-end:36px}
+.hint .shut{align-self:stretch;flex:none;min-height:36px;margin-top:4px;background:var(--sf)}
 .hint .readmore{align-self:flex-start;margin-top:4px}
 .hint.menu{gap:8px}
 .hint.menu button{min-height:44px;text-align:start;background:var(--sf)}
+.hint.menu .shut{margin:0;background:none}
 .window{flex:1;display:flex;flex-direction:column;min-height:100px;background:var(--con);border-top:2px solid var(--edge)}
 .tabs{display:flex;align-items:center;gap:2px;padding:4px 8px 0}
 .tabs .q{flex:none;margin-inline:6px 2px}
@@ -316,7 +317,10 @@ figcaption{padding:2px 8px;font-size:13px;color:var(--t2)}
 .cues section{margin-top:6px}
 .cues header{display:flex;align-items:center;gap:8px;min-height:40px}
 .cues header small{color:var(--t2)}
-.cues header input{flex:1;min-width:40px}
+.execrow{display:flex;gap:8px;align-items:flex-start}
+.execrow .scroll{flex:1;min-width:0}
+.exec{display:flex;flex-direction:column;align-items:center;gap:2px;flex:none}
+.exec output{font-weight:700;font-size:13px}
 .cues table{text-align:center}
 .cues th,.cues td{text-align:center;padding:2px 4px}
 .cues tr:first-child th{font-size:12px;color:var(--t2);font-weight:400}
@@ -331,13 +335,12 @@ figcaption{padding:2px 8px;font-size:13px;color:var(--t2)}
 .words{display:flex;flex-wrap:wrap;gap:4px}
 .words button{flex:1 0 auto;min-height:32px;padding:2px 7px;font-size:13px;font-weight:700;background:var(--cap);box-shadow:var(--volw)}
 
-.groups{display:flex;flex-direction:column;gap:8px;padding-top:8px}
-.group{display:flex;gap:8px;align-items:center;background:var(--sf);border-radius:var(--r);padding:4px}
-.group>button{flex:1;min-width:0;display:flex;flex-wrap:wrap;gap:0 8px;align-items:baseline;text-align:start}
+.groups{display:flex;flex-wrap:wrap;gap:8px;align-items:stretch;padding:8px 0 4px}
+.group{display:flex;flex-direction:column-reverse;justify-content:flex-end;gap:6px;align-items:center;flex:1 0 108px;max-width:190px;background:var(--sf);border-radius:var(--r);padding:4px}
+.group>button{width:100%;min-width:0;display:flex;flex-wrap:wrap;gap:0 8px;align-items:baseline;align-content:flex-start;text-align:start}
 .group small{width:100%;color:var(--t2);font-size:12px}
 .master>div{display:flex;align-items:center;gap:8px}
-.master{display:flex;flex-direction:column;align-items:center;font-size:12px;color:var(--t2);width:110px}
-.master input{width:100%}
+.master{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;color:var(--t2)}
 input[type="range"]{accent-color:var(--acc);height:32px}
 
 .dmx section{margin-top:6px}
@@ -400,9 +403,19 @@ input[type="text"],select{background:var(--sf2);border:1px solid var(--line);bor
 .encoder .chips button:not(.q):not(.key){flex:1;min-width:0;min-height:26px;font-size:14px;font-weight:700;padding:0 4px 3px;border-radius:1px;background:var(--flat),var(--cap);box-shadow:var(--volb)}
 .encoder .chips button[aria-pressed="true"]:not(.q){background:var(--flat),var(--acc);color:var(--on-acc)}
 .encoder .chips button:active:not(.q){transform:translateY(2px);box-shadow:none;opacity:1}
-.fader{display:flex;gap:8px;align-items:center}
-.fader input{flex:1;min-width:0;height:24px}
-.fader output{width:2.4em;text-align:end;font-weight:700}
+.fader{display:flex;gap:8px;align-items:center;justify-content:space-between}
+.val{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex:1;min-width:0;height:44px;padding:0 10px;background:var(--scr);color:var(--glow);box-shadow:var(--sunk),var(--sill)}
+.val small{color:var(--t2);font-size:12px}
+.val b{font-size:22px}
+.val.on{box-shadow:var(--sunk),0 0 0 2px var(--glow)}
+.knob,.fad{touch-action:none;cursor:grab;user-select:none}
+.knob{position:relative;flex:none;width:48px;height:48px;border-radius:50%;background:repeating-conic-gradient(var(--kn) 0 6deg,var(--edge) 6deg 12deg);box-shadow:var(--voln);transform:rotate(calc(var(--v,0)*3deg))}
+.knob i{position:absolute;inset:6px;border-radius:50%;background:var(--dome),var(--con)}
+.knob i::after{content:"";position:absolute;left:50%;top:3px;width:4px;height:11px;margin-left:-2px;border-radius:2px;background:var(--sel)}
+.fad{position:relative;width:56px;height:104px;background:repeating-linear-gradient(var(--row) 0 1px,transparent 1px 10%) center/34px calc(100% - 24px) no-repeat}
+.fad::before{content:"";position:absolute;left:25px;top:4px;bottom:4px;width:6px;border-radius:3px;background:var(--lamp);box-shadow:var(--sill)}
+.fad i{position:absolute;left:9px;width:38px;height:24px;top:calc((100% - 24px)*(1 - var(--v,0)/100));border-radius:3px;background:linear-gradient(var(--edge),var(--sf2) 44%,var(--sel) 44% 56%,var(--sf2) 56%,var(--con));box-shadow:var(--volw)}
+.controls.pad .encoder{display:flex;margin-bottom:4px}
 .h100{flex:none;width:58px;min-height:32px}
 .chips{display:flex;flex-wrap:wrap;gap:4px}
 .chips .h100{width:50px;min-height:28px}
@@ -623,7 +636,7 @@ input[type="text"],select{background:var(--sf2);border:1px solid var(--line);bor
 .toast.bad{border-color:var(--active)}
 @keyframes in{from{opacity:0;transform:translateY(-6px)}}
 @media (prefers-reduced-motion:reduce){.toast{animation:none}}
-dialog.ask{background:var(--sf);color:var(--tx);border:0;border-radius:var(--r);padding:16px;max-width:320px}
+dialog.ask{background:var(--sf);color:var(--tx);border:1px solid var(--acc);border-radius:var(--r);padding:16px;max-width:320px}
 dialog.ask p{margin-bottom:12px}
 dialog.ask button{margin:0 0 6px;width:100%}
 dialog::backdrop{overflow:auto;overscroll-behavior:none} /* גם משיכה על הרקע שמאחורי חלון לא מרעננת */
@@ -712,4 +725,38 @@ dialog.book[open]{display:flex;flex-direction:column}
   .numgrid .key[data-k="."]{order:11}.numgrid .key.back{order:12}.numgrid .key[data-k="Next"]{order:13}.numgrid .ok{order:14}
   .do>.controls.pad{padding:2px 8px}
   .kbd .patchform .ck.go{display:none}
+}
+
+/* ---------- קונסולה | קיר: אותו סרגל כמו בדף הקיר ---------- */
+.apps{display:grid;grid-template-columns:1fr 1fr;padding-top:env(safe-area-inset-top);background:var(--barbg);border-bottom:1px solid var(--bar-line)}
+.apps a{position:relative;display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;color:var(--bar-off);text-decoration:none;font-weight:700;font-size:16px}
+.apps a[aria-current="page"]{color:var(--bar-on)}
+.apps a[aria-current="page"]::before{content:"";position:absolute;left:25%;right:25%;bottom:0;height:3px;background:var(--bar-on)}
+.apps .icon{width:24px;height:24px;stroke:currentColor;stroke-width:2;fill:none}
+.home>.block{padding-top:14px}
+@media (orientation:landscape) and (max-height:520px) and (min-width:560px){
+  .home>.apps{grid-area:1/1/2/3}
+  .home>.block{grid-area:2/2;height:calc(100dvh - 49px)}
+  .home>.rest{grid-area:2/1}
+}
+
+/* ---------- לוחית הערך של האנקודר: הנוב והתיבה נשארים, והחלון מפנה לה מקום ---------- */
+.controls.val .chips{display:none}
+.controls.val .encoder{align-self:stretch;margin-top:8px}
+.controls.val .fader{flex:1}
+@media not all and (orientation:landscape) and (max-height:520px) and (min-width:560px){
+  .do:has(>.controls.val)>.window{display:none}
+  .do:has(>.controls.val)>.stagebox{height:20dvh;min-height:0}
+  .do>.controls.val{flex:1 0 auto;justify-content:flex-end}
+}
+.controls.val .numpad{align-self:stretch}
+@media (orientation:landscape) and (max-height:520px) and (min-width:560px){
+  .do>.controls.val{display:flex;flex-direction:row;align-items:center;gap:6px;direction:ltr}
+  .controls.val .encoder{display:flex;align-self:center;flex:none;width:130px;margin:0}
+  .controls.val .knob,.controls.val .h100{display:none}
+  .controls.val .numpad{flex:1;min-width:0;align-self:center}
+  .numgrid .key[data-k="-"]{order:11}
+}
+@media not all and (orientation:landscape) and (max-height:520px) and (min-width:560px){
+  @media (max-height:760px){ .fad{height:76px} }
 }

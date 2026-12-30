@@ -102,22 +102,39 @@
   /* ---------- סיבוב ---------- */
   const OK=.045, WIDE=.14; // עד 45ms = בזמן. חלון הפגיעה: 140ms, וצר יותר כשהמכות באותו מקש צפופות
   // מכות שנופלות יחד על אותו מקש הן לחיצה אחת. sec = שניות לפעמה, reps = כמה פעמים הקטע חוזר
+  // המקום של כל מכה נשמר בפעמות (b), והזמן שלה (t) מחושב ממפת המהירויות segs = [{b, t, sec}]. לכן גם אחרי הרבה שינויי מהירות אין סחיפה
   function makeRun(piece, play, keys, sec, reps){
     const targets=[], by=new Map();
     for(let l=0;l<reps;l++) for(const e of piece.events){
       if(!play.includes(e.r)) continue;
-      const key=keys.findIndex(k=>k.includes(e.r)), t=(l*piece.beats+e.t)*sec, id=key+"|"+Math.round(t*200);
+      const key=keys.findIndex(k=>k.includes(e.r)), b=l*piece.beats+e.t, t=b*sec, id=key+"|"+Math.round(b*100);
       const same=by.get(id); if(same){ if(!same.roles.includes(e.r)) same.roles.push(e.r); continue; }
-      const g={t, key, roles:[e.r], off:null}; by.set(id,g); targets.push(g);
+      const g={b, t, key, roles:[e.r], off:null}; by.set(id,g); targets.push(g);
     }
     targets.sort((a,b)=>a.t-b.t);
-    const gap=keys.map((_,k)=>{ const ts=targets.filter(x=>x.key===k).map(x=>x.t); let m=Infinity; for(let i=1;i<ts.length;i++) m=Math.min(m,ts[i]-ts[i-1]); return m; });
-    return {targets, extras:[], gap, win:gap.map(g=>Math.min(WIDE,g/2)), end:reps*piece.beats*sec, play, keys};
+    // gapB: המרווח הקטן ביותר בין מכות על אותו מקש, בפעמות. ממנו חלון הפגיעה של כל מכה, לפי המהירות שלה
+    const gapB=keys.map((_,k)=>{ const bs=targets.filter(x=>x.key===k).map(x=>x.b); let m=Infinity; for(let i=1;i<bs.length;i++) m=Math.min(m,bs[i]-bs[i-1]); return m; });
+    const run={targets, extras:[], gapB, beats:reps*piece.beats, end:reps*piece.beats*sec, segs:[{b:0,t:0,sec}], play, keys};
+    targets.forEach(g=>{ g.win=Math.min(WIDE,gapB[g.key]*sec/2); }); return run;
+  }
+  const segOf = (run, ok) => { let s=run.segs[0]; for(const x of run.segs) if(ok(x)) s=x; return s; };
+  const timeAt = (run, b) => { const s=segOf(run, x=>x.b<=b+1e-9); return s.t+(b-s.b)*s.sec; };
+  const secAt = (run, b) => segOf(run, x=>x.b<=b+1e-9).sec;
+  const beatAt = (run, t) => { const s=segOf(run, x=>x.t<=t+1e-9); return s.b+(t-s.t)/s.sec; };
+  // מהירות חדשה מתחילת התיבה הראשונה שאחרי הזמן after. מחזיר את הפעמה שבה היא מתחילה, או null אם הסיבוב נגמר קודם
+  const BAR=4;
+  function retime(run, after, sec){
+    const last=run.segs[run.segs.length-1], k=Math.max(0,Math.ceil((after-last.t)/(BAR*last.sec)-1e-9)), b=last.b+k*BAR, t=last.t+k*BAR*last.sec;
+    if(b>=run.beats) return null;
+    if(k===0) run.segs.pop(); // התיבה עוד לא התחילה: השינוי האחרון מחליף את הקודם
+    const prev=run.segs[run.segs.length-1]; if(!prev || prev.sec!==sec) run.segs.push({b,t,sec});
+    for(const g of run.targets) if(g.b>=b-1e-9){ g.t=timeAt(run,g.b); g.win=Math.min(WIDE,run.gapB[g.key]*sec/2); }
+    run.end=timeAt(run,run.beats); return b;
   }
   // לחיצה: מחזיר את המכה שנפגעה, או null
   function tap(run, key, t){
-    let best=null, bd=run.win[key]; // ההשוואה לפי המכה הקרובה, ורק אם עוד לא נלחצה
-    for(const g of run.targets){ if(g.key!==key || g.off!==null) continue; const d=Math.abs(t-g.t); if(d<=bd){ bd=d; best=g; } if(g.t>t+WIDE) break; }
+    let best=null, bd=Infinity; // ההשוואה לפי המכה הקרובה, ורק אם עוד לא נלחצה
+    for(const g of run.targets){ if(g.key!==key || g.off!==null) continue; const d=Math.abs(t-g.t); if(d<=g.win && d<=bd){ bd=d; best=g; } if(g.t>t+WIDE) break; }
     if(best){ best.off=t-best.t; return best; }
     run.extras.push({key, t}); return null;
   }
@@ -148,5 +165,5 @@
     return mad<=spread? med : null;
   }
 
-  root.Lines = {PIECES, COURSE, VOICES, OK, WIDE, parse, check, keysOf, makeRun, tap, summary, steady};
+  root.Lines = {PIECES, COURSE, VOICES, OK, WIDE, parse, check, keysOf, makeRun, retime, timeAt, secAt, beatAt, tap, summary, steady};
 })(typeof window==="undefined"? globalThis : window);

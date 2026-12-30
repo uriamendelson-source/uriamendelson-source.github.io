@@ -36,7 +36,7 @@
   /* ---------- מהירות ---------- */
   const course = p => Lines.PIECES.includes(p), slot = p => course(p)? "course" : p.id;
   const tempo = (p=now().piece) => opt.bpm[slot(p)] || Math.round((course(p)? Lines.PIECES[0] : p).bpm*opt.speed/100);
-  const range = (p=now().piece) => [Math.min(60, Math.round(p.bpm*.6)), Math.max(200, p.bpm)];
+  const range = (p=now().piece) => [Math.min(40, Math.round(p.bpm*.6)), Math.max(200, p.bpm)];
   /* ---------- שיאים ---------- */
   function keyOf(id, bpm){ const pct=bpm/find(id).piece.bpm*100, old=STEPS.find(s=>Math.abs(pct-s)<=NEAR); return id+"@"+(old || "b"+bpm); }
   function top(id){ const {piece}=find(id); let t=null;
