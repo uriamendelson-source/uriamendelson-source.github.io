@@ -2,126 +2,16 @@
 <html lang="he" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#121212">
-<!-- unsafe-eval: regl (בתוך Hydra) בונה פונקציות בזמן ריצה. שום טקסט מבחוץ לא מגיע למנוע: אין שדה קוד ואין רשת, והערכים מגיעים מרשימות קבועות (גם מה שנקרא מהאחסון מסונן לפיהן). בלי unsafe-inline: כל הקוד והעיצוב בקבצים. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-eval'; worker-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
-<title>במה: קיר הווידאו</title>
-<link rel="icon" href="icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="theme.css">
-<link rel="stylesheet" href="layout.css">
+<meta name="color-scheme" content="dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<title>הקיר עבר</title>
 </head>
 <body>
-
-<!-- ================= בית ================= -->
-<section id="home" class="screen">
-  <nav class="tabs" aria-label="לשוניות"><a id="tabConsole" href="../"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3v18M12 3v18M18 3v18M3 15h6M9 8h6M15 13h6"/></svg>קונסולה</a><a aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v14H3zM8 5v14M12 5v14M16 5v14"/></svg>קיר</a></nav>
-  <header class="home-head"><h1>קיר</h1></header>
-  <div class="home-scroll">
-    <button class="sq wide next" id="btnContinue" type="button"></button>
-    <div class="squares" id="domains" role="group" aria-label="תחום"></div>
-    <div class="rest">
-      <div id="record"></div>
-      <button class="sq wide free" id="btnFree" type="button"></button>
-      <p class="about">קיר הווידאו נבנה עם Hydra (רישיון <a href="vendor/HYDRA-LICENSE.txt">AGPL</a>). הפונט Arimo (רישיון <a href="fonts/OFL.txt">OFL</a>).</p>
-    </div>
-  </div>
-</section>
-
-<!-- ================= משחק ================= -->
-<!-- הפריסה: כל אזור הוא ילד ישיר של #play עם grid-area (layout.css). להחלפת פריסה נוגעים רק שם. -->
-<section id="play" class="screen" hidden>
-  <header class="a-head">
-    <button class="iconbtn" id="btnBack" aria-label="יציאה">✕</button>
-    <div class="title"><h2 id="lvTitle"></h2><small id="lvSub"></small></div>
-    <span class="stars-sm" id="lvStars"></span>
-    <button class="iconbtn" id="btnHelp" aria-label="הסבר">?</button>
-  </header>
-  <div class="a-wall" id="stage" title="לחיצה ארוכה: המטרה">
-    <canvas id="wall"></canvas>
-    <canvas id="react" hidden></canvas>
-    <div class="walldown" id="wallDown" hidden>הקיר נפל בכרטיס הגרפי של המכשיר. כדי להחזיר אותו: לסגור את כרום לגמרי ולפתוח שוב.</div>
-    <div class="target-frame" id="targetFrame" hidden><b>מטרה</b></div>
-    <div class="beats" id="beats"><i></i><i></i><i></i><i></i></div>
-  </div>
-  <div class="a-code">
-    <div class="screen-code"><code id="codeTxt"></code><textarea id="codeIn" dir="ltr" rows="2" maxlength="200" inputmode="none" spellcheck="false" autocapitalize="off" autocorrect="off" autocomplete="off" aria-label="הקוד של הקיר" hidden></textarea><button class="cinfo" id="codeInfo" aria-label="מה כל חלק בקוד" hidden>!</button></div>
-    <div class="views" role="group" aria-label="איך עורכים">
-      <button id="viewBoard" aria-label="לוח מכוונים" title="לוח מכוונים" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3v18M12 3v18M18 3v18"/><path d="M3.5 15h5M9.5 8h5M15.5 13h5" class="knob"/></svg></button>
-      <button id="viewCode" aria-label="כתיבת קוד" title="כתיבת קוד" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5M13.5 5l-3 14"/></svg></button>
-    </div>
-  </div>
-  <div class="a-panel">
-    <div id="guess" hidden></div>
-    <div class="tools" id="tools" hidden></div>
-    <p class="hint" id="hint"></p>
-    <p class="code-err" id="codeErr" role="status" hidden></p>
-    <p class="tip" id="tip"></p>
-    <div id="ctl"></div>
-    <div class="keys" id="keys" dir="ltr" hidden></div>
-  </div>
-  <footer class="a-actions">
-    <div class="msg" id="msg" role="status"></div>
-    <div class="actions" id="actions">
-      <button class="key" id="btnPeek" aria-label="החזק כדי לראות את המטרה" title="החזק כדי לראות את המטרה"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12S6 6 12 6s9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6z"/><circle cx="12" cy="12" r="2.8"/></svg></button>
-      <button class="primary" id="btnGo">GO</button>
-    </div>
-    <button class="primary" id="btnBoard">ללוח</button>
-  </footer>
-  <div class="a-pad" id="pad" hidden><p id="padMsg" role="status"></p><div class="keys padkeys" id="padKeys" dir="ltr"></div></div>
-</section>
-
-<button class="mutebtn" id="muteBtn" aria-pressed="false">♪</button>
-
-<!-- ================= התחלה ================= -->
-<div class="sheet" id="intro" hidden>
-  <div class="card">
-    <h3 id="inTitle"></h3>
-    <div id="inBody"></div>
-    <button class="primary" id="btnStart">לשלב</button>
-  </div>
-</div>
-
-<!-- ================= תוצאה ================= -->
-<div class="sheet" id="sheet" hidden>
-  <div class="card">
-    <h2 id="resTitle"></h2>
-    <div class="stars" id="resStars"></div>
-    <p id="resText"></p>
-    <code class="res-code" id="resCode"></code>
-    <button class="primary" id="btnNext">הבא</button>
-    <button class="key wide" id="btnAgain"><b>שוב</b></button>
-    <button class="key wide" id="btnToHome"><b>לרשימת השלבים</b></button>
-  </div>
-</div>
-
-<!-- ================= מה יש בקוד ================= -->
-<div class="sheet" id="codeSheet" hidden>
-  <div class="card">
-    <div class="sheet-head"><h3>מה יש בקוד</h3><button class="iconbtn" id="cxClose" aria-label="סגור">✕</button></div>
-    <div id="cxBody"></div>
-  </div>
-</div>
-
-<input type="file" id="fileIn" accept="audio/*" hidden>
-
-<!-- הסדר חשוב: ספרייה, תחומים, מסכים. editor.js אחרון ומפעיל את הדף -->
-<script src="vendor/hydra-synth-1.4.0.js"></script>
-<script src="levels.js"></script>
-<script src="engine.js"></script>
-<script src="audio.js"></script>
-<script src="parser.js"></script>
-<script src="domain-hydra.js"></script>
-<script src="domain-audio.js"></script>
-<script src="selftest.js"></script>
-<script src="start.js"></script>
-<script src="valuebox.js"></script>
-<script src="board.js"></script>
-<script src="app.js"></script>
-<script src="guess.js"></script>
-<script src="home.js"></script>
-<script src="editor.js"></script>
+<p>הקיר עבר לתוך במה MA. <a href="../stage-ma/wall/">לפתוח את הקיר</a></p>
+<script src="redirect.js"></script>
 </body>
 </html>

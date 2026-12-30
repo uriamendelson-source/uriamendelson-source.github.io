@@ -1,6 +1,6 @@
 // Taste service worker. Own cache only (prefix "taste-"). Bump VERSION on every deploy.
-const VERSION = "taste-v14";
-const FILES = ["./", "index.html", "app.js?v=13", "db.js", "nav.js", "capture.js", "capturesheet.js", "linkimage.js", "domains.js", "ui.js", "themes.js", "sources.js", "items.js", "shelf.js", "sort.js", "zip.js", "backup.js", "home.js", "check.js", "sync.js", "syncui.js", "shared.js", "taste.css?v=13", "../design.css", "../fonts/arimo.woff", "manifest.webmanifest", "icon-192.png", "icon-512.png"];
+const VERSION = "taste-v15";
+const FILES = ["./", "index.html", "app.js?v=13", "db.js", "nav.js", "capture.js", "capturesheet.js", "linkimage.js", "domains.js", "ui.js", "themes.js", "sources.js", "items.js", "shelf.js", "sort.js", "zip.js", "backup.js", "home.js", "check.js", "sync.js", "syncui.js", "shared.js", "taste.css?v=13", "../design.css", "../fonts/arimo.woff", "manifest.webmanifest", "icon-192-v2.png", "icon-512-v2.png"];
 
 const mine = () => caches.open(VERSION);
 

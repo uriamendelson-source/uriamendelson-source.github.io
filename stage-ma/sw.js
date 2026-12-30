@@ -1,7 +1,7 @@
 // Service worker: במה MA עובדת בלי רשת. מעלים את VERSION בכל פרסום, אחרת הטלפון נשאר על הקבצים הישנים.
 // השם לא מתחיל ב-"stage-": ה-sw של הבמה הישנה מוחק כל מטמון שמתחיל כך.
-const PREFIX = "mastage-", VERSION = PREFIX + "v14";
-const FILES = ["./", "index.html", "app.css", "manifest.webmanifest", "icon.svg", "icon-192.png", "icon-512.png", "../fonts/arimo.woff",
+const PREFIX = "mastage-", VERSION = PREFIX + "v15";
+const FILES = ["./", "index.html", "app.css", "manifest.webmanifest", "icon-v2.svg", "icon-192-v2.png", "icon-512-v2.png", "icon-maskable-512-v2.png", "../fonts/arimo.woff",
   "data/fixtures.json", "data/rigs.json", "data/units.json", "data/book.json",
   ...["main", "nav", "home", "play", "changed", "spot", "pins", "briefsheet", "session", "checks", "dom", "icons", "fixart", "book", "store", "stageview", "windows", "patchwin", "keypad",
     "show", "parser", "format", "lang", "patch", "programmer", "sequence", "playback", "fixtures", "dials"].map(n => `js/${n}.js`)];
@@ -20,6 +20,7 @@ self.addEventListener("activate", e => {
 self.addEventListener("fetch", e => {
   const req = e.request;
   if (req.method !== "GET" || new URL(req.url).origin !== location.origin) return;
+  if (req.url.startsWith(new URL("wall/", self.registration.scope).href)) return; // לקיר יש service worker ומטמון משלו
   if (req.mode === "navigate") e.respondWith(mine().then(c => c.match("index.html")).then(hit => hit || fetch(req)));
   else e.respondWith(mine().then(c => c.match(req)).then(hit => hit || fetch(req)));
 });

@@ -347,9 +347,9 @@ export function playScreen({ root, data, stage, next, unit }) {
     const body = {
       [BRIEF]: () => sheet(true),
       Sheet: () => sheetWindow({ show, t, marks, onTap: tapFixture, attr: mode === "keys" || mode === "type" ? state.attr : null }),
-      Groups: () => groupsWindow({ show, marks, onTap: id => tapObject("Group", id), onMaster: (id, value) => { act({ k: "master", id, value }); draw(); } }),
+      Groups: () => groupsWindow({ show, marks, onLive: (id, v) => preview({ group: id }, v), onTap: id => tapObject("Group", id), onMaster: (id, value) => { act({ k: "master", id, value }); draw(); } }),
       Presets: () => presetsWindow({ show, marks, onTap: tapPreset }),
-      Cues: () => cuesWindow({ show, marks, peek: state.peek, onPeek: id => { state.goal = null; state.peek = state.peek === id ? null : id; state.target = false; draw(); }, onFader: (id, value) => { act({ k: "fader", id, value }); draw(); } }),
+      Cues: () => cuesWindow({ show, marks, onLive: (id, v) => preview({ seq: id }, v), peek: state.peek, onPeek: id => { state.goal = null; state.peek = state.peek === id ? null : id; state.target = false; draw(); }, onFader: (id, value) => { act({ k: "fader", id, value }); draw(); } }),
       DMX: () => dmxWindow({ show, t }),
       Patch: () => patchWindow({ session, marks, news: isPatch && state.changed && toldRow(), editable: isPatch, draft: state.draft, redraw: draw, act, edit, pad: { field: visit.field, focus: focusField, close: closePad } })
     }[state.tab]();
@@ -372,7 +372,7 @@ export function playScreen({ root, data, stage, next, unit }) {
         state.last && !state.changed && !stage.block.ma3 && h("small", null, `MA2: ${state.last.ma2}`),
         state.changed && !state.tokens.length && toldRow(), help("keys")),
       lineKeys({ erase, submit, empty: !state.tokens.length }));
-    const enc = fader => encoder({ show: session.show, t: session.now(), attr: state.attr, run, press, fader, choose: a => { visit.val = null; chooseAttr(a); }, typed: visit.val, type: () => { visit.val = visit.val == null ? "" : null; draw(); }, none: () => toast("קודם בוחרים פנסים.") });
+    const enc = fader => encoder({ show: session.show, t: session.now(), attr: state.attr, run, press, fader, live: v => preview({ attr: state.attr }, v), choose: a => { visit.val = null; chooseAttr(a); }, typed: visit.val, type: () => { visit.val = visit.val == null ? "" : null; draw(); }, none: () => toast("קודם בוחרים פנסים.") });
     if (mode !== "gap" && mode !== "words" && mode !== "type" && visit.val != null) return h("div", { class: "controls pad val" }, enc(true), valuePad());
     if (mode === "gap" && state.typing) return h("div", { class: "controls typed" }, cmd,
       h("button", { type: "button", class: "lines", "aria-label": "לשורות המוכנות", onclick: () => { state.typing = false; state.tokens = []; draw(); } }, icon("next"), h("span", null, "לשורות המוכנות")),
@@ -413,6 +413,22 @@ export function playScreen({ root, data, stage, next, unit }) {
       state.goal ? view(session.goal, state.goal.look, { caption: tag, width: stageWidth() }) : target ? view(session.goal, cp.view || cp.look, { caption: "המטרה", width: stageWidth() }) : state.peek ? view(session.show, asLook(session.show.cueLook(no, seq)), { caption: tag, width: stageWidth() }) : view(session.show, session.show.look(session.now()), { selected: session.show.programmer.selection, ring: state.ring, onTap, width: stageWidth() }),
       tag && h("span", { class: "tag" }, bidi(tag)));
   }
+  /** בזמן גרירה של נוב או פיידר: הבמה מראה את הערך עוד לפני שמרימים. שום דבר לא נשמר. v = null: חוזרים למה שיש */
+  function preview(what, v) {
+    const box = root.querySelector(".do>.stagebox:not(.line)"); if (!box) return;
+    if (v == null) return box.replaceWith(stagebox(session.done || isPatch ? null : tapFixture));
+    const show = session.show, t = session.now(); let look, hot;
+    if (what.attr) {
+      hot = show.programmer.selection; look = show.look(t);
+      for (const fid of hot) for (const a of show.patch.mode(show.patch.get(fid)).attrs) if (a.base === what.attr) look[fid][a.attr].v = what.attr === "Dimmer" ? v * show.masterOf(fid) : v;
+    } else {
+      const it = what.group ? show.groups.get(what.group) : show.players.get(what.seq), key = what.group ? "master" : "fader", was = it[key];
+      it[key] = v; look = show.look(t); it[key] = was; // look רק קורא, ולכן מחזירים מיד
+      hot = what.group ? it.fixtures : show.patch.ids().filter(f => Object.values(look[f]).some(c => c.seq === what.seq));
+    }
+    box.replaceWith(h("div", { class: "stagebox", "data-live": "" }, view(show, look, { selected: show.programmer.selection, ring: state.ring, width: stageWidth(), hot, ghost: !!what.attr && what.attr !== "Dimmer" })));
+  }
+
   /** כל עוד קיו עובר, הבמה והמספרים זזים איתו */
   function animate() {
     cancelAnimationFrame(frame); let last = 0;

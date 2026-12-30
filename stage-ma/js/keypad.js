@@ -99,7 +99,7 @@ export const TEST_WORDS = ["Preset", "Cue", "CueFade", "Go+", "/Merge"]; // במ
 export const wordsPanel = ({ press, list = WORDS, with100 = false }) => h("div", { class: "words", dir: "ltr" }, list.map(w => { const [label, word] = Array.isArray(w) ? w : [w, w]; return h("button", { type: "button", onclick: () => press(word) }, label); }), with100 && key100(press));
 
 /** fader: false במבחן שבו מקלידים. נשארים רק הכפתורים של התכונות */
-export function encoder({ show, attr, choose, run, press, t = 0, fader = true, typed = null, type, none }) {
+export function encoder({ show, attr, choose, run, press, t = 0, fader = true, typed = null, type, none, live }) {
   const fid = show.programmer.selection[0], base = attr, [min, max] = rangeOf(base);
   const has = fid && show.patch.mode(show.patch.get(fid)).attrs.find(a => a.base === base);
   const value = has ? Math.round(show.look(t)[fid][has.attr].v) : 0;
@@ -109,7 +109,7 @@ export function encoder({ show, attr, choose, run, press, t = 0, fader = true, t
     h("div", { class: "chips", role: "group", "aria-label": "תכונה" }, ENCODERS.map(([label, name]) => h("button", { type: "button", "aria-pressed": String(name === attr), onclick: () => choose(name) }, label)), help(base === "Dimmer" ? "at" : base.startsWith("Color") ? "color" : "pantilt"), !fader && key100(press)),
     fader && h("div", { class: "fader" },
       h("button", { type: "button", class: "val" + (typed != null ? " on" : ""), "aria-label": `ערך ${base}, לכתוב מספר`, onclick: tap }, h("small", null, attr.replace("Color ", "")), out),
-      knob({ label: `אנקודר ${base}`, value, min, max, show: v => { if (has && typed == null) out.textContent = v; }, commit: v => has ? run(cmd(v)) : none(), tap }),
+      knob({ label: `אנקודר ${base}`, value, min, max, show: v => { if (has && typed == null) out.textContent = v; }, commit: v => has ? run(cmd(v)) : none(), tap, live: has ? live : undefined }),
       key100(press)));
 }
 

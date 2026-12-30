@@ -160,6 +160,9 @@ figcaption{padding:2px 8px;font-size:13px;color:var(--t2)}
 .person{fill:var(--t2)}
 .lamp.aside{opacity:.45}
 .lamp .hit{fill:transparent}
+.lamp.hot .body{stroke:var(--sel);stroke-width:3.5}
+.ghost{fill:none;stroke-width:1;stroke-dasharray:4 3;opacity:.7}
+.bubble{white-space:nowrap;position:fixed;z-index:6;transform:translate(-50%,-100%);min-width:2.6em;padding:2px 12px;text-align:center;font-size:44px;font-weight:700;line-height:1.15;background:var(--scr);color:var(--glow);border:2px solid var(--glow);border-radius:var(--r);pointer-events:none}
 .fog{fill:var(--fog)}
 .lamp .body{fill:var(--lamp);stroke:var(--t2);stroke-width:1.5}
 .lamp.sel .body{stroke:var(--sel);stroke-width:3.5}

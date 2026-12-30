@@ -62,7 +62,7 @@ function beam(points, [x1, y1, x2, y2], color, power) {
 const PERSON = "M0 -46a5.5 5.5 0 1 1 .01 0zM-7 -43q7 -3 14 0l2 20h-4l-1 23h-3l-1 -20l-1 20h-3l-1 -23h-4z";
 
 /** small: תמונה קטנה, בלי שמות ומספרים. focus: הפנסים שהתרגיל עוסק בהם. האחרים, כל עוד הם באור עבודה, חיוורים ובלי קרן. person: מי שעומד על הבמה */
-export function stageView({ show, rig, look, selected = [], ring = [], onTap = null, caption = "", focus = null, person = "", small = false, width = WIDTH }) {
+export function stageView({ show, rig, look, selected = [], ring = [], onTap = null, caption = "", focus = null, person = "", small = false, width = WIDTH, hot = null, ghost = false }) {
   const L = small ? 0 : NAMES, W = small ? 340 : width;
   const svg = s("svg", { viewBox: `0 -5 ${W} ${H + 5}`, class: "stageview", role: "img", "aria-label": caption || "הבמה", direction: "ltr" });
   const bars = s("g"), beams = s("g"), lamps = s("g"), named = new Map(), left = X => X > W - 26; // בריג צפוף המספר ליד הפנס ולא מעליו, כדי ששורה אחת לא תכסה את המספרים של השנייה
@@ -73,24 +73,28 @@ export function stageView({ show, rig, look, selected = [], ring = [], onTap = n
     const type = show.patch.get(fid).type, spec = rowOf(fid), row = look[fid], X = x.get(fid), Y = spec.y;
     if (!row) continue;
     if (!named.has(Y)) { named.set(Y, type); bars.append(s("line", { x1: L + 2, x2: W - 4, y1: Y, y2: Y, class: "bar" })); if (!small) bars.append(s("text", { x: 4, y: Y + 3.5, class: "rowname" }, rowName(show.lib.type(type)))); }
-    const d = level(row), aside = focus && !focus.includes(fid) && d <= 0.25, rgb = colorOf(row), color = `rgb(${rgb.join(",")})`;
+    const d = level(row), on = !!hot && hot.includes(fid), aside = hot ? !on : focus && !focus.includes(fid) && d <= 0.25, rgb = colorOf(row), color = `rgb(${rgb.join(",")})`;
     if (type === "farm-phantom-f5") { const fog = (row.Fog?.v || 0) / 100; if (fog) beams.append(s("ellipse", { cx: X, cy: Y + 30, rx: 90, ry: 22, class: "fog", opacity: fog * 0.3 })); }
     if (d > 0.01 && spec.glow) beams.append(s("circle", { cx: X, cy: Y, r: 20, fill: color, opacity: (0.35 * d).toFixed(2) }));
-    if (d > 0.01 && spec.beam && !aside) {
+    const faint = on && ghost && d <= 0.01; // Pan, Tilt או צבע בפנס כבוי: קרן מקווקוות, כדי שיהיה מה לראות
+    if ((d > 0.01 || faint) && spec.beam && (!aside || hot)) {
       let ex = X, ey = spec.beam === "up" ? Y - 74 : FLOOR;
       if (spec.moves) {
         const pan = (row.Pan?.v || 0) * Math.PI / 180, tilt = (row.Tilt?.v || 0) * Math.PI / 180, len = FLOOR - Y;
         ex = X + Math.sin(pan) * (0.3 + 0.7 * Math.abs(Math.sin(tilt))) * len * 0.9;
         ey = Y + Math.max(0.35, Math.abs(Math.cos(tilt))) * len;
       }
-      beams.append(...beam(`${X - 3},${Y} ${X + 3},${Y} ${ex + (spec.end || 14)},${ey} ${ex - (spec.end || 14)},${ey}`, [X, Y, ex, ey], color, 0.08 + 0.62 * d));
+      const half = (spec.end || 14) * (0.35 + 0.85 * (faint ? 0.6 : d)), points = `${X - 3},${Y} ${X + 3},${Y} ${ex + half},${ey} ${ex - half},${ey}`; // הקרן גדלה עם הערך
+      beams.append(...beam(points, [X, Y, ex, ey], color, (faint ? 0.2 : 0.1 + 0.75 * d) * (aside && hot ? 0.2 : 1)));
+      if (faint) beams.append(s("polygon", { points, class: "ghost", stroke: color }));
     }
+    if (d > 0.01 && !spec.glow && !aside) beams.append(s("circle", { cx: X, cy: Y, r: (spec.r || 9) + 2 + 8 * d, fill: color, opacity: (0.3 * d).toFixed(2) })); // הילה שגדלה עם הערך
     const sel = selected.includes(fid), r = spec.r || 9;
-    const g = s("g", { class: "lamp" + (sel ? " sel" : "") + (bad.has(fid) ? " bad" : "") + (aside ? " aside" : ""), "data-fid": fid, ...(onTap && { tabindex: 0, role: "button", "aria-label": `Fixture ${fid}, ${show.lib.type(type).class}`, "aria-pressed": String(sel) }) },
+    const g = s("g", { class: "lamp" + (sel ? " sel" : "") + (bad.has(fid) ? " bad" : "") + (aside ? " aside" : "") + (on ? " hot" : ""), "data-fid": fid, ...(onTap && { tabindex: 0, role: "button", "aria-label": `Fixture ${fid}, ${show.lib.type(type).class}`, "aria-pressed": String(sel) }) },
       s("circle", { cx: X, cy: Y, r: spec.hit || 14, class: "hit" }),
       ring.includes(fid) && s("circle", { cx: X, cy: Y, r: r + 4, class: "ring" }),
       s("circle", { cx: X, cy: Y, r, class: "body" }),
-      s("circle", { cx: X, cy: Y, r: r - 2, fill: color, opacity: d.toFixed(2) }),
+      d > 0.005 && s("circle", { cx: X, cy: Y, r: ((r - 1) * (0.3 + 0.7 * d)).toFixed(1), fill: color, opacity: (0.6 + 0.4 * d).toFixed(2), class: "fill" }), // ריק באפס, והמילוי גדל
       !small && s("text", spec.side && spec.beam !== "up" ? { x: left(X) ? X - 9 : X + 9, y: Y + 3, class: "fid side" + (left(X) ? " left" : "") } : { x: X, y: spec.beam === "up" ? Y + 18 : Y - 12, class: "fid" }, String(fid)));
     if (onTap) {
       g.addEventListener("click", () => onTap(fid));

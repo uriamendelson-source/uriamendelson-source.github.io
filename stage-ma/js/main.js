@@ -52,5 +52,7 @@ else {
     });
   }
   if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => { /* בלי התקנה ובלי עבודה ללא רשת, אבל האפליקציה עובדת */ });
+  // הקיר יושב ב-wall/ עם service worker משלו. נרשם גם מכאן, כדי שיעבוד בלי רשת לפני הביקור הראשון בו
+  if ("serviceWorker" in navigator) navigator.serviceWorker.register("wall/sw.js").catch(() => {});
   start().catch(e => { root.textContent = `האפליקציה לא נטענה: ${e.message}. נסה לרענן.`; });
 }

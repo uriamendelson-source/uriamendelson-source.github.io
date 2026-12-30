@@ -37,11 +37,11 @@ export function sheetWindow({ show, onTap, t = 0, attr = null, marks = NONE }) {
     })));
 }
 
-export function groupsWindow({ show, onTap, onMaster, marks = NONE }) {
+export function groupsWindow({ show, onTap, onMaster, onLive, marks = NONE }) {
   const groups = [...show.groups.values()].sort((a, b) => a.id - b.id);
   if (!groups.length) return h("p", { class: "empty" }, "אין עדיין Groups. בוחרים פנסים, ואז Store Group ומספר.");
   return h("div", { class: "groups" }, groups.map((g, i) => {
-    const [out, fader] = stand(`Master של Group ${g.id}`, g.master, v => onMaster(g.id, v));
+    const [out, fader] = stand(`Master של Group ${g.id}`, g.master, v => onMaster(g.id, v), v => onLive(g.id, v));
     return h("div", { class: "group" + (marks.has(`group:${g.id}`) ? " marked" : "") },
       h("button", { type: "button", dir: "ltr", onclick: () => onTap(g.id) }, h("b", null, `Group ${g.id}`), h("span", null, g.name || "בלי שם"), h("small", null, h("strong", null, [...new Set(g.fixtures.map(f => typeOf(show, f).class))].join(", ")), " ", g.fixtures.join(" "))),
       h("div", { class: "master" }, h("div", null, "Master", i === 0 && help("master")),
@@ -71,7 +71,7 @@ function columnsOf(show, seq) {
   for (const g of show.groups.values()) if (g.fixtures.some(f => used.has(f)) && !g.fixtures.every(f => covered.has(f))) { out.push({ name: g.name || `Group ${g.id}`, fid: g.fixtures.find(f => used.has(f)) }); g.fixtures.forEach(f => covered.add(f)); }
   return out;
 }
-export function cuesWindow({ show, peek, onPeek, onFader, marks = NONE }) {
+export function cuesWindow({ show, peek, onPeek, onFader, onLive, marks = NONE }) {
   const lists = [...show.sequences.values()].filter(q => q.cues.length && q.id !== WORK_LIGHT);
   if (!lists.length) return h("p", { class: "empty" }, "אין עדיין קיוז. נותנים ערכים, ואז Store Cue ומספר.");
   const cell = (seq, cue, state, fid) => {
@@ -82,7 +82,7 @@ export function cuesWindow({ show, peek, onPeek, onFader, marks = NONE }) {
   };
   return h("div", { class: "cues" }, lists.map((seq, k) => {
     const player = show.players.get(seq.id), cols = columnsOf(show, seq), exec = [...show.executors].find(([, id]) => id === seq.id)?.[0];
-    const fader = exec && stand(`פיידר של Executor ${exec}`, player.fader, v => onFader(seq.id, v));
+    const fader = exec && stand(`פיידר של Executor ${exec}`, player.fader, v => onFader(seq.id, v), v => onLive(seq.id, v));
     return h("section", null,
       h("header", { dir: "ltr" }, h("b", null, `Sequence ${seq.id}`), exec && h("small", null, `Executor ${exec}`), k === 0 && help("cuesheet")),
       h("div", { class: "execrow", dir: "ltr" }, fader && h("div", { class: "exec" }, fader[1], fader[0]), h("div", { class: "scroll" }, h("table", { dir: "ltr" },

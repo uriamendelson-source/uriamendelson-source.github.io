@@ -7,12 +7,12 @@
 #home{display:flex;flex-direction:column;height:100dvh}
 .tabs{display:grid;grid-template-columns:1fr 1fr;flex:none;padding-top:env(safe-area-inset-top)}
 .tabs a{position:relative;display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px}
-.home-head{flex:none;display:flex;align-items:center;min-height:52px;padding:0 16px}
+.home-head{flex:none;display:flex;align-items:center;min-height:52px;padding:0 12px}
 /* בבית כפתור ההשתקה יושב בשורת השם, מתחת לסרגל */
 body:not(.playing) .mutebtn{top:calc(52px + env(safe-area-inset-top));right:auto;left:8px}
 .home-scroll{flex:1;min-height:0;overflow-y:auto;width:100%;max-width:560px;margin-inline:auto}
-.home-scroll{padding:8px 16px 0}
-.squares{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding-top:16px}
+.home-scroll{padding:8px 12px 0} /* שוליים ומרווח כמו בבמה MA: 12 ו-6 */
+.squares{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;padding-top:16px}
 .squares .sq{aspect-ratio:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:8px}
 @media (orientation:landscape){ .squares .sq{aspect-ratio:auto;min-height:128px} }
 .sq.wide{width:100%;min-height:96px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:16px;flex:none}
