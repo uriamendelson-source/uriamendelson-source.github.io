@@ -14,7 +14,7 @@ import { addr } from "./patch.js";
 import { load, save, midway, hash } from "./store.js";
 import { icon } from "./icons.js";
 import { openBook, help, readMore, fixturePage } from "./book.js";
-import { fixtureBadge, fixtureCard, fixtureStrip, fullName, shortName } from "./fixart.js";
+import { fixtureBadge, fixtureCard, fixtureStrip, fullName, shortName, kindOf } from "./fixart.js";
 import { spotOf } from "./spot.js";
 import { pinButtons, unpin, applyPins } from "./pins.js";
 import { WORK_LIGHT } from "./show.js";
@@ -281,6 +281,16 @@ export function playScreen({ root, data, stage, next, unit }) {
     return spotOf(fids, all, rig, short);
   }
   const currentFixture = () => { const { type, sel } = current(); return type && fixtureBadge(type, sel.length ? new Set(sel.map(f => typeOf(f).id)).size - 1 : 0, spot(type, sel.length ? sel : isPatch ? [] : session.solo || !session.current?.who.length ? [state.fid ?? session.current?.fid].filter(Boolean) : session.current.who, true)); };
+  /** התא הרביעי בשורת הכפתורים: ציור ולידו המספרים בשתי שורות. שם הדגם והסוג בחלון More, ונגיעה בתא פותחת אותו */
+  function fixtureCell(badge) {
+    if (!badge) return null;
+    // טווח אחד נשבר לשתי שורות (201 / –206). כמה טווחים: טווח בכל שורה
+    const lines = badge.querySelectorAll(".num bdi");
+    for (const n of lines) { const [from, to] = n.textContent.replace(/^Fixture /, "").split("–"); n.replaceChildren(...(lines.length > 1 ? [to ? `${from}–${to}` : from, h("br")] : to ? [from, h("br"), "–" + to] : [from])); }
+    return h("button", { type: "button", class: "fxcell", "aria-label": "הפנס: " + badge.textContent.trim(), "aria-expanded": String(state.more), onclick: toggleMore }, badge);
+  }
+  const toggleMore = () => { state.more = !state.more; state.hint = null; draw(); };
+  const fixtureName = () => { const { type, sel } = current(); if (!type) return null; const where = spot(type, sel.length ? sel : isPatch ? [] : session.current?.who || [], true); return h("p", { class: "fxname" }, h("bdi", { dir: "ltr" }, shortName(type)), " · ", h("bdi", null, kindOf(type).name), where && [" · ", h("bdi", { dir: "ltr" }, where.id)]); };
   /** לרוחב, במקום הציור: מספר השלב, שם הפנס והמספרים שלו יחד */
   function fixtureLine() {
     const { type, sel } = current(); if (!type) return null;
@@ -322,14 +332,16 @@ export function playScreen({ root, data, stage, next, unit }) {
 
   function task() {
     const cp = session.current, total = session.checkpoints.length;
-    return h("div", { class: "task", "data-solo": session.solo }, currentFixture(), fixtureLine(), isPatch && unpin(pinKind, draw),
+    return h("div", { class: "task", "data-solo": session.solo }, fixtureLine(), isPatch && unpin(pinKind, draw),
       session.solo ? h("p", null, h("b", { dir: "ltr", class: "count" }, `${layers.filter(l => session.ready(l)).length}/${layers.length}`), bidi(soloText())) : h("p", null, total > 1 && h("b", { dir: "ltr", class: "count" }, `${session.cp + 1}/${total}`), inline(cp.say)),
       h("div", { class: "tools" },
         h("button", { type: "button", onclick: check }, "Check"),
         layers.length > 0 && h("button", { type: "button", onclick: () => setSolo(!session.solo) }, session.solo ? "בשלבים" : "לבד"),
         h("button", { type: "button", onclick: showHint }, "Hint"),
-        h("button", { type: "button", "aria-expanded": String(state.more), onclick: () => { state.more = !state.more; state.hint = null; draw(); } }, "More")),
+        h("button", { type: "button", "aria-expanded": String(state.more), onclick: toggleMore }, "More"),
+        fixtureCell(currentFixture())),
       state.more && h("div", { class: "hint menu" },
+        fixtureName(),
         !isPatch && h("button", { type: "button", onclick: () => { state.target = !state.target; state.goal = null; state.more = false; draw(); } }, state.target ? "לחזור לבמה שלי" : "להראות את המטרה"),
         isPatch && pinButtons(pinKind, draw),
         session.kit && h("button", { type: "button", onclick: rebuild }, "למחוק הכול ולבנות מחדש"),
