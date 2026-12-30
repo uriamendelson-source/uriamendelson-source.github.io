@@ -1,6 +1,7 @@
 // נקודת הכניסה: טוען את הנתונים ומנתב לפי ה-hash. ?test=1 מריץ את הבדיקות במקום המסכים.
 import { FixtureLibrary } from "./fixtures.js";
 import { homeScreen, showUnit } from "./home.js";
+import "./align.js";
 import { playScreen } from "./play.js";
 import { initBook } from "./book.js";
 import { fromHome } from "./nav.js";

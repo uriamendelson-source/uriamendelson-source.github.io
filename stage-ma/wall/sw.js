@@ -1,9 +1,9 @@
 // Service worker: הקיר עובד בלי רשת. מעלים את VERSION בכל פרסום, אחרת הטלפון נשאר על הקבצים הישנים.
 // יושב ב-stage-ma/wall/ עם scope משלו, בתוך ה-scope של במה MA. כל אחד מוחק רק מטמון בקידומת שלו: הקיר "mawall-", הבמה "mastage-".
 // לא "wall-": ה-sw הישן בכתובת stage-wall/ מוחק כל מטמון שמתחיל כך. לא "stage-": ה-sw של הבמה הישנה מוחק כאלה.
-const PREFIX = "mawall-", VERSION = PREFIX + "v9";
-const FILES = ["./", "index.html", "theme.css", "layout.css", "icon.svg", "fonts/arimo.woff", "fonts/OFL.txt", "vendor/HYDRA-LICENSE.txt", "vendor/hydra-synth-1.4.0.js",
-  ...["levels", "engine", "audio", "parser", "domain-hydra", "domain-audio", "selftest", "start", "valuebox", "board", "app", "guess", "home", "editor"].map(n => `${n}.js`)];
+const PREFIX = "mawall-", VERSION = PREFIX + "v10";
+const FILES = ["./", "index.html", "theme.css", "layout.css", "icon.svg", "fonts/arimo.woff", "../../fonts/heebo-hebrew.woff2", "../../fonts/heebo-latin.woff2", "fonts/OFL.txt", "vendor/HYDRA-LICENSE.txt", "vendor/hydra-synth-1.4.0.js",
+  ...["align", "levels", "engine", "audio", "parser", "domain-hydra", "domain-audio", "selftest", "start", "valuebox", "board", "app", "guess", "home", "editor"].map(n => `${n}.js`)];
 const mine = () => caches.open(VERSION);
 
 self.addEventListener("install", e => {

@@ -438,7 +438,8 @@ export function playScreen({ root, data, stage, next, unit }) {
       it[key] = v; look = show.look(t); it[key] = was; // look רק קורא, ולכן מחזירים מיד
       hot = what.group ? it.fixtures : show.patch.ids().filter(f => Object.values(look[f]).some(c => c.seq === what.seq));
     }
-    box.replaceWith(h("div", { class: "stagebox", "data-live": "" }, view(show, look, { selected: show.programmer.selection, ring: state.ring, width: stageWidth(), hot, ghost: !!what.attr && what.attr !== "Dimmer" })));
+    const fresh = h("div", { class: "stagebox", "data-live": "" }, view(show, look, { selected: show.programmer.selection, ring: state.ring, width: stageWidth(), hot, ghost: !!what.attr && what.attr !== "Dimmer" }));
+    fresh.style.height = box.style.height; box.replaceWith(fresh);
   }
 
   /** כל עוד קיו עובר, הבמה והמספרים זזים איתו */
@@ -449,7 +450,7 @@ export function playScreen({ root, data, stage, next, unit }) {
       const running = session.moving();
       if (!held && (now - last > 45 || !running)) {
         last = now; const live = root.querySelector(".stagebox[data-live]"), body = ["Sheet", "DMX"].includes(state.tab) && root.querySelector(".winbody");
-        live?.replaceWith(stagebox(session.done || isPatch ? null : tapFixture));
+        if (live) { const fresh = stagebox(session.done || isPatch ? null : tapFixture); fresh.style.height = live.style.height; live.replaceWith(fresh); }
         if (body) { const top = body.scrollTop; body.replaceWith(windowPane().querySelector(".winbody")); root.querySelector(".winbody").scrollTop = top; }
         if (!running) return;
       }
@@ -557,7 +558,15 @@ export function playScreen({ root, data, stage, next, unit }) {
   function fitTask(before) {
     const p = root.querySelector(".do .task p"); if (!p) return;
     const more = () => p.toggleAttribute("data-more", p.scrollTop + p.clientHeight < p.scrollHeight - 2);
-    for (let size = 13.5; land.matches && size >= 12.5 && p.scrollHeight > p.clientHeight + 2; size -= 0.5) p.style.fontSize = `${size}px`;
+    p.style.fontSize = "";
+    for (let size = land.matches ? 18 : 19; size >= (land.matches ? 15 : 19) && p.scrollHeight > p.clientHeight + 2; size -= 1) p.style.fontSize = `${size}px`;
+    // לאורך, ועדיין לא נכנס: ההוראה מקבלת את כל הגובה שלה, והבמה מתכווצת במקום שהאותיות יקטנו
+    const page = p.closest(".do"), box = page.querySelector(":scope>.stagebox:not(.line)"), body = page.querySelector(".winbody");
+    if (!land.matches && box) {
+      box.style.height = ""; p.style.maxHeight = p.scrollHeight > p.clientHeight + 2 ? "none" : "";
+      const short = () => page.scrollHeight - page.clientHeight > 1 || body && body.getBoundingClientRect().height < 60;
+      for (let height = box.offsetHeight; height > 64 && short(); height -= 4) box.style.height = `${height - 4}px`;
+    }
     if (before?.text === p.textContent) p.scrollTop = before.top;
     p.addEventListener("scroll", more, { passive: true }); more();
   }

@@ -199,3 +199,17 @@ a{color:var(--link)}
 /* ---------- תנועה ---------- */
 .a-wall.celebrate{position:fixed;inset:0;z-index:40}
 .grow{position:fixed;z-index:35;pointer-events:none;border-radius:var(--r)}
+
+/* ---------- טקסט בעברית: Heebo, גדול וממורכז (אוריה, 30.12). מספרים, מקשים, טבלאות וקוד נשארים Arimo ---------- */
+@font-face{font-family:"Heebo";src:url("../../fonts/heebo-hebrew.woff2") format("woff2");font-weight:400 700;font-display:swap;unicode-range:U+0307-0308,U+0590-05FF,U+200C-2010,U+20AA,U+25CC,U+FB1D-FB4F}
+@font-face{font-family:"Heebo";src:url("../../fonts/heebo-latin.woff2") format("woff2");font-weight:400 700;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215}
+.sheet .card,.tip{font-family:"Heebo","Arimo",Arial,sans-serif}
+.sheet .card :is(button,table,pre,code,textarea,input){font-family:var(--font)}
+.sheet .card p{font-size:22px;line-height:1.4;text-align:center}
+.sheet .card p+p{margin-top:8px}
+.sheet .card li{font-size:19px;line-height:1.4}
+.sheet h3{text-align:center}
+.tip{font-size:19px;line-height:1.35;text-align:center}
+.sheet .card :is(table,pre,td,th){text-align:start}
+/* יותר משלוש שורות: מיושר לימין (align.js) */
+html body :is(p,span,div).long.long{text-align:start;text-wrap:wrap}
