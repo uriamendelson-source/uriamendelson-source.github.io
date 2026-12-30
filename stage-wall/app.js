@@ -170,7 +170,7 @@ function growInto(el, run){
   if(still()||!el.animate){ run(); return; }
   growing=true;
   const d=document.createElement("div"), cs=getComputedStyle(el); d.className="grow";
-  d.style.setProperty("background",cs.backgroundColor==="rgba(0, 0, 0, 0)"? getComputedStyle(document.documentElement).getPropertyValue("--sf") : cs.backgroundColor);
+  d.style.setProperty("background",/^rgba.*, 0\)$/.test(cs.backgroundColor)? getComputedStyle(document.documentElement).getPropertyValue("--sf") : cs.backgroundColor);
   const from=rectOf(el); Object.entries(from).forEach(([k,v])=>d.style.setProperty(k,v)); document.body.appendChild(d);
   d.animate([{...from,borderRadius:cs.borderRadius},{...fullRect(),borderRadius:"0px"}],{duration:550,easing:"cubic-bezier(.4,0,.2,1)",fill:"forwards"}).onfinish=()=>{
     run();

@@ -35,8 +35,8 @@ body:not(.playing) .mutebtn{top:calc(52px + env(safe-area-inset-top));right:auto
 .a-code{grid-area:code;display:flex;align-items:stretch;gap:8px;margin:8px 8px 4px;min-width:0}
 .screen-code{flex:1;min-width:0;display:flex;align-items:center;gap:8px;padding:4px 8px;min-height:52px}
 .a-code code,.a-code textarea{flex:1;min-width:0;width:100%;text-align:left;margin:0;padding:0;overflow-wrap:anywhere}
-.a-code textarea{height:41px}
-.multiline .a-code textarea{height:61px}
+.a-code textarea{height:44px}
+.multiline .a-code textarea{height:65px}
 .views{display:flex;align-items:center;gap:4px;flex:none;direction:rtl}
 .cinfo{flex:none}
 .a-panel{grid-area:panel;overflow-y:auto;padding:8px 8px 16px}
