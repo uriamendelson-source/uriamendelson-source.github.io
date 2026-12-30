@@ -26,7 +26,9 @@
   color-scheme:dark;
 }
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.45 var(--font);overscroll-behavior:none;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+/* משיכה למטה לא מרעננת את הדף. חייב להיות על html: מ-Chrome 140 הדפדפן מתעלם מהערך שעל body, וכל השלב התחיל מחדש (30.12) */
+html,body,dialog{overscroll-behavior:none}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.45 var(--font);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
 button,input,select{font:inherit;color:inherit}
 button,.primary,summary{touch-action:manipulation;cursor:pointer}
 button{background:var(--sf2);border:0;border-radius:var(--r);min-height:40px;padding:4px 10px;user-select:none}
@@ -604,6 +606,7 @@ input[type="text"],select{background:var(--sf2);border:1px solid var(--line);bor
 dialog.ask{background:var(--sf);color:var(--tx);border:0;border-radius:var(--r);padding:16px;max-width:320px}
 dialog.ask p{margin-bottom:12px}
 dialog.ask button{margin:0 0 6px;width:100%}
+dialog::backdrop{overflow:auto;overscroll-behavior:none} /* גם משיכה על הרקע שמאחורי חלון לא מרעננת */
 dialog.ask::backdrop,dialog.tip::backdrop,dialog.book::backdrop{background:var(--shade)}
 
 /* ---------- סימן שאלה וספר ---------- */

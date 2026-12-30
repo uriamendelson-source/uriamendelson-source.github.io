@@ -38,6 +38,18 @@ export function runStageTests({ fixtures, rigs, units }, only = null) {
       s.checkpoints.forEach((c, i) => c.acts.forEach((a, k) => { s.act({ ...a }); const left = c.acts.slice(k + 1).find(x => /^(Store Cue|Go|Block|Off)/.test(x.cmd)); if (s.cp > i && left) must(false, `תחנה ${i + 1} עברה לפני ${left.cmd}`); }));
     });
   }
+  // עצירה באמצע שלב (30.12): שומרים כטקסט, מריצים מחדש, והמופע זהה בכל שדה. גם אחרי כל פעולה וגם כשממשיכים משם
+  const whole = s => JSON.stringify([[...s.show.patch.fixtures], s.show.programmer, [...s.show.groups], [...s.show.presets], [...s.show.sequences], [...s.show.players].map(([id, p]) => [id, p.current, p.fader, p.tracks]), [...s.show.executors], s.show.selectedSequence, s.cp, s.solo, s.last, s.lastGo, s.diff()]);
+  const through = s => JSON.parse(JSON.stringify(s.save()));
+  for (const stage of units.units.flatMap(u => u.stages)) test(`שלב ${stage.id}: חוזרים לכל נקודה באמצע, ומסיימים`, () => {
+    const s = new Session(lib, rigs, stage), x = new Session(lib, rigs, stage), list = solution(stage), mid = Math.floor(list.length / 2); if (stage.sheet && stage.id !== "5.8") s.setSolo(true);
+    list.forEach((it, i) => { if (i === mid) { const y = new Session(lib, rigs, stage); y.resume(through(s)); for (const rest of list.slice(mid)) must(y.act({ ...rest }).ok, rest.cmd || rest.k); must(!s.checkpoints.length || y.done, "אחרי החזרה אי אפשר לסיים: " + y.diff()); } s.act({ ...it }); x.resume(through(s)); must(whole(x) === whole(s), `אחרי ${it.cmd || it.k} חזר מופע אחר`); });
+  });
+  test("חוזרים גם אחרי שינוי ב-Patch ואחרי נגיעה ביד בשורות מוכנות (1.6, 4.1)", () => {
+    const a = new Session(lib, rigs, units.units[1].stages.find(s => s.id === "1.6")), f = a.show.patch.get(a.show.patch.ids()[0]), b = new Session(lib, rigs, a.stage); must(a.act({ k: "edit", rows: [{ ...f, universe: 4, address: 100, invertPan: true }] }).ok, "השינוי לא נכנס"); const before = whole(a);
+    must(!a.act({ k: "edit", rows: [{ ...a.show.patch.get(f.fid), address: 600 }] }).ok && whole(a) === before, "שינוי שנדחה השאיר סימן"); b.resume(through(a)); must(whole(b) === whole(a) && b.show.patch.get(f.fid).address === 100, "ה-Patch");
+    const c = new Session(lib, rigs, units.units[4].stages[0]), d = new Session(lib, rigs, c.stage); c.exec("Group 1 At 50"); const desk = structuredClone({ selection: c.show.programmer.selection, values: c.show.programmer.values }); c.exec("ClearAll"); c.putBack(desk); c.exec("At 60"); d.resume(through(c)); must(whole(d) === whole(c) && d.show.programmer.selection.length && d.show.programmer.selection.every(f => d.show.programmer.values[f].Dimmer.val.v === 60), "ה-Programmer");
+  });
   // דף תדריך: כל שורה נבדקת, כל בדיקה מופיעה בשורה, ולבד אי אפשר לדלג על אף תחנה
   for (const stage of units.units.flatMap(u => u.stages).filter(s => s.sheet)) test(`שלב ${stage.id}: דף התדריך והמצב "לבד"`, () => {
     const layers = layersOf(stage.sheet), s = new Session(lib, rigs, stage), last = s.checkpoints.at(-1); s.setSolo(true);

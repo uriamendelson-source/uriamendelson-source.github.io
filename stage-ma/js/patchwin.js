@@ -75,7 +75,7 @@ export function patchWindow({ session, editable, draft, redraw, act, edit, marks
       mode.byName.Pan && toggle(f.fid, "Pan"), mode.byName.Tilt && toggle(f.fid, "Tilt"), (mode.byName.Pan || mode.byName.Tilt) && help("invert"),
       editable && field("Address", num(addr(f.universe, f.address), { onchange: e => {
         const where = parseAddr(e.target.value);
-        draft.error = where ? edit([f.fid], () => [{ ...f, ...where }]) : { message: "כתובת כותבים כמו 1.121" };
+        draft.error = where ? edit([{ ...f, ...where }]) : { message: "כתובת כותבים כמו 1.121" };
         redraw();
       } }), "address"),
       editable && h("button", { type: "button", onclick: () => { draft.open = null; act({ k: "remove", fid: f.fid }); redraw(); } }, "Delete"),
@@ -86,7 +86,7 @@ export function patchWindow({ session, editable, draft, redraw, act, edit, marks
   // Mode לכל הסוג בבת אחת: הכתובות מתעדכנות ברצף מהראשון
   const setMode = (fids, mode) => {
     const first = patch.get(fids[0]), size = lib.mode(first.type, mode).footprint;
-    draft.error = edit(fids, () => fids.map((fid, i) => ({ ...patch.get(fid), mode, address: first.address + i * size })));
+    draft.error = edit(fids.map((fid, i) => ({ ...patch.get(fid), mode, address: first.address + i * size })));
     redraw();
   };
 

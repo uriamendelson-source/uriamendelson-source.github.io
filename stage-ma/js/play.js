@@ -10,7 +10,7 @@ import { keypad, encoder, ENCODERS, wordsPanel, TEST_WORDS, gapPanel, blankIn, b
 import { parse, FREE } from "./parser.js";
 import { format } from "./format.js";
 import { addr } from "./patch.js";
-import { load, save } from "./store.js";
+import { load, save, midway, hash } from "./store.js";
 import { icon } from "./icons.js";
 import { openBook, help, readMore, fixturePage } from "./book.js";
 import { fixtureBadge, fixtureCard, fixtureStrip, fullName, shortName } from "./fixart.js";
@@ -49,15 +49,34 @@ function newVisit(data, stage, saved) {
   state.home = state.tab; // הלשונית של היחידה, למעבר מלבד לשלבים
   // נענה בפעם קודמת: מציגים את הפתרון, כי מה שנעשה אז לא נשמר
   if (saved) { session.solve(); Object.assign(state, { reached: flowOf(session).length - 1, guess: saved.guess ?? null, stars: saved.stars, lost: saved.lost || [], programmer: !!saved.programmer, solved: true, quiz: Object.fromEntries(session.quiz.map((q, i) => [i, q.answer])) }); }
-  const visit = { session, state }; visits.set(stage.id, visit);
+  const visit = { session, state, stamp: hash(JSON.stringify([stage, session.rig, session.types.map(t => data.lib.type(t))])) }; visits.set(stage.id, visit);
+  visit.start = pack(visit);
   return visit;
 }
 
+/* ---------- אמצע שלב: נשמר אחרי כל פעולה, וחוזר אחרי רענון או סגירה (30.12) ----------
+   נשמרות הפעולות, והן רצות מחדש על המנוע. צילום של המנוע היה צריך להכיר כל שדה בו, וכל שדה חדש שנשכח היה חוזר חסר. */
+/** הטבעת והמטרה מוצגות לרגע, ולא נשמרות */
+function pack({ session, state: { ring, goal, ...state } }) { return JSON.stringify({ session: session.save(), state: { ...state, changed: state.changed && { ...state.changed, marks: [...state.changed.marks] } } }); }
+/** הביקור שנעצר באמצע, או null: אין שמירה, היא פגומה, או שהתוכן של השלב השתנה מאז */
+function resumed(data, stage) {
+  if (!midway.has(stage.id)) return null;
+  const visit = newVisit(data, stage, null), kept = midway.load(stage.id, visit.stamp);
+  const kind = v => Array.isArray(v) ? "list" : typeof v;
+  try {
+    for (const [k, v] of Object.entries(visit.state)) if (v !== null && k in kept.state && kind(v) !== kind(kept.state[k])) throw new Error(k); // גרסה אחרת שמרה את השדה הזה אחרת
+    visit.session.resume(kept.session); Object.assign(visit.state, kept.state, { changed: kept.state.changed && { ...kept.state.changed, marks: new Set(kept.state.changed.marks) } }); visit.back = true; return visit;
+  } catch { visits.delete(stage.id); midway.drop(stage.id); return null; }
+}
+let keepNow = null; // הקלדה בטופס לא מציירת מחדש, ואנדרואיד יכול לסגור את האפליקציה כשהיא ברקע
+for (const e of ["input", "change", "pagehide", "visibilitychange"]) addEventListener(e, () => keepNow?.());
+
 export function playScreen({ root, data, stage, next, unit }) {
-  const saved = load().stages, visit = visits.get(stage.id) || newVisit(data, stage, saved[stage.id]);
+  const saved = load().stages, visit = visits.get(stage.id) || resumed(data, stage) || newVisit(data, stage, saved[stage.id]);
   const { session, state } = visit, rig = session.rig, flow = flowOf(session);
   const isPatch = session.isPatch, table = isPatch && !session.kit && tableOf(stage.brief), main = stage.book[0];
-  if (landing) { state.phase = landing === "end" ? flow[state.reached] : "brief"; landing = null; }
+  if (visit.back) landing = null; // חוזרים בדיוק למקום שנעצר, גם כשמגיעים מהחצים
+  else if (landing) { state.phase = landing === "end" ? flow[state.reached] : "brief"; landing = null; }
   else if (state.stars != null) state.phase = "brief"; // שלב גמור שנפתח מהרשימה
   const lines = session.checkpoints.flatMap(c => c.acts).map(a => ({ ...a, text: a.cmd || (a.k === "fader" ? `Executor 201 Fader ${a.value}%` : `Group ${a.id} Master ${a.value}%`) }));
   const layers = layersOf(stage.sheet), focus = layers.length ? [...session.touched, ...[...session.goal.sequences.values()].filter(q => q.id !== WORK_LIGHT).flatMap(q => q.cues.flatMap(c => Object.keys(c.data).map(Number)))] : null;
@@ -85,14 +104,7 @@ export function playScreen({ root, data, stage, next, unit }) {
     tell(before);
     return r;
   }
-  function edit(fids, build) {
-    const patch = session.show.patch, was = snapshot(session.show, session.now()), before = new Map(patch.fixtures), next = build();
-    fids.forEach(f => patch.remove(f));
-    const problems = next.flatMap(f => patch.add(f).problems);
-    if (problems.length) { patch.fixtures = before; return { message: problems[0].message }; }
-    tell(was); after({ advanced: session.advance() });
-    return null;
-  }
+  const edit = rows => { const r = act({ k: "edit", rows }); return r.ok ? null : { message: r.message }; };
   function run(cmd, choice) {
     state.peek = null; state.goal = null; cmd = titled(cmd);
     const inLine = mode === "gap" && same(cmd, lines[state.line]?.cmd); if (inLine) backToLines(); else if (mode === "gap") state.desk ??= desk();
@@ -117,7 +129,7 @@ export function playScreen({ root, data, stage, next, unit }) {
   const stored = ({ ast, did }) => `${ast.what} ${did.group ?? did.preset ?? did.cue}${ast.name ? ` "${ast.name}"` : ""}`;
   /* שורות מוכנות (יחידות 3 עד 5): מה שעושים ביד בין השורות לא שובר אותן. ה-Programmer נשמר לפני הנגיעה הראשונה, וחוזר לפני השורה הבאה */
   const desk = () => structuredClone({ selection: session.show.programmer.selection, values: session.show.programmer.values });
-  function backToLines() { if (!state.desk) return; if (JSON.stringify(state.desk) !== JSON.stringify(desk())) toast("ממשיכים מהשורות. מה שעשית ביד ב-Programmer ירד."); Object.assign(session.show.programmer, state.desk); state.desk = null; }
+  function backToLines() { if (!state.desk) return; if (JSON.stringify(state.desk) !== JSON.stringify(desk())) toast("ממשיכים מהשורות. מה שעשית ביד ב-Programmer ירד."); session.putBack(state.desk); state.desk = null; }
   const same = (a, b) => { try { return !!b && format(parse(a), "ma3") === format(parse(b), "ma3"); } catch { return false; } };
   function ask(cmd, question) {
     const dialog = h("dialog", { class: "ask" }, h("p", null, question.message),
@@ -183,8 +195,10 @@ export function playScreen({ root, data, stage, next, unit }) {
   function restart() {
     session.restart(); lose({ what: "התחלת מהתחלה" }); document.querySelector(".toast")?.remove();
     Object.assign(state, { tokens: [], last: null, changed: null, line: 0, desk: null, typing: false, hint: null, draft: {}, target: false, goal: null, more: false, stuck: false, peek: null, fid: null, quiz: {}, phase: flow[1], reached: 1 });
-    draw(); window.scrollTo(0, 0);
+    draw(); clean(visit); window.scrollTo(0, 0);
   }
+  /** התחלה מחדש מוחקת את השמירה. השמירה הבאה היא רק אחרי הפעולה הבאה */
+  function clean(v) { v.start = pack(v); midway.drop(stage.id); }
   /** טבלה ריקה, ודף הציוד פתוח. לא טעות, אז לא מוריד כוכב */
   function rebuild() {
     act(session.show.patch.ids().map(fid => ({ k: "remove", fid })));
@@ -205,13 +219,13 @@ export function playScreen({ root, data, stage, next, unit }) {
   const replay = () => { visits.delete(stage.id); newVisit(data, stage, null); playScreen({ root, data, stage, next, unit }); window.scrollTo(0, 0); };
 
   /** מהתחלה גם אחרי שעברת: ישר לביצוע, עם אותו ניחוש */
-  const again = () => { const guess = state.guess; visits.delete(stage.id); const { session: s, state: fresh } = newVisit(data, stage, null); if (session.solo) { s.setSolo(true); fresh.tab = BRIEF; } Object.assign(fresh, { guess, phase: flow[1], reached: 1 }); landing = "end"; playScreen({ root, data, stage, next, unit }); window.scrollTo(0, 0); };
+  const again = () => { const guess = state.guess; visits.delete(stage.id); const { session: s, state: fresh } = newVisit(data, stage, null); if (session.solo) { s.setSolo(true); fresh.tab = BRIEF; } Object.assign(fresh, { guess, phase: flow[1], reached: 1 }); landing = "end"; playScreen({ root, data, stage, next, unit }); clean(visits.get(stage.id)); window.scrollTo(0, 0); };
   /** באמצע השלב זה מוריד כוכב, כמו תחת "עוד". אחרי שעברת, מתחילים נקי (כלל 8: הכפתור נמצא בכל מסך) */
   const passed = () => state.stars != null || state.phase !== "brief" && state.phase !== "quiz" && (!flow.includes("do") || session.done);
   const againButton = () => h("button", { type: "button", class: "wide", onclick: () => passed() ? again() : restart() }, "להתחיל מהתחלה");
 
   /* ---------- חצים: בין המסכים של השלב, ובין השלבים שנענו ביחידה ---------- */
-  const seen = s => saved[s.id] || load().stages[s.id] || visits.has(s.id);
+  const seen = s => saved[s.id] || load().stages[s.id] || visits.has(s.id) || midway.has(s.id);
   const at = unit.stages.indexOf(stage), before = unit.stages.slice(0, at).reverse().find(seen), later = unit.stages.slice(at + 1).find(seen);
   const jump = (s, where) => { landing = where; swap(s.id); };
   function arrows() {
@@ -469,6 +483,11 @@ export function playScreen({ root, data, stage, next, unit }) {
   }
 
   const stale = () => !root.isConnected || root.dataset.stage !== stage.id || visits.get(stage.id) !== visit; // אחרי "להתחיל מהתחלה" טיימר של הניסיון הקודם לא מצייר אותו שוב
+  /** שלב שנגמר, או שעוד לא נגעו בו, לא צריך שמירה */
+  function keep() {
+    if (stale()) return;
+    const now = pack(visit); if (state.stars != null || now === visit.start) midway.drop(stage.id); else midway.save(stage.id, visit.stamp, now);
+  }
   function draw() {
     if (stale()) return;
     // ציור מחדש לא מקפיץ את הגלילה בתוך החלון
@@ -482,8 +501,14 @@ export function playScreen({ root, data, stage, next, unit }) {
     fitTask(before);
     if (state.phase === "do" && session.moving()) animate();
     const now = root.querySelector(".script .now"); if (now) now.parentElement.scrollTop = now.offsetTop - now.parentElement.offsetTop - 24;
+    keep();
   }
 
-  root.dataset.stage = stage.id; delete root.dataset.phase; redraw = draw; watchKeyboard(root);
-  draw();
+  root.dataset.stage = stage.id; delete root.dataset.phase; redraw = draw; keepNow = keep; watchKeyboard(root);
+  const { back } = visit; visit.back = false;
+  try { draw(); } catch (e) { // שמירה שהמסך לא יודע לצייר: מתחילים את השלב כרגיל
+    if (!back) throw e;
+    midway.drop(stage.id); visits.delete(stage.id); return playScreen({ root, data, stage, next, unit });
+  }
+  if (back) toast("ממשיכים מאיפה שעצרת. מה שעשית נשמר.");
 }

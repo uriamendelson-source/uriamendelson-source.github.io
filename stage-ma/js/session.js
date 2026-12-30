@@ -41,6 +41,12 @@ export function apply(s, rigs, it, t = it.t || 0) {
     if (problems.length) added.forEach(f => s.patch.remove(f));
     return { ok: !problems.length, problems, message: problems[0]?.message };
   }
+  if (it.k === "edit") { // פנסים שכבר ב-Patch, אחרי השינוי: כולם או אף אחד
+    const was = new Map(s.patch.fixtures); it.rows.forEach(f => s.patch.remove(f.fid));
+    const problems = it.rows.flatMap(f => s.patch.add(f).problems); if (problems.length) s.patch.fixtures = was;
+    return { ok: !problems.length, problems, message: problems[0]?.message };
+  }
+  if (it.k === "desk") { Object.assign(s.programmer, structuredClone(it.desk)); return { ok: true }; }
   throw new Error("פעולה לא מוכרת " + it.k);
 }
 
@@ -79,7 +85,7 @@ export class Session {
     this.rig = rigs.rigs.find(r => r.id === this.block.rig); if (!this.rig) throw new Error(`${stage.id}: אין ריג ${this.block.rig}`);
     this.quiz = []; this.checkpoints = []; this.look = ""; this.solo = false; this.build(); this.restart();
   }
-  restart() { this.show = newShow(this.lib, this.rigs, this.block); this.cp = 0; this.start = this.clock(); this.skip = 1; this.last = 0; this.lastGo = null; }
+  restart() { this.show = newShow(this.lib, this.rigs, this.block); this.cp = 0; this.start = this.clock(); this.skip = 1; this.last = 0; this.lastGo = null; this.log = []; }
   now() { return Math.max(this.last, this.clock() - this.start + this.skip); }
   /** יש Fade שעוד רץ */
   moving() { const t = this.now(); return [...this.show.players.values()].some(p => p.until > t); }
@@ -234,10 +240,19 @@ export class Session {
   }
   act(item) {
     const t = this.now() + STEP, r = apply(this.show, this.rigs, item, t);
-    if (r.ok) { this.last = t; if (["go", "goto"].includes(r.ast?.type)) this.lastGo = t; r.advanced = this.advance(); }
+    if (r.ok) { this.last = t; this.log.push({ ...item, t }); if (["go", "goto"].includes(r.ast?.type)) this.lastGo = t; r.advanced = this.advance(); }
     return r;
   }
   exec(cmd, choice) { return this.act({ k: "cmd", cmd, choice }); }
+  /** מחזיר את ה-Programmer למה שהיה, בלי לבדוק אם התחנה עברה */
+  putBack(desk) { const item = { k: "desk", desk, t: this.now() }; apply(this.show, this.rigs, item); this.log.push(item); }
+  /** אמצע השלב, לשמירה: כל מה ששינה את המופע, עם הזמן שלו, ואיפה עומדים. כל שינוי במופע חייב לעבור דרך act או putBack, אחרת הוא לא יחזור */
+  save() { const { log, cp, solo, last, lastGo } = this; return { log, cp, solo, last, lastGo }; }
+  /** מריץ את הרשימה מחדש. המנוע דטרמיניסטי, ולכן מגיעים לאותו מופע בדיוק. Fade שרץ כשעצרנו כבר נגמר */
+  resume({ log, cp, solo, last, lastGo }) {
+    this.restart(); for (const it of log) { const r = apply(this.show, this.rigs, it); if (!r.ok) throw new Error(`${this.stage.id}: ${r.message}`); }
+    Object.assign(this, { log, cp, solo, last, lastGo }); this.skip = last + 60;
+  }
   /** מריץ את הפתרון עד הסוף: לשלב שכבר נענה, כשחוזרים אליו אחרי שהאפליקציה נסגרה */
   solve() { this.restart(); for (const c of this.checkpoints) for (const a of c.acts) { const r = this.act({ ...a }); if (!r.ok) throw new Error(`${this.stage.id}: ${r.message}`); this.skip += 60; } }
   /** הפתרון של הנקודה הנוכחית, ומה שכבר בוצע ממנו לא מסומן: רק טקסט לרמז */
