@@ -12,10 +12,10 @@
   const {read, write} = Frame, STEPS=[60,80,100], NEAR=3;
   // mode: 0 מנגן לבד, 1 עם סימון, 2 רק באוזן · guide: הסימון שלפני ההקשה (תווים יורדים או טבעת) · names: שם מתחת לציור · hat: על איזו אצבע ההייהט · backing: שומעים גם מה שלא לוחצים
   // (ברירת מחדל: לא. אוריה, 29.12: ההייהט הרציף נשמע כמו מטרונום ומבלבל) · speed: האחוז שממנו מתחילים קטע שעוד לא כיוונו לו מהירות · bpm: המהירות שנבחרה, לשלבים ("course") ולכל קטע שנטען
-  const opt={hand:"left", hat:2, mode:1, guide:"notes", names:"", speed:60, bpm:{}, backing:false, orient:"landscape", step:Lines.COURSE[0], best:{}};
+  const opt={hand:"left", hat:2, mode:1, guide:"notes", names:"", speed:60, bpm:{}, backing:false, orient:"landscape", step:Lines.COURSE[0], best:{}, fing:"auto"}; // fing: "auto" חלוקת האצבעות לפי הליין, "hat" לפי הבחירה הידנית של ההייהט
   const saved=read("drums.v1")||{};
   { const o=saved, one=(k,list)=>{ if(list.includes(o[k])) opt[k]=o[k]; };
-    one("hand",["left","right"]); one("hat",[1,2,3,4]); one("mode",[0,1,2]); one("guide",["notes","ring"]); one("names",["","en","he"]); one("speed",STEPS); one("backing",[true,false]); one("orient",["landscape","portrait"]);
+    one("hand",["left","right","both"]); one("hat",[1,2,3,4]); one("mode",[0,1,2]); one("fing",["auto","hat"]); one("guide",["notes","ring"]); one("names",["","en","he"]); one("speed",STEPS); one("backing",[true,false]); one("orient",["landscape","portrait"]);
     if(typeof o.step==="string" && o.step.length<30) opt.step=o.step;
     if(o.best && typeof o.best==="object") for(const [k,v] of Object.entries(o.best)) if(/^[a-z0-9]{1,16}\.[a-z0-9]{1,8}@b?\d{2,3}$/.test(k) && Number.isFinite(v)) opt.best[k]=v;
     if(o.bpm && typeof o.bpm==="object") for(const [k,v] of Object.entries(o.bpm)) if(/^[a-z0-9]{1,16}$/.test(k) && Number.isInteger(v) && v>=10 && v<=400) opt.bpm[k]=v; }
@@ -35,16 +35,18 @@
 
   /* ---------- מה כתוב על המקש ---------- */
   const EN={kick:"Kick",snare:"Snare",clap:"Clap",hat:"Hat",openhat:"Hat",tom:"Tom",cym:"Cymbal",bass:"Bass",piano:"Piano",guitar:"Guitar"};
-  const NOTE={en:["C","C#","D","D#","E","F","F#","G","G#","A","A#","B"], he:["דו","דו דיאז","רה","רה דיאז","מי","פה","פה דיאז","סול","סול דיאז","לה","לה דיאז","סי"]};
+  const NOTE=["C","C#","D","D#","E","F","F#","G","G#","A","A#","B"];
   const role = r => now().piece.roles.find(x=>x.id===r);
   // בלי שמות: כלום, חוץ ממקשים עם אותו ציור (שני תווים של אותו בס), ששם התו הוא מה שמבדיל ביניהם
   function label(ids, lang=opt.names){
     if(ids.length>1) return lang==="he"? ids.map(r=>role(r).name).join(" ו") : lang? ids.map(r=>EN[role(r).voice]).join(" + ") : "";
-    const r=role(ids[0]), twin=now().piece.roles.some(x=>x!==r && x.voice===r.voice), note=twin && Number.isInteger(r.n)? NOTE[lang==="he"? "he" : "en"][r.n%12] : "";
+    const r=role(ids[0]), twin=now().piece.roles.some(x=>x!==r && x.voice===r.voice), note=twin && Number.isInteger(r.n)? NOTE[r.n%12] : "";
     if(lang==="he" || (twin && !note)) return r.name;
     return lang? (EN[r.voice]+" "+note).trim() : note;
   }
-  const keys = () => Lines.keysOf(now().piece, opt.orient==="portrait"? 3 : 4, opt.hat); // לאורך שלושה מקשים (אוריה, 29.12)
+  const hand = () => opt.hand==="both" && opt.orient==="portrait"? "left" : opt.hand; // לאורך תמיד יד אחת
+  const keys = () => hand()==="both"? Lines.handsOf(now().piece) : opt.fing==="auto"? Lines.fingersOf(now().piece, opt.orient==="portrait"? 3 : 4) : Lines.keysOf(now().piece, opt.orient==="portrait"? 3 : 4, opt.hat); // לאורך שלושה מקשים (אוריה, 29.12)
+  const side = list => hand()==="left"? list : hand()==="right"? list.slice().reverse() : [2,1,0,3].filter(i=>i<list.length).map(i=>list[i]); // מימין לשמאל, כמו על המסך
 
   /* ---------- מהירות ---------- */
   const course = p => Lines.PIECES.includes(p), slot = p => course(p)? "course" : p.id;
@@ -61,7 +63,7 @@
   const PASS=60, passed = id => { const t=top(id); return !!t && t.pct>=PASS; };
   const save = () => write("drums.v1", opt);
   const change = fn => { fn(opt); save(); if(Kit.onchange) Kit.onchange(); };
-  const Kit = window.Kit = {opt, pieces, find, now, role, label, keys, after, tempo, range, keyOf, top, passed, save, change,
+  const Kit = window.Kit = {opt, pieces, find, now, role, label, keys, hand, side, after, tempo, range, keyOf, top, passed, save, change,
     legacyBuzz: saved.buzz===false, // אב-הטיפוס שמר רטט לבד
     get mine(){ return mine; },
     pick: id => change(()=>{ opt.step=id; }),

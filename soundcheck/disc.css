@@ -1,0 +1,105 @@
+/* מסך הבית עם התקליט המסתובב. ההסבר ב-disc.js. הצבעים מגיעים מ-frame.css. */
+:root,[data-app]{--dh-key:#2B2827;--dh-black:#000;--dh-dim:#0006} /* מקש הבית, השפה שלו, והצל */
+.dh{position:relative;width:100%;height:100%;min-height:0;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr) auto;grid-template-areas:"nums" "ttl" "well" "keys";
+  overflow:clip;direction:rtl;text-align:center;background:var(--top);color:var(--tx);font-family:var(--f-body,Arimo,Arial,sans-serif);-webkit-user-select:none;user-select:none}
+.dh *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+.dh button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;touch-action:manipulation}
+.dh [hidden]{display:none}
+.dh button:focus-visible{outline:3px solid var(--tx);outline-offset:2px}
+
+/* ---------- מספרי הפרקים ---------- */
+.dh-nums{grid-area:nums;direction:ltr;position:relative;display:flex;justify-content:center;height:58px;padding-top:6px}
+.dh .dh-num{flex:0 1 52px;min-width:0;height:52px;font-size:20px;font-weight:700;color:var(--t2)}
+.dh .dh-num[aria-pressed=true]{color:var(--tx);box-shadow:inset 0 -3px 0 var(--tx)}
+.dh .dh-info{position:absolute;left:0;top:8px;width:48px;height:48px;display:grid;place-items:center;color:var(--t2)}
+.dh-info svg{width:30px;height:30px}
+
+/* ---------- שם השלב. ההסבר בחלון ה-ⓘ ---------- */
+.dh-ttl{grid-area:ttl;height:58px;padding:10px 16px 0;overflow:hidden}
+.dh-name{display:block;font-size:32px;font-weight:700;line-height:1.1;white-space:nowrap;width:max-content;margin-inline:auto}
+
+/* ---------- התקליט ---------- */
+.dh-well{grid-area:well;min-width:0;min-height:0;overflow:clip;padding-top:8px}
+.dh-sw{position:relative}
+.dh-rec{position:absolute;inset:0;border-radius:50%;container-type:inline-size;direction:ltr;touch-action:none;cursor:grab;background:var(--vinyl);box-shadow:0 0 0 1px var(--sf2),var(--shade)}
+.dh-rec.live{cursor:grabbing}
+.dh-spin{position:absolute;inset:0;rotate:var(--rot,0deg);transition:rotate .55s cubic-bezier(.2,.8,.2,1)}
+.dh-grv{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:var(--tx)}
+.dh-grv circle{stroke-width:.36;opacity:.07}
+.dh-grv path{stroke-width:.34;transition-property:stroke-dasharray,opacity;transition-timing-function:cubic-bezier(.3,.1,.2,1)}
+.dh-shine{position:absolute;inset:0;border-radius:50%;pointer-events:none;background:var(--shine)}
+
+.dh .dh-node{position:absolute;translate:-50% -50%;aspect-ratio:1;border-radius:50%;display:grid;place-content:center;background:var(--dock);color:var(--tx);box-shadow:0 0 0 1px var(--sf2);font-size:clamp(18px,4.2cqw,36px);font-weight:700;line-height:1}
+.dh-node i{display:block;font-style:normal;rotate:calc(var(--rot,0deg) * -1);transition:rotate .55s cubic-bezier(.2,.8,.2,1)}
+.dh .dh-node.done{background:var(--sf2)}
+.dh .dh-node.lock{color:var(--t2);font-weight:400}
+.dh .dh-node.next{box-shadow:0 0 0 3px var(--acc-lit)}
+.dh .dh-node.on{background:var(--tx);color:var(--top);box-shadow:0 0 0 4px var(--dock)}
+.dh .dh-node:active{filter:brightness(1.3)}
+
+.dh .dh-hub{position:absolute;left:36%;top:36%;width:28%;aspect-ratio:1;border-radius:50%;display:grid;place-content:center;color:var(--on-acc);background:var(--grain),var(--acc);background-blend-mode:soft-light;box-shadow:0 0 0 1px var(--dh-dim),inset 0 0 0 5px color-mix(in srgb,var(--on-acc) 12%,transparent)}
+.dh-hub svg{width:14.5cqw;height:14.5cqw}
+.dh .dh-hub:active{filter:brightness(1.2)}
+.dh .dh-hub[aria-disabled=true]{background:var(--sf2);color:var(--t2);cursor:default;filter:none}
+
+/* בזמן גרירה, ובציור בלי תנועה */
+.dh-rec.live .dh-spin,.dh-rec.live .dh-node i,.dh-grv.jump path{transition:none}
+.dh.filling .dh-spin{transition-duration:.8s}
+
+/* ---------- חלון ה-ⓘ: עברית, מיושר לימין, שם באנגלית ושורה אחת ---------- */
+.dh-sheet{inset:auto 0 0;width:100%;max-width:520px;margin:0 auto;padding:24px 16px calc(16px + env(safe-area-inset-bottom,0px));border:0;border-radius:4px 4px 0 0;background:var(--sf);color:var(--tx);direction:rtl;text-align:right}
+.dh-sheet:focus{outline:0}
+.dh-sheet::backdrop{background:color-mix(in srgb,var(--bg) 82%,transparent)}
+.dh-sheet h3{margin:0;font-size:26px;line-height:1.2;text-align:right}
+.dh-sheet p{margin:8px 0 0;font-size:18px;line-height:1.4}
+.dh-sheet .dh-note{font-size:15px;color:var(--t2)}
+.dh-row{display:flex;gap:8px;margin-top:24px;direction:ltr}
+.dh .dh-row button{flex:1;height:56px;border-radius:4px;background:var(--sf2);font-size:18px;font-weight:700}
+
+/* ---------- מקשים צמודים, חלקים עם שפה ---------- */
+.dh-keys{grid-area:keys;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:2px;padding:2px 0 env(safe-area-inset-bottom,0px);background:var(--dock)}
+.dh .dh-key{--tile:var(--dh-key);height:96px;display:grid;place-content:center;justify-items:center;gap:6px;padding:0 4px 9px;border-radius:0;background:var(--tile);color:var(--tx);font-size:20px;font-weight:700;line-height:1.1;
+  box-shadow:inset 0 2px 0 color-mix(in srgb,var(--tx) 30%,var(--tile)),inset 0 -9px 0 color-mix(in srgb,var(--dh-black) 48%,var(--tile))}
+.dh .dh-key:active{filter:brightness(1.35);box-shadow:inset 0 3px 0 var(--dh-dim)}
+.dh .dh-key:focus-visible{outline-offset:-5px}
+.dh-key svg{width:46px;height:38px}
+.dh .dh-key b{font-weight:700}
+.dh-host{flex:1;min-height:0}
+/* המעבר לשלב (SCHome.grow): העותק של כפתור הפליי יוצא מהרכיב, ולכן מקבל גודל כאן */
+.morph .face.dh-hub{display:grid;place-content:center;color:var(--on-acc)}
+.morph .face.dh-hub svg{width:56px;height:56px}
+
+/* ---------- מסך נמוך (360 על 640) ---------- */
+.dh.low .dh-nums{height:50px;padding-top:2px}
+.dh.low .dh-num,.dh.low .dh-info{height:48px}
+.dh.low .dh-info{top:2px}
+.dh.low .dh-ttl{height:46px;padding-top:6px}
+.dh.low .dh-name{font-size:27px}
+.dh.low .dh.low .dh-key{height:84px;gap:4px;font-size:18px}
+.dh.low .dh-key svg{width:40px;height:34px}
+
+/* ---------- לרוחב: התקליט בצד אחד, השם והמקשים בצד השני ---------- */
+.dh.wide{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;grid-template-areas:"well nums" "well ttl" "well keys"}
+.dh.wide{padding-inline:env(safe-area-inset-left,0px) env(safe-area-inset-right,0px);direction:rtl}
+.dh.wide .dh-ttl{height:auto;min-height:0;align-self:center;padding-top:0}
+
+@media (prefers-reduced-motion:reduce){.dh-spin,.dh-node i,.dh-grv path{transition:none!important}}
+
+/* ---------- דף הסיכום: אותו תקליט. למעלה תוצאה ושורה אחת, למטה Again קטן ---------- */
+.sum.dsum>.dh-host{display:flex;flex-direction:column}
+.dh.dsum-d .dh-nums.head{display:block;height:auto;padding:0;direction:rtl} /* גובר על הגובה הקבוע של מסך נמוך */
+.dsum-bar{display:flex;flex-direction:row-reverse;justify-content:space-between;align-items:center;height:56px;padding:4px 8px 0}
+.dh .dsum-bar button{width:48px;height:48px;display:grid;place-items:center;color:var(--tx)}
+.dsum-bar svg{width:28px;height:28px}
+.dsum-pct{display:block;direction:ltr;font-size:76px;font-weight:700;line-height:1;letter-spacing:-2px;margin-top:-8px}
+.dsum-say{margin:6px 16px 0;direction:ltr;font-size:18px;line-height:1.25;color:var(--t2)}
+.dh.dsum-d .dh-key{height:60px;padding-bottom:6px;display:flex;justify-content:center;align-items:center;gap:8px;direction:ltr;font-size:18px}
+.dh.dsum-d .dh-key small{font:inherit;font-weight:400;color:var(--t2)}
+.dh.dsum-d .dh-rec{cursor:default}
+.dh.low .dsum-bar{height:48px;padding-top:0}
+.dh.low .dsum-pct{font-size:60px}
+.dh.wide .dsum-bar{height:48px;padding-top:0}
+.dh.wide .dsum-pct{font-size:64px}
+.dh-sheet .dsum-part{display:flex;justify-content:space-between;gap:16px}
+.dh-sheet .dsum-part b{direction:ltr}
+.dh-sheet .dsum-drill{width:100%;height:56px;margin-top:16px;border:0;border-radius:4px;background:var(--sf2);color:var(--tx);font:700 18px/1 inherit;direction:ltr}

@@ -1,7 +1,10 @@
 /* סאונדצ'ק: מה שמנגנים עליו: מקשי התופים והתווים, המשטח של ביט, והקלידים של אוזן. קובץ אחד, כי גם התצוגות בהגדרות (settings.js) בנויות מאותם חלקים */
 /* ---------- תופים ---------- */
 :root{--k:22vw;--n:4}
+.left{direction:rtl}
+.right,.both{direction:ltr}
 .lane{position:relative;overflow:hidden;border-bottom:6px solid var(--sf2);background:linear-gradient(var(--sf2),var(--sf2)) center/2px 100% no-repeat}
+.ln.who .lane::after{content:attr(data-f);position:absolute;inset:auto 0 12px;direction:ltr;text-align:center;font-size:16px;font-weight:700;color:var(--tx)}
 .note{position:absolute;inset:auto 18% 0;height:18px;border-radius:var(--r-pill);background:var(--tx);opacity:0;will-change:transform}
 .lane:nth-child(even) .note{background:var(--acc-lit)}
 .slot{position:relative;width:var(--k);aspect-ratio:1}
@@ -40,6 +43,12 @@
 .pv .kys{padding:8px 0 12px;background:var(--dock)}
 .pv .land .lns.four,.pv .land .kys.four{grid-template-columns:repeat(3,var(--k)) 0 var(--k)}
 .pv .land .four>:last-child{grid-column:5}
+.pv .scr .lns.both,.pv .scr .kys.both{grid-template-columns:var(--k) var(--k) minmax(0,1fr) var(--k) var(--k);justify-content:stretch;padding-inline:10px}
+.pv .scr .both>:last-child{grid-column:1}
+.both>:nth-child(1){grid-row:1;grid-column:2}
+.both>:nth-child(2){grid-row:1;grid-column:4}
+.both>:nth-child(3){grid-row:1;grid-column:5}
+.both>:nth-child(4){grid-row:1;grid-column:1}
 .pv .lane{border-bottom-width:3px}
 .pv .note{height:8px;opacity:1;animation:pv-fall 2.4s linear infinite}
 .pv .ring{border-width:2px;animation:pv-ring 1.6s ease-out infinite}

@@ -16,6 +16,7 @@
 <link rel="stylesheet" href="frame.css">
 <link rel="stylesheet" href="parts.css">
 <link rel="stylesheet" href="ui.css">
+<link rel="stylesheet" href="disc.css">
 <link rel="stylesheet" href="play.css">
 <style>
 /* אוזן בלבד: הפסנתר, התשובות והמתג של שני הסולמות. כל השאר ב-frame.css. המראה של הקלידים: .ds-key-* ב-design.css */
@@ -99,7 +100,7 @@
   <p class="ins" id="plPrompt" role="status"></p>
   <div class="pic"><div class="kb" id="kb" aria-hidden="true"></div><p class="fb" id="fb" role="status"><b></b> <span></span></p></div>
   <div class="tch an">
-    <div class="top"><button class="raised big" id="btnListen" aria-label="להשמיע שוב"><i data-icon="sound"></i><span>להשמיע שוב</span></button>
+    <div class="top"><button class="raised big" id="btnListen" aria-label="להשמיע שוב"><i data-icon="sound"></i><span>Replay</span></button>
       <button class="ab" id="btnAB" role="switch" aria-checked="false" aria-label="להחליף סולם" hidden><i class="raised" data-icon="compare"></i><span></span><span></span></button><div id="after"></div></div>
     <div class="answers" id="answers"></div>
   </div>
@@ -115,6 +116,8 @@
 <script src="shared.js"></script>
 <script src="runs.js"></script>
 <script src="parts.js"></script>
+<script src="names.js"></script>
+<script src="disc.js"></script>
 <script src="home.js"></script>
 <script src="frame.js"></script>
 <script src="lines.js"></script>
@@ -130,28 +133,28 @@
    ===================================================================== */
 
 /* ---------- 1. THEORY DATA ---------- */
-// Notes are MIDI numbers (60 = middle C, "דו" in the Israeli solfège names).
-const NAMES = ["דו","דו#","רה","רה#","מי","פה","פה#","סול","סול#","לה","לה#","סי"];
+// Notes are MIDI numbers (60 = middle C).
+const NAMES = ["C","C#\u200E","D","D#\u200E","E","F","F#\u200E","G","G#\u200E","A","A#\u200E","B"]; // C, D, E (אוריה, 30.12). ה-u200E שומר את ה-# אחרי האות במשפט בעברית
 const LETTERS = ["C","C#","D","D#","E","F","F#","G","G#","A","A#","B"];
 const IV = { // semitones → name, short explanation
-  1:["סקונדה קטנה","חצי טון. צורם, כמו מוזיקת מתח"],
-  2:["סקונדה גדולה","טון שלם. שני הצלילים הראשונים של סולם"],
-  3:["טרצה קטנה","3 חצאי טונים. הבסיס של מינור"],
-  4:["טרצה גדולה","4 חצאי טונים. הבסיס של מז'ור"],
-  5:["קוורטה","5 חצאי טונים. פתוח, כמו פתיחה של המנון"],
-  7:["קווינטה","7 חצאי טונים. יציב וחזק, כמו פאוור-קורד ברוק"],
-  12:["אוקטבה","12 חצאי טונים. אותו צליל, כפול בתדר"]
+  1:["Minor second","חצי טון. צורם, כמו מוזיקת מתח"],
+  2:["Major second","טון שלם. שני הצלילים הראשונים של סולם"],
+  3:["Minor third","3 חצאי טונים. הבסיס של מינור"],
+  4:["Major third","4 חצאי טונים. הבסיס של מז'ור"],
+  5:["Perfect fourth","5 חצאי טונים. פתוח, כמו פתיחה של המנון"],
+  7:["Perfect fifth","7 חצאי טונים. יציב וחזק, כמו פאוור-קורד ברוק"],
+  12:["Octave","12 חצאי טונים. אותו צליל, כפול בתדר"]
 };
 const CHORD = {maj:[0,4,7], min:[0,3,7]};
 const SCALE = {maj:[0,2,4,5,7,9,11,12], min:[0,2,3,5,7,8,10,12]};
-const QUALITY = {maj:["מז'ור","שמח ובהיר"], min:["מינור","עצוב או כהה"]};
+const QUALITY = {maj:["Major","שמח ובהיר"], min:["Minor","עצוב או כהה"]};
 
 /* ---------- 2. CURRICULUM ---------- */
 const UNITS = [
  {id:"u1", name:"גובה צליל", sub:"לשמוע מי גבוה ומי נמוך. הבסיס של הכול.",
-  theory:`<p>כל צליל הוא רטט בתדר מסוים. תדר גבוה = צליל <b>גבוה</b>. לה שמכוונים לפיו כלים = 440 רטטים בשנייה (440Hz).</p>
-  <p>הצלילים בשמות: <b>דו, רה, מי, פה, סול, לה, סי</b>, ואז שוב דו, גבוה יותר. באנגלית: C D E F G A B.</p>
-  <p><b>אוקטבה</b> = אותו צליל, בתדר כפול. דו נמוך ודו גבוה נשמעים כמו "אותו צליל", רק בגובה אחר.</p>
+  theory:`<p>כל צליל הוא רטט בתדר מסוים. תדר גבוה = צליל <b>גבוה</b>. A שמכוונים לפיו כלים = 440 רטטים בשנייה (440Hz).</p>
+  <p>הצלילים בשמות: <b dir="ltr">C D E F G A B</b>, ואז שוב C, גבוה יותר. בעברית: דו, רה, מי, פה, סול, לה, סי.</p>
+  <p><b>אוקטבה</b> = אותו צליל, בתדר כפול. C נמוך ו-C גבוה נשמעים כמו "אותו צליל", רק בגובה אחר.</p>
   <p>בין כל שני קלידים צמודים בפסנתר (כולל השחורים) יש <b>חצי טון</b>. זו יחידת המרחק במוזיקה.</p>`,
   levels:[
    {id:"1-1", name:"קפיצות", mode:"hilo", gap:[5,12], q:8},
@@ -181,7 +184,7 @@ const UNITS = [
  {id:"u3", name:"מרווחים", sub:"המרחק בין שני צלילים. כל מנגינה בנויה מהם.",
   theory:`<p><b>מרווח</b> = המרחק בין שני צלילים, בחצאי טונים. לכל מרווח יש "צבע" משלו.</p>
   <p>הטריק: לזכור כל מרווח לפי תחושה. קווינטה יציבה וחזקה, טרצה גדולה שמחה, טרצה קטנה עצובה, סקונדה קטנה צורמת.</p>
-  <p>אחרי כל טעות לחץ <b>"השווה"</b>: תשמע את מה שבחרת, ואת ההבדל מהתשובה הנכונה.</p>`,
+  <p>אחרי כל טעות לחץ <b>Compare</b>: תשמע את מה שבחרת, ואת ההבדל מהתשובה הנכונה.</p>`,
   levels:[
    {id:"3-1", name:"טרצה, קווינטה, אוקטבה", short:"שלושה מרווחים", mode:"interval", ivals:[4,7,12], q:9},
    {id:"3-2", name:"טרצה גדולה או קטנה", short:"שתי טרצות", mode:"interval", ivals:[3,4], q:8},
@@ -196,7 +199,7 @@ const UNITS = [
  {id:"u4", name:"שירים אמיתיים", sub:"קטע של 30 שניות משיר מוכר: מז'ור או מינור?",
   theory:`<p>כאן שומעים קטע של 30 שניות משיר אמיתי, ומחליטים: <b>מז'ור</b> (שמח, בהיר) או <b>מינור</b> (עצוב, כהה)?</p>
   <p>הטריק: לחפש את ה"בית" של השיר, הצליל שהכול נח עליו, ולשאול אם האקורד שלו שמח או עצוב. מנגינה שמחה יכולה לשבת על מינור, אז מקשיבים להרמוניה ולא רק לקצב.</p>
-  <p>אחרי התשובה, <b>"השווה"</b> מנגן את שני האקורדים על הצליל של הבית: מז'ור ואז מינור. נסה לשמוע איזה מהם יושב על השיר.</p>
+  <p>אחרי התשובה, <b>Compare</b> מנגן את שני האקורדים על הצליל של הבית: מז'ור ואז מינור. נסה לשמוע איזה מהם יושב על השיר.</p>
   <p>28 שירים מוכרים וחמישה לופים (קטעים קצרים שהיוצרים מסרו לשימוש חופשי). נשארו רק כאלה שהסולם הידוע שלהם והחישוב מהקטע עצמו הסכימו. השירים מגיעים מ-iTunes וצריכים אינטרנט. בלי אינטרנט מתנגנים רק הלופים.</p>`,
   levels:[
    {id:"4-1", name:"שיר: מז'ור או מינור", mode:"song", after:"2-1", q:6},
@@ -285,8 +288,8 @@ function makeQuestion(L){
     // second note could fall off it (e.g. 70 + 12 = 82), and then nothing lit up.
     const d=rnd(L.gap[0],L.gap[1])*(Math.random()<.5?-1:1), a=rnd(Math.max(KB_LO,KB_LO-d), Math.min(KB_HI,KB_HI-d)), b=a+d;
     return {seq:[[a],[b]], step:.75, answer: d>0?"up":"down",
-      options:[{key:"up",label:"השני גבוה יותר"},{key:"down",label:"השני נמוך יותר"}],
-      notes:[a,b], explain:`${noteName(a)} → ${noteName(b)}: ${Math.abs(d)===1?"חצי טון":Math.abs(d)+" חצאי טונים"} ${d>0?"למעלה":"למטה"}`};
+      options:[{key:"up",label:"Higher"},{key:"down",label:"Lower"}],
+      notes:[a,b], explain:`${noteName(a,b)}: ${Math.abs(d)===1?"חצי טון":Math.abs(d)+" חצאי טונים"} ${d>0?"למעלה":"למטה"}`};
   }
   if(L.mode==="contour"){ // 4.12: three notes. Up, down, or a turn
     const sg=()=>Math.random()<.5?-1:1, d1=rnd(L.gap[0],L.gap[1])*sg(), d2=rnd(L.gap[0],L.gap[1])*sg();
@@ -294,27 +297,27 @@ function makeQuestion(L){
     const shape=(d1>0?"u":"d")+(d2>0?"u":"d");
     const mk=k=>{ const x=Math.abs(d1)*(k[0]==="u"?1:-1), y=Math.abs(d2)*(k[1]==="u"?1:-1); return [[a],[a+x],[a+x+y]]; };
     return {seq:mk(shape), step:.6, answer:shape, options:["uu","dd","ud","du"].map(k=>({key:k,label:CONTOUR[k]})),
-      notes:[a,a+d1,a+d1+d2], explain:`${noteName(a)} → ${noteName(a+d1)} → ${noteName(a+d1+d2)}: ${CONTOUR[shape]}`, choiceSeq:mk};
+      notes:[a,a+d1,a+d1+d2], explain:`${noteName(a,a+d1,a+d1+d2)}: ${CONTOUR[shape]}`, choiceSeq:mk};
   }
   if(L.mode==="pair"){ // 4.12: the easiest way into major/minor: two chords on the same note, find the sad one
     const root=rnd(55,64), first=pick(["1","2"]), tri=k=>[root-12,...CHORD[k].map(x=>root+x)];
     const A = first==="1"? tri("min") : tri("maj"), B = first==="1"? tri("maj") : tri("min");
     return {seq:[A,[],B], step:1.1, answer:first,
-      options:[{key:"1",label:"הראשון עצוב",sub:"מינור ואז מז'ור"},{key:"2",label:"השני עצוב",sub:"מז'ור ואז מינור"}],
+      options:[{key:"1",label:"First",sub:"Minor, then major"},{key:"2",label:"Second",sub:"Major, then minor"}],
       notes:CHORD.min.map(x=>root+x), explain:`${first==="1"?"הראשון":"השני"} מינור. ההבדל הוא רק הצליל האמצעי: ${noteName(root+3)} במינור, ${noteName(root+4)} במז'ור. על המקלדת: המינור.`,
       choiceSeq:k=>[k==="1"?A:B]};
   }
   if(L.mode==="third"){ // 4.12: only the note that makes the difference: the bottom note, the third, then both
     const root=rnd(55,67), mk=k=>{ const t=k==="maj"?4:3; return [[root],[root+t],[root,root+t]]; }, q=pick(["maj","min"]);
     return {seq:mk(q), step:.7, answer:q,
-      options:[{key:"maj",label:"מז'ור",sub:"טרצה גדולה, 4 חצאי טונים"},{key:"min",label:"מינור",sub:"טרצה קטנה, 3 חצאי טונים"}],
+      options:[{key:"maj",label:"Major",sub:"4 semitones"},{key:"min",label:"Minor",sub:"3 semitones"}],
       notes:[root,root+(q==="maj"?4:3)], explain:`${QUALITY[q][0]}: הצליל השני ${q==="maj"?"גבוה יותר, ונשמע בהיר":"נמוך בחצי טון, ונשמע כהה"}.`, choiceSeq:mk};
   }
   if(L.mode==="interval"){
     const iv=pick(L.ivals), root = L.down? rnd(67,79) : rnd(55,67), other = L.down? root-iv : root+iv;
     const mk=k=> L.harm? [[root, root+(+k)]] : [[root],[L.down? root-k : root+k]];
     return {seq:mk(iv), step:L.harm?1.4:.8, answer:String(iv),
-      options:L.ivals.map(k=>({key:String(k), label:IV[k][0], sub:k+" חצאי טונים"})),
+      options:L.ivals.map(k=>({key:String(k), label:IV[k][0], sub:k+(k===1? " semitone" : " semitones")})),
       notes:[root,other], explain:`${IV[iv][0]}: ${IV[iv][1]}`, choiceSeq:k=>mk(+k)};
   }
   if(L.mode==="chord"){
@@ -323,19 +326,20 @@ function makeQuestion(L){
     const mk=k=>{ const ns=CHORD[k].map(x=>root+x); for(let j=0;j<inv;j++) ns.push(ns.shift()+12);
       return L.arp? [[ns[0]],[ns[1]],[ns[2]],ns] : L.bass? [[root-12,...ns]] : [ns]; };
     return {seq:mk(q), step:L.arp?.5: L.fast?.8 : 1.6, answer:q,
-      options:[{key:"maj",label:"מז'ור",sub:"שמח ובהיר"},{key:"min",label:"מינור",sub:"עצוב או כהה"}],
+      options:[{key:"maj",label:"Major"},{key:"min",label:"Minor"}],
       notes:CHORD[q].map(x=>root+x), explain:`${QUALITY[q][0]}: ${q==="maj"?"טרצה גדולה ואז קטנה":"טרצה קטנה ואז גדולה"}. הצליל שקובע הוא ${noteName(root+CHORD[q][1])}${inv?", גם כשהוא לא באמצע":""}.`, choiceSeq:mk};
   }
   if(L.mode==="scale"){
     const q=pick(["maj","min"]), root=rnd(55,67);
     const mk=k=>SCALE[k].map(x=>[root+x]);
     return {seq:mk(q), step:.38, answer:q,
-      options:[{key:"maj",label:"סולם מז'ור"},{key:"min",label:"סולם מינור"}],
+      options:[{key:"maj",label:"Major scale"},{key:"min",label:"Minor scale"}],
       notes:SCALE[q].map(x=>root+x), explain:`${QUALITY[q][0]}: הצליל השלישי ${q==="maj"?"גבוה (טרצה גדולה)":"נמוך בחצי טון (טרצה קטנה)"}.`, choiceSeq:mk};
   }
 }
-function noteName(m){ return NAMES[((m%12)+12)%12]; }
-const CONTOUR={uu:"עולה",dd:"יורד",ud:"עולה ואז יורד",du:"יורד ואז עולה"};
+// בידוד כיוון, כי # וחץ בתוך משפט בעברית מתהפכים. כמה צלילים = רצף משמאל לימין
+function noteName(...ms){ return "\u2066"+ms.map(m=>NAMES[((m%12)+12)%12]).join(" → ")+"\u2069"; }
+const CONTOUR={uu:"Up",dd:"Down",ud:"Up, then down",du:"Down, then up"};
 // skill = group + answer. The group says what kind of question; the data screen groups by it.
 function grp(L){ return L.mode==="interval"? (L.harm?"ivh":L.down?"ivd":"iv") : L.mode==="chord"? (L.arp?"arp":L.inv?"inv":L.wide?"wide":"chord") : L.mode==="contour"?"cont" : L.mode; }
 const GNAME={iv:"מרווחים",ivd:"מרווחים בירידה",ivh:"מרווחים יחד",hilo:"גבוה או נמוך",cont:"כיוון מנגינה",pair:"זוג אקורדים",twin:"מלודיה בשני סולמות",chord:"אקורד",arp:"אקורד בפריטה",inv:"אקורד הפוך",wide:"אקורד מהיר",third:"צליל אמצעי",scale:"סולם",song:"שיר"};
@@ -343,7 +347,7 @@ function skillName(g,a){
   if(g==="hilo") return a==="up"?"צליל עולה":"צליל יורד";
   if(g==="cont") return "מנגינה: "+(CONTOUR[a]||a);
   if(g==="iv"||g==="ivd"||g==="ivh") return (IV[a]?IV[a][0]:a)+(g==="ivd"?" בירידה":g==="ivh"?" יחד":"");
-  if(g==="twin") return "מלודיה בשני סולמות: "+(a==="maj"?"מז'ור":"מינור");
+  if(g==="twin") return "מלודיה בשני סולמות: "+(a==="maj"?"Major":"Minor");
   if(g==="pair") return "זוג אקורדים, המינור "+(a==="1"?"ראשון":"שני");
   return (GNAME[g]||g)+": "+(QUALITY[a]?QUALITY[a][0]:a);
 }
@@ -432,7 +436,7 @@ function songQ(s){
   let root=60+s.tonic; if(root>67) root-=12;
   const tri=q=>CHORD[q].map(x=>root+x);
   return {buf:s.buf, step:1.2, answer:s.mode, song:true, prompt:`${s.title}, ${s.artist}`,
-    options:[{key:"maj",label:"מז'ור",sub:"שמח ובהיר"},{key:"min",label:"מינור",sub:"עצוב או כהה"}],
+    options:[{key:"maj",label:"Major"},{key:"min",label:"Minor"}],
     notes:tri(s.mode), explain:`${NAMES[s.tonic]} ${QUALITY[s.mode][0]}. על המקלדת: האקורד של הבית.`,
     choiceSeq:q=>[tri(q)]};
 }
@@ -648,19 +652,19 @@ function answer(key,btn){
   if(ok && !q.song){ G.correct++; buzz(15); btn.classList.add("right"); setFb("נכון.", q.explain, "ok");
     // 4.12 ערב (אוריה: "ההסברים עוברים מהר מדי"): זמן לפי אורך ההסבר, לפחות 4 שניות. "הבא" עם פס שמתרוקן, ללחוץ מוקדם. בהגדרות: לאט, או רק בלחיצה
     const ms = S.adv==="tap"? 0 : Math.max(4000, 2000 + q.explain.length*50);
-    const nx=document.createElement("button"); nx.className="raised big n nx"; nx.innerHTML="הבא"+icon("next")+(ms? `<i class="drain" style="animation-duration:${ms}ms"></i>` : ""); nx.onclick=tapNext; $("after").appendChild(nx);
+    const nx=document.createElement("button"); nx.className="raised big n nx"; nx.setAttribute("aria-label","הבא"); nx.innerHTML="Next"+icon("next")+(ms? `<i class="drain" style="animation-duration:${ms}ms"></i>` : ""); nx.onclick=tapNext; $("after").appendChild(nx);
     if(ms){ const g=G; setTimeout(()=>{ if(G===g && G.q===q && !q.stay) nextQ(); }, ms); } }
   else if(ok){ G.correct++; buzz(15); btn.classList.add("right"); setFb("נכון.", q.explain, "ok");
-    const box=$("after"), cmp=document.createElement("button"); cmp.className="raised big"; cmp.setAttribute("aria-label","השווה: מז'ור, ואז מינור"); cmp.innerHTML=icon("compare")+"השווה";
+    const box=$("after"), cmp=document.createElement("button"); cmp.className="raised big"; cmp.setAttribute("aria-label","השווה: מז'ור, ואז מינור"); cmp.innerHTML=icon("compare")+"Compare";
     cmp.onclick=()=>{ flash(cmp); playSeq([...q.choiceSeq("maj"),[],...q.choiceSeq("min")], q.step); };
-    const nx=document.createElement("button"); nx.className="raised big n nx"; nx.innerHTML="הבא"+icon("next"); nx.onclick=tapNext; box.append(cmp,nx); }
+    const nx=document.createElement("button"); nx.className="raised big n nx"; nx.setAttribute("aria-label","הבא"); nx.innerHTML="Next"+icon("next"); nx.onclick=tapNext; box.append(cmp,nx); }
   else {
     buzz([30,60,30]); btn.classList.add("wrong"); $("answers").querySelector(`[data-key="${q.answer}"]`)?.classList.add("right");
     setFb("לא הפעם.", q.explain, "no"); G.misses[mk]=(G.misses[mk]||0)+1;
     const box=$("after");
-    if(q.choiceSeq){ const cmp=document.createElement("button"); cmp.className="raised big"; cmp.setAttribute("aria-label","השווה: מה שבחרת, ואז הנכון"); cmp.innerHTML=icon("compare")+"השווה";
+    if(q.choiceSeq){ const cmp=document.createElement("button"); cmp.className="raised big"; cmp.setAttribute("aria-label","השווה: מה שבחרת, ואז הנכון"); cmp.innerHTML=icon("compare")+"Compare";
       cmp.onclick=()=>{ flash(cmp); const a=q.choiceSeq(key), b=q.choiceSeq(q.answer); playSeq([...a,[],...b], q.step); }; box.appendChild(cmp); }
-    const nx=document.createElement("button"); nx.className="raised big n nx"; nx.innerHTML="הבא"+icon("next"); nx.onclick=tapNext; box.appendChild(nx);
+    const nx=document.createElement("button"); nx.className="raised big n nx"; nx.setAttribute("aria-label","הבא"); nx.innerHTML="Next"+icon("next"); nx.onclick=tapNext; box.appendChild(nx);
   }
 }
 /* 4.12 (review with Gemini): stars measure hearing above guessing. With two answers a guess is right half the time,
@@ -675,14 +679,13 @@ function finish(){ SCSync.flush();
   show("results");
   // הסיכום (30.12): אחוז, משפט אחד, פירוט לפי התשובה (בתרגול מעורב: לפי סוג התרגיל), ובית / שוב / הבא. הכוכבים וה-XP ממשיכים להישמר, ורק לא מוצגים
   const {i,again}=G, noNext = mix || i>=LEVELS.length-1 || !unlocked(i+1), worst=Object.entries(G.misses).sort((a,b)=>b[1]-a[1])[0];
-  const title=document.createElement("span"); SCHome.title(title, UNITS, L);
   const say=`${G.correct} נכונות מתוך ${L.q}. `+(!stars && !mix && noNext && i<LEVELS.length-1? `${Math.ceil(need[0]*L.q-1e-9)} פותחות את השלב הבא.` : worst? `הכי מבלבל: ${skillName(...worst[0].split("|"))}.` : "");
-  Frame.summary($("results"), {title, pct:acc*100, say, parts:Frame.weakest(partsOf(G)), home:()=>{ G=null; show("home"); }, again:{go:()=> again? again() : startLevel(i)}, next:noNext? null : {label:"הבא: "+LEVELS[i+1].name, go:()=>startLevel(i+1)}});
+  SCHome.summary($("results"), {id:L.id, pct:acc*100, passed:!mix && stars>0, line:`${G.correct}/${L.q} correct`, say, parts:Frame.weakest(partsOf(G)), home:()=>{ G=null; show("home"); }, retry:()=> again? again() : startLevel(i), alt:null, next:noNext? null : {id:LEVELS[i+1].id, go:()=>startLevel(i+1)}});
 }
 // הפירוט: כמה נכון בכל סוג תשובה, רק ממה שנשאל. עד ארבעה חלקים, ואם יש יותר, החלשים
 function partsOf(g){
   const rows=Object.entries(g.asked).map(([k,n])=>{ const [grp,a]=k.split("|"); return {grp, a, n, ok:n-(g.misses[k]||0)}; }), many=new Set(rows.map(r=>r.grp)).size>1, by={};
-  for(const r of rows){ const k=many? r.grp : r.a, p=by[k]=by[k]||{name:many? GNAME[k] : r.grp==="hilo"? (k==="up"? "עולה" : "יורד") : r.grp==="pair"? (k==="1"? "ראשון עצוב" : "שני עצוב") : skillName(r.grp,k).split(": ").pop(), n:0, ok:0, at:ORDER.indexOf(k)<0? +k||0 : ORDER.indexOf(k)}; p.n+=r.n; p.ok+=r.ok; }
+  for(const r of rows){ const k=many? r.grp : r.a, p=by[k]=by[k]||{name:many? GNAME[k] : r.grp==="hilo"? (k==="up"? "Up" : "Down") : r.grp==="pair"? (k==="1"? "First" : "Second") : skillName(r.grp,k).split(": ").pop(), n:0, ok:0, at:ORDER.indexOf(k)<0? +k||0 : ORDER.indexOf(k)}; p.n+=r.n; p.ok+=r.ok; }
   const all=Object.values(by).map(p=>({...p, pct:p.ok/p.n*100}));
   return all.sort((a,b)=>a.pct-b.pct).slice(0,4).sort((a,b)=>a.at-b.at);
 }

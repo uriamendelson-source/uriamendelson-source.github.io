@@ -24,7 +24,7 @@
     for(const [i,ds,n] of ph.ch) for(const d of ds) ev.push({i, d, at:root-12, dur:n*STEP*1.25, g:.085});
     ev.sort((a,b)=>a.i-b.i);
     const moved=[...new Set(ph.mel.filter(d=>d!==_ && semi("maj",d)!==semi("min",d)))].sort((a,b)=>a-b), maj=moved.map(d=>root+semi("maj",d)), min=moved.map(d=>root+semi("min",d));
-    const names=maj.map(noteName), list=names.length>1? names.slice(0,-1).join(", ")+" ו"+names[names.length-1] : names[0];
+    const names=maj.map(m=>noteName(m)), list=names.length>1? names.slice(0,-1).join(", ")+" ו"+names[names.length-1] : names[0];
     return {twin:true, ev, maj, min, side:"1", answer:happy, notes:maj, seq:[], step:STEP,
       prompt:"המתג מחליף סולם. לחץ למטה כשזה נשמע שמח.",
       options:[{key:"1",label:"הראשון"},{key:"2",label:"השני"}],
@@ -50,7 +50,7 @@
   /* ---------- המתג, התשובה, ומה השתנה ---------- */
   const ab = () => document.getElementById("btnAB");
   function draw(q){ const b=ab(); b.setAttribute("aria-checked", String(q.side==="2")); b.classList.toggle("told", !!q.told);
-    const [x,y]=b.querySelectorAll("span"); x.textContent = q.told? (q.answer==="1"? "מז'ור" : "מינור") : ""; y.textContent = q.told? (q.answer==="2"? "מז'ור" : "מינור") : ""; }
+    const [x,y]=b.querySelectorAll("span"); x.textContent = q.told? (q.answer==="1"? "Major" : "Minor") : ""; y.textContent = q.told? (q.answer==="2"? "Major" : "Minor") : ""; }
   // הקלידים שהשתנו: מלא = מה שנשמע עכשיו, מסגרת = איפה הם בסולם השני
   function keys(q){ const now=q.side===q.answer? q.maj : q.min, was=q.side===q.answer? q.min : q.maj; lightKeys(now); document.querySelectorAll("#kb [data-m]").forEach(k=>k.classList.toggle("was", was.includes(+k.dataset.m))); }
   function flip(){

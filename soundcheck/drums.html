@@ -14,6 +14,7 @@
 <link rel="stylesheet" href="frame.css">
 <link rel="stylesheet" href="parts.css">
 <link rel="stylesheet" href="ui.css">
+<link rel="stylesheet" href="disc.css">
 <link rel="stylesheet" href="play.css">
 <style>
 /* תופים בלבד: המקשים, המסלולים שמעליהם, כל השאר ב-frame.css */
@@ -25,8 +26,6 @@ body{position:relative;height:100dvh;display:flex;flex-direction:column;padding-
 #fall{position:relative;gap:0}
 .ln{position:absolute;inset:0 max(16px,var(--sr)) 0 max(16px,var(--sl));display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:8px}
 .keys{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:8px;align-items:center;justify-items:center}
-.left{direction:rtl}
-.right{direction:ltr}
 body:not(.ex)>:is(.hd,.st,.ins,.pic,.tch),body.ex>#home{display:none}
 @media (orientation:landscape){
   /* ארבע אצבעות של יד אחת (אוריה, 30.12, אחרי בדיקה בטלפון): מקש עד 122, רווח 26, ולפני הזרת רווח כפול. הקבוצה במרכז, גבוה יותר בפריים, והמסלולים מיושרים אליה */
@@ -39,6 +38,16 @@ body:not(.ex)>:is(.hd,.st,.ins,.pic,.tch),body.ex>#home{display:none}
   .keys .dkey::after{inset:-30px calc(var(--g)/-2) calc(-30px - var(--lift));border-radius:0}
   .left.four>:nth-child(3) .dkey::after,.right.four>:last-child .dkey::after{left:calc(var(--g)*-1)}
   .left.four>:last-child .dkey::after,.right.four>:nth-child(3) .dkey::after{right:calc(var(--g)*-1)}
+  /* שתי ידיים: שני מקשים בכל קצה, והנוב באמצע */
+  .ln.both,.keys.both{grid-template-columns:var(--k) var(--k) minmax(0,1fr) var(--k) var(--k);justify-content:stretch}
+  .ln.both{inset-inline:max(24px,var(--sr)) max(24px,var(--sl))}
+  .keys.both{padding-inline:max(24px,var(--sr)) max(24px,var(--sl))}
+  .both>*{grid-row:1}
+  .both>:nth-child(1){grid-column:2}
+  .both>:nth-child(2){grid-column:4}
+  .both>:nth-child(3){grid-column:5}
+  .both>:nth-child(4){grid-column:1}
+  body:has(.keys.both) #bar .tm{left:50%;translate:-50% 0}
   /* הנוב בצד הפנוי, ליד היד השנייה, ולא בשורה הדקה שלמעלה */
   #bar{height:auto}
   #bar .tm{--kz:72px;position:absolute;top:calc(env(safe-area-inset-top,0px) + 66px);flex-direction:column;gap:10px;z-index:1;pointer-events:none}
@@ -96,6 +105,8 @@ body:not(.ex)>:is(.hd,.st,.ins,.pic,.tch),body.ex>#home{display:none}
 <script src="modes.js"></script>
 <script src="shared.js"></script>
 <script src="parts.js"></script>
+<script src="names.js"></script>
+<script src="disc.js"></script>
 <script src="home.js"></script>
 <script src="runs.js"></script>
 <script src="frame.js"></script>

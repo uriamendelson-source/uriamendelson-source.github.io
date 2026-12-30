@@ -23,7 +23,7 @@
   /* ---------- תצוגות: חתיכה מהמשחק, מאותם חלקים (play.css). show() מצייר לפי ההגדרות של עכשיו ---------- */
   const live = (draw, rows) => { const pv=el("div",{class:"pv","aria-hidden":"true"}), show=()=>pv.replaceChildren(draw()); show(); return el("div",{}, pv, ...rows(show)); };
   function drumsView(){
-    const o=Kit.opt, ks=Kit.keys(), port=o.orient==="portrait", four=ks.length>3? " four" : "", dir=" "+o.hand, notes=o.mode!==2 && o.guide==="notes", ring=o.mode!==2 && o.guide==="ring";
+    const o=Kit.opt, ks=Kit.keys(), port=o.orient==="portrait", four=ks.length>3? " four" : "", dir=" "+Kit.hand(), notes=o.mode!==2 && o.guide==="notes", ring=o.mode!==2 && o.guide==="ring";
     const w=(c,kids)=>{ const e=el("div",{class:c+four+dir},...kids); e.style.setProperty("--n",ks.length); return e; };
     return el("div",{class:"scr "+(port? "port" : "land")},
       w("lns", ks.map((_,i)=>{ const n=el("div",{class:"note"}); n.style.animationDelay=(-i*.7)+"s"; return el("div",{class:"lane"}, notes? n : null); })),
@@ -31,7 +31,7 @@
         return el("div",{class:"slot"}, ring? r : null, el("div",{class:"knk dkey"+(t? " named" : "")}, d, t && !(port && ids.length>1)? el("b",{},t) : null)); })));
   }
   const beatView = on => el("div",{class:"raised pad"}, on? el("div",{class:"cue"}) : null, el("i"));
-  function earView(on){ const kb=el("div",{class:"kb"+(on? "" : " bare")}, ...["דו","רה","מי","פה","סול","לה","סי"].map(t=>el("div",{class:"ds-key-w w"}, el("span",{class:"lbl"},t))));
+  function earView(on){ const kb=el("div",{class:"kb"+(on? "" : " bare")}, ...["C","D","E","F","G","A","B"].map(t=>el("div",{class:"ds-key-w w"}, el("span",{class:"lbl"},t))));
     [1,2,4,5,6].forEach(i=>{ const b=el("div",{class:"ds-key-b"}); b.style.cssText=`left:calc(${i*100/7}% - 4.6%);width:9.2%`; kb.append(b); }); return kb; }
   // כפתור שמוחק או מחליף: לחיצה שנייה מאשרת
   function twice(text, ic, ask, go){ const b=el("button",{class:"bt raised"}, pic(ic), el("span",{},text)); let armed=false;
@@ -81,10 +81,11 @@
         const demo=toggle("המשחק מנגן לבד", o.mode===0, v=>{ Kit.change(()=>{ o.mode=v? 0 : 1; }); show(); });
         const guide=choice("איך רואים מה מגיע",[["notes","תווים יורדים"],["ring","טבעת"],["","בלי"]], o.mode===2? "" : o.guide,
           v=>{ Kit.change(()=>{ if(v) o.guide=v; if(!v) o.mode=2; else if(o.mode===2) o.mode=1; }); demo.setAttribute("aria-checked",String(o.mode===0)); show(); });
+        const hat=row("ההייהט על איזו אצבע", choice("ההייהט על איזו אצבע",["אצבע","אמה","קמיצה","זרת"].map((f,i)=>[i+1,f]), o.hat, set("hat")), "כשמנגנים ביד אחת"); hat.hidden=o.fing==="auto";
         return [row("איך רואים מה מגיע", guide),
           row("שם הכלי על המקש", choice("שם הכלי על המקש",[["","בלי"],["he","עברית"],["en","English"]], o.names, set("names"))),
-          row("באיזו יד מנגנים", choice("באיזו יד מנגנים",[["left","שמאל"],["right","ימין"]], o.hand, set("hand"))),
-          row("ההייהט על איזו אצבע", choice("ההייהט על איזו אצבע",["אצבע","אמה","קמיצה","זרת"].map((f,i)=>[i+1,f]), o.hat, set("hat"))),
+          row("באיזו יד מנגנים", choice("באיזו יד מנגנים",[["left","שמאל"],["right","ימין"],["both","שתיים"]], o.hand, set("hand")), "שתי ידיים: שתי אצבעות מכל יד, רק לרוחב"),
+          row("איזו אצבע מנגנת מה", choice("איזו אצבע מנגנת מה",[["auto","לפי הקטע"],["hat","בחירה שלי"]], o.fing, v=>{ set("fing")(v); hat.hidden=v==="auto"; }), "לפי הקטע: הצליל הכי צפוף על האצבע המורה"), hat,
           row("איך מחזיקים את הטלפון", choice("איך מחזיקים את הטלפון",[["landscape","לרוחב"],["portrait","לאורך"]], o.orient, v=>{ set("orient")(v); if(here==="drums") host.after("orient"); }), "אפשר לבחור גם בכל לחיצה על ▶"),
           row("המשחק מנגן לבד", demo, "הדגמה: מקשיבים ורואים לפני שמנגנים")]; }),
         row("מהירות", bpm, "פעימות בדקה"),
@@ -104,7 +105,7 @@
     ear(){
       const a=api("ear"), put=(k,v)=>{ a.set(k,v); a.after(k); }, ADV=[["auto","לבד"],["tap","בלחיצה"]];
       return [row("מעבר לשאלה הבאה", choice("מעבר לשאלה הבאה",ADV, oneOf(a.get("adv"),ADV), v=>put("adv",v)), "אחרי תשובה נכונה. אחרי טעות תמיד בלחיצה"),
-        live(()=>earView(a.get("names")!==false), show=>[row("שמות הצלילים על הקלידים", toggle("שמות הצלילים על הקלידים", a.get("names")!==false, v=>{ put("names",v); show(); }), "דו, רה, מי")]),
+        live(()=>earView(a.get("names")!==false), show=>[row("שמות הצלילים על הקלידים", toggle("שמות הצלילים על הקלידים", a.get("names")!==false, v=>{ put("names",v); show(); }), "C, D, E")]),
         resetRow(a, "שלבים ונקודות", "היסטוריית התשובות נשארת")];
     }
   };

@@ -40,7 +40,7 @@
       events:write(8,[["kick",FLOOR],["hat","..x...x...x...xx"],["clap",BACK],["bass",OFF,[A,A,F,G],.4]]),
       steps:[{id:"off",name:"בס אוף-ביט",desc:"תו בס אחד בין הקיקים",play:["kick","bass"]}]},
     // כאן מקש הוא תו ולא תוף: שני מקשים, שני תווים של אותו בס
-    {id:"t3", name:"טראנס, שני תווי בס", bpm:134, beats:32, roles:[KICK,{id:"low",name:"בס נמוך, לה",the:"הבס הנמוך",voice:"bass",n:A},{id:"high",name:"בס גבוה, מי",the:"הבס הגבוה",voice:"bass",n:E},CLAP], fold:{clap:"kick"},
+    {id:"t3", name:"טראנס, שני תווי בס", bpm:134, beats:32, roles:[KICK,{id:"low",name:"בס נמוך, A",the:"הבס הנמוך",voice:"bass",n:A},{id:"high",name:"בס גבוה, E",the:"הבס הגבוה",voice:"bass",n:E},CLAP], fold:{clap:"kick"},
       events:write(8,[["kick",FLOOR],["clap",BACK],["low",["..x...x.......x.","..x...x...x.....","..x.......x.....","..x...x...x.....",],null,.4],["high",["..........x.....","..............x.","......x.......x.","..............x."],null,.4]]),
       steps:[{id:"two",name:"בסליין",desc:"כל מקש הוא תו: בס נמוך ובס גבוה",play:["kick","low","high"],cue:16}]}
   ];
@@ -99,15 +99,48 @@
     return keys;
   }
 
+  // כמה פעמים לוחצים על המקש בכל הקטע. מכות שנופלות יחד = לחיצה אחת
+  const presses = (piece, ids) => new Set(piece.events.filter(e=>ids.includes(e.r)).map(e=>Math.round(e.t*100))).size;
+  /* חלוקת אצבעות לפי הליין (אוריה, 30.12). נקבעת לקטע שלם ולא לשלב, כדי שהיד לא תלמד מחדש בכל שלב.
+     1. התפקיד הצפוף ביותר על האצבע המורה.
+     2. מעל FAST לחיצות בשנייה (בתוך פעמה אחת, במהירות המקורית) הוא מקבל שתי אצבעות לסירוגין. פסנתרנים מגיעים ל-6 עד 7.8 בשנייה באצבע אחת (Scientific Reports 2015, srep15750), ורולינג בס ב-138 הוא 6.9 בפעמה ו-9.2 בין מכה למכה.
+        רק אם יש מקש פנוי: בלי זה, או אחרי שמחברים תפקידים לפי fold של הקטע.
+     3. הקמיצה והזרת לא לוחצות יחד. ואם אפשר לבחור, הנדיר ביותר על הזרת.
+     מחזיר מקשים מהאצבע המורה אל הזרת. תפקיד שמופיע בשני מקשים = לסירוגין (ראה alternate) */
+  const FAST=5;
+  function peak(piece, ids){ const ts=[...new Set(piece.events.filter(e=>ids.includes(e.r)).map(e=>Math.round(e.t*100)/100))].sort((a,b)=>a-b); let m=0; for(let i=0,j=0;i<ts.length;i++){ while(ts[i]-ts[j]>=1-1e-6) j++; m=Math.max(m,i-j+1); } return m*piece.bpm/60; }
+  function together(piece, a, b){ const A=new Set(piece.events.filter(e=>a.includes(e.r)).map(e=>Math.round(e.t*100))); return new Set(piece.events.filter(e=>b.includes(e.r)).map(e=>Math.round(e.t*100)).filter(t=>A.has(t))).size; }
+  const perms = a => a.length<2? [a] : a.flatMap((x,i)=>perms([...a.slice(0,i),...a.slice(i+1)]).map(p=>[x,...p]));
+  function split(piece, max){ // המקשים לפי צפיפות, והצפוף פעמיים אם הוא מהיר מדי ויש מקום
+    const dense=keys=>keys.map((k,i)=>[k,presses(piece,k),i]).sort((a,b)=>b[1]-a[1] || a[2]-b[2]).map(x=>x[0]), full=dense(keysOf(piece,max));
+    if(peak(piece,full[0])<=FAST) return full;
+    const tight=dense(keysOf(piece,max-1)), roomy=piece.roles.length<max || Object.keys(piece.fold||{}).length>=piece.roles.length-(max-1); // לא מחברים תפקידים שהקטע לא אמר שמתחברים
+    return roomy && tight[0].length===1? [tight[0], ...tight] : full;
+  }
+  function fingersOf(piece, max){
+    const all=split(piece,max), n=all[1]===all[0]? 2 : 1, rest=all.slice(n); let best=rest, low=Infinity;
+    for(const p of perms(rest)){ const k=[...all.slice(0,n),...p]; let c=k.length>3? together(piece,k[2],k[3])*1000 : 0; k.forEach((x,i)=>c+=presses(piece,x)*i*.01); if(c<low-1e-9){ low=c; best=p; } }
+    return [...all.slice(0,n),...best];
+  }
+  // שתי ידיים: שתי אצבעות מכל יד. הסדר: אצבע שמאל, אצבע ימין, אמה ימין, אמה שמאל. הצפוף לאצבע של יד אחת והשני לאצבע של היד השנייה, או הצפוף לשתי האצבעות המורות לסירוגין כשהוא מהיר מדי.
+  // השלישי ליד של השני, והרביעי ליד של הצפוף, כדי שהעומס יתחלק בין הידיים
+  const handsOf = piece => split(piece,4);
+  // לאיזה מקש הולכת כל מכה. תפקיד בשני מקשים: לסירוגין, ואחרי הפסקה מתחילים שוב מהראשון
+  function alternate(piece, keys){
+    const own=new Map(); for(const role of piece.roles){ const at=keys.flatMap((k,i)=>k.includes(role.id)? [i] : []), ev=piece.events.filter(e=>e.r===role.id); let gap=Infinity; for(let i=1;i<ev.length;i++) if(ev[i].t>ev[i-1].t) gap=Math.min(gap,ev[i].t-ev[i-1].t);
+      let n=0; ev.forEach((e,i)=>{ if(i && e.t-ev[i-1].t>gap*1.5) n=0; own.set(e, at[n%at.length]); if(!ev[i+1] || ev[i+1].t>e.t) n++; }); }
+    return own;
+  }
+
   /* ---------- סיבוב ---------- */
   const OK=.045, WIDE=.14; // עד 45ms = בזמן. חלון הפגיעה: 140ms, וצר יותר כשהמכות באותו מקש צפופות
   // מכות שנופלות יחד על אותו מקש הן לחיצה אחת. sec = שניות לפעמה, reps = כמה פעמים הקטע חוזר
   // המקום של כל מכה נשמר בפעמות (b), והזמן שלה (t) מחושב ממפת המהירויות segs = [{b, t, sec}]. לכן גם אחרי הרבה שינויי מהירות אין סחיפה
   function makeRun(piece, play, keys, sec, reps){
-    const targets=[], by=new Map();
+    const targets=[], by=new Map(), own=alternate(piece,keys);
     for(let l=0;l<reps;l++) for(const e of piece.events){
       if(!play.includes(e.r)) continue;
-      const key=keys.findIndex(k=>k.includes(e.r)), b=l*piece.beats+e.t, t=b*sec, id=key+"|"+Math.round(b*100);
+      const key=own.get(e), b=l*piece.beats+e.t, t=b*sec, id=key+"|"+Math.round(b*100);
       const same=by.get(id); if(same){ if(!same.roles.includes(e.r)) same.roles.push(e.r); continue; }
       const g={b, t, key, roles:[e.r], off:null}; by.set(id,g); targets.push(g);
     }
@@ -159,7 +192,7 @@
       return {key:k, n:mine.length, hit:h.length, early:h.filter(x=>x<-OK).length, late:h.filter(x=>x>OK).length, extras:ex, acc:mine.length? h.length/(mine.length+ex) : 0}; }).filter(x=>x.n);
     // לחיצה על מקש אחד ברגע של מכה שהוחמצה במקש אחר = בלבול בין צלילים
     const mix={}, free=run.extras.slice();
-    for(const g of seen){ if(g.off!==null) continue; const i=free.findIndex(x=>x.key!==g.key && Math.abs(x.t-g.t)<=WIDE); if(i<0) continue;
+    for(const g of seen){ if(g.off!==null) continue; const i=free.findIndex(x=>x.key!==g.key && !g.roles.some(r=>run.keys[x.key].includes(r)) && Math.abs(x.t-g.t)<=WIDE); if(i<0) continue;
       const k=g.roles[0]+">"+free[i].key; mix[k]=(mix[k]||0)+1; free.splice(i,1); }
     const m=offs.length? mean(offs) : 0, sd=offs.length>1? Math.sqrt(offs.reduce((a,x)=>a+(x-m)**2,0)/(offs.length-1)) : 0;
     const weak=roles.length>1? roles.slice().sort((a,b)=>a.hit/a.n-b.hit/b.n || (b.early+b.late)/b.n-(a.early+a.late)/a.n)[0] : null;
@@ -175,5 +208,5 @@
     return mad<=spread? med : null;
   }
 
-  root.Lines = {PIECES, COURSE, VOICES, OK, WIDE, parse, check, keysOf, makeRun, retime, retimeAt, rewind, timeAt, secAt, beatAt, tap, summary, steady};
+  root.Lines = {PIECES, COURSE, VOICES, OK, WIDE, parse, check, keysOf, handsOf, fingersOf, peak, together, presses, makeRun, retime, retimeAt, rewind, timeAt, secAt, beatAt, tap, summary, steady};
 })(typeof window==="undefined"? globalThis : window);

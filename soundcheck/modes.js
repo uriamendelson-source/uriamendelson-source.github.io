@@ -5,9 +5,9 @@
 "use strict";
 (function(){
   const MODES = [
-    {id:"drums", name:"תופים", href:"drums.html"}, // הראשית (אוריה, 29.12)
-    {id:"beat", name:"ביט", href:"beat.html"},
-    {id:"ear",  name:"אוזן", href:"ear.html"}
+    {id:"drums", name:"Drums", href:"drums.html"}, // הראשית (אוריה, 29.12)
+    {id:"beat", name:"Beat", href:"beat.html"},
+    {id:"ear",  name:"Ear", href:"ear.html"}
   ];
   // Tab glyphs, 24px like the Lucide set: a pulse for beat, two octaves of keys for ear.
   const GLYPH = {

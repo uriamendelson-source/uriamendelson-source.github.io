@@ -16,6 +16,7 @@
 <link rel="stylesheet" href="frame.css">
 <link rel="stylesheet" href="parts.css">
 <link rel="stylesheet" href="ui.css">
+<link rel="stylesheet" href="disc.css">
 <link rel="stylesheet" href="play.css">
 <style>
 /* ביט בלבד: התבנית, המד, והמשטח שמנגנים עליו. כל השאר ב-frame.css */
@@ -107,6 +108,8 @@
 <script src="shared.js"></script>
 <script src="runs.js"></script>
 <script src="parts.js"></script>
+<script src="names.js"></script>
+<script src="disc.js"></script>
 <script src="home.js"></script>
 <script src="frame.js"></script>
 <script src="lines.js"></script>
@@ -566,7 +569,7 @@ function loop(){
   const nowCal = now - Frame.lat.ms/1000;
   for(const tg of r.targets){
     if(!tg.judged && nowCal > tg.t + WIN.catch){
-      tg.judged = true; r.counts.miss++; r.combo=0; markCell(tg,"miss"); setJudge("פספוס");
+      tg.judged = true; r.counts.miss++; r.combo=0; markCell(tg,"miss"); setJudge("Missed");
     }
   }
   drawCues(r, nowCal);
@@ -609,7 +612,7 @@ function onTap(ev){
     // מילה אחת, מוקדם / בזמן / מאוחר, ולידה ה-ms. הדירוג הפנימי (מושלם, מעולה, טוב) נשאר לניקוד
     setJudge(kind==="perfect"? "" : off<0? "early" : "late", off); addTick(off);
   } else {
-    r.extras++; r.combo=0; setJudge("מיותרת");
+    r.extras++; r.combo=0; setJudge("Extra");
   }
 }
 
@@ -651,7 +654,7 @@ function nextQuestion(){
   idf.answer = answer; idf.locked = false;
   setSegs(idf.q-1, idf.total); $("plPhase").textContent="מקשיבים. התבנית מתנגנת פעמיים";
   const box = $("options"), top = document.createElement("div"), rep = document.createElement("button"); top.className="top"; top.append(rep);
-  rep.className="raised big"; rep.innerHTML=icon("sound")+"להשמיע שוב"; rep.onclick=()=>playPatternTwice(L, P[idf.answer]); box.replaceChildren(top);
+  rep.className="raised big"; rep.innerHTML=icon("sound")+"Replay"; rep.setAttribute("aria-label","להשמיע שוב"); rep.onclick=()=>playPatternTwice(L, P[idf.answer]); box.replaceChildren(top);
   options.forEach((name,i)=>{
     const b = document.createElement("button"); b.className="raised big opt"; b.setAttribute("aria-label", `תבנית ${i+1}`);
     const g = document.createElement("div"); g.className="grid"; b.appendChild(g);
@@ -710,8 +713,8 @@ function markCell(tg, cls){
 // מה הייתה הלחיצה האחרונה: "early" או "late" עם ההפרש, "" = בזמן, טקסט אחר = פספוס או לחיצה מיותרת. בלי כלום = מד ריק
 function setJudge(what, off){
   const [a,b,c]=$("plMeter").children, ms=" "+iso(Math.round(Math.abs(off||0)*1000)+"ms"), bad=what && what!=="early" && what!=="late";
-  a.textContent="מוקדם"+(what==="early"? ms : ""); a.className=what==="early"? "on" : ""; c.textContent="מאוחר"+(what==="late"? ms : ""); c.className=what==="late"? "on" : "";
-  b.textContent=bad? what : "בזמן"; b.className=bad? "bad" : what===""? "on" : "";
+  a.textContent="Early"+(what==="early"? ms : ""); a.className=what==="early"? "on" : ""; c.textContent="Late"+(what==="late"? ms : ""); c.className=what==="late"? "on" : "";
+  b.textContent=bad? what : "On time"; b.className=bad? "bad" : what===""? "on" : "";
 }
 const METER_MS = 150; // the scale spans +-150ms, a tick every 25ms
 function addTick(off){ const p=$("plPtr"); p.classList.add("on"); p.style.setProperty("--x", -Math.max(-50, Math.min(50, off*1000/METER_MS*50))+"cqw"); } // one pointer that glides to the last tap
@@ -745,7 +748,7 @@ const MODE_ICON = {play:"metronome", silent:"mute", echo:"repeat", identify:"ear
 // "how to tap" + "what will happen", shown in the level sheet (mom's feedback, 2.12)
 const TAP_WITH = "יחד עם הקליק, לא אחריו. כמו למחוא כפיים לשיר: הספירה נותנת לך את הקצב, ואתה מרגיש מתי הקליק הבא מגיע ולוחץ בדיוק בו. אם תחכה לשמוע ורק אז תלחץ, תאחר בכל הקשה.";
 const MODE_HOW = {
-  play:    [["איך מקישים:", TAP_WITH], ["הטבעת:", "טבעת מתכווצת אל העיגול שעל הכפתור ונסגרת עליו בדיוק ברגע שצריך ללחוץ. כך רואים את הביט מגיע."], ["מה יקרה:", "4 קליקים של ספירה (המספר הגדול), ואז מתחילים. הקשה טובה = רטט, ומתחת לתבנית כתוב בזמן, מוקדם או מאוחר, והקו על הסקאלה מראה בכמה. בסוף תראה אם בממוצע הקדמת או איחרת."]],
+  play:    [["איך מקישים:", TAP_WITH], ["הטבעת:", "טבעת מתכווצת אל העיגול שעל הכפתור ונסגרת עליו בדיוק ברגע שצריך ללחוץ. כך רואים את הביט מגיע."], ["מה יקרה:", "4 קליקים של ספירה (המספר הגדול), ואז מתחילים. הקשה טובה = רטט, ומתחת לתבנית כתוב On time, Early (מוקדם) או Late (מאוחר), והקו על הסקאלה מראה בכמה. בסוף תראה אם בממוצע הקדמת או איחרת."]],
   silent:  [["איך מקישים:", TAP_WITH], ["מה יקרה:", "בחלק מהתיבות הקליק, האורות והטבעת נעלמים. אל תעצור: תמשיך באותו קצב, כאילו הקליק עדיין שם. כשהוא חוזר תראה אם נשארת עליו."]],
   echo:    [["איך מקישים:", "בתיבה של \"הקשב\" לא לוחצים, רק שומעים את התבנית. ב\"עכשיו אתה\" חוזרים עליה, ושוב: יחד עם הקליק, לא אחריו."], ["מה יקרה:", "הקשב, עכשיו אתה, וחוזר חלילה. כל הקשה נבדקת כמו בנגן יחד."], ["הצלילים שמסמנים:", "צליל נמוך אחד = מתחיל קטע להקשבה. שני צלילים גבוהים = תורך להקיש."]],
   identify:[["איך עונים:", "כאן לא מקישים בקצב. שומעים תיבה ובוחרים איזו תבנית שמעת."], ["מה יקרה:", "אחרי כל תשובה רואים אם צדקת, ועוברים לתיבה הבאה."]]
@@ -755,7 +758,7 @@ function renderHome(){
   rollDay(); save();
   // 30.12: בית אחד לכל הכלים (home.js). לחיצה בוחרת שלב, והמרכז מתחיל אותו. שלב שכבר ניגנו מתחיל מיד, וחדש פותח קודם את ההסבר שלו
   const best=l=>S.best[l.id]!=null? `שיא ${Math.round(S.best[l.id]*100)}%` : "", ready=Frame.lat.ok;
-  SCHome.render({units:UNITS, levels:LEVELS, next:nextUp(), passed:l=>(S.stars[l.id]||0)>=1, unlocked:isUnlocked, best, word:Object.keys(S.stars).length? "" : "מתחילים",
+  SCHome.render({units:UNITS, levels:LEVELS, next:nextUp(), passed:l=>(S.stars[l.id]||0)>=1, unlocked:isUnlocked, best, hint:l=>!ready && l.mode!=="identify"? "קודם כיול קצר" : "", word:Object.keys(S.stars).length? "" : "מתחילים",
     about:l=>(l.desc.split(". ")[0].length<=48? l.desc.split(". ")[0].replace(/\.$/,"") : `${MODE_NAME[l.mode]}, ${bpmTxt(l.bpm)}`)+(!ready && l.mode!=="identify"? ". קודם כיול קצר, שמונה לחיצות" : ""),
     open:(i,b)=>{ const l=LEVELS[i], go=()=> S.best[l.id]!=null? (currentIndex=i, startLevel(l)) : openLevel(i); return !ready && l.mode!=="identify"? Frame.calibrate(go) : SCHome.grow(b, go); },
     info:u=>openSheet(`<h3>${u.name}</h3><p class="muted">${u.sub}</p>${u.theory}<div class="row"><button class="btn" data-act="read">${icon("sound")}הקרא לי</button><button class="btn primary" data-act="close">הבנתי</button></div>`)});
@@ -912,15 +915,31 @@ function showResults(level, acc, info){ SCSync.flush();
   S.plays++; addXp(xp);
   show("results");
   // הסיכום (30.12): אחוז, משפט אחד, פירוט לפי ביט, ובית / שוב / הבא. הכוכבים וה-XP ממשיכים להישמר, ורק לא מוצגים
-  const pct = Math.round(acc*100), title = document.createElement("span"), sl = slower(level), say1 = verdict(level, acc, info, stars, slow, sl);
-  SCHome.title(title, UNITS, level.slowOf||level, slow? ", לאט" : "");
+  const pct = Math.round(acc*100), sl = slower(level), say1 = verdict(level, acc, info, stars, slow, sl);
   const last = currentIndex >= LEVELS.length-1, noNext = level.free || last || !isUnlocked(currentIndex+1), tapped = !info.identify && !level.free;
   // אחרי כישלון הכפתור האמצעי הוא "לאט יותר", ואחרי הצלחה לאט "בקצב המקורי"
   const again = tapped && slow && stars? {lv:level.slowOf, text:"Full speed", he:"בקצב המקורי"} : tapped && !stars && sl.bpm < level.bpm? {lv:sl, text:"Slower", he:"לאט יותר"} : {lv:level, text:"Again", he:"שוב"};
-  Frame.summary($("results"), {title, pct, say:say1, parts:Frame.weakest(info.parts||[]), home:()=>show("home"),
-    again:{text:again.text, label:tapped? `${again.he}, ${again.lv.bpm} BPM` : again.he, go:()=>startLevel(again.lv)},
-    next:noNext? null : {label:"הבא: "+LEVELS[currentIndex+1].name, go:nextLevel}});
+  // עבר = כוכב בקצב המקורי. אחרי ריצה לאט שהצליחה הפליי מחזיר לקצב המקורי; אחרי כישלון הוא "שוב", ו"לאט יותר" במקש הקטן
+  const full=slow && stars>0;
+  SCHome.summary($("results"), {id:(level.slowOf||level).id, pct, passed:!practice && stars>0, line:shortLine(level, info, stars, slow), say:say1, parts:Frame.weakest(info.parts||[]), home:()=>show("home"),
+    retry:()=>startLevel(full? level.slowOf : level),
+    alt:full? {text:"Again", label:"שוב, לאט", go:()=>startLevel(level)} : again.text==="Slower"? {text:"Slower", sub:again.lv.bpm+" BPM", label:`${again.he}, ${again.lv.bpm} BPM`, go:()=>startLevel(again.lv)} : null,
+    next:noNext? null : {id:LEVELS[currentIndex+1].id, go:()=>{ currentIndex++; startLevel(LEVELS[currentIndex]); }}});
   say(`דיוק ${pct} אחוז. ${say1}`);
+}
+// שורת המשוב על מסך הסיכום: אנגלית קצרה. המשפט המלא (verdict) בחלון ה-ⓘ
+function shortLine(level, info, stars, slow){
+  const gate = stars || level.free || slow || isUnlocked(Math.min(currentIndex+1, LEVELS.length-1))? "" : " · 60% to pass";
+  if(info.identify) return `${info.correct}/${info.total} correct`+gate;
+  const mean = Math.round(info.mean*1000), sd = Math.round(info.sd*1000), hits = info.counts.perfect+info.counts.great+info.counts.good;
+  if(slow && stars) return "Now full speed";
+  if(!hits) return "Nothing registered"+gate;
+  if(info.counts.miss>info.counts.perfect+info.counts.great) return `Missed ${info.counts.miss}`+gate;
+  if(Math.abs(mean)>=20) return `${mean<0? "Early" : "Late"} by ${Math.abs(mean)} ms`+gate;
+  if(sd>45) return "Uneven"+gate;
+  if(info.extras>2) return `${info.extras} extra`+gate;
+  if(info.silent!=null && info.silent<.9) return `${Math.round(info.silent*100)}% without the click`+gate;
+  return "On the beat"+gate;
 }
 // משפט אחד: הדבר הראשון שכדאי לתקן
 function verdict(level, acc, info, stars, slow, sl){
