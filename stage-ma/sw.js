@@ -1,9 +1,9 @@
 // Service worker: במה MA עובדת בלי רשת. מעלים את VERSION בכל פרסום, אחרת הטלפון נשאר על הקבצים הישנים.
 // השם לא מתחיל ב-"stage-": ה-sw של הבמה הישנה מוחק כל מטמון שמתחיל כך.
-const PREFIX = "mastage-", VERSION = PREFIX + "v18";
+const PREFIX = "mastage-", VERSION = PREFIX + "v19";
 const FILES = ["./", "index.html", "app.css", "manifest.webmanifest", "icon-v2.svg", "icon-192-v2.png", "icon-512-v2.png", "icon-maskable-512-v2.png", "../fonts/arimo.woff", "../fonts/heebo-hebrew.woff2", "../fonts/heebo-latin.woff2",
   "data/fixtures.json", "data/rigs.json", "data/units.json", "data/book.json",
-  ...["main", "align", "nav", "home", "play", "changed", "spot", "pins", "briefsheet", "session", "checks", "dom", "icons", "fixart", "book", "store", "stageview", "windows", "patchwin", "keypad",
+  ...["main", "align", "nav", "home", "play", "changed", "spot", "pins", "briefsheet", "session", "checks", "dom", "icons", "fixart", "book", "store", "stageview", "rig3d", "windows", "patchwin", "keypad",
     "show", "parser", "format", "lang", "patch", "programmer", "sequence", "playback", "fixtures", "dials"].map(n => `js/${n}.js`)];
 const mine = () => caches.open(VERSION);
 

@@ -23,7 +23,7 @@
   --barbg:#0B0C0C; --bar-on:#FFFFFF; --bar-off:#B4B4B4; --bar-line:#555555; /* סרגל הלשוניות, כמו בקיר */
   --metal:#56666A; --yoke:#7B8F94; --bulb:#FFD79A;
   --more:linear-gradient(#000 calc(100% - 28px),transparent);
-  --star:#F0B763; --lamp:#000; --fog:#CFD3CF; --shade:rgba(0,0,0,.6);
+  --star:#F0B763; --lamp:#000; --fog:#CFD3CF; --rig-floor:#0D1A1E; --rig-grid:#1B2F35; --rig-bar:#33484E; --rig-glass:#1C2C31; --rig-bulb:#26383D; --rig-rim:#5E767D; --shade:rgba(0,0,0,.6);
   --font:"Arimo",Arial,system-ui,sans-serif; --r:4px; --k:44px; --n:58px; --gap:6px;
   color-scheme:dark;
 }
@@ -133,25 +133,29 @@ figcaption{padding:2px 8px;font-size:13px;color:var(--t2)}
 
 /* ---------- במה ---------- */
 .stageview{display:block;width:100%;height:auto;max-height:100%}
-.bar{stroke:var(--line);stroke-width:1.5}
+/* הפנסים על canvas, ומעליו השמות, המספרים והמגע */
+.stage3{position:relative;display:flex;justify-content:center;width:100%;height:100%;min-height:0;direction:ltr}
+.stage3 canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}.stage3 .stageview{position:relative}
+.stage3 .holdall{position:absolute;top:0;right:0;width:44px;height:40px;min-height:0;padding:0;background:none;border:0;box-shadow:none}
+.stage3 .holdall::before{content:"";position:absolute;left:12px;top:4px;width:26px;height:26px;border-radius:50%;background:var(--sf2)}
+.stage3 .holdall::after{content:"";box-sizing:border-box;position:absolute;left:20px;top:12px;width:10px;height:10px;border-inline:3px solid var(--tx)}
+.stage3 .holdall[aria-pressed=true]::before{background:var(--acc)}
+.stage3 .holdall[aria-pressed=true]::after{left:21px;border:0;background:var(--on-acc);clip-path:polygon(0 0,100% 50%,0 100%)}
+.rowstop{cursor:pointer;touch-action:manipulation}.rowstop .hit{fill:transparent}.pausemark{fill:var(--t2);opacity:.6}
+.rowstop[aria-pressed=true] .rowname,.rowstop[aria-pressed=true] .pausemark{fill:var(--sel);opacity:1}
 .rowname{fill:var(--t2);font-size:10.5px}
-.person{fill:var(--t2)}
 .lamp.aside{opacity:.45}
 .lamp .hit{fill:transparent}
-.lamp.hot .body{stroke:var(--sel);stroke-width:3.5}
-.ghost{fill:none;stroke-width:1;stroke-dasharray:4 3;opacity:.7}
 .bubble{white-space:nowrap;position:fixed;z-index:6;transform:translate(-50%,-100%);min-width:2.6em;padding:2px 12px;text-align:center;font-size:44px;font-weight:700;line-height:1.15;background:var(--scr);color:var(--glow);border:2px solid var(--glow);border-radius:var(--r);pointer-events:none}
-.fog{fill:var(--fog)}
-.lamp .body{fill:var(--lamp);stroke:var(--t2);stroke-width:1.5}
-.lamp.sel .body{stroke:var(--sel);stroke-width:3.5}
+.lamp .body{fill:none;stroke:none}
 .lamp.bad .body{stroke:var(--active);stroke-width:3;stroke-dasharray:3 2}
 /* "איפה הפנסים האלה": נגיעה בשם שלהם בהוראה */
 .lamp .ring{fill:none;stroke:var(--tx);stroke-width:3}
 .lamp[role="button"]{cursor:pointer;touch-action:manipulation}
 .lamp .fid{fill:var(--tx);font-size:11px;text-anchor:middle;paint-order:stroke;stroke:var(--beam-bg);stroke-width:2.5}
-.lamp .side{font-size:9px;text-anchor:start;paint-order:stroke;stroke:var(--lamp);stroke-width:2.5}
+.lamp .side{font-size:9px;text-anchor:start}
 .lamp .left{text-anchor:end}
-.lamp.sel .fid{fill:var(--sel);font-weight:700}
+.lamp.sel .fid,.lamp.hot .fid{fill:var(--sel);font-weight:700}
 .stageview .empty{fill:var(--t2);font-size:14px;text-anchor:middle}
 
 /* ---------- דף התדריך ---------- */
@@ -521,6 +525,7 @@ input[type="text"],select{background:var(--sf2);border:1px solid var(--line);bor
   .play[data-phase="do"]>.top div{display:none}
   .play[data-phase="do"]>.top .iconbtn{width:46px;flex:1;min-height:0;max-height:52px}
   .do>.stagebox{grid-area:s;height:auto;min-height:0;align-items:center}
+  .do>.stagebox .stage3{align-items:center}
   .do>.stagebox svg{height:100%}
   .do>.window{grid-area:w;min-height:0;border-top:0;direction:rtl}
   .do>.task{grid-area:q;position:static;direction:rtl;display:flex;flex-direction:column;gap:3px;min-height:0;padding:4px 8px 5px;background:var(--bg);border-left:1px solid var(--line)}

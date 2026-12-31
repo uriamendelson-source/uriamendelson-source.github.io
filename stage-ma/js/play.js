@@ -5,6 +5,7 @@ import { h, md, inline, toast, bidi } from "./dom.js";
 import { rangeOf } from "./fixtures.js";
 import { Session, asLook } from "./session.js";
 import { stageView, widthFor } from "./stageview.js";
+import { motionOf } from "./rig3d.js";
 import { sheetWindow, groupsWindow, presetsWindow, cuesWindow, dmxWindow } from "./windows.js";
 import { patchWindow, gearTable, gearPanel, tableOf } from "./patchwin.js";
 import { keypad, encoder, ENCODERS, wordsPanel, TEST_WORDS, gapPanel, blankIn, byHand, lineKeys, push, lineOf, tap, hundred, fullLine, display, numPad } from "./keypad.js";
@@ -422,7 +423,7 @@ export function playScreen({ root, data, stage, next, unit }) {
     }
     const cp = session.current, target = state.target && cp && !isPatch, [seq, no] = state.peek ? state.peek.split(":").map(Number) : [], tag = state.goal ? state.goal.tag : target ? about(cp, "המטרה") : state.peek ? `Cue ${no}, הצצה` : null;
     return h("div", { class: "stagebox" + (tag ? " target" : ""), "data-live": tag ? null : "" },
-      state.goal ? view(session.goal, state.goal.look, { caption: tag, width: stageWidth() }) : target ? view(session.goal, cp.view || cp.look, { caption: "המטרה", width: stageWidth() }) : state.peek ? view(session.show, asLook(session.show.cueLook(no, seq)), { caption: tag, width: stageWidth() }) : view(session.show, session.show.look(session.now()), { selected: session.show.programmer.selection, ring: state.ring, onTap, width: stageWidth() }),
+      state.goal ? view(session.goal, state.goal.look, { caption: tag, width: stageWidth() }) : target ? view(session.goal, cp.view || cp.look, { caption: "המטרה", width: stageWidth() }) : state.peek ? view(session.show, asLook(session.show.cueLook(no, seq)), { caption: tag, width: stageWidth() }) : view(session.show, session.show.look(session.now()), { selected: session.show.programmer.selection, ring: state.ring, onTap, width: stageWidth(), motion: motionOf(visit) }),
       tag && h("span", { class: "tag" }, bidi(tag)));
   }
   /** בזמן גרירה של נוב או פיידר: הבמה מראה את הערך עוד לפני שמרימים. שום דבר לא נשמר. v = null: חוזרים למה שיש */
@@ -438,7 +439,7 @@ export function playScreen({ root, data, stage, next, unit }) {
       it[key] = v; look = show.look(t); it[key] = was; // look רק קורא, ולכן מחזירים מיד
       hot = what.group ? it.fixtures : show.patch.ids().filter(f => Object.values(look[f]).some(c => c.seq === what.seq));
     }
-    const fresh = h("div", { class: "stagebox", "data-live": "" }, view(show, look, { selected: show.programmer.selection, ring: state.ring, width: stageWidth(), hot, ghost: !!what.attr && what.attr !== "Dimmer" }));
+    const fresh = h("div", { class: "stagebox", "data-live": "" }, view(show, look, { selected: show.programmer.selection, ring: state.ring, width: stageWidth(), motion: motionOf(visit), hot, ghost: !!what.attr && what.attr !== "Dimmer" }));
     fresh.style.height = box.style.height; box.replaceWith(fresh);
   }
 
