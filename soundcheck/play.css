@@ -16,6 +16,7 @@
 .dkey .two .inst{width:calc(var(--k)*.36)}
 .dkey b{max-width:calc(var(--k)*.8)}
 .dkey.off>*{opacity:.35}
+.dkey.off.echo>*{opacity:.75}
 .dkey.hit{background:var(--tx);color:var(--bg)}
 
 /* ---------- ביט ---------- */

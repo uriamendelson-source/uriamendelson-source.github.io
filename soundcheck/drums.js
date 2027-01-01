@@ -57,6 +57,7 @@
   // השקיעה מיד, בכל לחיצה. ההבזק רק בפגיעה
   function sink(k){ k.classList.add("down"); clearTimeout(k._d); k._d=setTimeout(()=>k.classList.remove("down"),110); }
   function flash(k){ k.classList.add("hit"); clearTimeout(k._h); k._h=setTimeout(()=>k.classList.remove("hit"),100); }
+  function echo(k){ k.classList.add("echo"); clearTimeout(k._e); k._e=setTimeout(()=>k.classList.remove("echo"),160); }
   function press(e,i){
     const p=pads[i]; sink(p.key); buzz();
     if(!run){ audio(); const sec=60/now().piece.bpm; p.on.forEach(r=>voice(role(r), ctx.currentTime, {}, sec)); flash(p.key); return; } // לפני שמתחילים: שומעים מה יש בכל מקש
@@ -92,7 +93,7 @@
   const roll = () => { schedule(); timer=setInterval(schedule,25); raf=requestAnimationFrame(draw); };
   // מה שהמשחק מנגן, מפעמה b והלאה: ספירה של תיבה, ואחריה הקטע
   function score(b){
-    const {step}=now(), piece=run.piece, at=Lines.timeAt(run,b), sec=Lines.secAt(run,b); run.sound=[]; run.next=0;
+    const {step}=now(), piece=run.piece, at=Lines.timeAt(run,b), sec=Lines.secAt(run,b); run.sound=[]; run.next=run.echo=0;
     for(let i=0;i<4;i++) run.sound.push({b:b+i-4, t:at+(i-4)*sec, count:true, first:i===0});
     for(let l=0;l<run.reps;l++) for(const e of piece.events){ const x=l*piece.beats+e.t; if(x>=b-1e-9 && (opt.backing || step.play.includes(e.r) || (step.hear||[]).includes(e.r))) run.sound.push({b:x, t:Lines.timeAt(run,x), e, r:role(e.r)}); }
   }
@@ -130,6 +131,8 @@
     const t=heard()-run.t0; if(run.news && t>=run.from-4*Lines.secAt(run,0)) run.news=null; news();
     { const n=Math.ceil((run.from-t)/Lines.secAt(run,run.first)), c=$("cnt"), w=n>=1 && n<=4? String(n) : ""; if(c.textContent!==w) c.textContent=w; } // ספירה לאחור גדולה, כדי שיהיה ברור שזה עומד להתחיל
     if(t>(run.look||0)){ run.look=t+Lines.secAt(run,Lines.beatAt(run,t))/2; Lines.recue(run,t); } // פעמיים בפעמה: אם הלכנו לאיבוד, הסימון חוזר
+    // הטלפון מנגן לבד תפקיד שהמקש שלו כבוי (הקיק בשלב 3): הציור על המקש נדלק בעדינות כששומעים אותו
+    while(run.echo<run.sound.length && run.sound[run.echo].t<=t){ const s=run.sound[run.echo++]; if(!s.count && (now().step.hear||[]).includes(s.e.r)) pads.forEach(p=>{ if(p.key.classList.contains("off") && p.on.includes(s.e.r)) echo(p.key); }); }
     pads.forEach(p=>{
       while(p.i<p.list.length && p.list[p.i].t<=t){ if(opt.mode===0) flash(p.key); p.i++; }
       p.marks.forEach((m,n)=>{ const g=opt.mode!==2 && p.list[p.i+n], d=g? (g.t-t)/lead(p,g) : 2, a=g? Math.min(1,(run.cue-g.b)/4) : 0; // a: בשלבים מתקדמים הסימון דוהה, ונשארת האוזן

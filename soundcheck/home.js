@@ -43,13 +43,17 @@
      open = פליי בבית. start = פליי מתוך הסיכום, על שלב שסובבו אליו: סוגר את הסיכום ומתחיל מיד, בלי שאלות.  next = המקום של השלב הבא ברשימה, או -1.  best, hint, info ו-pick הם רשות */
   const whole = u => u.levels.every(l=>l.opt || o.passed(l)); // פרק שהושלם כולו. שלב רשות (opt) לא מעכב
   const shelf = () => o.units.map(x=>({id:x.id, name:table().ch[x.id] || x.name, done:whole(x), part:x.levels.filter(l=>o.passed(l)).length/x.levels.length})); // המדף: כמה מכל עטיפה מלא
+  /* אחרי פרק שלם (1.1.2027): הבית ו-Next מובילים לשלב הבא שעוד לא עברו. לפרק גמור חוזרים רק דרך המדף, ו-picked זוכר שבחרו בו */
+  let picked=null;
+  const ahead = u => { const a=o.levels, k=a.indexOf(u.levels[u.levels.length-1])+1; return [...a.slice(k),...a.slice(0,k)].find(l=>!l.opt && !o.passed(l) && o.unlocked(a.indexOf(l))); };
   let shelved=null; // הפרקים שכבר על המדף. הסיום מתנגן פעם אחת, כשהפרק מושלם, ולא כשחוזרים לשלב בפרק גמור
   function render(options){
     o=options; if(!shelved) shelved=new Set(o.units.filter(whole).map(x=>x.id));
-    const next=o.levels[o.next], u=o.units.find(x=>x.id===unit) || o.units.find(x=>x.levels.includes(next)) || o.units[0];
+    let next=o.levels[o.next], u=o.units.find(x=>x.id===unit) || o.units.find(x=>x.levels.includes(next)) || o.units[0];
+    if(whole(u) && picked!==u.id){ const l=ahead(u); if(l){ next=l; u=o.units.find(x=>x.levels.includes(l)); unit=u.id; sel=l.id; } }
     const free=l=>o.unlocked(o.levels.indexOf(l));
     const cur=u.levels.find(l=>l.id===sel) || (u.levels.includes(next)? next : u.levels.find(l=>free(l) && !o.passed(l)) || u.levels[u.levels.length-1]);
-    const data={tool:app(), chapters:shelf(), chapter:u.id, info:true, more:!!o.info, ...(o.tool? {toolEl:o.tool, toolNote:o.toolNote} : {}),
+    const data={tool:app(), chapters:shelf(), chapter:u.id, info:true, again:true, more:!!o.info, ...(o.tool? {toolEl:o.tool, toolNote:o.toolNote} : {}),
       steps:u.levels.map(l=>({id:l.id, name:name(l.id,l.name,l.play), desc:(table().st[l.id]||[])[1] || (hebrew(l.name)? l.name : o.about? o.about(l) : ""), passed:!!o.passed(l), stars:o.stars? o.stars(l) : 0, locked:!free(l),
         note:[o.best && o.best(l), o.hint && o.hint(l)].filter(Boolean).join(" · ")})),
       current:cur.id, next:u.levels.includes(next)? next.id : null};
@@ -57,9 +61,9 @@
     const home=document.getElementById("home"), host=el("div","dh-host");
     home.querySelector(".hscroll").hidden=true; home.append(host);
     disc=Disc.create(host, {...data, keyEls:keys(home), on:{
-      select:id=>{ sel=id; const l=o.levels.find(x=>x.id===id); unit=o.units.find(x=>x.levels.includes(l)).id; if(o.pick) o.pick(l); },
-      chapter:id=>{ unit=id; sel=null; render(o); },
-      start:(id, b)=>o.open(o.levels.findIndex(x=>x.id===id), b),
+      select:id=>{ sel=id; const l=o.levels.find(x=>x.id===id); unit=picked=o.units.find(x=>x.levels.includes(l)).id; if(o.pick) o.pick(l); },
+      chapter:id=>{ unit=picked=id; sel=null; render(o); },
+      start:(id, b)=>{ picked=null; o.open(o.levels.findIndex(x=>x.id===id), b); },
       info:id=>o.info(o.units.find(x=>x.id===id))
     }});
     disc.el.querySelector(".dh-hub").id="go";
@@ -96,16 +100,19 @@
      התקליט נגרר כמו בבית, ואפשר להתחיל ממנו כל שלב פתוח */
   let end=null;
   function summary(box, s){
-    const u=o.units.find(x=>x.levels.some(l=>l.id===s.id)), level=u && u.levels.find(l=>l.id===s.id);
+    const u=o.units.find(x=>x.levels.some(l=>l.id===s.id)), level=u && u.levels.find(l=>l.id===s.id); picked=null;
+    const fresh=!!u && s.passed && whole(u) && !shelved.has(u.id); if(fresh) shelved.add(u.id);
+    // סיימו פרק: הבא הוא השלב הראשון שעוד לא עברו, גם אם הוא לא הבא ברשימה. בתוך פרק גמור ממשיכים לפי הסדר
+    if(u && s.passed && whole(u) && (fresh || !s.next || !u.levels.some(l=>l.id===s.next.id))){ const l=ahead(u); if(l && !(s.next && s.next.id===l.id)) s={...s, next:{id:l.id, go:()=>o.start(l)}}; }
     const nu=s.passed && s.next && o.units.find(x=>x.levels.some(l=>l.id===s.next.id)), adv=!!nu;
     const free=l=>o.unlocked(o.levels.indexOf(l));
-    const stepsOf = x => x.levels.map(l=>({id:l.id, name:name(l.id,l.name,l.play), passed:!!o.passed(l), stars:o.stars? o.stars(l) : 0, locked:l.id!==s.id && !free(l)})); // מה שרק עכשיו ניגנו תמיד אפשר שוב
+    const stepsOf = x => x.levels.map(l=>({id:l.id, name:name(l.id,l.name,l.play), passed:!!o.passed(l), stars:o.stars && (s.passed || l.id!==s.id)? o.stars(l) : 0, locked:l.id!==s.id && !free(l)})); // מה שרק עכשיו ניגנו תמיד אפשר שוב
     const steps = u? stepsOf(u) : [{id:s.id, name:"Free play", passed:false, locked:false}];
     const done=steps.filter(x=>x.passed).length, here=level? name(level.id,level.name,level.play) : "Free play";
     const bar=el("div","dsum-bar"), i=el("button","dsum-info",'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7v.5"/></svg>');
     i.type="button"; i.setAttribute("aria-label","פירוט"); bar.append(i);
     const head=el("div"), pct=el("b","dsum-pct"), line=el("p","dsum-say"); pct.textContent=Math.round(s.pct)+"%"; line.textContent=s.line; const played=el("b","dsum-name"); played.dir="auto"; played.textContent=here; // השם של מה שניגנו. השלב הבא כתוב רק על Next
-    if(s.passed){ const k=el("b","dsum-ok"); k.textContent="✓ Passed"; line.prepend(k," · "); }
+    if(s.passed){ const k=el("b","dsum-ok"); k.textContent=fresh && matchMedia("(prefers-reduced-motion:reduce)").matches? `✓ Chapter ${o.units.indexOf(u)+1} complete` : "✓ Passed"; line.prepend(k," · "); }
     head.append(bar,played,pct,line,...(s.detail? [s.detail] : []));
     // הכיול מוצע רק אחרי שניגנו, ורק כשיש סיבה: לא עברו, או שהכול יצא מוקדם או מאוחר באותה מידה (31.12). אחרי הכיול מתחיל אותו שלב
     if(s.late && Frame.lat.need){ const b=el("button","dsum-fix"); b.type="button"; b.textContent="Feels off? Fix the timing"; b.setAttribute("aria-label","מרגיש לא מדויק? כיול קצר, שמונה לחיצות"); b.onclick=()=>Frame.calibrate(s.retry); head.append(b); }
@@ -122,7 +129,7 @@
     // הבא בפרק אחר: קודם מתמלא הפרק הזה, ואז התקליט מתחלף
     let moved=false;
     const filled = () => { if(moved || !adv || nu===u) return; moved=true; end.update({chapter:nu.id, steps:stepsOf(nu), current:s.next.id, next:s.next.id}); };
-    const cur = adv && nu===u? s.next.id : s.id, fresh=!!u && s.passed && whole(u) && !shelved.has(u.id); if(fresh) shelved.add(u.id);
+    const cur = adv && nu===u? s.next.id : s.id;
     end=Disc.create(host, {tool:app(), quiet:true, chapters:u? shelf() : [{id:"free", name:"Free play", done:false, part:0}], chapter:u? u.id : "free", steps, finish:fresh,
       current:cur, next:adv? cur : null, at:s.id, from:s.passed && u? Math.max(0,done-1) : null, reach:!s.passed && u? done+Math.min(.75,s.pct/100) : null,
       headEl:head, about, keyEls:keys, on:{ filled, start:id=>{ if(adv && id===s.next.id) return s.next.go(); if(id===s.id || !u) return s.retry(); o.start(o.levels.find(x=>x.id===id)); } }});

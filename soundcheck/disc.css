@@ -76,11 +76,21 @@
 .dh-face{position:absolute;inset:0;border-radius:50%;opacity:0;background:repeating-radial-gradient(circle,color-mix(in srgb,var(--ink) 12%,transparent) 0 1px,transparent 1px .62cqw),var(--tx)}
 .white .dh-face{opacity:1}
 .white .dh-shine{opacity:.5}
+/* בבית, פרק שהושלם: Play again מתחת לשם, באותו גובה, כדי שהתקליט לא יזוז */
+.dh-again{display:block;direction:ltr;text-align:center;font-size:17px;line-height:1.1;color:var(--t2)}
+.dh-again[hidden]{display:none}
+.dh .dh-ttl:has(.dh-again:not([hidden])){padding-top:6px}
+.dh .dh-ttl:has(.dh-again:not([hidden])) .dh-name{font-size:26px}
+.dh.wide .dh-ttl:has(.dh-again:not([hidden])){padding-top:0}
+.dh.low .dh-ttl:has(.dh-again:not([hidden])){padding-top:3px}
+.dh.low .dh-ttl:has(.dh-again:not([hidden])) .dh-name{font-size:22px}
 .dh.white .dh-node{background:var(--tx);color:var(--ink);box-shadow:0 0 0 max(1.5px,.3cqw) color-mix(in srgb,var(--ink) 40%,transparent)}
 .dh.white .dh-node.on{background:var(--ink);color:var(--tx)}
 .white .dh-stars svg{fill:var(--ink);stroke:var(--tx)}
 
 /* ---------- סיום פרק ---------- */
+.dh .dh-msg{position:absolute;z-index:4;inset-inline:0;margin:0;translate:0 -50%;text-align:center;direction:ltr;font-size:28px;font-weight:700;line-height:1.1;pointer-events:none}
+.dh-msg i{font-style:normal;color:var(--done)}
 .dh-edge{position:absolute;z-index:4;width:12px;height:300px;border-radius:6px;background:var(--tx);opacity:0;pointer-events:none}
 .dh .dh-over{position:absolute;z-index:3;inset:0 0 auto;height:58px;background:var(--top)}
 .ending .dh-well{overflow:visible;position:relative;z-index:1}

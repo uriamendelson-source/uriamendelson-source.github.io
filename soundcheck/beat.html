@@ -954,7 +954,7 @@ function shortLine(level, info, stars, slow){
   const gate = stars || level.free? "" : slow? " · aim for 60%" : " · 60% to pass"; // לאט: 60 אחוז מחזירים לקצב המקורי, ורק שם עוברים
   if(info.identify) return `${info.correct}/${info.total} correct`+gate;
   const mean = Math.round(info.mean*1000), sd = Math.round(info.sd*1000), hits = info.counts.perfect+info.counts.great+info.counts.good;
-  if(slow && stars) return "Now full speed";
+  if(slow && stars) return S.stars[level.slowOf.id]>=1? "Good. Now at full speed" : "Good. Pass it at full speed"; // לאט עוד לא נחשב
   if(!hits) return (info.soon? "Too soon: wait for Your turn" : "Nothing registered")+gate;
   if(info.counts.miss>info.counts.perfect+info.counts.great) return `Missed ${info.counts.miss}`+gate;
   if(Math.abs(mean)>=20) return `${mean<0? "Early" : "Late"} by ${Math.abs(mean)} ms`+gate;
@@ -968,7 +968,7 @@ function verdict(level, acc, info, stars, slow, sl){
   const gate = stars || level.free || slow || isUnlocked(Math.min(currentIndex+1, LEVELS.length-1))? "" : " 60% פותחים את השלב הבא.";
   if(info.identify) return `${info.correct} נכונות מתוך ${info.total}.`+(stars? "" : " כדאי לספור בקול בזמן ההשמעה."+gate);
   const mean = Math.round(info.mean*1000), sd = Math.round(info.sd*1000), hits = info.counts.perfect+info.counts.great+info.counts.good;
-  if(slow && stars) return `יושב ב-${bpmTxt(level.bpm)}. עכשיו בקצב המקורי, ${bpmTxt(level.slowOf.bpm)}.`;
+  if(slow && stars) return `יושב ב-${bpmTxt(level.bpm)}. עוד לא נחשב: עוברים בקצב המקורי, ${bpmTxt(level.slowOf.bpm)}.`;
   if(!hits) return (info.soon? "לחצת לפני התור שלך, בזמן ההקשבה או הספירה. מתחילים כשכתוב Your turn." : "אף לחיצה לא נקלטה בזמן.")+gate;
   if(hits>=8 && Math.abs(mean)>55 && sd<45) return `הכול ${mean>0? "מאוחר" : "מוקדם"} באותה מידה. כדאי לכייל שוב בהגדרות.`+gate;
   if(info.counts.miss>info.counts.perfect+info.counts.great) return `הוחמצו ${info.counts.miss} לחיצות.`+gate;
