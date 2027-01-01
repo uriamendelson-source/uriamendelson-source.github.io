@@ -1,5 +1,6 @@
 // מסך של שלב: תדריך וניחוש → ביצוע → שאלות על הדף → הסבר. מסך ההשוואה ירד, ומה שהיה בו נכנס להסבר (אוריה, 31.12)
 // בכל מסך אפשר לחזור אחורה, וקדימה רק עד המקום שכבר ענית עליו (בתוך אותה יחידה).
+import { live, chapterEnd } from "./stages.js";
 import { STAGE_NAMES } from "./home.js";
 import { h, md, inline, toast, bidi } from "./dom.js";
 import { rangeOf } from "./fixtures.js";
@@ -215,9 +216,18 @@ export function playScreen({ root, data, stage, next, unit }) {
     after({ advanced: session.setSolo(on) }); draw();
   }
   const begin = on => { setSolo(on); forward1(); };
-  const reach = phase => { if (phase === "explain" && state.stars == null) { state.stars = score(); save(stage.id, state.stars, state.programmer, state.guess, state.lost); state.stuck = false; } state.phase = phase; state.reached = Math.max(state.reached, flow.indexOf(phase)); };
+  const reach = phase => { if (phase === "explain" && state.stars == null) { state.stars = score(); const first = !load().stages[stage.id]; save(stage.id, state.stars, state.programmer, state.guess, state.lost); state.stuck = false;
+    // הפרס (סבב 6): שלב שעברת לראשונה מדליק עוד חלק מהבמה של הפרק. שלב ששוחק שוב לא מדליק כלום
+    if (first) { const n = passedHere(), len = unit.stages.length; visit.lit = (n - 1) / len; visit.ended = n === len; } } state.phase = phase; state.reached = Math.max(state.reached, flow.indexOf(phase)); };
   // שלב שיש בו על מה להסתכל נשאר על המסך עד "להמשיך". אחרת הערכים מתחלפים ונעלמים באותה שנייה
   function finishDoing() { document.querySelector(".toast")?.remove(); state.hint = null; reach(session.look || session.moving() ? "do" : flow[flow.indexOf("do") + 1]); }
+  const passedHere = () => { const done = load().stages; return unit.stages.filter(s => done[s.id]).length; };
+  /** הבמה של הפרק במסך הסיכום */
+  function prize() {
+    const to = passedHere() / unit.stages.length;
+    if (visit.ended) { visit.ended = false; visit.lit = to; chapterEnd(unit.n, data.units.units.map(u => u.stages.filter(s => load().stages[s.id]).length / u.stages.length)); }
+    return h("figure", { class: "prize" }, live(unit.n, visit.lit ?? to, to, q => { visit.lit = q; }), h("figcaption", { class: "count", dir: "ltr" }, `${passedHere()}/${unit.stages.length}`));
+  }
   function score() { const n = state.lost.length; return n === 0 ? 3 : n === 1 ? 2 : 1; }
   const go = phase => { document.querySelector(".toast")?.remove(); state.peek = null; state.goal = null; reach(phase); draw(); window.scrollTo(0, 0); };
   const forward1 = () => go(flow[flow.indexOf(state.phase) + 1]);
@@ -547,9 +557,8 @@ export function playScreen({ root, data, stage, next, unit }) {
 
   function explain() {
     const ma2 = isPatch || stage.block.ma3 ? [] : lines.filter(l => l.cmd).map(l => format(parse(l.cmd, "ma3"), "ma2"));
-    const final = session.checkpoints.at(-1), hero = final && !lone && h("figure", null, isPatch ? view(session.show, session.show.look(session.now()), { caption: "הבמה שלך", small: true }) : view(session.show, mine(final), { caption: "הבמה שלך", small: true }), h("figcaption", null, bidi(isPatch ? "הבמה שלך" : about(final, "הבמה שלך"))));
     const missed = stage.guess && state.guess != null && state.guess !== stage.answer;
-    return page("why", hero, [
+    return page("why", prize(), [
       h("p", { class: "score" }, h("b", { class: "passed" }, "✓ עבר"), stars(state.stars), state.programmer && h("span", null, "• נקודת מתכנת: Group")), lostStars(),
       stage.guess && h("div", { class: "guess" }, h("p", null, state.guess === stage.answer ? "ניחשת נכון: " : "התשובה: ", h("b", null, inline(stage.options[stage.answer]))), missed && h("p", { class: "muted" }, "ניחשת: ", inline(stage.options[state.guess]))),
       h("div", null, h("h2", null, "ההסבר"), md(stage.explain), stage.note && md(stage.note)),
@@ -559,13 +568,14 @@ export function playScreen({ root, data, stage, next, unit }) {
       ma2.length > 0 && h("details", null, h("summary", null, "ב-MA2"), h("pre", { dir: "ltr" }, [...new Set(ma2)].join("\n")))
     ], exits());
   }
-  /** סוף שלב: בית, שוב, הבא. השלב הבא כבר עבר? הבית הוא הכפתור המלא, ו-Next רק מסגרת (אוריה, 31.12) */
+  /** סוף שלב: בית, שוב, הבא. Next הוא הכפתור המלא, כתוב עליו לאן, והוא מוביל לשלב הבא שעוד לא עבר. הכל עבר: הבית הוא המלא */
   function exits() {
-    const was = !next || load().stages[next] != null;
+    const done = load().stages, order = data.units.units.flatMap(u => u.stages.map(s => s.id)), i = order.indexOf(stage.id);
+    const open = [...order.slice(i + 1), ...order.slice(0, i)].find(id => !done[id]), to = open || next;
     return h("div", { class: "ends", dir: "ltr" },
-      h("button", { type: "button", class: "tohome" + (was ? " primary" : ""), "aria-label": next ? "לתפריט" : "סיימת את כל השלבים. לתפריט", onclick: goHome }, icon("home")),
+      h("button", { type: "button", class: "tohome" + (open ? "" : " primary"), "aria-label": to ? "לתפריט" : "סיימת את כל השלבים. לתפריט", onclick: goHome }, icon("home")),
       h("button", { type: "button", "aria-label": "להתחיל מהתחלה", onclick: again }, "Again"),
-      next && h("a", { class: was ? "" : "primary", href: `#${next}`, "aria-label": `לשלב ${next}${was ? ", כבר עברת אותו" : ""}`, onclick: e => { e.preventDefault(); landing = "start"; swap(next); } }, "Next", icon("next")));
+      to && h("a", { class: open ? "primary" : "", href: `#${to}`, "aria-label": `לשלב ${to}${open ? "" : ", כבר עברת אותו"}`, onclick: e => { e.preventDefault(); landing = "start"; swap(to); } }, "Next ", h("bdi", null, to), icon("next")));
   }
 
   /** כל מסך שהוא לא הקונסולה: הבמה קודם, אחריה הטקסט, והכפתור תמיד גלוי בתחתית. לרוחב: הבמה משמאל והטקסט מימין */

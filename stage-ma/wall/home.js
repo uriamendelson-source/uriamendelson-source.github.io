@@ -12,6 +12,19 @@ const chapterStart=(d,c)=>d.chapters.slice(0,c).reduce((a,x)=>a+x[1],0);
 const make=(tag,cls,html)=>{ const e=document.createElement(tag); if(cls) e.className=cls; if(html!=null) e.innerHTML=html; return e; };
 const svg=d=>`<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
 
+/* המדף (אוריה, 1.1): כל פרק הוא הקיר שלו, בצורה רחבה. פרק ריק = במה חשוכה, ופרק בלי ציור = מספר על קיר כבוי */
+const thumbs={};
+function thumb(id,q){
+  const key=id+q; if(thumbs[key]) return thumbs[key];
+  const big=document.createElement("canvas"); big.width=400; big.height=310; Walls.render(big,id,q,4.2,1);
+  const c=document.createElement("canvas"); c.width=160; c.height=120; c.getContext("2d").drawImage(big,0,5,400,300,0,0,160,120); return thumbs[key]=c;
+}
+function shelfTile(i,ch,done){
+  const t=make("span","tile"+(ch.wall?"":" off")+(done>=ch.len?" full":""),`<b>${i+1}</b>`);
+  if(ch.wall){ const c=document.createElement("canvas"); c.width=160; c.height=120; c.setAttribute("aria-hidden","true"); c.getContext("2d").drawImage(thumb(ch.wall,Walls.lit(done,ch.len)/10),0,0); t.prepend(c); }
+  return t;
+}
+
 // השורה למטה: Hydra, תגובה למוזיקה, מצב חופשי. הצורה שלה עוד לא נסגרה עם אוריה, ולכן היא רק כאן
 const DOCK_ICONS={hydra:'<path d="M5 4v16M10 4v16M14 4v16M19 4v16"/>', audio:'<path d="M4 20v-6M9 20V8M14 20v-9M19 20V4"/>', free:'<path d="M3 7h18M3 17h18"/><circle cx="9" cy="7" r="2.5"/><circle cx="16" cy="17" r="2.5"/>'};
 function renderDock(){
@@ -30,14 +43,16 @@ function cameFrom(key){ came=key; chap=null; }
 
 function renderHome(){
   const next=curIndex(), NL=D.levels[next]; D.prepare(NL);
-  if(chap===null) chap=placeOf(D,NL).c;
+  // פרק שנגמר: הבית נפתח על הפרק הבא שעוד לא נגמר. לפרק גמור חוזרים דרך המדף
+  if(chap===null){ const c=placeOf(D,NL).c, open=i=>D.levels.slice(chapterStart(D,i),chapterStart(D,i)+D.chapters[i][1]).some(l=>!S.stars[l.key]);
+    chap=D.chapters.map((x,k)=>(c+k)%D.chapters.length).find(open) ?? c; }
   renderDock();
   const [name,n]=D.chapters[chap], start=chapterStart(D,chap), list=D.levels.slice(start,start+n);
   const passed=l=>list.filter(x=>S.stars[x.key]).length;
 
   const chs=$("chapters"); chs.textContent="";
   D.chapters.forEach(([cn,len],i)=>{ const a=chapterStart(D,i), done=D.levels.slice(a,a+len).filter(l=>S.stars[l.key]).length;
-    const b=make("button","",`<b>${i+1}</b><i></i>`); b.type="button"; b.setAttribute("aria-pressed",i===chap); b.setAttribute("aria-label",`פרק ${i+1}, ${cn}, עברת ${done} מתוך ${len}`);
+    const b=make("button","",`<i></i>`); b.type="button"; b.prepend(shelfTile(i,{len, wall:D.id==="hydra"? Walls.IDS[i] : undefined},done)); b.setAttribute("aria-pressed",i===chap); b.setAttribute("aria-label",`פרק ${i+1}, ${cn}, עברת ${done} מתוך ${len}`);
     b.style.setProperty("--v",Math.round(100*done/len)+"%"); b.classList.toggle("full",done===len);
     b.onclick=()=>{ buzz(6); chap=i; came=null; renderHome(); chs.querySelector('[aria-pressed="true"]').focus({preventScroll:true}); }; chs.appendChild(b); });
   $("chName").textContent=name; $("chCount").textContent=`${passed()} / ${n}`;
@@ -53,7 +68,7 @@ function renderHome(){
   const spin=make("div","stages"); spin.setAttribute("role","group"); spin.setAttribute("aria-label","שלבים");
   const number=make("b"); number.dir="ltr";
   const go=make("button","block"); go.type="button";
-  const inner=make("span","in"), no=make("span","no",svg('<path d="M7 4v16l13-8z"/>')); no.dir="ltr"; no.appendChild(number); inner.append(no,make("small","play","Play")); go.appendChild(inner);
+  const inner=make("span","in"), no=make("span","no",svg('<path d="M7 4v16l13-8z"/>')); no.dir="ltr"; no.appendChild(number); inner.append(no,make("small","play",passed()===n? "Play again" : "Play")); go.appendChild(inner);
   let grab=null, dragged=false, R=300;
   const nodes=list.map((L,i)=>{
     const stars=S.stars[L.key]||0, b=make("button","nw"+(stars?" ok":""),`<span><b>${i+1}</b>${stars?`<i>${"★".repeat(stars)}</i>`:""}</span>`); b.type="button";

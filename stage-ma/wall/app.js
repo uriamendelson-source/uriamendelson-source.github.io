@@ -45,7 +45,7 @@ const whatList=keys=>`<ul class="what">${keys.map(k=>`<li><bdi dir="ltr">${D.par
 
 /* ---------- בית ---------- */
 function goHome(){
-  endCoach(); restoreView(); endTyping(false); endGuess(); endCelebrate(); stopMusic(); showTarget(false); const left=G&&G.mode==="level"? G.L.key : null; G=null;
+  endChapterParty(); afterChapter=null; endCoach(); restoreView(); endTyping(false); endGuess(); endCelebrate(); stopMusic(); showTarget(false); const left=G&&G.mode==="level"? G.L.key : null; G=null;
   ["play","sheet","intro","codeSheet"].forEach(id=>{ $(id).hidden=true; });
   document.body.classList.remove("playing");
   $("home").hidden=false; if(left) cameFrom(left); else homeReset(); renderHome();
@@ -84,7 +84,7 @@ function showIntro(before){
     if(fresh){ parts.push(en(`★ New: <b>${fresh.id}</b>`)); he.push(`<p><b>חדש:</b> ${fresh.html}</p>`); S.seenFn=[...new Set([...S.seenFn, fresh.id])]; save(); }
     he.push(`<p>${L.tip}</p>`);
   }
-  $("inTitle").textContent= G.mode==="free"? "Free" : `Level ${levelLabel(L)}`;
+  $("inTitle").textContent= G.mode==="free"? "Free" : `Chapter ${placeOf(D,L).c+1} · Level ${levelLabel(L)}`;
   $("inBody").innerHTML=parts.join("")+heMore(he.join(""));
   $("btnStart").textContent= before? "▶ Start" : "Back";
   $("btnStart").onclick=()=>{ buzz(8); $("intro").hidden=true; if(before){ S.howSeen=true; save(); openPlay(); } };
@@ -217,18 +217,72 @@ function go(){
   else setMsg(`${score} · compare Target`, true);
 }
 function finish(){
-  const stars=Math.max(1, 4-G.tries);
+  const stars=Math.max(1, 4-G.tries), ch=chapterOf(G.L), before=passedIn(ch);
   S.stars[G.L.key]=Math.max(S.stars[G.L.key]||0, stars);
-  S.cur[D.id]=(D.levels[G.i+1]||G.L).key; save(); G.won=stars; renderLvStars();
+  G.won=stars; renderLvStars();
   $("resTitle").textContent= stars===3? "Perfect!" : stars===2? "Nice" : "Done";
   $("resStars").textContent=starStr(stars);
   $("resText").textContent= stars<3? "★★★ = first try" : "";
   $("resCode").textContent=D.toCode(G.target);
   $("resTitle").dir=$("resText").dir="ltr";
-  // סוף שלב (אוריה, 31.12): Next · Again · בית. כשהשלב הבא כבר עבר (או שאין), הבית הוא הכפתור המלא
-  const next=D.levels[G.i+1], was=!!next&&!!S.stars[next.key];
-  $("btnNext").hidden=!next; $("btnNext").className=was? "" : "primary"; $("btnToHome").className=!next||was? "primary" : "";
-  celebrate(()=>{ $("sheet").hidden=false; });
+  // סוף שלב (אוריה, 31.12): Next · Again · בית. Next מוביל לדבר הבא שעוד לא נעשה: קודם בפרק הזה, ואז הלאה
+  const next=nextUndone(G.i), c=next<0? ch.c : placeOf(D,D.levels[next]).c;
+  S.cur[D.id]=(D.levels[next]||G.L).key; save(); G.next=next;
+  $("btnNext").hidden=next<0; $("btnNext").className="primary"; $("btnToHome").className=next<0? "primary" : "";
+  $("btnNext").textContent= c===ch.c? "Next" : `Next: Chapter ${c+1}`;
+  const now=passedIn(ch);
+  // פרק שנגמר: קודם הסיכום עם הכוכבים, והסרט אחריו, כשעוזבים את הסיכום
+  afterChapter= before<ch.len && now>=ch.len? then=>chapterParty(ch,before,then) : null;
+  celebrate(()=>{ $("sheet").hidden=false; showResWall(ch,before,now); });
+}
+// השלב הבא שעוד לא עבר: קדימה בפרק, אחר כך שאר הפרק, אחר כך הפרקים הבאים. ‎-1 כשהכול עבר
+function nextUndone(i){
+  const c=placeOf(D,D.levels[i]).c, a=chapterStart(D,c), len=D.chapters[c][1], all=D.levels.length;
+  for(let k=1;k<len;k++){ const j=a+(i-a+k)%len; if(!S.stars[D.levels[j].key]) return j; }
+  for(let k=1;k<all;k++){ const j=(i+k)%all; if(!S.stars[D.levels[j].key]) return j; }
+  return -1;
+}
+let afterChapter=null;
+function leaveSheet(then){ $("sheet").hidden=true; const movie=afterChapter; afterChapter=null; if(movie) movie(then); else then(); }
+
+/* ---------- הפרס: קיר הלד של הפרק (אוריה, 1.1). walls.js מצייר ---------- */
+// wall = איזה קיר, או undefined בפרק שעוד אין לו ציור (ואז: מספר על קיר כבוי)
+function chapterOf(L){ const c=placeOf(D,L).c, a=chapterStart(D,c), len=D.chapters[c][1]; return {c, len, keys:D.levels.slice(a,a+len).map(l=>l.key), wall:D.id==="hydra"? Walls.IDS[c] : undefined}; }
+const passedIn=ch=>ch.keys.filter(k=>S.stars[k]).length;
+// מדליק את הקיר מ-from ל-to, וממשיך לזוז כל עוד alive. בהפחתת תנועה: תמונה אחת עומדת
+function playWall(cv,id,from,to,alive){
+  if(still()) return Walls.render(cv,id,to,3,0);
+  let t0=0, last=0;
+  const tick=now=>{ if(!alive()) return; requestAnimationFrame(tick); if(now-last<32) return; last=now; t0=t0||now; const s=(now-t0)/1000, k=Math.min(1,Math.max(0,(s-.25)/.9)); Walls.render(cv,id,from+(to-from)*k,s+3); };
+  Walls.render(cv,id,from,3); requestAnimationFrame(tick);
+}
+let resRun=0;
+function showResWall(ch,before,now){
+  const cv=$("resWall"), run=++resRun; cv.parentElement.hidden=!ch.wall; cv.hidden=!ch.wall; if(!ch.wall) return;
+  $("resCount").textContent=`${now}/${ch.len}`;
+  const a=Walls.lit(before,ch.len), b=Walls.lit(now,ch.len);
+  cv.setAttribute("aria-label",`קיר הלד של הפרק: ${Math.round(b)} מתוך 10 ארונות דולקים`);
+  playWall(cv,ch.wall,a/10,b/10,()=>run===resRun&&!$("sheet").hidden);
+}
+// סוף פרק: הקיר המלא, ואז הוא מתכווץ ונכנס למקום שלו במדף. פחות מ-3 שניות, ונגיעה מדלגת
+let chParty=null;
+function endChapterParty(){ if(!chParty) return; chParty.timers.forEach(clearTimeout); chParty.el.remove(); chParty=null; }
+function chapterParty(ch,before,then){
+  endChapterParty();
+  const el=make("button","chparty"); el.type="button"; el.setAttribute("aria-label",`פרק ${ch.c+1} הושלם. נגיעה ממשיכה`);
+  const head=make("p","chdone",`✓ Chapter ${ch.c+1} complete`);
+  const big=make("canvas","big"); big.width=800; big.height=620;
+  const row=make("div","shelfrow"); row.dir="ltr";
+  D.chapters.forEach((x,i)=>{ const a=chapterStart(D,i), c={len:x[1], wall:D.id==="hydra"? Walls.IDS[i] : undefined, keys:D.levels.slice(a,a+x[1]).map(l=>l.key)}; row.appendChild(shelfTile(i,c,i===ch.c? 0 : passedIn(c))); });
+  el.append(head); if(ch.wall) el.append(big); el.append(row); document.body.appendChild(el);
+  const alive=()=>!!chParty&&chParty.el===el, done=()=>{ endChapterParty(); then(); };
+  chParty={el, timers:[]}; el.onclick=done; el.focus({preventScroll:true});
+  if(ch.wall) playWall(big,ch.wall,Walls.lit(before,ch.len)/10,1,alive);
+  if(still()||!ch.wall){ row.replaceChild(shelfTile(ch.c,ch,ch.len),row.children[ch.c]); chParty.timers.push(setTimeout(done,2000)); return; }
+  chParty.timers.push(setTimeout(()=>{
+    const slot=row.children[ch.c], a=big.getBoundingClientRect(), b=slot.getBoundingClientRect();
+    big.animate([{transform:"none"},{transform:`translate(${b.left+b.width/2-a.left-a.width/2}px,${b.top+b.height/2-a.top-a.height/2}px) scale(${b.width/a.width})`}],{duration:800,easing:"cubic-bezier(.5,0,.3,1)",fill:"forwards"}).onfinish=()=>{ if(!alive()) return; const full=shelfTile(ch.c,ch,ch.len); full.classList.add("landed"); row.replaceChild(full,slot); big.hidden=true; };
+  },1600), setTimeout(done,2900));
 }
 
 /* ---------- תנועה ---------- */
@@ -299,11 +353,11 @@ function holdToShow(el, delay){
 holdToShow($("stage"),300); holdToShow($("btnPeek"),0);
 $("muteBtn").onclick=()=>{ S.muted=!S.muted; save(); buzz(6); applyMute(); };
 $("btnBack").onclick=goHome;
-$("btnToHome").onclick=goHome;
+$("btnToHome").onclick=()=>leaveSheet(goHome);
 $("btnHelp").onclick=()=>{ if(G) showIntro(false); };
 $("btnGo").onclick=go;
-$("btnNext").onclick=()=>{ $("sheet").hidden=true; startLevel(G.i+1); };
-$("btnAgain").onclick=()=>{ $("sheet").hidden=true; startLevel(G.i); };
+$("btnNext").onclick=()=>{ const next=G.next; leaveSheet(()=>startLevel(next)); };
+$("btnAgain").onclick=()=>{ const i=G.i; leaveSheet(()=>startLevel(i)); };
 $("codeInfo").onclick=()=>{ buzz(6); showCodeInfo(); };
 $("cxClose").onclick=()=>{ $("codeSheet").hidden=true; };
 $("codeSheet").onclick=ev=>{ if(ev.target.id==="codeSheet") $("codeSheet").hidden=true; };

@@ -2,6 +2,7 @@
 import { h, md, inline, bidi } from "./dom.js";
 import { load } from "./store.js";
 import { icon } from "./icons.js";
+import { thumb } from "./stages.js";
 import { openBook, sheet } from "./book.js";
 
 /** שמות השלבים ("לפזר ריג שלם") לא מוצגים, רק המספר. בקשה של אוריה, 27.12. להחזיר אותם בכל המסכים: true */
@@ -23,16 +24,19 @@ function toWall(e) {
   e.preventDefault(); const to = e.currentTarget.href; document.getElementById("app").classList.add("leave"); setTimeout(() => { location.href = to; }, 160);
 }
 
-export function homeScreen({ root, data }) {
+export function homeScreen({ root, data, picked }) {
   const done = load().stages, units = data.units.units, all = units.flatMap(u => u.stages);
-  const next = all.find(s => !done[s.id]), here = next || all[0], u = units.find(x => x.n === unit) || units.find(x => x.stages.includes(here)), list = u.stages;
-  const count = l => l.filter(s => done[s.id]).length, name = x => x.title.replace(/^[^·]*· /, "");
+  const next = all.find(s => !done[s.id]), here = next || all[0], count = l => l.filter(s => done[s.id]).length, full = x => count(x.stages) === x.stages.length;
+  let u = units.find(x => x.n === unit) || units.find(x => x.stages.includes(here));
+  // פרק שנגמר: הבית נפתח על הפרק הבא שעוד לא נגמר. מי שבחר אותו במדף נשאר בו, והכפתור אומר Play again
+  if (!picked && next && full(u)) { const i = units.indexOf(u); u = [...units.slice(i + 1), ...units.slice(0, i)].find(x => !full(x)); unit = u.n; }
+  const list = u.stages, name = x => x.title.replace(/^[^·]*· /, "");
   const came = list.findIndex(s => s.id === from), open = list.findIndex(s => !done[s.id]), after = came < 0 || !done[from] ? -1 : list.findIndex((s, i) => i > came && !done[s.id]);
   // חזרת משלב שלא עברת: נשארים עליו. עברת: הגלגל מסתובב לשלב הבא
   let at = came >= 0 ? (!done[from] ? came : after >= 0 ? after : open >= 0 ? open : came) : Math.max(0, open);
   const start = came >= 0 ? came : at;
   from = null;
-  const pick = n => { showUnit(n); homeScreen({ root, data }); root.querySelector(`.dots [data-unit="${n}"]`).focus({ preventScroll: true }); };
+  const pick = n => { showUnit(n); homeScreen({ root, data, picked: true }); root.querySelector(`.dots [data-unit="${n}"]`).focus({ preventScroll: true }); };
 
   const nodes = list.map((s, i) => {
     const r = done[s.id];
@@ -40,9 +44,9 @@ export function homeScreen({ root, data }) {
       h("span", null, h("b", { class: "nb", dir: "ltr" }, s.id), r && h("i", { class: "got", role: "img", "aria-label": `${r.stars} כוכבים` }, "★".repeat(r.stars))));
   });
   const spin = h("div", { class: "stages", role: "group", "aria-label": "שלבים" }, nodes), rim = h("div", { class: "rim", "aria-hidden": "true" });
-  const number = h("b", { dir: "ltr" });
+  const number = h("b", { dir: "ltr" }), plus = h("span", { class: "gp", dir: "ltr" });
   const go = h("a", { class: "block", draggable: "false", ondragstart: e => e.preventDefault(), onclick: e => { if (dragged) e.preventDefault(); } },
-    h("span", { class: "in" }, h("span", { class: "no", dir: "ltr" }, icon("play"), number), h("span", { class: "gp", dir: "ltr" }, "Go+"), !next && h("small", null, "All done")));
+    h("span", { class: "in" }, h("span", { class: "no", dir: "ltr" }, icon("play"), number), plus, !next && h("small", null, "All done")));
   const wheel = h("div", { class: "wheel" }, rim, go, spin);
 
   const spinTo = deg => wheel.style.setProperty("--turn", `${deg}deg`);
@@ -50,7 +54,8 @@ export function homeScreen({ root, data }) {
     at = Math.max(0, Math.min(list.length - 1, i));
     spinTo(-at * STEP);
     nodes.forEach((b, k) => { b.classList.toggle("on", k === at); b.setAttribute("aria-pressed", String(k === at)); b.tabIndex = k === at ? 0 : -1; });
-    number.textContent = list[at].id; go.setAttribute("href", `#${list[at].id}`); go.setAttribute("aria-label", `Go+: להתחיל את ${list[at].id}`);
+    const again = next && done[list[at].id]; // הכל עבר: Go+ ו-All done
+    number.textContent = list[at].id; plus.textContent = again ? "Play again" : "Go+"; go.setAttribute("href", `#${list[at].id}`); go.setAttribute("aria-label", again ? `Play again: לשחק שוב את ${list[at].id}` : `Go+: להתחיל את ${list[at].id}`);
     if (focus) nodes[at].focus({ preventScroll: true });
   }
 
@@ -89,19 +94,24 @@ export function homeScreen({ root, data }) {
   const onpc = () => sheet(h("dialog", { class: "tip onpcbox", "aria-label": "משימת onPC" }, h("h2", null, "משימת onPC (במחשב)"), h("p", null, bidi("onPC היא התוכנה של MA למחשב. כאן משימה קצרה לתרגל בה את מה שלמדת ביחידה.")), md(u.onpc),
     h("p", { class: "muted" }, "הפקודות לפי המדריך של MA. עוד לא נוסו ב-onPC."), h("button", { type: "button", onclick: e => e.target.closest("dialog").close() }, "סגור")));
 
+  // מדף הפרקים (סבב 6): תמונה רחבה לכל פרק, ודלוקה לפי מה שעברת. נגללת לרוחב, כדי לא לדחוק את הכפתור הגדול
+  const shelf = h("div", { class: "dots shelf", dir: "ltr", role: "group", "aria-label": "יחידה" }, units.map(x => {
+    const part = count(x.stages) / x.stages.length;
+    const b = h("button", { type: "button", "data-unit": x.n, "aria-pressed": String(x === u), "aria-label": `יחידה ${x.n}, ${name(x)}, עברו ${count(x.stages)} מתוך ${x.stages.length}`, onclick: () => pick(x.n) }, thumb(x.n, part), h("b", null, String(x.n)), h("i"));
+    b.style.setProperty("--v", `${Math.round(100 * part)}%`); b.classList.toggle("full", part === 1); return b;
+  }));
+
   root.replaceChildren(
     // אותו סרגל כמו בדף הקיר (stage-wall). קישור רגיל: לקיר CSP ו-service worker משלו
     h("nav", { class: "apps", "aria-label": "לשוניות" }, h("a", { "aria-current": "page" }, icon("desk"), "Console"), h("a", { href: "wall/", onclick: toWall }, icon("wall"), "Wall")),
-    h("div", { class: "dots", dir: "ltr", role: "group", "aria-label": "יחידה" }, units.map(x => {
-      const b = h("button", { type: "button", "data-unit": x.n, "aria-pressed": String(x === u), "aria-label": `יחידה ${x.n}, ${name(x)}, עברו ${count(x.stages)} מתוך ${x.stages.length}`, onclick: () => pick(x.n) }, h("b", null, String(x.n)), h("i"));
-      b.style.setProperty("--v", `${Math.round(100 * count(x.stages) / x.stages.length)}%`); b.classList.toggle("full", count(x.stages) === x.stages.length); return b;
-    })),
+    shelf,
     h("div", { class: "unithead", dir: "ltr" }, h("h2", null, UNITS[u.n]), h("button", { type: "button", class: "q", "aria-label": `מה זה ${UNITS[u.n]}`, onclick: about }, "?"), h("bdi", { dir: "ltr" }, `${count(list)}/${list.length}`)),
     h("p", { class: "usub", dir: "ltr" }, icon(PLAIN[u.n][0]), PLAIN[u.n][1]),
     wheel,
     h("div", { class: "below" },
       h("button", { type: "button", class: "key", onclick: () => openBook({ chapter: u.n }) }, icon("book"), "Book")));
 
+  const on = shelf.querySelector("[aria-pressed=true]"); shelf.scrollLeft = on.offsetLeft - (shelf.clientWidth - on.offsetWidth) / 2;
   watch?.disconnect(); watch = new ResizeObserver(lay); watch.observe(wheel);
   lay();
   // מציירים קודם את המקום שממנו באנו, ורק אז מסתובבים: כך רואים את הגלגל זז
