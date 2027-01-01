@@ -38,7 +38,7 @@
   const RINGS=5, NOTES=16;
   let pads=[], fallH=0;
   function build(){
-    const keys=keysNow(), {step}=now(), box=$("keys"), lanes=$("lanes"), three=keys.length<4? " three" : " four", notes=opt.guide==="notes";
+    const keys=keysNow(), {step}=now(), box=$("keys"), lanes=$("lanes"), three=keys.length<4? keys.length===2? " three duo" : " three" : " four", notes=opt.guide==="notes";
     box.className="tch keys "+Kit.hand()+three; lanes.className="ln "+Kit.hand()+three; for(const b of [box,lanes]){ b.textContent=""; b.style.setProperty("--n",keys.length); }
     pads=keys.map((ids,i)=>{
       const live=ids.filter(r=>step.play.includes(r)), on=live.length? live : ids, text=label(on);
@@ -62,7 +62,7 @@
     if(!run){ audio(); const sec=60/now().piece.bpm; p.on.forEach(r=>voice(role(r), ctx.currentTime, {}, sec)); flash(p.key); return; } // לפני שמתחילים: שומעים מה יש בכל מקש
     if(run.frozen){ if(run.frozen==="type") bpmKnob.querySelector(".val").blur(); return; }
     if(opt.mode===0) return;
-    const t=heardAt(e)-run.t0-lat.ms/1000;
+    const t=heardAt(e)-run.t0-lat.ms/1000; if(t<=run.from-Lines.WIDE) run.soon=(run.soon||0)+1; // לחצו בזמן הספירה: לא נספר, ומוסבר בסיכום אם שום לחיצה לא נקלטה
     if(t>run.from-Lines.WIDE && t<run.end+Lines.WIDE && Lines.tap(run,i,t)) flash(p.key);
   }
 
@@ -81,10 +81,14 @@
     const {step,id}=now(), bpm=Kit.tempo(), sec=60/bpm, piece=cut(now(),sec), reps=Math.max(1,Math.ceil(20/(piece.beats*sec))), play=only? [only] : step.play;
     run=Lines.makeRun(piece, play, keysNow(), sec, reps);
     run.id=id; run.piece=piece; run.bpm=bpm; run.only=only||null; run.cue=cueOf(); run.mode=opt.mode; run.t0=ctx.currentTime+.5+4*sec;
-    run.reps=reps; run.hand=Kit.hand(); run.from=0; run.first=0; run.frozen=null; score(0); mark(); wire(0);
+    run.news=!only && opt.mode===1 && step.news && lastNews!==id? step.news : null; lastNews=id; if(run.news) run.t0+=NEWS; run.reps=reps; run.hand=Kit.hand(); run.from=0; run.first=0; run.frozen=null; score(0); mark(); wire(0);
     roll();
     navigator.wakeLock && navigator.wakeLock.request("screen").then(w=>{ if(run) wake=w; else w.release(); }).catch(()=>{});
   }
+  /* מה חדש בשלב (1.1.2027): שורה אחת ויד שהאצבעות שמנגנות מסומנות בה. מופיעה לבד לפני הספירה, נעלמת כשהיא מתחילה, ולא חוזרת ב-Again */
+  const NEWS=2.2; let lastNews=null;
+  function news(){ const box=$("new"), on=!!(run && run.news && !run.frozen), was=!box.hidden; if(on===was) return; box.hidden=!on; document.body.classList.toggle("newy",on); if(!on) return;
+    const s=el("span"); s.innerHTML=HANDS[run.hand][1]; for(const [c,r] of [["f2","hat"],["f3","kick"]]) if(!run.play.includes(r)) s.querySelectorAll("."+c).forEach(x=>x.setAttribute("opacity",".45")); box.replaceChildren(s, el("b",{},"New: "+run.news)); }
   const roll = () => { schedule(); timer=setInterval(schedule,25); raf=requestAnimationFrame(draw); };
   // מה שהמשחק מנגן, מפעמה b והלאה: ספירה של תיבה, ואחריה הקטע
   function score(b){
@@ -106,7 +110,7 @@
   function resume(){
     if(!run || !run.frozen) return; $("pause").hidden=true;
     if(run.stale){ if(run.mode!==opt.mode || JSON.stringify(run.keys)!==JSON.stringify(keysNow())) return again0(); build(); } // הוחלפו המקשים: אי אפשר להמשיך את אותו סיבוב
-    audio(); const b=Lines.rewind(run, run.at, run.first); Lines.retimeAt(run, b, 60/Kit.tempo()); run.bpm=Kit.tempo(); run.cue=Math.max(cueOf(), b+8); run.first=b; run.from=Lines.timeAt(run,b); run.frozen=null; run.stale=false;
+    audio(); const b=Lines.rewind(run, run.at, run.first); Lines.retimeAt(run, b, 60/Kit.tempo()); run.bpm=Kit.tempo(); run.cue=Math.max(cueOf(), b+8); run.first=b; run.from=Lines.timeAt(run,b); run.frozen=null; run.stale=false; run.news=null; news();
     run.t0=ctx.currentTime+.5+4*Lines.secAt(run,b)-run.from; score(b); mark(); wire(b); roll();
   }
   const cueOf = () => opt.mode===1 && now().step.cue || Infinity;
@@ -123,7 +127,7 @@
     run.bpm=bpm; for(let i=run.next;i<run.sound.length;i++){ const s=run.sound[i]; if(s.b>=b) s.t=Lines.timeAt(run,s.b); }
   }
   function draw(){
-    const t=heard()-run.t0;
+    const t=heard()-run.t0; if(run.news && t>=run.from-4*Lines.secAt(run,0)) run.news=null; news();
     { const n=Math.ceil((run.from-t)/Lines.secAt(run,run.first)), c=$("cnt"), w=n>=1 && n<=4? String(n) : ""; if(c.textContent!==w) c.textContent=w; } // ספירה לאחור גדולה, כדי שיהיה ברור שזה עומד להתחיל
     if(t>(run.look||0)){ run.look=t+Lines.secAt(run,Lines.beatAt(run,t))/2; Lines.recue(run,t); } // פעמיים בפעמה: אם הלכנו לאיבוד, הסימון חוזר
     pads.forEach(p=>{
@@ -140,7 +144,7 @@
   }
   const SEGS=8; $("segs").append(...Array.from({length:SEGS},()=>el("i")));
   function segs(part){ const n=Math.max(0,Math.min(SEGS,Math.floor(part*SEGS+.001))), box=$("segs"); if(box._n===n) return; box._n=n; [...box.children].forEach((x,i)=>x.classList.toggle("on",i<n)); }
-  function halt(){ const r=run; run=null; $("pause").hidden=true; clearInterval(timer); cancelAnimationFrame(raf); hush(); if(wake){ wake.release().catch(()=>{}); wake=null; }
+  function halt(){ const r=run; run=null; news(); $("pause").hidden=true; clearInterval(timer); cancelAnimationFrame(raf); hush(); if(wake){ wake.release().catch(()=>{}); wake=null; }
     pads.forEach(p=>p.marks.forEach(x=>{ x.on=0; x.style.opacity="0"; })); mark(); return r; }
   function record(r, until){
     const s=Lines.summary(r,until), acc=Math.round(s.acc*100), whole=until===Infinity; // שיא רק לסיבוב שרץ כולו במהירות אחת
@@ -167,23 +171,31 @@
   // מה עושים, במשפט אחד. ההסבר על השלב עצמו בעברית מאחורי ⓘ בבית
   function todo(play){
     if(opt.mode===0) return "Just watch and listen"; if(opt.mode===2) return "Play it by ear";
-    const one=pads.filter(p=>p.on.some(r=>play.includes(r))).length===1, bar=opt.guide==="notes";
+    const one=new Set(pads.filter(p=>p.on.some(r=>play.includes(r))).map(p=>p.on.join())).size===1, bar=opt.guide==="notes";
     return one? `${label([play[0]],"en")}: tap when the ${bar? "bar lands on the key" : "ring closes"}` : `Tap each key when its ${bar? "bar lands" : "ring closes"}`;
   }
-  // הבית: פרק ראשון = השלבים, ואחריו פרק לכל קטע מהטלפון. השלב הנבחר הוא זה ששמור
+  /* באיזו יד (אוריה, 31.12): שלושה סמלים בבית, לפני שמתחילים. אותה הגדרה כמו ב-settings.js. האצבעות שמנגנות בפרק הראשון מלאות, השאר קווי מתאר.
+     שתי ידיים מצוירות מעל טלפון שוכב, כי לאורך אין להן מקום */
+  const HAND = '<path d="M9 31V19M17 30V13M34 37l8-8" stroke-width="6" opacity=".45"/><path class="f3" d="M25 30V11" stroke-width="6"/><path class="f2" d="M33 31V16" stroke-width="6"/><rect x="6" y="28" width="30" height="15" rx="6" fill="currentColor" stroke="none" opacity=".45"/>';
+  const HANDS = {left:["ביד שמאל",`<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-linecap="round" aria-hidden="true">${HAND}</svg>`], right:["ביד ימין",`<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-linecap="round" aria-hidden="true"><g transform="matrix(-1 0 0 1 48 0)">${HAND}</g></svg>`],
+    both:["בשתי ידיים, כשהטלפון שוכב",`<svg viewBox="0 0 92 48" fill="none" stroke="currentColor" stroke-linecap="round" aria-hidden="true"><rect x="2" y="3" width="88" height="42" rx="6" stroke-width="2.5"/><g transform="translate(9 10) scale(.72)">${HAND}</g><g transform="matrix(-.72 0 0 .72 83 10)">${HAND}</g></svg>`]};
+  const hands=el("div",{class:"hands",role:"radiogroup","aria-label":"באיזו יד מנגנים"}, ...Object.entries(HANDS).map(([k,[t,svg]])=>{ const b=el("button",{type:"button",role:"radio","data-hand":k,"aria-label":t,onclick:()=>Kit.change(()=>{ opt.hand=k; })}); b.innerHTML=svg; return b; }));
+  const drawHands = () => [...hands.children].forEach(b=>b.setAttribute("aria-checked",String(b.dataset.hand===opt.hand)));
+  // הבית: פרק לכל רשימה ב-Lines.CHAPTERS, ואחריו פרק לכל קטע מהטלפון. השלב הנבחר הוא זה ששמור
   function home(){
-    const units=[{id:"course", name:"טראנס", levels:Lines.COURSE.map(id=>({...find(id).step, id}))}, ...Kit.mine.map(p=>({id:p.id, name:p.name, levels:p.steps.map(s=>({...s, id:p.id+"."+s.id}))}))], levels=units.flatMap(u=>u.levels);
+    const units=[...Lines.CHAPTERS.map(c=>({id:c.id, name:c.name, levels:c.list.map(id=>({...find(id).step, id}))})), ...Kit.mine.map(p=>({id:p.id, name:p.name, levels:p.steps.map(s=>({...s, id:p.id+"."+s.id}))}))], levels=units.flatMap(u=>u.levels);
     const id=now().id, u=units.find(x=>x.levels.some(l=>l.id===id)), next=u.levels.find(l=>!Kit.passed(l.id));
-    SCHome.render({units, levels, next:next? levels.indexOf(next) : -1, passed:l=>Kit.passed(l.id), stars:l=>{ const t=Kit.top(l.id), p=t? t.pct : 0; return p>=92? 3 : p>=80? 2 : p>=60? 1 : 0; }, unlocked:()=>true, about:l=>l.desc||l.play.map(r=>find(l.id).piece.roles.find(x=>x.id===r).name).join(", "),
+    drawHands(); SCHome.render({tool:hands, toolNote:"סמלי היד: באיזו יד מנגנים, שמאל, ימין או שתיהן. בשתי ידיים שתי אצבעות מכל יד, והטלפון שוכב. כשהוא עומד מנגנים ביד אחת.", units, levels, next:next? levels.indexOf(next) : -1, passed:l=>Kit.passed(l.id), stars:l=>{ const t=Kit.top(l.id), p=t? t.pct : 0; return p>=92? 3 : p>=80? 2 : p>=60? 1 : 0; }, unlocked:()=>true, about:l=>l.desc||l.play.map(r=>find(l.id).piece.roles.find(x=>x.id===r).name).join(", "),
       best:l=>{ const t=Kit.top(l.id); return t? `שיא ${t.pct}% ב-${t.bpm} BPM` : ""; }, pick:l=>{ opt.step=l.id; Kit.save(); build(); }, open:i=>{ if(levels[i].id!==opt.step) Kit.pick(levels[i].id); turn(); },
       start:l=>{ $("end").hidden=true; Kit.pick(l.id); start(); }}); // מהסיכום: אותו כיוון, בלי לשאול
   }
-  const showStep = () => { const id=now().id; SCHome.at(id.startsWith("t")&&Lines.COURSE.includes(id)? "course" : id.split(".")[0], id); };
+  const showStep = () => { const id=now().id; const c=Kit.chapter(id); SCHome.at(c? c.id : id.split(".")[0], id); };
   // ▶ בבית שואל איך מחזיקים את הטלפון (אוריה, 30.12). הבחירה הקודמת מודגשת. "שוב" ו"הבא" לא שואלים
-  const PHONE = {landscape:'<svg viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><rect x="8" y="30" width="104" height="60" rx="8"/><path d="M27 40v22M49 40v22M71 40v22M95 40v22" opacity=".5"/><g fill="currentColor" stroke="none"><circle cx="27" cy="74" r="8"/><circle cx="49" cy="74" r="8"/><circle cx="71" cy="74" r="8"/><circle cx="95" cy="74" r="8"/></g></svg>',
-    portrait:'<svg viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><rect x="30" y="8" width="60" height="104" rx="8"/><path d="M43 20v52M60 20v52M77 20v52" opacity=".5"/><g fill="currentColor" stroke="none"><circle cx="43" cy="88" r="7"/><circle cx="60" cy="88" r="7"/><circle cx="77" cy="88" r="7"/></g></svg>'};
+  // בציור מספר המקשים שבאמת יהיו, לפי השלב והיד
+  const phone = (o,n) => { const wide=o==="landscape", at=i=>wide? 60+(i-(n-1)/2)*23 : 60+(i-(n-1)/2)*17, line=at=>wide? `M${at} 40v22` : `M${at} 20v52`, xs=Array.from({length:n},(_,i)=>at(i)+(Kit.hand(o)==="both"? (i<2? -7 : 7) : 0));
+    return `<svg viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><rect ${wide? 'x="4" y="30" width="112" height="60"' : 'x="30" y="8" width="60" height="104"'} rx="8"/><path d="${xs.map(line).join("")}" opacity=".5"/><g fill="currentColor" stroke="none">${xs.map(x=>`<circle cx="${x}" cy="${wide? 74 : 88}" r="${wide? 8 : 7}"/>`).join("")}</g></svg>`; };
   function turn(){
-    const one=(o,t)=>{ const b=el("button",{class:"raised big way2","aria-label":t,"aria-pressed":String(opt.orient===o),onclick:()=>{ $("turn").hidden=true; if(opt.orient!==o) Kit.change(()=>{ opt.orient=o; }); start(); }}); b.innerHTML=PHONE[o]+"<span></span>"; b.lastChild.textContent=o==="portrait"? "Upright · 3 keys" : "Sideways · 4 keys"; return b; };
+    const one=(o,t)=>{ const n=Kit.keys(o).length, solo=opt.hand==="both" && o==="portrait", b=el("button",{class:"raised big way2","aria-label":t+(solo? ", רק ביד שמאל" : ""),"aria-pressed":String(opt.orient===o),onclick:()=>{ $("turn").hidden=true; if(opt.orient!==o) Kit.change(()=>{ opt.orient=o; }); start(); }}); b.innerHTML=phone(o,n)+"<span></span>"; b.lastChild.textContent=`${o==="portrait"? "Upright" : "Sideways"} · ${solo? "left hand only" : n+" keys"}`; return b; };
     $("turn").replaceChildren(Frame.head(el("span",{dir:"ltr",lang:"en"},"Hold it like this"),"x","לבית",()=>{ $("turn").hidden=true; }), el("div",{class:"ways"}, one("landscape","לרוחב"), one("portrait","לאורך"))); $("turn").hidden=false;
   }
   Frame.over.push({open:()=>!$("turn").hidden, close(){ $("turn").hidden=true; }});
@@ -195,9 +207,10 @@
   // משפט אחד: הדבר הראשון שכדאי לתקן
   function advice(r, s){
     const name=x=>role(x).name, mix=s.mix[0], w=s.weak? s.roles.find(x=>x.r===s.weak) : s.roles.length===1? s.roles[0] : null, how=w && lean(w);
+    if(!s.hit && r.soon) return "לחצת בזמן הספירה. קודם 4, 3, 2, 1, ורק אז מתחילים ללחוץ";
     if(!s.hit) return "אף לחיצה לא נקלטה. אפשר לנסות לאט יותר, או לכייל שוב בהגדרות";
     if(s.hit>=12 && Math.abs(s.mean)>.055 && s.sd<.045) return `הכול ${s.mean>0? "מאוחר" : "מוקדם"} באותה מידה. כדאי לכייל שוב בהגדרות`;
-    if(mix && mix.c>2) return `${name(mix.r)}: ${mix.c} פעמים לחצת במקומו על ${r.keys[mix.key].map(name).join(" ו")}`;
+    if(mix && mix.c>2 && (!w || mix.c>=(w.n-w.hit)/2)) return `${name(mix.r)}: ${mix.c} פעמים לחצת במקומו על ${r.keys[mix.key].map(name).join(" ו")}`;
     if(w && w.n-w.hit>w.n/10) return `${name(w.r)}: הוחמצו ${w.n-w.hit} מתוך ${w.n}${how==="early"? ", ורוב השאר מוקדמות" : how==="late"? ", ורוב השאר מאוחרות" : ""}`;
     if(how) return name(w.r)+": "+{early:"רוב הלחיצות מוקדמות", late:"רוב הלחיצות מאוחרות", loose:"פעם מוקדם ופעם מאוחר"}[how];
     if(s.swap>2) return `ב-${s.swap} לחיצות התחלפו שתי האצבעות. זה נחשב פגיעה`; // לא טעות, ומציינים רק כאן
@@ -207,9 +220,9 @@
   // שורת המשוב על מסך הסיכום: אנגלית קצרה. המשפט המלא (advice) בחלון ה-ⓘ
   function short(r, s){
     const who=x=>label([x],"en"), mix=s.mix[0], w=s.weak? s.roles.find(x=>x.r===s.weak) : s.roles.length===1? s.roles[0] : null, how=w && lean(w);
-    if(!s.hit) return "Nothing registered";
+    if(!s.hit) return r.soon? "Too soon: wait for 4-3-2-1" : "Nothing registered";
     if(s.hit>=12 && Math.abs(s.mean)>.055 && s.sd<.045) return `All ${s.mean>0? "late" : "early"} by ${Math.round(Math.abs(s.mean)*1000)} ms`;
-    if(mix && mix.c>2) return `${who(mix.r)}: ${mix.c} wrong keys`;
+    if(mix && mix.c>2 && (!w || mix.c>=(w.n-w.hit)/2)) return `${who(mix.r)}: ${mix.c} wrong keys`;
     if(w && w.n-w.hit>w.n/10) return `${who(w.r)}: missed ${w.n-w.hit} of ${w.n}`;
     if(how) return who(w.r)+": "+{early:"mostly early", late:"mostly late", loose:"uneven"}[how];
     if(s.extras>2) return `${s.extras} extra hits`;
@@ -223,13 +236,13 @@
     return {text:f, label:(v<bpm? "לאט יותר, " : "מהר יותר, ")+v+" BPM", go:go(()=>{ Kit.setTempo(v,true); start(r.only); })};
   }
   // יוצאים לבית: מי שעבר את השלב מוצא שם את הבא
-  function leave(r){ if(!r.only && Kit.passed(r.id)){ const u=r.id.split(".")[0], list=Lines.COURSE.includes(r.id)? Lines.COURSE : Kit.find(r.id).piece.steps.map(s=>u+"."+s.id), n=list.find(x=>!Kit.passed(x)); if(n) opt.step=n; Kit.save(); } showStep(); build(); home(); }
+  function leave(r){ if(!r.only && Kit.passed(r.id)){ const n=Kit.list(r.id).find(x=>!Kit.passed(x)) || (Kit.after(r.id)||{}).id; if(n) opt.step=n; Kit.save(); } showStep(); build(); home(); }
   // שורה קטנה לכל אצבע, בסדר של היד על המסך (אוריה, 31.12). אצבע אחת: השורה שלמעלה כבר אומרת הכול
   function fingers(r, s){
     if(s.keys.length<2) return null;
-    const both=r.hand==="both", low=Math.min(...s.keys.map(k=>k.acc));
+    const both=r.hand==="both", bad=k=>k.n-k.hit+k.extras, top=Math.max(...s.keys.map(bad)); // מסומנת האצבע עם הכי הרבה טעויות, אותה אחת שבשורה למעלה
     const word=k=>k.n-k.hit>k.n/10? `missed ${k.n-k.hit}` : k.extras>2? `${k.extras} extra` : {early:"early",late:"late",loose:"uneven","":"on time"}[lean(k)];
-    const cell=k=>{ const w=word(k); return el("div",{class:"fg"+(k.acc===low && low<.9? " wk" : "")}, el("span",{},(both? ["L index","R index","R middle","L middle"] : ["Index","Middle","Ring","Pinky"])[k.key]), drawings(r.keys[k.key].filter(x=>r.play.includes(x))), el("b",{},Math.round(k.acc*100)+"%"), el("em",{},w)); };
+    const cell=k=>{ const w=word(k); return el("div",{class:"fg"+(bad(k)===top && top>k.n/10? " wk" : "")}, el("span",{},(both? ["L index","R index","R middle","L middle"] : ["Index","Middle","Ring","Pinky"])[k.key]), drawings(r.keys[k.key].filter(x=>r.play.includes(x))), el("b",{},Math.round(k.acc*100)+"%"), el("em",{},w)); };
     return el("div",{class:"fgs",role:"group","aria-label":"לפי אצבעות"}, ...Kit.side(r.keys.map((_,i)=>s.keys.find(k=>k.key===i))).filter(Boolean).map(cell));
   }
   function showEnd(r,s,acc){

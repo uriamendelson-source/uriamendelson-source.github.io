@@ -44,8 +44,30 @@
       events:write(8,[["kick",FLOOR],["clap",BACK],["low",["..x...x.......x.","..x...x...x.....","..x.......x.....","..x...x...x.....",],null,.4],["high",["..........x.....","..............x.","......x.......x.","..............x."],null,.4]]),
       steps:[{id:"low1",name:"בס נמוך לבד",desc:"רק הבס הנמוך. הקיק מנגן לבד",play:["low"],hear:["kick"]}, {id:"high1",name:"בס גבוה לבד",desc:"רק הבס הגבוה. הקיק והבס הנמוך מנגנים לבד",play:["high"],hear:["kick","low"]}, {id:"two",name:"בסליין",desc:"כל מקש הוא תו: בס נמוך ובס גבוה",play:["kick","low","high"],cue:16}]}
   ];
+  /* פרק 1 (אוריה, 31.12): רק אצבע ואמה, הייהט על האצבע וקיק על האמה, ודבר חדש אחד בכל שלב. לכל שלב תבנית משלו, ולכן כל שלב הוא קטע קטן.
+     pair = הקטע לשתי אצבעות: ביד אחת שני מקשים, ובשתי ידיים אותו זוג בכל יד, והידיים מתחלפות בכל תיבה */
+  const ONE="x.......x.......", EIGHT="x.x.x.x.x.x.x.x.";
+  const two=(id,name,desc,play,hat,kick,more={})=>({id, name:"שתי אצבעות", bpm:100, beats:8, pair:true, roles:[HAT,KICK], fold:{}, events:write(more.beats? more.beats/4 : 2,[...(hat? [["hat",hat]] : []),...(kick? [["kick",kick]] : [])]), ...more, steps:[{id:"a",name,desc,play,...(kick && !play.includes("kick")? {hear:["kick"]} : {})}]});
+  const FILL_H="x.x...x.x...x...", FILL_K="....x.....x...x.", T=x=>[x,x,x];
+  PIECES.push(
+    two("f1","הייהט לאט","הייהט על 1 ו-3, באצבע המורה",["hat"],ONE),
+    two("f2","הייהט על כל פעמה","אותה אצבע, פי שניים לחיצות",["hat"],FLOOR),
+    two("f3","הייהט בין הפעמות","הייהט בין הקיקים. הקיק מנגן לבד",["hat"],OFF,FLOOR),
+    two("f4","קיק","קיק על כל פעמה, באמה",["kick"],null,FLOOR),
+    two("f5","לסירוגין, לאט","קיק על 1 ו-3, הייהט על 2 ו-4",["hat","kick"],BACK,ONE),
+    two("f6","לסירוגין, מהר יותר","קיק על הפעמה, הייהט ביניהן",["hat","kick"],OFF,FLOOR),
+    two("f7","יחד","שתי האצבעות יחד, על כל פעמה",["hat","kick"],FLOOR,FLOOR),
+    two("f8","הייהט רץ","הייהט כל חצי פעמה, והקיק מצטרף על 1 ו-3",["hat","kick"],EIGHT,ONE),
+    two("f9","מילוי","תיבה אחת: הייהט הייהט קיק, הייהט הייהט קיק, הייהט קיק",["hat","kick"],FILL_H,FILL_K),
+    two("f10","גרוב ומילוי","שלוש תיבות של הייהט וקיק, ואז המילוי",["hat","kick"],[...T(EIGHT),FILL_H],[...T(ONE),FILL_K],{beats:16}));
+  // לחיצות בתיבה: 2, 4, 4, 4, 4, 8, 8, 10, 8, ובסוף 10 ו-8. עד 1.1 היה בין 7 ל-8 פי שלושה (הקלולס), ולכן ב-7 לוחצים על כל פעמה וב-8 הקיק רק על 1 ו-3
+  // news = מה חדש בשלב, עד 6 מילים. מופיע לפני הספירה (drums.js)
+  ["hat with the index finger","twice as many taps","tap between the kicks","kick with the middle finger","one finger, then the other","turns, twice as fast","both fingers together","hat twice as fast","hat, hat, kick","a fill at the end"].forEach((t,i)=>{ PIECES.find(p=>p.id==="f"+(i+1)).steps[0].news=t; });
+  const FIRST=["f1.a","f2.a","f3.a","f4.a","f5.a","f6.a","f7.a","f8.a","f9.a","f10.a"];
   // הסדר של השלבים, מהקל לקשה. כל אצבע חדשה מתחילה לבד, ואז מצטרפת (אוריה, 31.12). עד 12: יותר מזה לא נכנס לתקליט
   const COURSE = ["t1.kick","t1.hat1","t1.hat","t1.clap","t2.bass1","t2.off","t1.roll1","t1.roll","t1.all","t3.low1","t3.high1","t3.two"];
+  // הפרקים של התופים, לפי הסדר. "course" הוא הפרק שהיה כאן תמיד: המזהים שלו והשיאים לא השתנו
+  const CHAPTERS = [{id:"first", name:"שתי אצבעות", list:FIRST}, {id:"course", name:"טראנס", list:COURSE}];
 
   /* ---------- קטע מקובץ ---------- */
   // מחזיר קטע נקי, או זורק שגיאה בעברית. שום טקסט מהקובץ לא נכנס למסך כ-HTML, ושדות לא מוכרים נזרקים
@@ -86,7 +108,9 @@
 
   /* ---------- מקשים ---------- */
   // כל מקש = תפקיד אחד או יותר. hat = על איזו אצבע ההייהט (1 עד 4)
+  const PAIR = piece => piece.roles.map(r=>[r.id]);
   function keysOf(piece, max, hat){
+    if(piece.pair) return PAIR(piece);
     let ids=piece.roles.map(r=>r.id);
     if(hat && ids.includes("hat")){ ids=ids.filter(x=>x!=="hat"); ids.splice(Math.min(hat-1,ids.length),0,"hat"); }
     const keys=ids.map(id=>[id]);
@@ -118,16 +142,18 @@
     return roomy && tight[0].length===1? [tight[0], ...tight] : full;
   }
   function fingersOf(piece, max){
+    if(piece.pair) return PAIR(piece);
     const all=split(piece,max), n=all[1]===all[0]? 2 : 1, rest=all.slice(n); let best=rest, low=Infinity;
     for(const p of perms(rest)){ const k=[...all.slice(0,n),...p]; let c=k.length>3? together(piece,k[2],k[3])*1000 : 0; k.forEach((x,i)=>c+=presses(piece,x)*i*.01); if(c<low-1e-9){ low=c; best=p; } }
     return [...all.slice(0,n),...best];
   }
   // שתי ידיים: שתי אצבעות מכל יד. הסדר: אצבע שמאל, אצבע ימין, אמה ימין, אמה שמאל. הצפוף לאצבע של יד אחת והשני לאצבע של היד השנייה, או הצפוף לשתי האצבעות המורות לסירוגין כשהוא מהיר מדי.
   // השלישי ליד של השני, והרביעי ליד של הצפוף, כדי שהעומס יתחלק בין הידיים
-  const handsOf = piece => split(piece,4);
+  const handsOf = piece => piece.pair? PAIR(piece).flatMap(k=>[k,k]) : split(piece,4);
   // לאיזה מקש הולכת כל מכה. תפקיד בשני מקשים: לסירוגין, ואחרי הפסקה מתחילים שוב מהראשון
   function alternate(piece, keys){
-    const own=new Map(); for(const role of piece.roles){ const at=keys.flatMap((k,i)=>k.includes(role.id)? [i] : []), ev=piece.events.filter(e=>e.r===role.id); let gap=Infinity; for(let i=1;i<ev.length;i++) if(ev[i].t>ev[i-1].t) gap=Math.min(gap,ev[i].t-ev[i-1].t);
+    const own=new Map(); if(piece.pair && keys.length===4){ for(const e of piece.events){ const side=Math.floor(e.t/4+1e-9)%2? [1,2] : [0,3]; own.set(e, side.find(i=>keys[i].includes(e.r))); } return own; }
+    for(const role of piece.roles){ const at=keys.flatMap((k,i)=>k.includes(role.id)? [i] : []), ev=piece.events.filter(e=>e.r===role.id); let gap=Infinity; for(let i=1;i<ev.length;i++) if(ev[i].t>ev[i-1].t) gap=Math.min(gap,ev[i].t-ev[i-1].t);
       let n=0; ev.forEach((e,i)=>{ if(i && e.t-ev[i-1].t>gap*1.5) n=0; own.set(e, at[n%at.length]); if(!ev[i+1] || ev[i+1].t>e.t) n++; }); }
     return own;
   }
@@ -209,7 +235,7 @@
     for(const g of seen){ if(g.off!==null) continue; const i=free.findIndex(x=>x.key!==g.key && !g.roles.some(r=>run.keys[x.key].includes(r)) && Math.abs(x.t-g.t)<=WIDE); if(i<0) continue;
       const k=g.roles[0]+">"+free[i].key; mix[k]=(mix[k]||0)+1; free.splice(i,1); }
     const m=offs.length? mean(offs) : 0, sd=offs.length>1? Math.sqrt(offs.reduce((a,x)=>a+(x-m)**2,0)/(offs.length-1)) : 0;
-    const weak=roles.length>1? roles.slice().sort((a,b)=>a.hit/a.n-b.hit/b.n || (b.early+b.late)/b.n-(a.early+a.late)/a.n)[0] : null;
+    const weak=roles.length>1? roles.slice().sort((a,b)=>(b.n-b.hit)-(a.n-a.hit) || (b.early+b.late)/b.n-(a.early+a.late)/a.n)[0] : null;
     return {n:seen.length, hit:hits.length, extras:run.extras.length, swap:hits.filter(g=>g.via!==undefined).length, acc:seen.length? hits.length/(seen.length+run.extras.length) : 0, mean:m, sd, roles, keys,
       weak:weak && (weak.hit<weak.n || weak.early+weak.late>weak.n/4)? weak.r : null, mix:Object.entries(mix).map(([k,c])=>({r:k.split(">")[0], key:+k.split(">")[1], c})).sort((a,b)=>b.c-a.c)};
   }
@@ -222,5 +248,5 @@
     return mad<=spread? med : null;
   }
 
-  root.Lines = {PIECES, COURSE, VOICES, OK, WIDE, parse, check, keysOf, handsOf, fingersOf, peak, together, presses, makeRun, retime, retimeAt, rewind, timeAt, secAt, beatAt, tap, recue, summary, steady};
+  root.Lines = {PIECES, COURSE, CHAPTERS, VOICES, OK, WIDE, parse, check, keysOf, handsOf, fingersOf, peak, together, presses, makeRun, retime, retimeAt, rewind, timeAt, secAt, beatAt, tap, recue, summary, steady};
 })(typeof window==="undefined"? globalThis : window);

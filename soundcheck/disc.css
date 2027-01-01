@@ -1,5 +1,5 @@
 /* מסך הבית עם התקליט המסתובב. ההסבר ב-disc.js. הצבעים מגיעים מ-frame.css. */
-:root,[data-app]{--dh-key:#2B2827;--dh-black:#000;--dh-dim:#0006} /* מקש הבית, השפה שלו, והצל */
+:root,[data-app]{--dh-key:#2B2827;--dh-black:#000;--dh-dim:#0006;--cv-k:#161413;--ink:#161413} /* מקש הבית, השפה שלו, והצל */
 .dh{position:relative;width:100%;height:100%;min-height:0;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr) auto;grid-template-areas:"nums" "ttl" "well" "keys";
   overflow:clip;direction:rtl;text-align:center;background:var(--top);color:var(--tx);font-family:var(--f-body,Arimo,Arial,sans-serif);-webkit-user-select:none;user-select:none}
 .dh *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -11,15 +11,38 @@
 .dh-nums{grid-area:nums;direction:ltr;position:relative;display:flex;justify-content:center;height:58px;padding-top:6px}
 .dh .dh-num{flex:0 1 52px;min-width:0;height:52px;font-size:20px;font-weight:700;color:var(--t2)}
 .dh .dh-num[aria-pressed=true]{color:var(--tx);box-shadow:inset 0 -3px 0 var(--tx)}
-/* פרק שהושלם כולו: מלא בצבע של הכלי (--done, אוריה, 31.12). המסגרת בצבע הרקע מפרידה בין שני פרקים גמורים */
-.dh .dh-num.done{background:var(--done);color:var(--on-done);box-shadow:inset 0 0 0 3px var(--top)}
-.dh .dh-num.done[aria-pressed=true]{color:var(--on-done);box-shadow:inset 0 -5px 0 var(--tx),inset 0 0 0 3px var(--top)}
+/* ---------- המדף: לכל פרק עטיפה, והמספר עליה. מה שעוד לא עברו = קווי מתאר (אוריה, סבבים 4 ו-5). הציורים ב-covers.js ---------- */
+.dh-nums.shelf{gap:4px;padding-top:2px}
+.dh-nums.shelf::after{content:"";position:absolute;inset:auto 0 0;height:3px;background:var(--sf2)}
+.dh .shelf .dh-num{position:relative;z-index:1;flex:0 1 54px;height:56px;box-shadow:none}
+.shelf .cv{position:absolute;inset:auto 2px 0;aspect-ratio:1;box-shadow:0 0 0 1px var(--sf2)}
+.dh .shelf .dh-num[aria-pressed=true]{box-shadow:none}
+.shelf [aria-pressed=true] .cv{box-shadow:0 0 0 3px var(--tx)}
+.shelf .dh-num i{position:absolute;left:2px;bottom:0;min-width:20px;height:20px;padding-inline:3px;display:grid;place-content:center;background:var(--dock);color:var(--tx);font-size:16px;font-style:normal;line-height:1}
+/* פרק שהושלם: המספר בצבע של הכלי (--done) */
+.shelf .done i{background:var(--done);color:var(--on-done)}
+.cv{--cv:60;--k:var(--cv-k);--l:var(--tx);--m:oklch(.42 .07 var(--cv));--x:oklch(.62 .09 var(--cv));display:block;overflow:hidden;background:var(--cv-k)}
+.cv.plain{--m:var(--acc);--x:var(--acc-lit)}
+.cv svg{position:absolute;inset:0;width:100%;height:100%}
+.cv-line{opacity:.45}
+.cv-line *{fill:none!important;stroke:var(--tx)!important;stroke-width:1.6px!important}
+.cv-full{clip-path:inset(calc(100% - var(--cvp)) 0 0);transition:clip-path .45s cubic-bezier(.3,0,.2,1)}
+.dh-cover{width:132px;margin:0 auto 16px}
+.dh-cover .cv{position:relative;aspect-ratio:1;box-shadow:0 0 0 1px var(--sf2)}
 .dh .dh-info{position:absolute;left:0;top:8px;width:48px;height:48px;display:grid;place-items:center;color:var(--t2)}
 .dh-info svg{width:30px;height:30px}
 
 /* ---------- שם השלב. ההסבר בחלון ה-ⓘ ---------- */
 .dh-ttl{grid-area:ttl;height:58px;padding:10px 16px 0;overflow:hidden}
 .dh-name{display:block;font-size:32px;font-weight:700;line-height:1.1;white-space:nowrap;width:max-content;margin-inline:auto}
+
+/* בחירת היד בתופים: בצד ימין של שורת הפרקים, כדי שהתקליט לא יתכווץ */
+.dh-nums.tooled{padding-inline:48px 156px}
+.hands{position:absolute;z-index:1;right:0;bottom:0;display:flex;direction:ltr}
+.dh .hands button{width:46px;height:52px;display:grid;place-items:center;color:var(--t2)}
+.dh .hands button:last-child{width:64px}
+.dh .hands button[aria-checked=true]{color:var(--tx);box-shadow:inset 0 -3px 0 var(--tx)}
+.hands svg{height:32px;width:auto}
 
 /* ---------- התקליט ---------- */
 .dh-well{grid-area:well;min-width:0;min-height:0;overflow:clip;padding-top:8px}
@@ -49,6 +72,21 @@
 .dh .dh-hub:active{filter:brightness(1.2)}
 .dh .dh-hub[aria-disabled=true]{background:var(--sf2);color:var(--t2);cursor:default;filter:none}
 
+/* ---------- פרק שהושלם: תקליט לבן, והכול עליו כהה (אוריה, 31.12) ---------- */
+.dh-face{position:absolute;inset:0;border-radius:50%;opacity:0;background:repeating-radial-gradient(circle,color-mix(in srgb,var(--ink) 12%,transparent) 0 1px,transparent 1px .62cqw),var(--tx)}
+.white .dh-face{opacity:1}
+.white .dh-shine{opacity:.5}
+.dh.white .dh-node{background:var(--tx);color:var(--ink);box-shadow:0 0 0 max(1.5px,.3cqw) color-mix(in srgb,var(--ink) 40%,transparent)}
+.dh.white .dh-node.on{background:var(--ink);color:var(--tx)}
+.white .dh-stars svg{fill:var(--ink);stroke:var(--tx)}
+
+/* ---------- סיום פרק ---------- */
+.dh-edge{position:absolute;z-index:4;width:12px;height:300px;border-radius:6px;background:var(--tx);opacity:0;pointer-events:none}
+.dh .dh-over{position:absolute;z-index:3;inset:0 0 auto;height:58px;background:var(--top)}
+.ending .dh-well{overflow:visible;position:relative;z-index:1}
+.ending .dh-keys{position:relative;z-index:2}
+.ending>.dh-nums:not(.dh-over)>*,.ending>.dh-ttl,.ending .dh-hold,.ending .dh-shine{opacity:0!important}
+
 /* ציור בלי תנועה */
 .dh-grv.jump path{transition:none}
 
@@ -76,8 +114,8 @@
 .morph .face.dh-hub svg{width:56px;height:56px}
 
 /* ---------- מסך נמוך (360 על 640) ---------- */
-.dh.low .dh-nums{height:50px;padding-top:2px}
-.dh.low .dh-num,.dh.low .dh-info{height:48px}
+.dh.low .dh-nums:not(.dh-over){height:50px;padding-top:2px}
+.dh.low .dh-num,.dh.low .dh-info,.dh.low .hands button{height:48px}
 .dh.low .dh-info{top:2px}
 .dh.low .dh-ttl{height:46px;padding-top:6px}
 .dh.low .dh-name{font-size:27px}
@@ -89,7 +127,7 @@
 .dh.wide{padding-inline:env(safe-area-inset-left,0px) env(safe-area-inset-right,0px);direction:rtl}
 .dh.wide .dh-ttl{height:auto;min-height:0;align-self:center;padding-top:0}
 
-@media (prefers-reduced-motion:reduce){.dh-grv path{transition:none!important}}
+@media (prefers-reduced-motion:reduce){.cv-full{transition:none}.dh-grv path{transition:none!important}}
 
 /* ---------- דף הסיכום: אותו תקליט. למעלה תוצאה ושורה אחת, למטה Next, Again ובית ---------- */
 .sum.dsum>.dh-host{display:flex;flex-direction:column}
@@ -97,7 +135,13 @@
 .dsum-bar{position:absolute;inset:4px auto auto 8px}
 .dh .dsum-bar button{width:48px;height:48px;display:grid;place-items:center;color:var(--t2)}
 .dsum-bar svg{width:28px;height:28px}
-.dsum-pct{display:block;direction:ltr;padding-top:16px;font-size:76px;font-weight:700;line-height:1;letter-spacing:-2px}
+.dsum-name{display:block;direction:ltr;margin:0 56px;padding-top:12px;font-size:24px;line-height:1.1}
+.dsum-ok{color:var(--done);font-size:20px}
+.dh .dh-ttl.hush{opacity:0}
+.dh.dsum-d .dh-ttl{height:36px;padding-top:6px}
+.dh.dsum-d .dh-name{font-size:24px}
+.dh.dsum-d .dh-key.main small{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dsum-pct{display:block;direction:ltr;padding-top:4px;font-size:76px;font-weight:700;line-height:1;letter-spacing:-2px}
 .dsum-say{margin:6px 16px 0;direction:ltr;font-size:18px;line-height:1.25;color:var(--t2)}
 .dh .dsum-fix{height:48px;margin-top:8px;padding:0 20px;border-radius:4px;background:var(--sf2);direction:ltr;font-size:18px;font-weight:700}
 .dh.dsum-d .dh-keys{grid-auto-flow:row;grid-template-columns:72px minmax(0,1fr)}
@@ -108,8 +152,8 @@
 .dh.dsum-d .dh-key.main small{color:var(--on-acc)}
 .dh.dsum-d .dh-key svg{width:28px;height:28px}
 .dh .dsum-home{display:contents}
-.dh.low .dsum-pct{padding-top:10px;font-size:60px}
-.dh.wide .dsum-pct{padding-top:10px;font-size:56px}
+.dh.low .dsum-pct{padding-top:2px;font-size:60px}
+.dh.wide .dsum-pct{padding-top:2px;font-size:56px}
 .dh.wide.dsum-d .dh-key,.dh.low.dsum-d .dh-key{height:60px}
 /* תופים: מה קרה בכל אצבע */
 .fgs{display:flex;justify-content:center;gap:4px;margin:12px 8px 0;direction:rtl}

@@ -19,19 +19,27 @@
 <style>
 /* תופים בלבד: המקשים, המסלולים שמעליהם, כל השאר ב-frame.css */
 .three{--k:min(29vw,120px)}
+/* שתי אצבעות (פרק 1): מקשים גדולים וקרובים, כמו האצבעות */
+.duo{--k:min(36vw,150px)}
+.ln.duo,.keys.duo{grid-template-columns:repeat(2,var(--k));justify-content:center;gap:16px}
 body{position:relative;height:100dvh;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top,0px)}
 /* הנוב: 64 לאורך, 72 לרוחב, ושטח נגיעה של 88. ליד התקדמות */
 #bar{height:88px}
 #bar .tm{--kz:64px;gap:14px}
 #fall{position:relative;gap:0}
 #cnt{position:absolute;inset:0;display:grid;place-content:center;font-size:min(120px,60cqh,30dvh);line-height:1;pointer-events:none;text-shadow:0 0 12px var(--bg),0 0 12px var(--bg)}
+#new{position:absolute;z-index:3;inset:0;display:grid;place-content:center;justify-items:center;gap:12px;padding:16px;background:var(--bg);text-align:center;direction:ltr;font-size:28px;line-height:1.2;text-wrap:balance}
+#new[hidden]{display:none}
+#new svg{display:block;height:min(112px,18dvh);width:auto}
+.newy .ins{visibility:hidden}
+.newy:has(.keys.both) #new{justify-content:start;padding-inline-start:max(24px,var(--sl));font-size:22px;max-width:43%}
 .ln{position:absolute;inset:0 max(16px,var(--sr)) 0 max(16px,var(--sl));display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:8px}
 .keys{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:8px;align-items:center;justify-items:center}
 body:not(.ex)>:is(.hd,.st,.ins,.pic,.tch),body.ex>#home{display:none}
 @media (orientation:landscape){
   /* ארבע אצבעות של יד אחת (אוריה, 30.12, אחרי בדיקה בטלפון): מקש עד 122, רווח 26, ולפני הזרת רווח כפול. הקבוצה במרכז, גבוה יותר בפריים, והמסלולים מיושרים אליה */
-  :root,.three{--k:min(122px,16vw,37dvh);--g:min(26px,3.4vw);--lift:min(36px,9dvh)}
-  .ln,.keys{grid-template-columns:repeat(var(--n),var(--k));justify-content:center;column-gap:var(--g)}
+  :root,.three,.duo{--k:min(122px,16vw,37dvh);--g:min(26px,3.4vw);--lift:min(36px,9dvh)}
+  .ln,.keys,.ln.duo,.keys.duo{grid-template-columns:repeat(var(--n),var(--k));justify-content:center;column-gap:var(--g)}
   .ln.four,.keys.four{grid-template-columns:repeat(3,var(--k)) 0 var(--k)}
   .four>:last-child{grid-column:5}
   .ex>.tch{height:calc(var(--k) + 60px + var(--lift) + var(--sb));padding-block:0 calc(var(--lift) + var(--sb))}
@@ -49,6 +57,7 @@ body:not(.ex)>:is(.hd,.st,.ins,.pic,.tch),body.ex>#home{display:none}
   .both>:nth-child(3){grid-column:5}
   .both>:nth-child(4){grid-column:1}
   body:has(.keys.both) #bar .tm{left:50%;translate:-50% 0}
+  body:has(.keys.both) #cnt{position:fixed;z-index:2;inset:auto 0 calc(12px + var(--sb));font-size:min(120px,30dvh)} /* הנוב באמצע, ולכן הספירה מתחתיו */
   /* הנוב בצד הפנוי, ליד היד השנייה, ולא בשורה הדקה שלמעלה */
   #bar{height:auto}
   #bar .tm{--kz:72px;position:absolute;top:calc(env(safe-area-inset-top,0px) + 66px);flex-direction:column;gap:10px;z-index:1;pointer-events:none}
@@ -93,7 +102,7 @@ body:not(.ex)>:is(.hd,.st,.ins,.pic,.tch),body.ex>#home{display:none}
 <header class="hd"><i></i><h2 id="title"></h2><button id="quit" aria-label="עצירה ותפריט" data-icon="pause"></button></header>
 <div class="st" id="bar"><div class="seg8" id="segs" role="img" aria-label="התקדמות"></div></div>
 <p class="ins" id="ins"></p>
-<div class="pic" id="fall"><div class="ln" id="lanes" aria-hidden="true"></div><b id="cnt" aria-hidden="true"></b></div>
+<div class="pic" id="fall"><div class="ln" id="lanes" aria-hidden="true"></div><b id="cnt" aria-hidden="true"></b><div id="new" aria-live="polite" hidden></div></div>
 <div class="tch keys" id="keys"></div>
 <p class="sr" id="live" aria-live="polite"></p>
 
@@ -107,6 +116,7 @@ body:not(.ex)>:is(.hd,.st,.ins,.pic,.tch),body.ex>#home{display:none}
 <script src="shared.js"></script>
 <script src="parts.js"></script>
 <script src="names.js"></script>
+<script src="covers.js"></script>
 <script src="disc.js"></script>
 <script src="home.js"></script>
 <script src="runs.js"></script>

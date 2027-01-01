@@ -125,6 +125,7 @@
 <script src="runs.js"></script>
 <script src="parts.js"></script>
 <script src="names.js"></script>
+<script src="covers.js"></script>
 <script src="disc.js"></script>
 <script src="home.js"></script>
 <script src="frame.js"></script>
@@ -641,7 +642,7 @@ function onTap(ev){
   let best=null, bd=1e9;
   for(const tg of r.targets){ if(tg.judged) continue; const d=Math.abs(t-tg.t); if(d<bd){bd=d;best=tg;} }
   // free taps while counting, listening or watching. But a tap a little before the first beat of a bar, or a little after its end, belongs to that bar (31.12)
-  if((!bar || !tapBar(bar)) && !(best && bd<=WIN.good)) return;
+  if((!bar || !tapBar(bar)) && !(best && bd<=WIN.good)){ r.soon=(r.soon||0)+1; return; } // נספר רק כדי להסביר בסיכום, אם שום לחיצה לא נקלטה
   r.taps.push(t);
   if(best && bd <= WIN.good){
     best.judged = true; best._ok = true;
@@ -673,7 +674,7 @@ function finishRun(){
     miss:r.counts.miss, ext:r.extras, mean:Math.round(mean*1000), sd:Math.round(sd*1000), sil: sil.length? Math.round(silHit/sil.length*100) : undefined, ...setSnap()});
   // הפירוט בסיכום: הניקוד של הלחיצות על כל ביט בתיבה
   const spb = L.m.spb, beats = Array.from({length:L.m.beats}, (_,b)=>{ const g=r.targets.filter(t=>Math.floor(t.step/spb)===b); return g.length? {name:"ביט "+(b+1), pct:g.reduce((a,t)=>a+(t.pts||0),0)/g.length} : null; }).filter(Boolean);
-  showResults(r.level, acc, {parts:beats, mean, sd, maxCombo:r.maxCombo, counts:r.counts, extras:r.extras, silent: sil.length? silHit/sil.length : null});
+  showResults(r.level, acc, {parts:beats, mean, sd, maxCombo:r.maxCombo, counts:r.counts, extras:r.extras, soon:r.soon||0, silent: sil.length? silHit/sil.length : null});
 }
 
 /* ---------- Identify mode ---------- */
@@ -954,7 +955,7 @@ function shortLine(level, info, stars, slow){
   if(info.identify) return `${info.correct}/${info.total} correct`+gate;
   const mean = Math.round(info.mean*1000), sd = Math.round(info.sd*1000), hits = info.counts.perfect+info.counts.great+info.counts.good;
   if(slow && stars) return "Now full speed";
-  if(!hits) return "Nothing registered"+gate;
+  if(!hits) return (info.soon? "Too soon: wait for Your turn" : "Nothing registered")+gate;
   if(info.counts.miss>info.counts.perfect+info.counts.great) return `Missed ${info.counts.miss}`+gate;
   if(Math.abs(mean)>=20) return `${mean<0? "Early" : "Late"} by ${Math.abs(mean)} ms`+gate;
   if(sd>45) return "Uneven"+gate;
@@ -968,7 +969,7 @@ function verdict(level, acc, info, stars, slow, sl){
   if(info.identify) return `${info.correct} נכונות מתוך ${info.total}.`+(stars? "" : " כדאי לספור בקול בזמן ההשמעה."+gate);
   const mean = Math.round(info.mean*1000), sd = Math.round(info.sd*1000), hits = info.counts.perfect+info.counts.great+info.counts.good;
   if(slow && stars) return `יושב ב-${bpmTxt(level.bpm)}. עכשיו בקצב המקורי, ${bpmTxt(level.slowOf.bpm)}.`;
-  if(!hits) return "אף לחיצה לא נקלטה בזמן."+gate;
+  if(!hits) return (info.soon? "לחצת לפני התור שלך, בזמן ההקשבה או הספירה. מתחילים כשכתוב Your turn." : "אף לחיצה לא נקלטה בזמן.")+gate;
   if(hits>=8 && Math.abs(mean)>55 && sd<45) return `הכול ${mean>0? "מאוחר" : "מוקדם"} באותה מידה. כדאי לכייל שוב בהגדרות.`+gate;
   if(info.counts.miss>info.counts.perfect+info.counts.great) return `הוחמצו ${info.counts.miss} לחיצות.`+gate;
   if(Math.abs(mean)>=20) return (mean<0? `אתה ממהר: בממוצע ${iso(-mean+"ms")} לפני הביט.` : `אתה מאחר: בממוצע ${iso(mean+"ms")} אחרי הביט.`)+gate;

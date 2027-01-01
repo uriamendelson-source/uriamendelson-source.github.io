@@ -7,7 +7,7 @@
 //
 //   נתונים = {
 //     tool:    "drums" | "beat" | "ear"               צבע הכלי. או color:{h, c, lc} (כמו --h --c --lc)
-//     chapters:[{id, name, done}]                      name באנגלית. done = הפרק הושלם כולו: המספר בחרדל מלא
+//     chapters:[{id, name, done, part}]                name באנגלית. done = הפרק הושלם כולו: העטיפה מלאה, המספר בצבע, והתקליט לבן. part = כמה מהעטיפה מלא, 0 עד 1
 //     chapter: id                                      הפרק שעל המסך
 //     steps:   [{id, name, desc, passed, locked, note}]   1 עד 12. name באנגלית, desc בעברית, note = תוספת קצרה (שיא)
 //     current: id                                      השלב שלמעלה. בלי: השלב הבא
@@ -16,9 +16,12 @@
 //     keys:    [{id, label, icon}]                     המקשים למטה. icon = SVG מהקוד, לא טקסט מקובץ
 //     info:    true                                    כפתור "מה זה" ליד מספרי הפרקים
 //     keyEls:  [button, ...]                           במקום keys: כפתורים שכבר קיימים בדף, עם המאזינים שלהם
+//     quiet:   true                                     השם מעל התקליט מוסתר עד שמסובבים ביד (בסיכום השם של מה שניגנו כבר כתוב למעלה)
+//     toolEl:  אלמנט                                    בצד ימין של שורת הפרקים (בחירת היד בתופים). toolNote = ההסבר שלה בחלון ה-ⓘ
 //     -- לדף הסיכום: --
 //     headEl:  אלמנט                                    במקום מספרי הפרקים: התוצאה
 //     at:      id                                       השלב שלמעלה לפני המילוי
+//     finish:  true                                     הפרק הושלם עכשיו: אחרי המילוי התקליט מלבין, מסתובב ונכנס לעטיפה שלו (ending)
 //     reach:   מספר                                     מילוי חלקי, בלי סיבוב (שלב שלא עבר)
 //     about:   () => [אלמנטים]                          תוכן אחר לחלון ה-ⓘ (openInfo)
 //     on:      {filled(), start(stepId, button), select(stepId), chapter(chapterId), key(keyId, button), info(chapterId)}
@@ -33,7 +36,7 @@
   const MAX=12, R=42.5, NODE=10.5, HUB=28; // באחוזים מקוטר התקליט
   const FLING=170, SOFT=120, REF=25; // התנועה (אוריה, 31.12: תנופה קצרה, משיכה רכה): קבוע ההאטה ומשך המשיכה באלפיות שנייה. REF = המרחק בין שלבים שעליו נבחרה התנופה
   const STOP=[.2,.95,.45,0,.75,.3,1,.55,.1,.85,.4];  // איפה כל קבוצת חריצים עוצרת. תמיד אותו מקום
-  const FILL_MS=1300;
+  const FILL_MS=1300, END_FILL=500, END_MS=2500, END_TURNS=2; // סיום פרק (אוריה, סבב 4): 3 שניות בסך הכול, שני סיבובים
   const LOCK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="1"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>';
   const STAR='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.800l3 6.700 7.300.8-5.400 4.900 1.500 7.200L12 17.700l-6.400 3.700 1.500-7.200L1.700 9.300 9 8.500z"/></svg>';
   const still=matchMedia("(prefers-reduced-motion:reduce)");
@@ -66,11 +69,11 @@
 
     const root=el("div","dh"), nums=el("div","dh-nums"), ttl=el("div","dh-ttl"), name=el("b","dh-name"), sheet=el("dialog","dh-sheet"),
           well=el("div","dh-well"), sw=el("div","dh-sw"), rec=el("div","dh-rec"), spin=el("div","dh-spin"), nodes=el("div"), hub=el("button","dh-hub",PLAY), keys=el("div","dh-keys");
-    let grv=grooves();
+    let grv=grooves(), fin=null, eat=false, touched=false; // fin: סיום הפרק שרץ עכשיו. eat: הנגיעה שדילגה עליו לא נחשבת לחיצה
     nums.setAttribute("role","group"); nums.setAttribute("aria-label","פרקים");
     name.dir="auto"; ttl.setAttribute("aria-live","polite"); // שם של קטע מהטלפון יכול להיות בעברית
     nodes.setAttribute("role","radiogroup"); nodes.setAttribute("aria-label","שלבים");
-    ttl.append(name); spin.append(grv,nodes); rec.append(spin,el("div","dh-shine"),hub); sw.append(rec); well.append(sw);
+    ttl.append(name); spin.append(grv,el("div","dh-face"),nodes); rec.append(spin,el("div","dh-shine"),hub); sw.append(rec); well.append(sw);
     root.append(nums,ttl,well,keys,sheet); host.append(root);
 
     const steps=()=>D.steps, step=()=>360/steps().length; // השלבים מתחלקים שווה על כל התקליט (אוריה, 31.12)
@@ -85,13 +88,17 @@
     }
 
     /* ---------- ציור ---------- */
+    const sleeve=(c,i)=>(window.Covers? Covers.html(D.tool,c.id,c.done? 1 : Math.min(.96,c.part||0)) : "")+`<i>${i+1}</i>`; // העטיפה, ועליה מספר הפרק
+    const full=()=>{ const c=D.chapters.find(x=>x.id===D.chapter); return c && c.done!==undefined? c.done : doneCount()===steps().length; }; // פרק שהושלם: התקליט לבן
     function drawNums(){
       if(D.headEl){ if(nums.firstChild!==D.headEl) nums.replaceChildren(D.headEl); nums.classList.add("head"); nums.removeAttribute("aria-label"); return; }
-      const had=nums.contains(document.activeElement);
-      nums.replaceChildren(...D.chapters.map((c,i)=>{ const b=el("button","dh-num",String(i+1)); b.setAttribute("aria-pressed",String(c.id===D.chapter)); b.setAttribute("aria-label",`פרק ${i+1}, ${c.name}${c.done? ", הושלם" : ""}`); b.classList.toggle("done",!!c.done);
+      const had=document.activeElement, mine=D.toolEl && D.toolEl.contains(had)? had : null, inside=nums.contains(had);
+      nums.classList.add("shelf");
+      nums.replaceChildren(...D.chapters.map((c,i)=>{ const b=el("button","dh-num",sleeve(c,i)); b.setAttribute("aria-pressed",String(c.id===D.chapter)); b.setAttribute("aria-label",`פרק ${i+1}, ${c.name}${c.done? ", הושלם" : ""}`); b.classList.toggle("done",!!c.done);
         b.onclick=()=>{ if(c.id!==D.chapter && on.chapter) on.chapter(c.id); }; return b; }));
       if(D.info){ const b=el("button","dh-info",INFO), c=D.chapters.find(x=>x.id===D.chapter); b.setAttribute("aria-label",`מה זה ${c? c.name : "הפרק"}? הסבר קצר`); b.onclick=about; nums.append(b); }
-      if(had){ const b=nums.querySelector("[aria-pressed=true]"); if(b) b.focus({preventScroll:true}); }
+      if(D.toolEl){ nums.append(D.toolEl); nums.classList.add("tooled"); }
+      if(inside){ const b=mine || nums.querySelector("[aria-pressed=true]"); if(b) b.focus({preventScroll:true}); }
     }
     /* ---------- חלון ה-ⓘ: ההסבר בעברית ירד מהבית לכאן (אוריה, 30.12: כמה שפחות טקסט) ---------- */
     function about(){
@@ -102,7 +109,8 @@
       const row=el("div","dh-row"), note=el("p","dh-note",null);
       note.textContent=s.note||"";
       if(D.more){ const m=el("button","dh-more"); m.textContent="More"; m.setAttribute("aria-label",`עוד על ${c? c.name : "הפרק"}`); m.onclick=()=>{ sheet.close(); if(on.info) on.info(D.chapter); }; row.append(m); }
-      row.append(close); sheet.replaceChildren(h,p,...(s.note? [note] : []),row); sheet.setAttribute("aria-label",`הסבר: ${s.name}`); sheet.tabIndex=-1; sheet.showModal(); sheet.focus(); // בלי מסגרת מיקוד על הכפתור הראשון
+      row.append(close); const art=window.Covers && c? el("div","dh-cover",Covers.html(D.tool,c.id,c.done? 1 : Math.min(.96,c.part||0))) : null, why=art && el("p","dh-note"); if(why) why.textContent=c.done? "הפרק הושלם, והעטיפה מלאה." : "כל שלב שעוברים ממלא עוד חלק מהעטיפה.";
+      sheet.replaceChildren(...(art? [art] : []),h,p,...(s.note? [note] : []),...(why? [why] : []),...(D.toolNote? [el("p","dh-note",null)] : []),row); if(D.toolNote) row.previousElementSibling.textContent=D.toolNote; sheet.setAttribute("aria-label",`הסבר: ${s.name}`); sheet.tabIndex=-1; sheet.showModal(); sheet.focus(); // בלי מסגרת מיקוד על הכפתור הראשון
     }
     sheet.addEventListener("click",e=>{ if(e.target===sheet) sheet.close(); });
     function drawKeys(){
@@ -125,7 +133,7 @@
     }
     function words(animate){
       const s=steps()[sel]; if(!s) return;
-      name.textContent=s.name; if(hub.dataset.lock!==String(!!s.locked)){ hub.dataset.lock=!!s.locked; hub.innerHTML=s.locked? LOCK : PLAY; }
+      name.textContent=s.name; ttl.classList.toggle("hush",!!D.quiet && !touched); if(hub.dataset.lock!==String(!!s.locked)){ hub.dataset.lock=!!s.locked; hub.innerHTML=s.locked? LOCK : PLAY; }
       hub.setAttribute("aria-disabled",String(!!s.locked)); hub.setAttribute("aria-label",s.locked? `${s.name}, עוד סגור` : `להתחיל: ${s.name}`);
       fit(); if(animate && !still.matches && ttl.animate) ttl.animate([{opacity:0,transform:"translateY(-6px)"},{opacity:1,transform:"none"}],{duration:220});
     }
@@ -159,21 +167,42 @@
     }
 
     function pick(i, tell){
-      i=clamp(i); const changed=i!==sel; cancelFill(); sel=i; told=steps()[i].id; turn(-i*step()); mark(); words(changed);
+      if(tell) touched=true; i=clamp(i); const changed=i!==sel; cancelFill(); sel=i; told=steps()[i].id; turn(-i*step()); mark(); words(changed);
       memo[D.chapter]={...memo[D.chapter], at:steps()[i].id};
       if(changed && tell && on.select) on.select(steps()[i].id);
     }
 
     /* ---------- חזרה משלב שהושלם: החריצים מתמלאים, ואז התקליט מסתובב ---------- */
     const visible=()=>{ const r=hub.getBoundingClientRect(); if(!r.width) return false; const x=document.elementFromPoint(r.x+r.width/2, r.y+r.height/2); return !!x && root.contains(x); };
-    function cancelFill(){ anim=null; clearTimeout(timer); clearTimeout(waiting); timer=waiting=0; root.classList.remove("filling");
+    function cancelFill(){ if(fin) fin.stop(); anim=null; clearTimeout(timer); clearTimeout(waiting); timer=waiting=0; root.classList.remove("filling");
       if(shown!==null && shown!==doneCount()){ shown=doneCount(); fill(grv,steps().length,shown); memo[D.chapter]={...memo[D.chapter], done:shown}; } }
     function celebrate(to){
       clearTimeout(waiting); waiting=0;
       if(!visible()){ waiting=setTimeout(()=>celebrate(to),200); return; } // מתחת לסיכום או מוסתר: מחכים שיראו
       // שני פריימים, כדי שהמצב הישן יצויר ורק אז יתחיל לזוז
       requestAnimationFrame(()=>requestAnimationFrame(()=>{ if(dead) return; shown=doneCount(); root.classList.add("filling"); fill(grv,steps().length,shown); memo[D.chapter]={...memo[D.chapter], done:shown};
-        timer=setTimeout(()=>{ root.classList.remove("filling"); timer=0; anim=null; if(to!==sel){ sel=to; turn(-to*step()); mark(); words(true); memo[D.chapter]={...memo[D.chapter], at:steps()[to].id}; } if(on.filled) on.filled(); }, FILL_MS); }));
+        const next=()=>{ root.classList.remove("filling"); timer=0; anim=null; if(to!==sel){ sel=to; turn(-to*step()); mark(); words(true); memo[D.chapter]={...memo[D.chapter], at:steps()[to].id}; } if(on.filled) on.filled(); };
+        timer=setTimeout(D.finish? ()=>{ timer=0; ending(next); } : next, D.finish? END_FILL : FILL_MS); }));
+    }
+
+    /* ---------- סיום פרק: התקליט מלבין מהמרכז, קטן עד שרואים את כולו, מסתובב, נוטה על הצד ונכנס לעטיפה שלו במדף ----------
+       ציר זמן אחד, וכל המקומות הם חלק ממנו. נגיעה מדלגת לסוף */
+    function ending(after){
+      const W=root.clientWidth, H=root.clientHeight, top=58, low=keys.offsetHeight, rb=root.getBoundingClientRect(), sb=sw.getBoundingClientRect(), d=sb.width, c=D.chapters.find(x=>x.id===D.chapter);
+      const fit=Math.min(W-56,H-top-low-40), mid=top+(H-top-low)/2, dx=W/2-(sb.left-rb.left+d/2), dy=mid-(sb.top-rb.top+d/2), s=fit/d, T=(x,y,z,r)=>`translate(${x}px,${y}px) perspective(1100px) scale(${z}) rotateY(${r}deg)`, io="cubic-bezier(.45,0,.2,1)";
+      const row=el("div","dh-nums shelf dh-over"), edge=el("div","dh-edge"); row.append(...D.chapters.map((x,i)=>{ const b=el("span","dh-num",sleeve(x===c? {...x, done:false, part:(x.part||1)-1/steps().length} : x,i)); b.classList.toggle("done",!!x.done && x!==c); return b; }));
+      const mine=row.children[D.chapters.indexOf(c)]; root.append(row,edge); root.classList.add("ending");
+      const nb=mine.getBoundingClientRect(), nx=nb.left-rb.left+nb.width/2-W/2, ny=nb.top-rb.top+nb.height/2-mid, k=nb.height/300, h=fit/300; edge.style.left=W/2-6+"px"; edge.style.top=mid-150+"px";
+      const anims=[], times=[], A=(e,f)=>anims.push(e.animate(f,{duration:END_MS,fill:"both",easing:"linear"}));
+      A(spin.querySelector(".dh-face"),[{opacity:1,transform:"scale(.28)",easing:"cubic-bezier(.3,0,.3,1)"},{opacity:1,transform:"none",offset:.17},{opacity:1,transform:"none"}]);
+      A(sw,[{transform:T(0,0,1,0),opacity:1},{transform:T(0,0,1,0),opacity:1,offset:.15,easing:io},{transform:T(dx,dy,s,0),opacity:1,offset:.38},{transform:T(dx,dy,s,0),opacity:1,offset:.62,easing:"cubic-bezier(.5,0,.8,.6)"},{transform:T(dx,dy,s,88),opacity:1,offset:.75},{transform:T(dx,dy,s,88),opacity:0,offset:.755},{transform:T(dx,dy,s,88),opacity:0}]);
+      A(spin,[{transform:"rotate(0deg)"},{transform:"rotate(0deg)",offset:.26,easing:"cubic-bezier(.4,0,.3,1)"},{transform:`rotate(${-360*END_TURNS}deg)`,offset:.7},{transform:`rotate(${-360*END_TURNS}deg)`}]);
+      A(edge,[{transform:`scale(.8,${h})`,opacity:0},{transform:`scale(.8,${h})`,opacity:0,offset:.735},{transform:`scale(.8,${h})`,opacity:1,offset:.75,easing:io},{transform:`translate(${nx}px,${ny}px) scale(.6,${k})`,opacity:1,offset:.9},{transform:`translate(${nx}px,${ny}px) scale(.6,${k})`,opacity:0,offset:.97},{transform:`translate(${nx}px,${ny}px) scale(.6,${k})`,opacity:0}]);
+      const white=()=>root.classList.add("white"), paint=()=>{ const v=mine.querySelector(".cv"); if(v) v.style.setProperty("--cvp","100%"); mine.classList.add("done"); };
+      times.push(setTimeout(white,END_MS*.1), setTimeout(paint,END_MS*.88));
+      const clear=()=>{ times.forEach(clearTimeout); anims.forEach(a=>a.cancel()); row.remove(); edge.remove(); root.classList.remove("ending"); D.finish=false; fin=null; white(); };
+      const over=()=>{ if(!fin) return; const was=D.chapter; clear(); sw.style.opacity="0"; after(); if(D.chapter===was){ sw.style.opacity=""; sw.animate([{opacity:0},{opacity:1}],{duration:600}); } }; // עברנו פרק: התקליט הבא נכנס מהצד, והלבן כבר על המדף
+      times.push(setTimeout(over,END_MS+450)); fin={stop:clear, skip:over};
     }
 
     // שלב שלא עבר: החריצים מתקדמים רק חלק מהדרך, והתקליט נשאר
@@ -184,7 +213,7 @@
     }
     function paint(fromMemory){
       const m=memo[D.chapter]||{}, n=steps().length, done=doneCount(), from=m.done!==undefined? m.done : D.from, to=wanted();
-      drawNodes();
+      drawNodes(); root.classList.toggle("white", full() && !(D.finish && !still.matches)); sw.style.opacity="";
       const rise=from!=null && from<done && !still.matches;
       if(rise){
         let at=steps().findIndex(s=>s.id===(m.at!==undefined? m.at : D.at)); if(at<0) at=clamp(done-1);
@@ -203,17 +232,18 @@
     function change(dir){
       if(swap){ swap.dir=dir; return; } // כבר באמצע יציאה: בסוף יצויר מה שהגיע אחרון
       if(still.matches || !sw.animate){ paint(true); return; }
+      const enter=d=>sw.animate([{transform:`translateX(${-110*d}%) rotate(${-140*d}deg)`},{transform:"none"}],{duration:520,easing:"cubic-bezier(.15,.7,.2,1)"});
+      if(sw.style.opacity==="0"){ sw.style.opacity=""; paint(true); enter(dir); return; } // אחרי סיום פרק הישן כבר במדף: החדש נכנס מיד, בלי מסך ריק
       const out=sw.animate([{transform:"none"},{transform:`translateX(${110*dir}%) rotate(${140*dir}deg)`}],{duration:300,easing:"cubic-bezier(.6,0,.9,.4)",fill:"forwards"});
       swap={dir,out};
-      out.onfinish=()=>{ const d=swap.dir; swap=null; if(dead) return; paint(true); out.cancel();
-        sw.animate([{transform:`translateX(${-110*d}%) rotate(${-140*d}deg)`},{transform:"none"}],{duration:520,easing:"cubic-bezier(.15,.7,.2,1)"}); };
+      out.onfinish=()=>{ const d=swap.dir; swap=null; if(dead) return; sw.style.opacity=""; paint(true); out.cancel(); enter(d); };
     }
 
     function update(next){
       if(dead) return;
       const before=D.chapter, list=next.chapters||D.chapters;
       if(next.on) on=next.on;
-      if(next.chapter!==undefined && before!==undefined && next.chapter!==before){ cancelTimers(); D.current=undefined; D.next=undefined; D.from=undefined; }
+      if(next.chapter!==undefined && before!==undefined && next.chapter!==before){ cancelTimers(); D.current=undefined; D.next=undefined; D.from=undefined; D.finish=false; }
       D={...D,...next};
       if(!D.steps || !D.steps.length) throw new Error("Disc: חסרים שלבים");
       if(D.steps.length>MAX) throw new Error(`Disc: עד ${MAX} שלבים בפרק`);
@@ -227,16 +257,18 @@
         if(anim && anim.done===doneCount() && anim.to===wanted()){ drawNodes(); mark(); return; } // אותם נתונים שוב (סנכרון, סגירת חלון): התנועה ממשיכה
         cancelTimers(); paint(false); }
     }
-    function cancelTimers(){ anim=null; clearTimeout(timer); clearTimeout(waiting); timer=waiting=0; root.classList.remove("filling"); }
+    function cancelTimers(){ if(fin) fin.stop(); anim=null; clearTimeout(timer); clearTimeout(waiting); timer=waiting=0; root.classList.remove("filling"); }
 
     /* ---------- יד, מקלדת, פליי ---------- */
+    root.addEventListener("pointerdown",e=>{ if(!fin || keys.contains(e.target)) return; eat=true; setTimeout(()=>{ eat=false; },500); e.stopPropagation(); e.preventDefault(); fin.skip(); },true);
+    root.addEventListener("click",e=>{ if(eat && !keys.contains(e.target)){ eat=false; e.stopPropagation(); e.preventDefault(); } },true);
     hub.onclick=()=>{ const s=steps()[sel]; if(s && !s.locked && !swap && on.start) on.start(s.id,hub); };
     const angle=e=>{ const b=rec.getBoundingClientRect(); return Math.atan2(e.clientY-b.top-b.height/2, e.clientX-b.left-b.width/2)*180/Math.PI; };
     rec.addEventListener("pointerdown",e=>{ if(drag || swap || e.button>0) return; const caught=spinning; if(!caught && e.target.closest(".dh-hub")) return; // נגיעה בזמן סיבוב עוצרת אותו
       cancelFill(); if(!raf) told=steps()[sel].id; halt(); dragged=false; drag={id:e.pointerId, a:angle(e), x:e.clientX, y:e.clientY, move:false, caught, log:[[e.timeStamp,raw]]}; });
     function move(e){
       if(!drag || e.pointerId!==drag.id) return;
-      if(!drag.move){ if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<8) return; drag.move=true; halt(); drag.a=angle(e); rec.classList.add("live"); try{ rec.setPointerCapture(e.pointerId); }catch(x){} }
+      if(!drag.move){ if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<8) return; drag.move=true; touched=true; words(false); halt(); drag.a=angle(e); rec.classList.add("live"); try{ rec.setPointerCapture(e.pointerId); }catch(x){} }
       const a=angle(e); let d=a-drag.a; if(d>180) d-=360; if(d<-180) d+=360; drag.a=a;
       raw=Math.max(last()-60,Math.min(60,raw+d)); show(); follow();
       drag.log.push([e.timeStamp,raw]); while(drag.log.length>2 && e.timeStamp-drag.log[0][0]>90) drag.log.shift();
@@ -256,11 +288,11 @@
 
     /* ---------- גודל: התקליט חציו למטה, והפליי תמיד כולו על המסך ---------- */
     function size(){
-      if(!root.clientWidth || !root.clientHeight) return;
+      if(!root.clientWidth || !root.clientHeight) return; if(fin && (root.clientWidth!==box.W || root.clientHeight!==box.H)) fin.skip(); // סובבו את הטלפון באמצע
       root.classList.toggle("wide", root.clientWidth>root.clientHeight*1.2);
       root.classList.toggle("low", !root.classList.contains("wide") && root.clientHeight<660);
       const w=well.clientWidth, h=well.clientHeight, d=Math.round(Math.max(240, Math.min(w*2.09, (h-12)/(.5+HUB/200), 900)));
-      sw.style.width=sw.style.height=d+"px"; sw.style.marginInlineStart=((w-d)/2)+"px"; box={w,d}; show(); fit();
+      sw.style.width=sw.style.height=d+"px"; sw.style.marginInlineStart=((w-d)/2)+"px"; box={w,d,W:root.clientWidth,H:root.clientHeight}; show(); fit();
     }
     const watch=new ResizeObserver(size); watch.observe(root); watch.observe(well);
 
