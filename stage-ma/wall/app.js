@@ -40,10 +40,12 @@ const starStr=n=>"★".repeat(n)+"☆".repeat(3-n);
 function levelName(L){ const t=L.open.map(D.shortName); return (t.length<=2? t : [...new Set(t.map(x=>x.split(" ")[0]))]).join(" + "); }
 // מספר שלב = המספר בתוך הפרק (home.js)
 const levelLabel=L=>String(placeOf(D,L).no);
+// מה משנים: רשימה של תיאורים שלמים (he), ולא משפט שמודבק משמות הפקדים
+const whatList=keys=>`<ul class="what">${keys.map(k=>`<li><bdi dir="ltr">${D.params[k].en}</bdi>: ${D.params[k].he}</li>`).join("")}</ul>`;
 
 /* ---------- בית ---------- */
 function goHome(){
-  restoreView(); endTyping(false); endGuess(); endCelebrate(); stopMusic(); showTarget(false); const left=G&&G.mode==="level"? G.L.key : null; G=null;
+  endCoach(); restoreView(); endTyping(false); endGuess(); endCelebrate(); stopMusic(); showTarget(false); const left=G&&G.mode==="level"? G.L.key : null; G=null;
   ["play","sheet","intro","codeSheet"].forEach(id=>{ $(id).hidden=true; });
   document.body.classList.remove("playing");
   $("home").hidden=false; if(left) cameFrom(left); else homeReset(); renderHome();
@@ -54,31 +56,94 @@ function goHome(){
 function restoreView(){ if(G&&G.back){ S.view=G.back; G.back=null; save(); } }
 const lastStart={}; // כדי ש"שוב" יתחיל ממקום אחר
 function startLevel(i){
-  restoreView(); const L=D.levels[i]; D.prepare(L);
+  endCoach(); restoreView(); const L=D.levels[i]; D.prepare(L);
   const target={...D.def,...L.t}, from=lastStart[L.key]=pickStart(D,L,lastStart[L.key]), mine={...target,...from}; // start.js
   G={mode:"level", L, i, target, mine, showing:false, tries:0, wrong:[]};
   S.cur[D.id]=L.key; save();
   // פעם ראשונה: מסבירים לפני שהמוזיקה מתחילה
-  if(S.stars[L.key] || (L.gen && S.howSeen && !D.news(L,S.seenFn))) openPlay(); else showIntro(true);
+  if(!S.stars[L.key] && !S.howSeen && !L.write && placeOf(D,L).no===1){ openPlay(); startCoach(); }
+  else if(S.stars[L.key] || (L.gen && S.howSeen && !D.news(L,S.seenFn))) openPlay(); else showIntro(true);
 }
 function startFree(){ G={mode:"free", L:{open:D.keys, bpm:D.music.bpm}, mine:{...S.free[D.id]}, showing:false, wrong:[]}; openPlay(); }
+// הוראות (אוריה, 31.12): על המסך רק אנגלית קצרה וסמל. העברית מאחורי ⓘ
+const EYE='<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12S6 6 12 6s9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6z"/><circle cx="12" cy="12" r="2.8"/></svg>';
+const heMore=html=>`<button type="button" class="he-btn" aria-expanded="false" aria-label="הסבר בעברית">ⓘ</button><div class="he" dir="rtl" hidden>${html}</div>`;
+const en=(html,cls)=>`<p class="en${cls?" "+cls:""}" dir="ltr">${html}</p>`;
+document.addEventListener("click",e=>{ const b=e.target.closest(".he-btn"); if(!b) return; const d=b.nextElementSibling; d.hidden=!d.hidden; b.setAttribute("aria-expanded",!d.hidden); placeCoach(); if(!d.hidden) d.scrollIntoView({block:"nearest"}); });
 function showIntro(before){
-  const L=G.L, parts=[];
-  if(G.mode==="free") parts.push("<p>כל הפרמטרים פתוחים. כל שינוי נראה מיד.</p>");
+  const L=G.L, parts=[], he=[];
+  if(G.mode==="free"){ parts.push(en("All open. Every change shows.")); he.push("<p>כל הפרמטרים פתוחים. כל שינוי נראה מיד.</p>"); }
   else {
-    if(!before || !S.howSeen) parts.push(`<p>על המסך <b>התמונה שלך</b>. כדי לראות את <b>המטרה</b> מחזיקים את התמונה, או את כפתור העין.</p><p>משנים את <b>${L.open.map(D.shortName).join(", ")}</b>, בלוח המכוונים או בקוד, עד שזה אותו דבר. ואז <b>GO</b>. בניסיון הראשון = שלושה כוכבים.</p>`);
+    if(!before || !S.howSeen){
+      parts.push(en(`${EYE} Hold <b>Target</b>`), en("⇆ Match it"), en("✓ <b>GO</b>"));
+      he.push(`<p>על המסך <b>התמונה שלך</b>. כדי לראות את <b>המטרה</b> מחזיקים את הכפתור <b>Target</b>, או את התמונה עצמה.</p><p>כשהתמונה שלך נראית כמו המטרה, לוחצים <b>GO</b>. הצלחה בניסיון הראשון נותנת שלושה כוכבים.</p>`);
+    }
+    parts.push(en(`${L.write? "⌨ Write" : "Change"}: ${L.open.map(k=>`<b>${D.params[k].en}</b>`).join(" · ")}`,"open"));
+    he.push(`<p>${L.write? "בשלב הזה כותבים בקוד, ומשנים:" : "בשלב הזה משנים, בלוח המכוונים או בקוד:"}</p>${whatList(L.open)}`);
     const fresh=D.news(L,S.seenFn);
-    if(fresh){ parts.push(`<p><b>חדש:</b> ${fresh.html}</p>`); S.seenFn=[...new Set([...S.seenFn, fresh.id])]; save(); }
-    parts.push(`<p>${L.tip}</p>`);
+    if(fresh){ parts.push(en(`★ New: <b>${fresh.id}</b>`)); he.push(`<p><b>חדש:</b> ${fresh.html}</p>`); S.seenFn=[...new Set([...S.seenFn, fresh.id])]; save(); }
+    he.push(`<p>${L.tip}</p>`);
   }
-  $("inTitle").textContent= G.mode==="free"? "Free" : `שלב ${levelLabel(L)}`;
-  $("inBody").innerHTML=parts.join("");
+  $("inTitle").textContent= G.mode==="free"? "Free" : `Level ${levelLabel(L)}`;
+  $("inBody").innerHTML=parts.join("")+heMore(he.join(""));
   $("btnStart").textContent= before? "▶ Start" : "Back";
   $("btnStart").onclick=()=>{ buzz(8); $("intro").hidden=true; if(before){ S.howSeen=true; save(); openPlay(); } };
+  // אפשר להתחיל מהתחלה בכל רגע, גם באמצע שלב (כלל 8)
+  $("btnRestart").hidden= before||G.mode!=="level";
+  $("btnRestart").onclick=()=>{ buzz(8); $("intro").hidden=true; startLevel(G.i); };
   $("intro").hidden=false;
 }
-function renderLvStars(){ $("lvStars").textContent= G.mode==="free"? "" : starStr(S.stars[G.L.key]||0); }
+
+/* ---------- הקדמה בצעדים (אוריה, 31.12): בפעם הראשונה, בשלב הראשון של פרק, על מסך השלב עצמו. Skip בכל צעד ----------
+   התמונה גלויה בכל הצעדים, כי עליה רואים מה קרה. חוץ ממנה מואר ולחיץ רק מה שהצעד מדבר עליו (mark). */
+const COACH=[
+  {mark:[], text:"▣ Your wall", he:()=>"<p>זה קיר וידאו. כל שינוי בפקדים נראה עליו מיד.</p>"},
+  {mark:["#btnPeek"], text:`${EYE} Press and hold <b>Target</b>`, after:"That's the goal.", need:"peek", he:()=>"<p>הכפתור <b>Target</b> מראה איך הקיר צריך להיראות. לוחצים עליו ומשאירים את האצבע, ומסתכלים על הקיר.</p>"},
+  {mark:["#ctl","#btnPeek"], text:`⇆ Match it. ${EYE} Hold to check`, after:"✓ Same as Target.", need:"match", he:()=>`<p>משנים עד שהתמונה נראית כמו המטרה. אפשר להציץ שוב ב-<b>Target</b> כמה שרוצים. <b>Next</b> נדלק כשזה תואם.</p>${whatList(G.L.open)}<p>${G.L.tip}</p>`},
+  {mark:["#btnGo"], text:"Now press <b>GO</b>", last:true, he:()=>"<p>לוחצים <b>GO</b> כדי לבדוק. הצלחה בניסיון הראשון נותנת שלושה כוכבים.</p>"},
+];
+const COACH_LOCK=["#btnHelp",".a-code","#ctl","#tools","#btnPeek","#btnGo"];
+let coach=null; // {i, done, veil, card}
+function startCoach(){
+  endCoach();
+  const veil=make("div","coach-veil"), card=make("div","coach"); card.setAttribute("role","dialog"); card.setAttribute("aria-label","הקדמה בצעדים");
+  $("play").append(veil,card); coach={i:0,done:false,veil,card}; $("play").querySelector(".a-panel").scrollTop=0; paintCoach();
+}
+function endCoach(){
+  if(!coach) return; coach.veil.remove(); coach.card.remove(); coach=null;
+  COACH_LOCK.forEach(s=>{ $("play").querySelector(s).inert=false; });
+  S.howSeen=true; save();
+}
+function paintCoach(){
+  const s=COACH[coach.i];
+  // בצעד האחרון אפשר עוד לתקן ולהציץ, לא רק ללחוץ GO
+  COACH_LOCK.forEach(q=>{ $("play").querySelector(q).inert= !(s.last? ["#ctl","#btnPeek","#btnGo"] : s.mark).includes(q); });
+  coach.card.innerHTML=`<p class="en" dir="ltr">${coach.done&&s.after||s.text}</p>${heMore(s.he())}<div class="coach-foot" dir="ltr"><button type="button" class="coach-skip">Skip</button><span class="dots" aria-hidden="true">${COACH.map((_,k)=>`<i${k===coach.i?' class="on"':""}></i>`).join("")}</span>${s.last? '<span class="coach-gap"></span>' : `<button type="button" class="coach-next"${s.need&&!coach.done?" disabled":""}>Next</button>`}</div>`;
+  coach.card.querySelector(".coach-skip").onclick=()=>{ buzz(6); endCoach(); };
+  const next=coach.card.querySelector(".coach-next");
+  if(next) next.onclick=()=>{ buzz(8); coach.i++; coach.done=COACH[coach.i].need==="match"&&!wrongKeys().length; paintCoach(); };
+  placeCoach();
+}
+function coachDid(what){
+  if(!coach) return; const need=COACH[coach.i].need;
+  if(need==="match"&&what!=="peek"){ const ok=!wrongKeys().length; if(ok!==coach.done){ coach.done=ok; paintCoach(); } }
+  else if(!coach.done && need===what){ coach.done=true; paintCoach(); }
+}
+function placeCoach(){
+  if(!coach) return;
+  const s=COACH[coach.i], W=innerWidth, H=innerHeight, box=(q,p)=>{ const r=$("play").querySelector(q).getBoundingClientRect(); return {l:Math.max(0,r.left-p), t:Math.max(0,r.top-p), r:Math.min(W,r.right+p), b:Math.min(H,r.bottom+p)}; };
+  const pic=box("#stage",0), marks=s.mark.map(q=>box(q,6)), at=marks[0], path=x=>`M${x.l} ${x.t}H${x.r}V${x.b}H${x.l}Z`;
+  coach.veil.style.setProperty("clip-path",`path(evenodd,"M0 0H${W}V${H}H0Z${path(pic)}${marks.map(path).join("")}")`);
+  // הכרטיס מתחת למה שמסומן, אם יש מקום; אחרת מעליו; ואם גם שם אין, בתחתית המסך
+  const c=coach.card.offsetHeight, a=at||pic, under=a.b+10, over=a.t-10-c;
+  coach.card.style.setProperty("top",Math.round(under+c<=H-6? under : over>=pic.b? over : H-c-6)+"px");
+}
+addEventListener("resize",placeCoach);
+// בזמן המשחק מוצגים רק הכוכבים של הריצה הזאת: כניסה לשלב שכבר עברת מתחילה נקייה
+function renderLvStars(){ $("lvStars").textContent= G.mode==="free"? "" : starStr(G.won||0); }
 function renderTools(){ const box=$("tools"); box.textContent=""; box.hidden=!D.tools; if(D.tools) D.tools(box); }
+// שורה אחת מעל הלוח. ההסבר בעברית ב-?
+const playTip=()=> G.L.write? "<bdi>⌨ Write the Target → <b>GO</b></bdi>" : `<bdi>${EYE} Hold Target → match → <b>GO</b></bdi>`;
 function openPlay(){
   const free=G.mode==="free";
   $("home").hidden=true; $("sheet").hidden=true; $("play").hidden=false;
@@ -86,7 +151,7 @@ function openPlay(){
   $("play").classList.toggle("free", free);
   $("lvTitle").textContent= free? "Free · "+D.name : levelName(G.L);
   $("lvSub").textContent= free? "" : `${D.chapters[placeOf(D,G.L).c][0]} · ${levelLabel(G.L)}`;
-  $("tip").innerHTML= free? "" : G.L.write? "כותבים בקוד, ואז GO." : "מכוונים עד ה-Target, ואז GO."; // שורה אחת. ההסבר בחלון ה-?
+  $("tip").innerHTML= free? "" : playTip();
   $("hint").textContent="";
   $("actions").hidden=free; $("beats").hidden=false; setMsg("");
   renderLvStars(); setPhoneKeys(false);
@@ -96,8 +161,8 @@ function openPlay(){
   buildKeys(); $("play").classList.toggle("writing", !!G.L.write); if(G.L.write){ G.back=G.back||S.view; setView("code"); } else setView(S.view);
   applyWall();
   const panel=$("play").querySelector(".a-panel"); panel.style.removeProperty("--under"); panel.scrollTop=0;
-  // שלב מתחיל בניחוש (guess.js), ואז הלוח
-  if(free||G.L.write) endGuess(); else showGuess();
+  // שלב מתחיל בניחוש (guess.js), ואז הלוח. בשלב הראשון של פרק אין שאלה (אוריה, 31.12)
+  if(free||G.L.write||placeOf(D,G.L).no===1) endGuess(); else showGuess();
 }
 const shown=()=> G.showing? G.target : G.mine;
 function applyWall(){ D.draw(shown()); showCode(); }
@@ -105,7 +170,7 @@ function applyWall(){ D.draw(shown()); showCode(); }
 function showTarget(on){
   if(!G||G.mode!=="level"||endParty||G.guess) on=false;
   $("targetFrame").hidden=!on; $("stage").classList.toggle("show-target",on); $("btnPeek").setAttribute("aria-pressed",on);
-  if(G && G.showing!==on){ G.showing=on; applyWall(); }
+  if(G && G.showing!==on){ G.showing=on; applyWall(); if(!on) coachDid("peek"); }
 }
 // שורת הקוד: כשמוצגת המטרה הקוד שלה מוסתר
 function showCode(){
@@ -120,21 +185,21 @@ function scheduleDraw(){
   showCode(); if(drawQueued) return; drawQueued=true;
   requestAnimationFrame(()=>{ drawQueued=false; if(G) applyWall(); });
 }
-function setMsg(text, bad){ const m=$("msg"); m.textContent=text; m.className="msg"+(bad?" bad":""); }
+function setMsg(text, bad){ const m=$("msg"); m.dir="auto"; m.textContent=text; m.className="msg"+(bad?" bad":""); }
 
 /* ---------- שינוי מהלוח (board.js). מצב הקוד ב-editor.js, ושניהם עורכים את G.mine ---------- */
 function choose(k,v){
   G.mine[k]=v; G.wrong=G.wrong.filter(x=>x!==k); setMsg("");
   const row=document.querySelector(`#ctl [data-row="${k}"]`); if(row) row.classList.remove("wrong");
   if(G.mode==="free"){ S.free[D.id]={...G.mine}; save(); }
-  scheduleDraw();
+  scheduleDraw(); coachDid("change");
 }
 
 function showCodeInfo(){
   if(!G) return;
   const free=G.mode==="free";
-  $("cxBody").innerHTML=`<p>${free? "במצב החופשי הכול פתוח לשינוי." : `בשלב הזה משנים: <b>${G.L.open.map(D.shortName).join(", ")}</b>. כל השאר קבוע, כדי שתראה רק מה זה עושה.`}</p>`+D.explain(G.mine, G.L.open, free)
-    +(free? D.keys : G.L.open).map(k=>`<p class="muted"><bdi>${D.params[k].en}</bdi>: ${D.params[k].he}</p>`).join("");
+  $("cxBody").innerHTML=(free? "<p>במצב החופשי הכול פתוח לשינוי.</p>" : `<p>בשלב הזה משנים:</p>${whatList(G.L.open)}<p>כל השאר קבוע, כדי שרואים רק מה זה עושה.</p>`)+D.explain(G.mine, G.L.open, free)
+    +(free? whatList(D.keys) : "");
   $("codeSheet").hidden=false;
 }
 
@@ -142,23 +207,27 @@ function showCodeInfo(){
 const wrongKeys=()=> G.L.open.filter(k=>D.relevant(k,G.target) && G.mine[k]!==G.target[k]);
 function go(){
   if(!G||G.mode!=="level"||endParty||G.guess) return;
-  if(S.view==="code"&&codeError){ setMsg("יש טעות בקוד. תקן אותה ואז GO.", true); return; }
-  G.tries++; const wrong=wrongKeys();
+  if(S.view==="code"&&codeError){ setMsg("✗ Code error. Fix it, then GO.", true); return; }
+  endCoach(); G.tries++; const wrong=wrongKeys();
   if(!wrong.length){ buzz(30); return finish(); }
   buzz([40,60,40]);
   const total=G.L.open.length, ok=total-wrong.length;
-  if(G.tries>=2){ G.wrong=wrong; if(S.view==="board") renderBoard(); setMsg(`${ok} מתוך ${total} נכונים. ${S.view==="board"? "סימנתי מה לא תואם." : "לא תואם: "+wrong.map(D.shortName).join(", ")}`, true); }
-  else setMsg(total>1? `${ok} מתוך ${total} נכונים. הסתכל שוב.` : "עוד לא. הסתכל שוב.", true);
+  const score=total>1? `✗ ${ok}/${total}` : "✗ Not yet";
+  if(G.tries>=2){ G.wrong=wrong; if(S.view==="board") renderBoard(); setMsg(`${score} · ${S.view==="board"? "fix the red ones" : "fix: "+wrong.map(k=>D.params[k].en).join(", ")}`, true); }
+  else setMsg(`${score} · compare Target`, true);
 }
 function finish(){
   const stars=Math.max(1, 4-G.tries);
   S.stars[G.L.key]=Math.max(S.stars[G.L.key]||0, stars);
-  S.cur[D.id]=(D.levels[G.i+1]||G.L).key; save(); renderLvStars();
-  $("resTitle").textContent= stars===3? "בול!" : stars===2? "יפה" : "עברת";
+  S.cur[D.id]=(D.levels[G.i+1]||G.L).key; save(); G.won=stars; renderLvStars();
+  $("resTitle").textContent= stars===3? "Perfect!" : stars===2? "Nice" : "Done";
   $("resStars").textContent=starStr(stars);
-  $("resText").textContent= stars<3? "שלושה כוכבים = נכון בניסיון הראשון." : "";
+  $("resText").textContent= stars<3? "★★★ = first try" : "";
   $("resCode").textContent=D.toCode(G.target);
-  $("btnNext").hidden=G.i>=D.levels.length-1;
+  $("resTitle").dir=$("resText").dir="ltr";
+  // סוף שלב (אוריה, 31.12): Next · Again · בית. כשהשלב הבא כבר עבר (או שאין), הבית הוא הכפתור המלא
+  const next=D.levels[G.i+1], was=!!next&&!!S.stars[next.key];
+  $("btnNext").hidden=!next; $("btnNext").className=was? "" : "primary"; $("btnToHome").className=!next||was? "primary" : "";
   celebrate(()=>{ $("sheet").hidden=false; });
 }
 
@@ -185,10 +254,13 @@ let endParty=null;
 function celebrate(then){
   const st=$("stage"), from=rectOf(st), move=(a,b,done)=>{ if(still()||!st.animate) return done&&done(); st.animate([a,b],{duration:500,easing:"ease-in-out"}).onfinish=done||null; };
   showTarget(false); st.classList.add("celebrate"); move(from,fullRect());
+  const win=make("div","win",`<b aria-hidden="true">✓</b><button type="button" class="primary win-next">Next</button>`); st.appendChild(win);
   let timer=0, leaving=false;
-  const finishNow=()=>{ clearTimeout(timer); st.classList.remove("celebrate"); st.removeEventListener("pointerdown",skip); endParty=null; };
+  const finishNow=()=>{ clearTimeout(timer); win.remove(); st.classList.remove("celebrate"); st.removeEventListener("pointerdown",skip); endParty=null; };
   const skip=()=>{ finishNow(); then(); };
-  const back=()=>{ if(leaving) return; leaving=true; move(fullRect(),from,skip); if(still()||!st.animate) return; };
+  // הבמה תופסת את המצביע (holdToShow), ולכן הלחיצה על הכפתור לא מגיעה אליה
+  const nextBtn=win.querySelector("button"); nextBtn.onpointerdown=e=>e.stopPropagation(); nextBtn.onclick=skip;
+  const back=()=>{ if(leaving) return; leaving=true; move(fullRect(),from,()=>skip()); if(still()||!st.animate) return; };
   timer=setTimeout(back,3000);
   // הנגיעה שמדלגת לא מפעילה את "להחזיק כדי לראות": המאזין רץ אחריו, ו-showTarget חסום בזמן החגיגה
   setTimeout(()=>{ if(endParty) st.addEventListener("pointerdown",skip); },0);
@@ -208,6 +280,11 @@ function frame(now){
 }
 
 /* ---------- חיבורים ---------- */
+// כשיש פקדים מתחת לקצה של הלוח, מופיע חץ (קלולס, 111)
+const panelEl=$("play").querySelector(".a-panel");
+function moreBelow(){ panelEl.classList.toggle("more", panelEl.scrollHeight-panelEl.clientHeight-panelEl.scrollTop>40); }
+panelEl.addEventListener("scroll",moreBelow,{passive:true});
+new ResizeObserver(moreBelow).observe(panelEl); new MutationObserver(moreBelow).observe(panelEl,{childList:true,subtree:true});
 function applyMute(){ const b=$("muteBtn"); setMuted(S.muted); b.setAttribute("aria-pressed", S.muted); b.setAttribute("aria-label", S.muted? "הפעל סאונד" : "השתק סאונד"); }
 // "מחזיקים כדי לראות": על התמונה אחרי לחיצה ארוכה, ועל כפתור העין מיד
 function holdToShow(el, delay){
@@ -232,11 +309,11 @@ $("cxClose").onclick=()=>{ $("codeSheet").hidden=true; };
 $("codeSheet").onclick=ev=>{ if(ev.target.id==="codeSheet") $("codeSheet").hidden=true; };
 $("fileIn").onchange=async ev=>{
   const file=ev.target.files&&ev.target.files[0]; ev.target.value=""; if(!file||!G) return;
-  ensureAudio(); setMsg("טוען…");
+  ensureAudio(); setMsg("Loading…");
   try{
     MUS.buf=await ctx.decodeAudioData(await file.arrayBuffer()); MUS.source="file"; MUS.fileName=file.name.replace(/\.[^.]+$/,"").slice(0,24);
     setMsg(""); if(G){ startMusic(D.music.bpm, true); renderTools(); }
-  }catch(e){ setMsg("לא הצלחתי לקרוא את הקובץ הזה", true); }
+  }catch(e){ setMsg("✗ Can't read this file", true); }
 };
 // יוצאים מהאפליקציה: עוצרים את הסאונד (וגם את המיקרופון), וכשחוזרים ממשיכים
 document.addEventListener("visibilitychange",()=>{ if(!G||$("play").hidden) return; if(document.hidden){ showTarget(false); stopMusic(); } else startMusic(G.L.bpm, D.music.train); });
@@ -244,3 +321,7 @@ let fitTimer=0;
 new ResizeObserver(()=>{ clearTimeout(fitTimer); fitTimer=setTimeout(()=>{ if(G&&!$("play").hidden) D.resize(); },150); }).observe($("stage"));
 // הלשונית "קונסולה": בתוך stage-ma/wall/ חוזרים תיקייה אחת, ולפני ההעברה עוברים לתיקייה השכנה
 $("tabConsole").href= /\/stage-ma\/wall\//.test(location.pathname)? "../" : "../stage-ma/";
+// המעבר לקונסולה: הקיר דוהה ואז עוברים, ובכניסה לקיר הוא עולה בהדרגה (theme.css)
+$("tabConsole").onclick=e=>{ if(still()) return; e.preventDefault(); const to=e.currentTarget.href; document.body.classList.add("leave"); setTimeout(()=>{ location.href=to; },160); };
+addEventListener("pageshow",()=>document.body.classList.remove("leave")); // חזרה אחורה מהמטמון של הדפדפן
+document.body.classList.add("arrive"); setTimeout(()=>document.body.classList.remove("arrive"),400);

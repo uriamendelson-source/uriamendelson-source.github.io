@@ -7,11 +7,16 @@ window.DiscNames = {
     ch:{ course:"Trance" }, // תופים: היום פרק אחד, טראנס (Lines.COURSE). קטע מהטלפון = פרק עם השם שבקובץ
     st:{
       "t1.kick":["Four on the floor","קיק על כל פעמה"],
+      "t1.hat1":["Hat alone","רק ההייהט. הקיק מנגן לבד"],
       "t1.hat": ["Offbeat","הייהט בין הקיקים"],
       "t1.clap":["Backbeat","קלאפ על 2 ו-4"],
+      "t2.bass1":["Bass alone","רק הבס. הקיק מנגן לבד"],
       "t2.off": ["Offbeat bass","תו בס אחד בין הקיקים"],
+      "t1.roll1":["Roll alone","רק הבס, בשתי אצבעות לסירוגין"],
       "t1.roll":["Rolling bass","שלושה תווי בס אחרי כל קיק"],
       "t1.all": ["Full groove","קיק, הייהט, בס וקלאפ יחד"],
+      "t3.low1":["Low note alone","רק הבס הנמוך. הקיק מנגן לבד"],
+      "t3.high1":["High note alone","רק הבס הגבוה. השאר מנגן לבד"],
       "t3.two": ["Bassline","בס נמוך ובס גבוה"]
     }
   },
@@ -57,8 +62,8 @@ window.DiscNames = {
       "1-3":["Octave or fifth","כמה רחוקה הקפיצה?"],
       "1-h":["Semitone","הצעד הכי קטן"],
       "1-c2":["Stepwise contour","קו שלם בצעדים קטנים"],
-      "2-m":["Major or minor melody","אותה מנגינה, בשני סולמות"],
-      "2-p":["Two chords","שני אקורדים: איזה שמח?"],
+      "2-m":["Major or minor melody","אותה מנגינה פעמיים, 1 ו-2. נוגעים כדי להקשיב, ומחפשים את השמחה (מז'ור)"],
+      "2-p":["Two chords","שני אקורדים: איזה מהם מינור (עצוב)?"],
       "2-1":["Chord quality","אקורד אחד: מז'ור או מינור"],
       "2-t":["The third","הצליל האמצעי של האקורד"],
       "2-2":["Arpeggio","אקורד, צליל אחרי צליל"],
@@ -71,7 +76,7 @@ window.DiscNames = {
       "3-h1":["Harmonic intervals","שני צלילים יחד: איזה מרווח?"],
       "3-4":["Six intervals","שישה מרווחים"],
       "3-5":["Descending intervals","מהצליל הגבוה אל הנמוך"],
-      "3-6":["Minor second","גם חצי טון, בין כל השאר"],
+      "3-6":["Seven intervals","גם חצי טון, בין כל השאר"],
       "3-h2":["All harmonic","שבעה מרווחים, יחד"],
       "4-1":["Song mode","שיר: מז'ור או מינור?"],
       "4-2":["Long song round","שנים-עשר שירים ברצף"]

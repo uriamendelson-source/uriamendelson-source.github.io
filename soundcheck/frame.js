@@ -78,7 +78,8 @@
   const MAX=400, good = o => !!o && Number.isFinite(o.ms) && Math.abs(o.ms)<=MAX;
   let cur = [read("sc.lat"), read("drums.lat")].find(good) || null; const subs=[];
   const lat = {
-    get ms(){ return cur? cur.ms : 0; }, get ok(){ return !!cur; }, get ts(){ return cur && cur.ts; },
+    get ms(){ return cur? cur.ms : 0; }, get ok(){ return !!cur; }, get ts(){ return cur && cur.ts; }, get need(){ return !cur || cur.ts===0; }, // need: עוד לא כוילו. עד אז התיקון הוא 0, כי זמן הרמקול כבר מחושב
+   
     set(ms){ cur={ms:Math.round(Math.max(-MAX,Math.min(MAX,ms))), ts:Date.now()}; write("sc.lat",cur); subs.forEach(f=>f()); },
     skip(){ if(!cur) cur={ms:0, ts:0}; }, // רק עד שסוגרים. בפעם הבאה ישאל שוב
     on(f){ subs.push(f); }
@@ -94,9 +95,9 @@
   function calibrate(then){
     stopCal();
     if(!box) document.body.append(box=el("section",{class:"screen over",id:"cal",hidden:"","aria-label":"כיול"}));
-    const say=el("p",{class:"ins",id:"calSay",role:"status"},"לוחצים יחד עם הקיק, שמונה פעמים"), dots=el("div",{class:"dots","aria-hidden":"true"}, ...Array.from({length:8},()=>el("i")));
+    const say=el("p",{class:"ins",id:"calSay",role:"status"},"Tap 8 times, together with the drum. This matches the game to your phone"), dots=el("div",{class:"dots","aria-hidden":"true"}, ...Array.from({length:8},()=>el("i")));
     const key=el("button",{class:"knk w",id:"calKey","aria-label":"קיק"}), touch=el("div",{class:"tch",id:"calTch"},key); key.innerHTML=inst("kick");
-    box.replaceChildren(head("כיול","x","סגירה",closeCal), el("div",{class:"st"}), say, el("div",{class:"pic"},dots), touch); box.hidden=false;
+    box.replaceChildren(head("Fix timing","x","סגירה",closeCal), el("div",{class:"st"}), say, el("div",{class:"pic"},dots), touch); box.hidden=false;
     const set=read("sc.set")||{}, ctx=new (window.AudioContext||window.webkitAudioContext)({latencyHint:"interactive"}), out=ctx.createGain(), quiet=ctx.createGain(), osc=ctx.createOscillator();
     out.gain.value=Number.isFinite(set.vol)? set.vol : .8; out.connect(ctx.destination); quiet.gain.value=0; osc.connect(quiet).connect(ctx.destination); osc.start(); ctx.resume(); // השקט שומר את שעון האודיו רץ
     const c=cal={ctx, offs:[], next:0, t0:null};
@@ -106,18 +107,18 @@
       if(heardIn(ctx)>c.t0+KICKS*BEAT) fail();
     },25);
     function fail(){ stopCal(); if(onCal) onCal({ok:false, taps:c.offs.length});
-      say.textContent="הלחיצות לא יצאו באותו מרחק מהקיק, אז הכיול לא נשמר.";
-      touch.replaceChildren(el("div",{class:"two"}, el("button",{class:"bt raised",onclick:()=>calibrate(then)},"שוב"), then? el("button",{class:"bt raised",onclick:()=>{ lat.skip(); closeCal(); then(); }},"לנגן בלי כיול") : null)); }
+      say.textContent="Not steady yet, so nothing changed. You can play without this";
+      touch.replaceChildren(el("div",{class:"two"}, el("button",{class:"bt raised",onclick:()=>calibrate(then)},"Again"), then? el("button",{class:"bt raised",onclick:()=>{ lat.skip(); closeCal(); then(); }},"Play anyway") : null)); }
     box.fail=fail; // לבודק הרצפה
     function tap(e){
       if(e.cancelable) e.preventDefault(); key.classList.add("down"); setTimeout(()=>key.classList.remove("down"),110); if(set.hap!==false && navigator.vibrate) navigator.vibrate(8);
       if(cal!==c || c.t0===null) return;
       const t=heardIn(ctx)-(e.timeStamp>1e3? Math.max(0,(performance.now()-e.timeStamp)/1000) : 0)-c.t0, k=Math.round(t/BEAT); if(k<1) return; // הקיק הראשון הוא להקשבה
       c.offs.push(t-k*BEAT); [...dots.children].forEach((d,i)=>d.classList.toggle("on",i<c.offs.length));
-      const med=Lines.steady(c.offs); if(med===null){ if(c.offs.length>=8) say.textContent="עוד קצת, בדיוק יחד עם הקיק"; return; }
+      const med=Lines.steady(c.offs); if(med===null){ if(c.offs.length>=8) say.textContent="A little more. Tap exactly with the drum"; return; }
       const a=c.offs, m=a.reduce((x,y)=>x+y,0)/a.length, prev=lat.ms, sd=Math.sqrt(a.reduce((x,y)=>x+(y-m)**2,0)/(a.length-1));
       stopCal(); lat.set(med*1000); if(onCal) onCal({ok:true, taps:a.length, med:lat.ms, sd:Math.round(sd*1000), prev});
-      key.innerHTML=icon("check"); say.textContent="מכויל";
+      key.innerHTML=icon("check"); say.textContent="Ready";
       setTimeout(()=>{ if(!box.hidden && !cal){ closeCal(); then && then(); } },900);
     }
     key.addEventListener("pointerdown", tap); key.addEventListener("click", e=>{ if(e.detail===0) tap(e); }); // מקלדת וקורא מסך

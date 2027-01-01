@@ -30,7 +30,7 @@
     btnStats: '<path d="M4 43h40" stroke-width="4"/><path d="M11 43V27M24 43V7M37 43V18" stroke-width="9"/>'
   };
   // מילה אחת באנגלית על כל מקש (אוריה, 30.12). aria-label נשאר בעברית
-  const WORD = {btnLoad:"Load", btnCal:"Calibrate", btnFree:"Free play", btnStats:"Stats"};
+  const WORD = {btnLoad:"Add song", btnCal:"Fix timing", btnFree:"Free play", btnStats:"Stats"};
   function keys(home){
     const all=[...home.querySelectorAll(".htiles>button")];
     all.forEach(b=>{ b.setAttribute("aria-label",b.querySelector("b").textContent);
@@ -39,15 +39,16 @@
     return all;
   }
 
-  /* o = {units, levels, next, passed(level), unlocked(i), about(level), best(level), hint(level), open(i, button), info(unit), pick(level)}
-     next = המקום של השלב הבא ברשימה, או -1.  best, hint, info ו-pick הם רשות */
+  /* o = {units, levels, next, passed(level), stars(level) 0–3, unlocked(i), about(level), best(level), hint(level), open(i, button), start(level), info(unit), pick(level)}
+     open = פליי בבית. start = פליי מתוך הסיכום, על שלב שסובבו אליו: סוגר את הסיכום ומתחיל מיד, בלי שאלות.  next = המקום של השלב הבא ברשימה, או -1.  best, hint, info ו-pick הם רשות */
+  const whole = u => u.levels.every(l=>l.opt || o.passed(l)); // פרק שהושלם כולו. שלב רשות (opt) לא מעכב
   function render(options){
     o=options;
     const next=o.levels[o.next], u=o.units.find(x=>x.id===unit) || o.units.find(x=>x.levels.includes(next)) || o.units[0];
     const free=l=>o.unlocked(o.levels.indexOf(l));
     const cur=u.levels.find(l=>l.id===sel) || (u.levels.includes(next)? next : u.levels.find(l=>free(l) && !o.passed(l)) || u.levels[u.levels.length-1]);
-    const data={tool:app(), chapters:o.units.map(x=>({id:x.id, name:table().ch[x.id] || x.name})), chapter:u.id, info:true, more:!!o.info,
-      steps:u.levels.map(l=>({id:l.id, name:name(l.id,l.name,l.play), desc:(table().st[l.id]||[])[1] || (hebrew(l.name)? l.name : o.about? o.about(l) : ""), passed:!!o.passed(l), locked:!free(l),
+    const data={tool:app(), chapters:o.units.map(x=>({id:x.id, name:table().ch[x.id] || x.name, done:whole(x)})), chapter:u.id, info:true, more:!!o.info,
+      steps:u.levels.map(l=>({id:l.id, name:name(l.id,l.name,l.play), desc:(table().st[l.id]||[])[1] || (hebrew(l.name)? l.name : o.about? o.about(l) : ""), passed:!!o.passed(l), stars:o.stars? o.stars(l) : 0, locked:!free(l),
         note:[o.best && o.best(l), o.hint && o.hint(l)].filter(Boolean).join(" · ")})),
       current:cur.id, next:u.levels.includes(next)? next.id : null};
     if(disc) return disc.update(data);
@@ -86,23 +87,30 @@
     }
   }
   /* ---------- הסיכום (אוריה, 30.12): אותו תקליט ----------
-     s = {id, passed, pct, line, say, parts, home, retry, alt:{text, sub, label, go}|null, next:{id, go}|{label, go}|null, filled}
-     עבר ויש הבא: החריצים מתמלאים, התקליט מסתובב לשלב הבא, והפליי מתחיל אותו. אחרת: הפליי = שוב, ואין סיבוב. */
+     s = {late, id, passed, pct, line, detail, say, parts, home, retry, sub, again, alt:{text, sub, label, go}|null, next:{id, go}|null}
+     detail = אלמנט מתחת לשורת המשוב (רשות).  sub = תוספת קטנה על Again (מהירות), ו-again = מה שהוא עושה כשזה לא בדיוק retry.  retry ו-alt סוגרים את הסיכום לבד.
+     למטה תמיד שלושה מקשים (אוריה, 31.12): Next · Again · בית. אין הבא: במקומו alt (Slower, Full speed), ואם אין גם הוא נשארים שניים.
+     עבר ויש הבא: החריצים מתמלאים, התקליט מסתובב לשלב הבא, והפליי מתחיל אותו. אחרת: הפליי = שוב, ואין סיבוב.
+     התקליט נגרר כמו בבית, ואפשר להתחיל ממנו כל שלב פתוח */
   let end=null;
   function summary(box, s){
     const u=o.units.find(x=>x.levels.some(l=>l.id===s.id)), level=u && u.levels.find(l=>l.id===s.id);
     const nu=s.passed && s.next && o.units.find(x=>x.levels.some(l=>l.id===s.next.id)), adv=!!nu;
     const free=l=>o.unlocked(o.levels.indexOf(l));
-    const stepsOf = x => x.levels.map(l=>({id:l.id, name:name(l.id,l.name,l.play), passed:!!o.passed(l), locked:l.id!==s.id && !free(l)})); // מה שרק עכשיו ניגנו תמיד אפשר שוב
+    const stepsOf = x => x.levels.map(l=>({id:l.id, name:name(l.id,l.name,l.play), passed:!!o.passed(l), stars:o.stars? o.stars(l) : 0, locked:l.id!==s.id && !free(l)})); // מה שרק עכשיו ניגנו תמיד אפשר שוב
     const steps = u? stepsOf(u) : [{id:s.id, name:"Free play", passed:false, locked:false}];
     const done=steps.filter(x=>x.passed).length, here=level? name(level.id,level.name,level.play) : "Free play";
-    const bar=el("div","dsum-bar"), x=el("button",null,icon("x")), i=el("button","dsum-info",'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7v.5"/></svg>');
-    x.type=i.type="button"; x.setAttribute("aria-label","לבית"); i.setAttribute("aria-label","פירוט"); bar.className="hd dsum-bar"; bar.append(x,i);
-    const head=el("div"), pct=el("b","dsum-pct"), line=el("p","dsum-say"); pct.textContent=Math.round(s.pct)+"%"; line.textContent=s.line; head.append(bar,pct,line);
+    const bar=el("div","dsum-bar"), i=el("button","dsum-info",'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7v.5"/></svg>');
+    i.type="button"; i.setAttribute("aria-label","פירוט"); bar.append(i);
+    const head=el("div"), pct=el("b","dsum-pct"), line=el("p","dsum-say"); pct.textContent=Math.round(s.pct)+"%"; line.textContent=s.line; head.append(bar,pct,line,...(s.detail? [s.detail] : []));
+    // הכיול מוצע רק אחרי שניגנו, ורק כשיש סיבה: לא עברו, או שהכול יצא מוקדם או מאוחר באותה מידה (31.12). אחרי הכיול מתחיל אותו שלב
+    if(s.late && Frame.lat.need){ const b=el("button","dsum-fix"); b.type="button"; b.textContent="Feels off? Fix the timing"; b.setAttribute("aria-label","מרגיש לא מדויק? כיול קצר, שמונה לחיצות"); b.onclick=()=>Frame.calibrate(s.retry); head.append(b); }
     const host=el("div","dh-host"); if(end) end.destroy();
     box.classList.add("sum","dsum"); box.replaceChildren(host);
-    const key=(k)=>{ const b=el("button"); b.type="button"; const t=el("b"); t.dir="ltr"; t.textContent=k.text; b.append(t); if(k.sub){ const m=el("small"); m.dir="ltr"; m.textContent=k.sub; b.append(m); } if(k.label) b.setAttribute("aria-label",k.label); b.onclick=k.go; return b; };
-    const second = s.alt || (adv? {text:"Again", label:"שוב", go:s.retry} : null);
+    const key=k=>{ const b=el("button",null,k.icon? icon(k.icon) : ""); b.type="button"; if(k.text){ const t=el("b"); t.dir="ltr"; t.textContent=k.text; b.append(t); } if(k.sub){ const m=el("small"); m.dir="ltr"; m.textContent=k.sub; b.append(m); } if(k.label) b.setAttribute("aria-label",k.label); b.onclick=k.go; return b; };
+    const first = adv? {text:"Next", label:"הבא: "+name(s.next.id,"השלב הבא"), go:s.next.go} : s.alt;
+    // הסדר בדף מימין לשמאל, ולכן על המסך: Next משמאל, Again, ובית מימין
+    const keys=[key({icon:"home", label:"לבית", go:s.home}), key({text:"Again", sub:s.sub, label:s.sub? "שוב, "+s.sub : "שוב", go:s.again||s.retry}), ...(first? [key(first)] : [])];
     const about = close => { const h=el("h3"), p=el("p"); h.dir="ltr"; h.textContent=here; p.textContent=s.say;
       const rows=(s.parts&&s.parts.length>1? s.parts : []).map(x=>{ const r=el("p","dsum-part"), a=el("span"), b=el("b"); a.textContent=x.name; b.textContent=Math.round(x.pct)+"%"; r.append(a,b); return r; });
       const weak=(s.parts||[]).find(x=>x.drill); if(weak){ const b=el("button","dsum-drill"); b.type="button"; b.textContent="Drill "+weak.name; b.setAttribute("aria-label",`לתרגל רק ${weak.name}`); b.onclick=()=>{ close(); weak.drill(); }; rows.push(b); }
@@ -113,8 +121,10 @@
     const cur = adv && nu===u? s.next.id : s.id;
     end=Disc.create(host, {tool:app(), chapters:o.units.map(x=>({id:x.id, name:table().ch[x.id]||x.name})), chapter:u? u.id : "free", steps,
       current:cur, next:adv? cur : null, at:s.id, from:s.passed && u? Math.max(0,done-1) : null, reach:!s.passed && u? done+Math.min(.75,s.pct/100) : null,
-      fixed:true, headEl:head, about, keyEls:second? [key(second)] : [], on:{ filled, start:()=>adv? s.next.go() : s.retry() }});
-    end.el.classList.add("dsum-d"); x.onclick=s.home; i.onclick=()=>end.openInfo();
+      headEl:head, about, keyEls:keys, on:{ filled, start:id=>{ if(adv && id===s.next.id) return s.next.go(); if(id===s.id || !u) return s.retry(); o.start(o.levels.find(x=>x.id===id)); } }});
+    end.el.classList.add("dsum-d"); if(first) keys[2].classList.add("main");
+    { const w=el("span","hd dsum-home"); keys[0].before(w); w.append(keys[0]); } // .hd button = הכפתור לבית בכל מסך. מחוות חזור ובודק הרצפה לוחצים עליו
+    i.onclick=()=>end.openInfo();
     // בית: הפרק והשלב שהגענו אליהם, בלי לנגן שוב את אותה תנועה
     if(u){ unit=(adv? nu : u).id; sel=adv? s.next.id : s.id; if(disc){ disc.forget(u.id); if(adv) disc.forget(nu.id); } }
   }

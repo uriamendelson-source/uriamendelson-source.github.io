@@ -87,7 +87,7 @@ export function runTests({ fixtures, rigs }) {
   test("מפענח: אותה פקודה בשפה השנייה", () => { eq(format(parse("Store Cue 3 CueFade 4"), "ma2"), "Store Cue 3 Fade 4"); eq(format(parse("Go+ Executor 1"), "ma2"), "Go Executor 1"); eq(format(parse("Go")), "Go+"); });
   test("שגיאות: כל אחת עם קוד משלה, ושום דבר לא משתנה", () => {
     const s = farm(); run(s, "Fixture 101"); const before = JSON.stringify(s.programmer);
-    const bad = { "": "empty", "Fixtur 1": "unknown-word", "Fixture": "expected", "Fixture 999": "no-fixture", "Fixture 101 At": "expected", "Store 3": "expected", "Store Preset 9.1": "preset-type", "Store Preset 4": "preset-id", "Store Preset 4.1": "no-values", "At Preset 4.9": "no-preset",
+    const bad = { "": "empty", "Fixtur 1": "unknown-word", "Group": "expected", "Fixture 999": "no-fixture", "Fixture 101 At": "expected", "Store 3": "expected", "Store Preset 9.1": "preset-type", "Store Preset 4": "preset-id", "Store Preset 4.1": "no-values", "At Preset 4.9": "no-preset",
       "Fixture 101 At 50 50": "trailing", "Goto Cue 7": "no-cue", "Go+": "empty-sequence", "Group 8": "no-group", "Attribute \"Wings\" At 5": "no-attribute", "Fixture 10.5": "subfixture", "Fixture 1 ; 2": "bad-char", "Store Cue 1 /Merge /Overwrite": "options", "Fade 2": "no-values", "Store Cue 0": "bad-cue" };
     for (const c in bad) refuses(s, c, bad[c]);
     eq(JSON.stringify(s.programmer), before); eq(s.sequences.get(1).cues, []); refuses(farm(), "At 50", "no-selection");

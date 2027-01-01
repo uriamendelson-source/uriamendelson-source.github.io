@@ -76,6 +76,8 @@ select{max-width:62%;min-height:44px;padding:0 8px;font:inherit;background:var(-
 /* ---------- הנתונים שלי ---------- */
 .rankline,.stline,.loglist,.stnote{font-size:15px;color:var(--t2);line-height:1.45}
 .stline{margin-bottom:8px}
+.stbig{padding-top:8px;font-size:18px;line-height:1.3;color:var(--t2)}
+.stbig b{display:block;font-size:76px;line-height:1;color:var(--tx)}
 .xpline{height:4px;margin:8px 0 16px;background:var(--sf2)}
 .xpline i{display:block;height:100%;background:var(--tx);width:0}
 .sth{font-size:18px;margin:32px 0 8px}
@@ -98,6 +100,12 @@ select{max-width:62%;min-height:44px;padding:0 8px;font:inherit;background:var(-
 /* שיתוף הנתונים (sync.js) */
 .scs{display:flex;flex-direction:column;gap:8px;margin:24px 0 8px;padding:16px;border-radius:var(--r-sm);background:var(--sf);font-size:15px;line-height:1.45}
 .scs p{color:var(--t2)}
+.scs summary{min-height:48px;display:flex;align-items:center;font-weight:700;color:var(--t2);cursor:pointer}
+.scs summary::after{content:"+";margin-inline-start:auto;font-size:24px}
+.scs[open] summary::after{content:"−"}
+details.scs{display:block;padding-block:4px}
+details.scs[open]>*+*{margin-top:8px}
+details.scs[open]{padding-bottom:16px}
 .scs .scs-msg{color:var(--tx);font-weight:700}
 .scs label{display:flex;flex-direction:column;gap:4px;color:var(--t2)}
 .scs input{font:16px/1.3 var(--f-body);padding:12px;border:0;box-shadow:var(--well);border-radius:var(--r-sm);background:var(--dock);color:var(--tx)}

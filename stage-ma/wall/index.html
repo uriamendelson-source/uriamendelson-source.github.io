@@ -24,7 +24,7 @@
   <div class="unithead" dir="ltr"><h1 id="chName"></h1><bdi id="chCount" dir="ltr"></bdi></div>
   <div class="wheel" id="wheel"></div>
   <div class="dock" id="dock" dir="ltr" role="group" aria-label="תחום"></div>
-  <p class="about" dir="ltr">Hydra (<a href="vendor/HYDRA-LICENSE.txt">AGPL</a>) · Arimo (<a href="fonts/OFL.txt">OFL</a>)</p>
+  <p class="about" dir="ltr">Licenses: Hydra (<a href="vendor/HYDRA-LICENSE.txt">AGPL</a>) · Arimo (<a href="fonts/OFL.txt">OFL</a>)</p>
 </section>
 
 <!-- ================= משחק ================= -->
@@ -44,7 +44,7 @@
     <div class="beats" id="beats"><i></i><i></i><i></i><i></i></div>
   </div>
   <div class="a-code">
-    <div class="screen-code"><code id="codeTxt"></code><textarea id="codeIn" dir="ltr" rows="2" maxlength="200" inputmode="none" spellcheck="false" autocapitalize="off" autocorrect="off" autocomplete="off" aria-label="הקוד של הקיר" hidden></textarea><button class="cinfo" id="codeInfo" aria-label="מה כל חלק בקוד" hidden>!</button></div>
+    <div class="screen-code"><code id="codeTxt"></code><textarea id="codeIn" dir="ltr" rows="2" maxlength="200" inputmode="none" spellcheck="false" autocapitalize="off" autocorrect="off" autocomplete="off" aria-label="הקוד של הקיר" hidden></textarea><button class="cinfo" id="codeInfo" aria-label="מה כל חלק בקוד" hidden>i</button></div>
     <div class="views" role="group" aria-label="איך עורכים">
       <button id="viewBoard" aria-label="לוח מכוונים" title="לוח מכוונים" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3v18M12 3v18M18 3v18"/><path d="M3.5 15h5M9.5 8h5M15.5 13h5" class="knob"/></svg></button>
       <button id="viewCode" aria-label="כתיבת קוד" title="כתיבת קוד" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5M13.5 5l-3 14"/></svg></button>
@@ -62,7 +62,7 @@
   <footer class="a-actions">
     <div class="msg" id="msg" role="status"></div>
     <div class="actions" id="actions">
-      <button class="key" id="btnPeek" aria-label="החזק כדי לראות את המטרה" title="החזק כדי לראות את המטרה"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12S6 6 12 6s9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6z"/><circle cx="12" cy="12" r="2.8"/></svg></button>
+      <button class="key" id="btnPeek" aria-label="החזק כדי לראות את המטרה" title="החזק כדי לראות את המטרה"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12S6 6 12 6s9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6z"/><circle cx="12" cy="12" r="2.8"/></svg><bdi>Target</bdi></button>
       <button class="primary" id="btnGo">GO</button>
     </div>
     <button class="primary" id="btnBoard">Board</button>
@@ -78,6 +78,7 @@
     <h3 id="inTitle"></h3>
     <div id="inBody"></div>
     <button class="primary" id="btnStart">Start</button>
+    <button class="key wide" id="btnRestart" hidden><b>Again</b></button>
   </div>
 </div>
 
@@ -88,9 +89,11 @@
     <div class="stars" id="resStars"></div>
     <p id="resText"></p>
     <code class="res-code" id="resCode"></code>
-    <button class="primary" id="btnNext">Next</button>
-    <button class="key wide" id="btnAgain"><b>Again</b></button>
-    <button class="key wide" id="btnToHome"><b>Home</b></button>
+    <div class="ends">
+      <button id="btnToHome" aria-label="לתפריט"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg></button>
+      <button id="btnAgain" aria-label="להתחיל מהתחלה">Again</button>
+      <button id="btnNext" class="primary">Next</button>
+    </div>
   </div>
 </div>
 

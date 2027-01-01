@@ -22,17 +22,19 @@ const span = (from, to) => from === to ? String(from) : `${from}–${to}`;
 /** table: הטבלה מהתדריך, ואז יש עמודת כתובת. בלעדיה הכתובות לבחירתך, ובמקומה ה-Mode. here: סוג הפנס שעליו מדובר עכשיו. all: כל השורות, או רק שלו */
 export function gearTable({ session, table, state, redraw, here = null, all = true }) {
   const lib = session.lib, unknown = table ? unknownIn(table) : null, every = session.gear, mine = every.filter(r => r.type === here);
-  const rows = all || !mine.length ? every : mine;
+  // מקופל: רק השורה של הפנס הבחור. נכנסה כבר (✓)? מראים גם את הבאה שעוד לא נכנסה (אוריה, 31.12)
+  const at = every.indexOf(mine.at(-1)), next = mine.length && mine.every(r => r.ready === r.count) ? [...every.slice(at + 1), ...every.slice(0, at)].find(r => r.ready !== r.count) : null;
+  const rows = all || !mine.length ? every : every.filter(r => mine.includes(r) || r === next);
   const col = (cls, text) => [h("col", { class: cls }), text];
   const cols = [col("c-m", ""), col("c-k", "סוג"), col("c-n", "פנס"), col("c-q", "כמות"), col("c-c", "ערוצים"), col("c-a", "Fixture"), col("c-x", table ? "כתובת" : "Mode")];
   const body = rows.map(r => {
     const type = lib.type(r.type), done = r.ready === r.count, name = shortName(type), note = table && r.step > r.channels, open = note && state.note === r.from;
     const lid = (key, what, value) => {
       const id = `${r.from}${key}`, on = done || !!state.seen[id];
-      return h("td", null, h("button", { type: "button", class: "lid" + (on ? " open" : ""), "data-lid": id, "aria-label": on ? null : `לגלות את ${what} של ${name}`, onclick: () => { if (!done) { state.seen[id] = !state.seen[id]; redraw(); } } }, on ? h("bdi", { dir: "ltr" }, value) : "?"));
+      return h("td", null, h("button", { type: "button", class: "lid" + (on ? " open" : ""), "data-lid": id, "aria-label": on ? null : `לגלות את ${what} של ${name}`, onclick: () => { if (!done) { state.seen[id] = !state.seen[id]; redraw(); } } }, on ? h("bdi", { dir: "ltr" }, value) : icon("eye")));
     };
     const tr = h("tr", { class: [r.type === here && "now", done && "in"].filter(Boolean).join(" ") || null },
-      h("td", null, done ? h("span", { class: "ok", role: "img", "aria-label": "נכנס" }, "✓") : note && h("button", { type: "button", class: "bang", "aria-label": `הערה על ${name}`, "aria-expanded": String(open), onclick: () => { state.note = open ? null : r.from; redraw(); } }, "!")),
+      h("td", null, done ? h("span", { class: "ok", role: "img", "aria-label": "נכנס" }, "✓") : note && h("button", { type: "button", class: "bang", "aria-label": `הערה על ${name}`, "aria-expanded": String(open), onclick: () => { state.note = open ? null : r.from; redraw(); } }, "i")),
       h("td", { class: "kind" }, h("bdi", null, kindWord(type))), h("td", { class: "name" }, h("bdi", null, name)), h("td", null, String(r.count)), h("td", null, String(r.channels)),
       lid("f", "ה-Fixture", span(r.from, r.to)),
       !table ? h("td", null, h("bdi", { dir: "ltr" }, r.mode)) : unknown.has(r.from) && !done ? h("td", null, h("span", { class: "calc" }, "לחשב")) : lid("a", "הכתובת", addr(r.universe, r.address)));
@@ -72,7 +74,7 @@ export function patchWindow({ session, editable, draft, redraw, act, edit, pad, 
       if (!where || !Number.isInteger(fid) || !Number.isInteger(count) || count < 1 || count > 64) return draft.error = { message: "צריך Fixture ID וכתובת. כתובת כותבים כמו 1.121" }, redraw();
       const item = { k: "add", fid, count, type: draft.type, mode: draft.mode, ...where, ...(+draft.step && { step: +draft.step }), ...(force && { expect: "overlap" }) };
       const r = act(item);
-      draft.error = r.ok ? null : { message: r.message, force: !force && r.problems.every(p => p.code === "overlap" || p.code === "past-end") };
+      draft.error = r.ok ? null : { message: r.message, inForm: true, force: !force && r.problems.every(p => p.code === "overlap" || p.code === "past-end") };
       if (r.ok) { draft.fid = ""; draft.address = ""; draft.step = ""; draft.last = "form"; pad.close(); }
       redraw();
     };
@@ -121,7 +123,7 @@ export function patchWindow({ session, editable, draft, redraw, act, edit, pad, 
   return h("div", { class: "patch" }, news && h("p", { role: "status" }, news),
     !groups.length && h("p", { class: "empty" }, "ה-Patch ריק."),
     groups.map(([type, fids]) => !isOpen(type, fids) ? h("section", { dir: "ltr" }, fold(type, fids, false)) : h("section", null,
-      h("header", { dir: "ltr" }, editable && fids.length > 1 && groups.length > 1 ? fold(type, fids, true) : [h("b", { class: "num" }, ranges(fids).join(", ")), h("b", null, `${name(type)} ×${fids.length}`)],
+      h("header", { dir: "ltr" }, editable && fids.length > 1 ? fold(type, fids, true) : [h("b", { class: "num" }, ranges(fids).join(", ")), h("b", null, `${name(type)} ×${fids.length}`)],
         editable && modes(type).length > 1 && h("select", { "aria-label": "Mode לכולם", onchange: e => setMode(fids, e.target.value) }, modes(type).map(m => h("option", { value: m, selected: m === patch.get(fids[0]).mode }, m))),
         editable && h("button", { type: "button", class: "ck mem", onclick: () => { act(fids.map(fid => ({ k: "remove", fid }))); redraw(); } }, "Delete all")),
       fids.map(fid => {
@@ -131,7 +133,7 @@ export function patchWindow({ session, editable, draft, redraw, act, edit, pad, 
           open && rowEditor(f)];
       }))),
     problems.size > 0 && h("p", { class: "error" }, bidi([...new Set(problems.values())].join(" · "))),
-    editable && draft.error && !draft.error.force && h("p", { class: "error", role: "alert" }, bidi(draft.error.message)),
+    editable && draft.error && !draft.error.inForm && h("p", { class: "error", role: "alert" }, bidi(draft.error.message)),
     editable && h("h3", { dir: "ltr" }, "Add Fixtures"),
     editable && form());
 }

@@ -15,7 +15,7 @@
       log(k,val){ if(app==="beat") append({k:"s", key:k, val}); },
       reset(){ const o=state(); // אותו דבר כמו האיפוס מתוך הכלי: ביט לגמרי (חוץ מהכיול הישן), אוזן בלי ההגדרות שלה. היומנים נשארים
         if(app==="beat"){ write(key,{...(Number.isFinite(o.latency)? {latency:o.latency} : {}), ...(typeof o.calibrated==="boolean"? {calibrated:o.calibrated} : {})}); append({k:"r"}); }
-        else write(key,Object.fromEntries(["vol","hap","adv","names"].filter(k=>k in o).map(k=>[k,o[k]]))); }};
+        else write(key,Object.fromEntries(["vol","hap","names","dirText"].filter(k=>k in o).map(k=>[k,o[k]]))); }};
     function append(e){ const a=read("beat.log"), list=Array.isArray(a)? a : [], last=list[list.length-1]; list.push({ts:Math.max(Date.now(), last && last.ts? last.ts+1 : 0), ...e}); write("beat.log",list.slice(-300)); } // זמן עולה וייחודי: כך sync.js שולח
   }
   const api = app => app===here? host : away(app);
@@ -88,7 +88,7 @@
           row("איזו אצבע מנגנת מה", choice("איזו אצבע מנגנת מה",[["auto","לפי הקטע"],["hat","בחירה שלי"]], o.fing, v=>{ set("fing")(v); hat.hidden=v==="auto"; }), "לפי הקטע: הצליל הכי צפוף על האצבע המורה"), hat,
           row("איך מחזיקים את הטלפון", choice("איך מחזיקים את הטלפון",[["landscape","לרוחב"],["portrait","לאורך"]], o.orient, v=>{ set("orient")(v); if(here==="drums") host.after("orient"); }), "אפשר לבחור גם בכל לחיצה על ▶"),
           row("המשחק מנגן לבד", demo, "הדגמה: מקשיבים ורואים לפני שמנגנים")]; }),
-        row("מהירות", bpm, "פעימות בדקה"),
+        row("מהירות", bpm, "פעימות בדקה, בשלב הנוכחי"),
         row("מה שומעים בזמן התרגיל", choice("מה שומעים בזמן התרגיל",[[false,"רק מה שלוחצים"],[true,"את כל הקטע"]], o.backing, v=>Kit.change(()=>{ o.backing=v; }))), list];
     },
     beat(){
@@ -99,12 +99,12 @@
         row("הצליל שנותן את הקצב", choice("הצליל שנותן את הקצב",SND, oneOf(a.get("sound"),SND), v=>put("sound",v,"snd"))),
         live(()=>beatView(a.get("cue")!==false), show=>[row("טבעת שמראה מתי ללחוץ", toggle("טבעת שמראה מתי ללחוץ", a.get("cue")!==false, v=>{ put("cue",v,"cue"); show(); }), "נסגרת על העיגול בדיוק ברגע הלחיצה")]),
         row("שיפוט קפדני", toggle("שיפוט קפדני", a.get("strict")===true, v=>put("strict",v,"strict")), "לחיצה נחשבת מושלמת רק עד 35 אלפיות שנייה מהקצב"),
-        row("הקראת ההוראות בקול", toggle("הקראת ההוראות בקול", a.get("voiceOn")===true, v=>put("voiceOn",v,"voice")), a.voiceNote? a.voiceNote() || null : null),
+        row("הקראת התוצאה בקול", toggle("הקראת התוצאה בקול", a.get("voiceOn")===true, v=>put("voiceOn",v,"voice")), a.voiceNote? a.voiceNote() || null : null),
         resetRow(a, "שלבים ושיאים", "היסטוריית המשחקים נשארת", "גם ההגדרות של ביט חוזרות להתחלה")];
     },
     ear(){
-      const a=api("ear"), put=(k,v)=>{ a.set(k,v); a.after(k); }, ADV=[["auto","לבד"],["tap","בלחיצה"]];
-      return [row("מעבר לשאלה הבאה", choice("מעבר לשאלה הבאה",ADV, oneOf(a.get("adv"),ADV), v=>put("adv",v)), "אחרי תשובה נכונה. אחרי טעות תמיד בלחיצה"),
+      const a=api("ear"), put=(k,v)=>{ a.set(k,v); a.after(k); };
+      return [row("מילה על כפתורי הכיוון", toggle("מילה על כפתורי הכיוון", a.get("dirText")===true, v=>put("dirText",v)), "בלי זה יש רק חץ. עם זה גם Up ו-Down"),
         live(()=>earView(a.get("names")!==false), show=>[row("שמות הצלילים על הקלידים", toggle("שמות הצלילים על הקלידים", a.get("names")!==false, v=>{ put("names",v); show(); }), "C, D, E")]),
         resetRow(a, "שלבים ונקודות", "היסטוריית התשובות נשארת")];
     }

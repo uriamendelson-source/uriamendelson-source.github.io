@@ -4,8 +4,8 @@
      roles:  [{id, name, voice, n}]      תפקיד: תוף, תו או אקורד. voice = איך הוא נשמע (voices.js) ואיך הוא מצויר (icons.js). n = תו ברירת מחדל (MIDI), או מערך = אקורד
                                           the = השם עם ה"א הידיעה, לכפתור "רק ההייהט" (רשות)
      events: [{t, r, n, d}]              t = זמן בפעמות מתחילת הקטע, r = תפקיד, n = תו (רשות), d = אורך בפעמות (רשות)
-     steps:  [{id, name, desc, play:[r...], cue}]   רשות. תמיד אותו קטע, ורק מה שלוחצים נוסף בהדרגה. desc = הסבר קצר.
-                                          cue = אחרי כמה פעמות הסימון נעלם ונשארת האוזן (בלי cue הוא נשאר)
+     steps:  [{id, name, desc, play:[r...], hear:[r...], cue}]   רשות. תמיד אותו קטע, ורק מה שלוחצים נוסף בהדרגה. desc = הסבר קצר.
+                                          cue = אחרי כמה פעמות הסימון נעלם ונשארת האוזן (בלי cue הוא נשאר). hear = מה הטלפון מנגן לבד (רשות)
      fold:   {תפקיד: תפקיד}              רשות. מי מצטרף למי כשיש יותר תפקידים ממקשים
 
    אותו מבנה בדיוק בקובץ שנטען לטלפון (JSON). סדר התפקידים = סדר האצבעות, מהאצבע המורה אל הזרת. */
@@ -33,19 +33,19 @@
   const PIECES = [
     {id:"t1", name:"טראנס", bpm:138, beats:32, roles:[KICK,HAT,BASS,CLAP], fold:{clap:"kick"},
       events:write(8,[["kick",FLOOR],["hat",OFF],["clap",BACK],["bass",ROLL,[A,A,F,G],.2]]),
-      steps:[{id:"kick",name:"פור און דה פלור",desc:"קיק על כל פעמה",play:["kick"]}, {id:"hat",name:"אוף-ביט",desc:"הייהט בין הקיקים",play:["kick","hat"]},
-             {id:"clap",name:"בקביט",desc:"קלאפ על 2 ו-4",play:["kick","hat","clap"]}, {id:"roll",name:"רולינג בס",desc:"שלושה תווי בס אחרי כל קיק",play:["kick","bass"],cue:8},
+      steps:[{id:"kick",name:"פור און דה פלור",desc:"קיק על כל פעמה",play:["kick"]}, {id:"hat1",name:"הייהט לבד",desc:"רק ההייהט. הקיק מנגן לבד",play:["hat"],hear:["kick"]}, {id:"hat",name:"אוף-ביט",desc:"הייהט בין הקיקים",play:["kick","hat"]},
+             {id:"clap",name:"בקביט",desc:"קלאפ על 2 ו-4",play:["kick","hat","clap"]}, {id:"roll1",name:"רולינג בס לבד",desc:"רק הבס, בשתי אצבעות לסירוגין. הקיק מנגן לבד",play:["bass"],hear:["kick"]}, {id:"roll",name:"רולינג בס",desc:"שלושה תווי בס אחרי כל קיק",play:["kick","bass"],cue:8},
              {id:"all",name:"גרוב מלא",desc:"קיק, הייהט, בס וקלאפ יחד",play:["kick","hat","bass","clap"],cue:8}]},
     {id:"t2", name:"טראנס, בס בין הקיקים", bpm:136, beats:32, roles:[KICK,HAT,BASS,CLAP], fold:{clap:"kick"},
       events:write(8,[["kick",FLOOR],["hat","..x...x...x...xx"],["clap",BACK],["bass",OFF,[A,A,F,G],.4]]),
-      steps:[{id:"off",name:"בס אוף-ביט",desc:"תו בס אחד בין הקיקים",play:["kick","bass"]}]},
+      steps:[{id:"bass1",name:"בס לבד",desc:"רק הבס. הקיק מנגן לבד",play:["bass"],hear:["kick"]}, {id:"off",name:"בס אוף-ביט",desc:"תו בס אחד בין הקיקים",play:["kick","bass"]}]},
     // כאן מקש הוא תו ולא תוף: שני מקשים, שני תווים של אותו בס
     {id:"t3", name:"טראנס, שני תווי בס", bpm:134, beats:32, roles:[KICK,{id:"low",name:"בס נמוך, A",the:"הבס הנמוך",voice:"bass",n:A},{id:"high",name:"בס גבוה, E",the:"הבס הגבוה",voice:"bass",n:E},CLAP], fold:{clap:"kick"},
       events:write(8,[["kick",FLOOR],["clap",BACK],["low",["..x...x.......x.","..x...x...x.....","..x.......x.....","..x...x...x.....",],null,.4],["high",["..........x.....","..............x.","......x.......x.","..............x."],null,.4]]),
-      steps:[{id:"two",name:"בסליין",desc:"כל מקש הוא תו: בס נמוך ובס גבוה",play:["kick","low","high"],cue:16}]}
+      steps:[{id:"low1",name:"בס נמוך לבד",desc:"רק הבס הנמוך. הקיק מנגן לבד",play:["low"],hear:["kick"]}, {id:"high1",name:"בס גבוה לבד",desc:"רק הבס הגבוה. הקיק והבס הנמוך מנגנים לבד",play:["high"],hear:["kick","low"]}, {id:"two",name:"בסליין",desc:"כל מקש הוא תו: בס נמוך ובס גבוה",play:["kick","low","high"],cue:16}]}
   ];
-  // הסדר של השלבים, מהקל לקשה
-  const COURSE = ["t1.kick","t1.hat","t1.clap","t2.off","t1.roll","t1.all","t3.two"];
+  // הסדר של השלבים, מהקל לקשה. כל אצבע חדשה מתחילה לבד, ואז מצטרפת (אוריה, 31.12). עד 12: יותר מזה לא נכנס לתקליט
+  const COURSE = ["t1.kick","t1.hat1","t1.hat","t1.clap","t2.bass1","t2.off","t1.roll1","t1.roll","t1.all","t3.low1","t3.high1","t3.two"];
 
   /* ---------- קטע מקובץ ---------- */
   // מחזיר קטע נקי, או זורק שגיאה בעברית. שום טקסט מהקובץ לא נכנס למסך כ-HTML, ושדות לא מוכרים נזרקים
@@ -184,6 +184,17 @@
     if(best){ best.off=t-best.t; if(best.key!==key) best.via=key; return best; }
     run.extras.push({key, t}); return null;
   }
+  /* הסימון חוזר כשמאבדים את הקצב (אוריה, 31.12). רק אחרי שהתחיל לדהות (4 פעמות לפני run.cue).
+     בתיבה האחרונה יותר מ-30% החמצות ולחיצות מיותרות, ולפחות 3 מכות: הסימון חוזר מלא לשתי תיבות, ודוהה שוב. מחזיר true כשחזר */
+  const LOST=.3;
+  function recue(run, t){
+    if(!Number.isFinite(run.cue)) return false;
+    const b=beatAt(run,t); if(b<run.cue-BAR || b>=run.beats) return false;
+    const to=t-WIDE, from=to-BAR*secAt(run,b), mine=run.targets.filter(g=>g.t>from && g.t<=to); if(mine.length<3) return false;
+    const bad=mine.filter(g=>g.off===null).length+run.extras.filter(x=>x.t>from && x.t<=to).length;
+    if(bad/mine.length<=LOST) return false;
+    run.cue=Math.floor(b/BAR+1e-6)*BAR+3*BAR; run.recued=(run.recued||0)+1; return true;
+  }
   const mean = a => a.reduce((x,y)=>x+y,0)/a.length;
   // הסיכום. until = עד איפה שיחקו (אם עצרו באמצע)
   function summary(run, until=Infinity){
@@ -211,5 +222,5 @@
     return mad<=spread? med : null;
   }
 
-  root.Lines = {PIECES, COURSE, VOICES, OK, WIDE, parse, check, keysOf, handsOf, fingersOf, peak, together, presses, makeRun, retime, retimeAt, rewind, timeAt, secAt, beatAt, tap, summary, steady};
+  root.Lines = {PIECES, COURSE, VOICES, OK, WIDE, parse, check, keysOf, handsOf, fingersOf, peak, together, presses, makeRun, retime, retimeAt, rewind, timeAt, secAt, beatAt, tap, recue, summary, steady};
 })(typeof window==="undefined"? globalThis : window);

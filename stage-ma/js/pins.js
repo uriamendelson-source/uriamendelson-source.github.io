@@ -3,7 +3,8 @@ import { h } from "./dom.js";
 import { icon } from "./icons.js";
 
 const KEY = "stage-ma:pins2", NAMES = { task: "ההוראה", stage: "הבמה", kit: "דף הציוד" };
-const DEFAULT = { sheet: { task: false, stage: false, kit: true }, plain: { task: true, stage: false, kit: false } };
+// במסך גבוה יש מקום גם לבמה בזמן הקלדה (אוריה, 31.12: "ובכלל לא רואים את הבמה")
+const DEFAULT = { sheet: { task: false, stage: matchMedia("(min-height:760px)").matches, kit: true }, plain: { task: true, stage: false, kit: false } };
 let mine = {}; // רק מה ששינית בעצמך, בנפרד לשלב עם דף (sheet) ובלי (plain)
 try { mine = JSON.parse(localStorage.getItem(KEY)) || {}; } catch { /* ברירת המחדל */ }
 const on = kind => ({ ...DEFAULT[kind], ...mine[kind] });

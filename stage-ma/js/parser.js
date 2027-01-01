@@ -26,7 +26,7 @@ export function tokenize(text, dialect = "ma3") {
 const SELECTABLE = ["Fixture", "Channel", "Group"];
 
 class Parser {
-  constructor(text, dialect) { this.d = dialect; this.L = LANG[dialect]; this.toks = tokenize(text, dialect); this.i = 0; }
+  constructor(text, dialect, def) { this.d = dialect; this.L = LANG[dialect]; this.def = def || this.L.defaultObject; this.toks = tokenize(text, dialect); this.i = 0; }
   peek(n = 0) { return this.toks[this.i + n]; }
   is(k, v, n = 0) { const t = this.peek(n); return !!t && t.k === k && (v == null || t.v === v); }
   eat(k, v) { return this.is(k, v) ? this.toks[this.i++] : null; }
@@ -43,6 +43,8 @@ class Parser {
   }
   command() {
     const t = this.peek();
+    // מילת אובייקט לבדה = שינוי ברירת המחדל, כמו ב-MA3: Channel ואז Please (Default Keyword)
+    if (t.k === "word" && (t.v === "Fixture" || t.v === "Channel") && this.toks.length === 1) { this.i++; return { type: "default", obj: t.v }; }
     if (t.k === "word") switch (t.v) {
       case "Clear": case "ClearSelection": case "ClearActive": case "ClearAll": this.i++; return { type: "clear", level: t.v };
       case "Store": this.i++; return this.store();
@@ -66,7 +68,7 @@ class Parser {
 
   /* ---------- רשימת פנסים: Fixture 1 Thru 6 + 9 - Group 2 ---------- */
   list() {
-    const out = { lead: null, terms: [] }; let obj = this.L.defaultObject, op = "+";
+    const out = { lead: null, terms: [] }; let obj = this.def, op = "+";
     if (this.is("op", "+") || this.is("op", "-")) out.lead = this.toks[this.i++].v;
     for (;;) {
       const w = this.peek(); let named = false;
@@ -160,4 +162,5 @@ class Parser {
     return o;
   }
 }
-export const parse = (text, dialect = "ma3") => new Parser(text, dialect).parse();
+/** def: ברירת המחדל למספר לבד, אם שינו אותה */
+export const parse = (text, dialect = "ma3", def) => new Parser(text, dialect, def).parse();

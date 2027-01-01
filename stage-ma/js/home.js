@@ -1,5 +1,5 @@
 // מסך הבית: גלגל שלבים ענק של היחידה, השלב הנבחר תמיד למעלה, ו-Go+ שממלא את מרכז הגלגל. רק Go+ מתחיל שלב.
-import { h, md, inline } from "./dom.js";
+import { h, md, inline, bidi } from "./dom.js";
 import { load } from "./store.js";
 import { icon } from "./icons.js";
 import { openBook, sheet } from "./book.js";
@@ -9,10 +9,19 @@ export const STAGE_NAMES = false;
 
 // בבית אין עברית (אוריה, 30.12). שמות היחידות לפי "שפה במסכים"
 const UNITS = ["DMX & Addresses", "Patch", "Selection & Programmer", "Groups", "Presets", "Store, Cue, Go", "Tracking"];
+// מתחת לשם הפרק, במילים פשוטות (31.12, קלולס 058). ההסבר בעברית מאחורי ה-?
+const PLAIN = [["bulb", "How lights get orders"], ["list", "List your lights"], ["tap", "Pick lights, set them"], ["group", "Pick many at once"], ["palette", "Save colors and positions"], ["play", "Save looks, play them"], ["carry", "What carries over"]];
 const STEP = 25; // מעלות בין שלב לשלב: 8 שלבים נכנסים בלי חפיפה
 /** היחידה שעל המסך: זו שחזרת ממנה, ובפתיחה זו של השלב הבא. from = השלב שממנו חזרת */
 let unit = null, from = null, watch = null;
 export const showUnit = (n, id) => { unit = n; from = id ?? null; };
+
+/** כמו המעבר בצד של הקיר: המסך דועך, ואז עוברים */
+function toWall(e) {
+  try { localStorage.setItem("stage-ma:tab", "wall"); } catch { /* מצב פרטי */ }
+  if (matchMedia("(prefers-reduced-motion:reduce)").matches) return;
+  e.preventDefault(); const to = e.currentTarget.href; document.getElementById("app").classList.add("leave"); setTimeout(() => { location.href = to; }, 160);
+}
 
 export function homeScreen({ root, data }) {
   const done = load().stages, units = data.units.units, all = units.flatMap(u => u.stages);
@@ -74,21 +83,24 @@ export function homeScreen({ root, data }) {
     Object.assign(go.style, { top: px(top), height: px(Math.max(120, H - top)), clipPath: shape(W, Math.max(120, H - top), g) });
   }
 
-  const onpc = () => sheet(h("dialog", { class: "tip onpcbox", "aria-label": "משימת onPC" }, h("h2", null, "משימת onPC (במחשב)"), md(u.onpc),
+  const about = () => sheet(h("dialog", { class: "tip", "aria-label": UNITS[u.n] }, h("h2", { dir: "ltr" }, UNITS[u.n]), md(u.short),
+    h("button", { type: "button", class: "onpc", dir: "ltr", onclick: e => { e.target.closest("dialog").close(); onpc(); } }, "onPC task (computer)"),
+    h("button", { type: "button", onclick: e => e.target.closest("dialog").close() }, "סגור")));
+  const onpc = () => sheet(h("dialog", { class: "tip onpcbox", "aria-label": "משימת onPC" }, h("h2", null, "משימת onPC (במחשב)"), h("p", null, bidi("onPC היא התוכנה של MA למחשב. כאן משימה קצרה לתרגל בה את מה שלמדת ביחידה.")), md(u.onpc),
     h("p", { class: "muted" }, "הפקודות לפי המדריך של MA. עוד לא נוסו ב-onPC."), h("button", { type: "button", onclick: e => e.target.closest("dialog").close() }, "סגור")));
 
   root.replaceChildren(
     // אותו סרגל כמו בדף הקיר (stage-wall). קישור רגיל: לקיר CSP ו-service worker משלו
-    h("nav", { class: "apps", "aria-label": "לשוניות" }, h("a", { "aria-current": "page" }, icon("desk"), "Console"), h("a", { href: "wall/" }, icon("wall"), "Wall")),
+    h("nav", { class: "apps", "aria-label": "לשוניות" }, h("a", { "aria-current": "page" }, icon("desk"), "Console"), h("a", { href: "wall/", onclick: toWall }, icon("wall"), "Wall")),
     h("div", { class: "dots", dir: "ltr", role: "group", "aria-label": "יחידה" }, units.map(x => {
       const b = h("button", { type: "button", "data-unit": x.n, "aria-pressed": String(x === u), "aria-label": `יחידה ${x.n}, ${name(x)}, עברו ${count(x.stages)} מתוך ${x.stages.length}`, onclick: () => pick(x.n) }, h("b", null, String(x.n)), h("i"));
-      b.style.setProperty("--v", `${Math.round(100 * count(x.stages) / x.stages.length)}%`); return b;
+      b.style.setProperty("--v", `${Math.round(100 * count(x.stages) / x.stages.length)}%`); b.classList.toggle("full", count(x.stages) === x.stages.length); return b;
     })),
-    h("div", { class: "unithead", dir: "ltr" }, h("h2", null, UNITS[u.n], u.draft && h("small", null, " Draft")), h("bdi", { dir: "ltr" }, `${count(list)}/${list.length}`)),
+    h("div", { class: "unithead", dir: "ltr" }, h("h2", null, UNITS[u.n]), h("button", { type: "button", class: "q", "aria-label": `מה זה ${UNITS[u.n]}`, onclick: about }, "?"), h("bdi", { dir: "ltr" }, `${count(list)}/${list.length}`)),
+    h("p", { class: "usub", dir: "ltr" }, icon(PLAIN[u.n][0]), PLAIN[u.n][1]),
     wheel,
     h("div", { class: "below" },
-      h("button", { type: "button", class: "key", onclick: () => openBook({ chapter: u.n }) }, icon("book"), "Book"),
-      h("button", { type: "button", class: "key onpc", onclick: onpc }, icon("keys"), h("bdi", null, "onPC"))));
+      h("button", { type: "button", class: "key", onclick: () => openBook({ chapter: u.n }) }, icon("book"), "Book")));
 
   watch?.disconnect(); watch = new ResizeObserver(lay); watch.observe(wheel);
   lay();

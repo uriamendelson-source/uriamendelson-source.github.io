@@ -9,8 +9,8 @@ function levelCheck(p){
   for(const k of D.keys){
     const v=p[k];
     if(G.L.open.includes(k)){
-      if(D.relevant(k,p) && !optionsOf(k).some(o=>o.v===v)) return `בשלב הזה ${D.shortName(k)} יכול להיות: ${optionsOf(k).map(o=> D.params[k].swatch&&o.v!=="none"? o.v : o.n).join(", ")}`;
-    } else if(D.relevant(k,t) && D.relevant(k,p) && v!==t[k]) return `${D.shortName(k)} קבוע בשלב הזה`;
+      if(D.relevant(k,p) && !optionsOf(k).some(o=>o.v===v)) return `${D.shortName(k)}: בשלב הזה אפשר לכתוב רק ${optionsOf(k).map(o=> D.params[k].swatch&&o.v!=="none"? o.v : o.n).join(", ")}.`;
+    } else if(D.relevant(k,t) && D.relevant(k,p) && v!==t[k]) return `${D.shortName(k)}: את זה לא משנים בשלב הזה.`;
   }
   return "";
 }
@@ -25,7 +25,7 @@ function onCode(){
   if(!changed.length) return;
   G.mine=r.p; G.wrong=G.wrong.filter(k=>!changed.includes(k)); setMsg("");
   if(G.mode==="free"){ S.free[D.id]={...G.mine}; save(); }
-  scheduleDraw();
+  scheduleDraw(); guideCode();
 }
 function resetCode(){ $("codeIn").value=D.toCode(G.mine); setCodeError(""); }
 
@@ -71,13 +71,23 @@ function setView(view){
   $("viewCode").setAttribute("aria-pressed",code); $("viewBoard").setAttribute("aria-pressed",!code);
   $("codeIn").hidden=!code; $("codeTxt").hidden=code; $("keys").hidden=!code; $("ctl").hidden=code;
   if(!code){ setPhoneKeys(false); setCodeError(""); }
+  if(!code&&G&&G.mode==="level") $("tip").innerHTML=playTip();
   renderControls();
 }
 // בלוח: מציירים מחדש את המכוונים. בקוד: כותבים את הקוד של המצב הנוכחי
-function renderControls(){ if(S.view==="code") resetCode(); else renderBoard(); showCode(); }
+function renderControls(){ if(S.view==="code") resetCode(); else renderBoard(); showCode(); guideCode(); }
+// במצב קוד בשלב: שורה אחת שאומרת מה עושים עכשיו. כשצריך לשנות רק מספרים, שאר המקשים מעומעמים (עדיין לחיצים)
+function guideCode(){
+  const code=!!G&&G.mode==="level"&&S.view==="code", bare=p=>D.toCode(p).replace(/\d*\.?\d+/g,"#");
+  const numbers=code&&bare(G.mine)===bare(G.target);
+  $("keys").classList.toggle("numbers",numbers);
+  if(!code) return;
+  const el=$("codeIn"), picked=document.activeElement===el&&el.selectionStart!==el.selectionEnd;
+  $("tip").innerHTML=`<bdi>${!numbers? "✎ Edit the code → <b>GO</b>" : picked? "✎ Type the new number" : "✎ Tap a number in the code"}</bdi>`;
+}
 
 $("codeIn").oninput=onCode;
-$("codeIn").onclick=pickNumber;
+$("codeIn").onclick=()=>{ pickNumber(); guideCode(); };
 $("codeIn").onkeydown=e=>{ if(e.key==="Enter"&&!D.multiline) e.preventDefault(); };
 $("viewCode").onclick=()=>{ buzz(8); setView("code"); };
 $("viewBoard").onclick=()=>{ buzz(8); setView("board"); };

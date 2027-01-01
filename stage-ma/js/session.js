@@ -3,6 +3,7 @@
 import { Show, WORK_LIGHT } from "./show.js";
 import { parse } from "./parser.js";
 import { addr } from "./patch.js";
+import { shortName } from "./fixart.js";
 import { checkShow, checkPatch, words } from "./checks.js";
 
 export function newShow(lib, rigs, block, dialect = "ma3") {
@@ -240,7 +241,24 @@ export class Session {
     }
     return this.cp - from;
   }
+  /** שלב שדף הציוד שלו כולל כתובות (1.7): הפנסים כבר מכוונים אליהן, ולכן כתובת אחרת לא נכנסת (אוריה, 31.12). מחזיר את ההודעה, או null.
+      בשורה שהכתובת שלה "?" לא מגלים אותה: זה התרגיל */
+  mistuned(item) {
+    const table = this.isPatch && !this.block.free && this.stage.brief.match(/^\|.*(?:\n\|.*)*/m)?.[0]; if (!table) return null;
+    const hidden = new Set(table.split("\n").map(l => l.split("|").map(c => c.trim())).filter(c => c[5] === "?").map(c => +c[4]));
+    const rows = item.k === "edit" ? item.rows : item.k === "add" ? Array.from({ length: item.count }, (_, i) => ({ fid: item.fid + i, type: item.type, universe: item.universe, address: item.address + i * (item.step || this.lib.mode(item.type, item.mode).footprint) })) : [];
+    for (const f of rows) {
+      const want = this.checkpoints.at(-1).patch.find(w => w.fid === f.fid && w.type === f.type);
+      if (!want || want.universe === f.universe && want.address === f.address) continue;
+      const row = this.gear.find(g => f.fid >= g.from && f.fid <= g.to), name = shortName(this.lib.type(f.type));
+      if (hidden.has(row.from)) return `${name} ${f.fid} עצמו לא מכוון ל-${addr(f.universe, f.address)}. בדף כתוב "לחשב": מחשבים אותה מהשורה שמעליו.`;
+      const gap = f.fid > row.from && row.step > row.channels ? ` בדף יש רווח: Address step ${row.step}.` : "";
+      return `${name} ${f.fid} עצמו מכוון ל-${addr(want.universe, want.address)}, ולא ל-${addr(f.universe, f.address)}.${gap}`;
+    }
+    return null;
+  }
   act(item) {
+    const wrong = this.mistuned(item); if (wrong) return { ok: false, message: wrong, problems: [{ code: "dialed" }] };
     const t = this.now() + STEP, r = apply(this.show, this.rigs, item, t);
     if (r.ok) { this.last = t; this.log.push({ ...item, t }); if (["go", "goto"].includes(r.ast?.type)) this.lastGo = t; r.advanced = this.advance(); }
     return r;

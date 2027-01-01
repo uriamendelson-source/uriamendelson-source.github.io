@@ -11,7 +11,7 @@
 (function(){
   const {read, write} = Frame, STEPS=[60,80,100], NEAR=3;
   // mode: 0 מנגן לבד, 1 עם סימון, 2 רק באוזן · guide: הסימון שלפני ההקשה (תווים יורדים או טבעת) · names: שם מתחת לציור · hat: על איזו אצבע ההייהט · backing: שומעים גם מה שלא לוחצים
-  // (ברירת מחדל: לא. אוריה, 29.12: ההייהט הרציף נשמע כמו מטרונום ומבלבל) · speed: האחוז שממנו מתחילים קטע שעוד לא כיוונו לו מהירות · bpm: המהירות שנבחרה, לשלבים ("course") ולכל קטע שנטען
+  // (ברירת מחדל: לא. אוריה, 29.12: ההייהט הרציף נשמע כמו מטרונום ומבלבל) · speed: האחוז שממנו מתחילים קטע שעוד לא כיוונו לו מהירות · bpm: המהירות שנבחרה, לכל שלב ("ct1kick") ולכל קטע שנטען. "course" = המהירות האחת שהייתה עד v27
   const opt={hand:"left", hat:2, mode:1, guide:"notes", names:"", speed:60, bpm:{}, backing:false, orient:"landscape", step:Lines.COURSE[0], best:{}, fing:"auto"}; // fing: "auto" חלוקת האצבעות לפי הליין, "hat" לפי הבחירה הידנית של ההייהט
   const saved=read("drums.v1")||{};
   { const o=saved, one=(k,list)=>{ if(list.includes(o[k])) opt[k]=o[k]; };
@@ -49,15 +49,20 @@
   const side = list => hand()==="left"? list : hand()==="right"? list.slice().reverse() : [2,1,0,3].filter(i=>i<list.length).map(i=>list[i]); // מימין לשמאל, כמו על המסך
 
   /* ---------- מהירות ---------- */
-  const course = p => Lines.PIECES.includes(p), slot = p => course(p)? "course" : p.id;
-  const tempo = (p=now().piece) => opt.bpm[slot(p)] || Math.round((course(p)? Lines.PIECES[0] : p).bpm*opt.speed/100);
-  const range = (p=now().piece) => [Math.min(40, Math.round(p.bpm*.6)), Math.max(200, p.bpm)];
+  /* מ-v28 (אוריה, 31.12: המהירות עולה רק כשמצליחים) לכל שלב בקורס מהירות משלו, "ct1hat1". ההתחלה: 60 BPM, ופחות ככל שיש יותר אצבעות.
+     מי שכבר הצליח בשלב (מעל 90) ממשיך מהמהירות הגבוהה שבה הצליח. עולה ויורדת רק ב-again() של drums.js או בנוב. קטע מהטלפון: כמו קודם */
+  const START=60, EASE=[1,.85,.7,.6];
+  const course = p => Lines.PIECES.includes(p), slot = p => course(p)? "c"+now().id.replace(".","") : p.id;
+  function first(p){ if(!course(p)) return Math.round(p.bpm*opt.speed/100);
+    const {id,step}=now(), done=scores(id).filter(x=>x.pct>90).map(x=>x.bpm); if(done.length) return Math.max(...done);
+    const n=keys().filter(ids=>ids.some(r=>step.play.includes(r))).length;
+    return Math.max(range(p)[0], Math.round(Math.min(START, opt.bpm.course||START)*EASE[Math.min(n,4)-1])); }
+  const tempo = (p=now().piece) => opt.bpm[slot(p)] || first(p);
+  const range = (p=now().piece) => [Math.min(20, Math.round(p.bpm*.6)), Math.max(200, p.bpm)];
   /* ---------- שיאים ---------- */
   function keyOf(id, bpm){ const pct=bpm/find(id).piece.bpm*100, old=STEPS.find(s=>Math.abs(pct-s)<=NEAR); return id+"@"+(old || "b"+bpm); }
-  function top(id){ const {piece}=find(id); let t=null;
-    for(const [k,pct] of Object.entries(opt.best)){ if(!k.startsWith(id+"@")) continue; const s=k.slice(id.length+1), bpm=s[0]==="b"? +s.slice(1) : Math.round(piece.bpm*s/100);
-      if(!t || pct>t.pct || (pct===t.pct && bpm>t.bpm)) t={pct, bpm}; }
-    return t; }
+  const scores = id => Object.entries(opt.best).filter(([k])=>k.startsWith(id+"@")).map(([k,pct])=>{ const s=k.slice(id.length+1); return {pct, bpm:s[0]==="b"? +s.slice(1) : Math.round(find(id).piece.bpm*s/100)}; });
+  const top = id => scores(id).reduce((t,x)=>!t || x.pct>t.pct || (x.pct===t.pct && x.bpm>t.bpm)? x : t, null);
 
   // שלב נחשב שעבר: סיבוב שלם ב-60% ומעלה, בכל מהירות. אותו סף כמו בביט ובאוזן. בתופים אין נעילה, וזה רק ממלא את התקליט ובוחר את השלב הבא
   const PASS=60, passed = id => { const t=top(id); return !!t && t.pct>=PASS; };

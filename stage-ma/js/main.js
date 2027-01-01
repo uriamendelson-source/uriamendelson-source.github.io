@@ -2,11 +2,18 @@
 import { FixtureLibrary } from "./fixtures.js";
 import { homeScreen, showUnit } from "./home.js";
 import "./align.js";
-import { playScreen } from "./play.js";
+import { playScreen, enter } from "./play.js";
 import { initBook } from "./book.js";
 import { fromHome } from "./nav.js";
 
 const root = document.getElementById("app");
+// נפתחים על הלשונית שבה היית, Console או Wall (אוריה, 31.12). רק בפתיחת האפליקציה, ולא כשחוזרים מהקיר
+const TAB = "stage-ma:tab";
+try {
+  const first = !sessionStorage.getItem(TAB); sessionStorage.setItem(TAB, "1");
+  if (first && !location.hash && !location.search && localStorage.getItem(TAB) === "wall") location.replace("wall/"); else localStorage.setItem(TAB, "console");
+} catch { /* מצב פרטי: נפתחים בקונסולה */ }
+addEventListener("pageshow", e => { if (!e.persisted) return; root.classList.remove("leave"); try { localStorage.setItem(TAB, "console"); } catch { /* כנ"ל */ } }); // חזרה מהקיר בלי טעינה מחדש
 const load = async name => { const r = await fetch(`data/${name}.json`); if (!r.ok) throw new Error(`data/${name}.json: ${r.status}`); return r.json(); };
 const loadAll = async () => { const [fixtures, rigs, units, book] = await Promise.all(["fixtures", "rigs", "units", "book"].map(load)); return { fixtures, rigs, units, book }; };
 
@@ -36,7 +43,7 @@ async function start() {
     delete root.dataset.stage;
     window.scrollTo(0, 0);
     if (i < 0) { root.className = "home"; homeScreen({ root, data }); }
-    else { if (root.className === "home") fromHome(); root.className = "play"; const unit = data.units.units.find(u => u.stages.includes(stages[i])); showUnit(unit.n, stages[i].id); playScreen({ root, data, stage: stages[i], next: stages[i + 1]?.id, unit }); }
+    else { if (root.className === "home") fromHome(); root.className = "play"; const unit = data.units.units.find(u => u.stages.includes(stages[i])); showUnit(unit.n, stages[i].id); enter(stages[i].id); playScreen({ root, data, stage: stages[i], next: stages[i + 1]?.id, unit }); }
   };
   addEventListener("hashchange", route);
   route();

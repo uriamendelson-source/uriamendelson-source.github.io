@@ -72,7 +72,7 @@ const backspace = (onclick, empty) => key("⌫", null, onclick, { class: "key ba
 export const lineKeys = ({ erase, submit, empty = false }) => [backspace(erase, empty), please(submit)];
 
 /** בסוף הפיידר. כשאין פיידר, בסוף השורה שמעל המקשים */
-const key100 = press => key("100", null, () => press("100"), { class: "key h100" });
+const key100 = (press, set) => key("100", null, () => set ? set() : press("100"), { class: "key h100" });
 
 /** לוחית המספרים של ה-Patch, במקום המקלדת של הטלפון. כמו המחשבון ב-MA. next ריק בשדה הכתובת של שורה */
 export function numPad({ digit, erase, next, ok, okLabel, close, dot = "." }) {
@@ -99,18 +99,19 @@ export const TEST_WORDS = ["Preset", "Cue", "CueFade", "Go+", "/Merge"]; // במ
 export const wordsPanel = ({ press, list = WORDS, with100 = false }) => h("div", { class: "words", dir: "ltr" }, list.map(w => { const [label, word] = Array.isArray(w) ? w : [w, w]; return h("button", { type: "button", onclick: () => press(word) }, label); }), with100 && key100(press));
 
 /** fader: false במבחן שבו מקלידים. נשארים רק הכפתורים של התכונות */
-export function encoder({ show, attr, choose, run, press, t = 0, fader = true, typed = null, type, none, live }) {
+export function encoder({ show, attr, choose, run, press, t = 0, fader = true, typed = null, type, none, live, empty = false }) {
   const fid = show.programmer.selection[0], base = attr, [min, max] = rangeOf(base);
   const has = fid && show.patch.mode(show.patch.get(fid)).attrs.find(a => a.base === base);
   const value = has ? Math.round(show.look(t)[fid][has.attr].v) : 0;
   const cmd = v => base === "Dimmer" ? `At ${v}` : `Attribute "${base}" At ${v}`;
+  const full = has && empty ? () => run(cmd(100)) : null; // 31.12, קלולס 323: ה-100 ליד החוגה לא רק כותב בשורה
   const out = h("b", null, typed ?? (has ? String(value) : "–")), tap = () => has ? type() : none();
   return h("div", { class: "encoder", dir: "ltr" },
-    h("div", { class: "chips", role: "group", "aria-label": "תכונה" }, ENCODERS.map(([label, name]) => h("button", { type: "button", "aria-pressed": String(name === attr), onclick: () => choose(name) }, label)), help(base === "Dimmer" ? "at" : base.startsWith("Color") ? "color" : "pantilt"), !fader && key100(press)),
+    h("div", { class: "chips", role: "group", "aria-label": "תכונה" }, ENCODERS.map(([label, name]) => h("button", { type: "button", "aria-pressed": String(name === attr), onclick: () => choose(name) }, label)), help(base === "Dimmer" ? "at" : base.startsWith("Color") ? "color" : "pantilt"), !fader && key100(press, full)),
     fader && h("div", { class: "fader" },
       h("button", { type: "button", class: "val" + (typed != null ? " on" : ""), "aria-label": `ערך ${base}, לכתוב מספר`, onclick: tap }, h("small", null, attr.replace("Color ", "")), out),
       knob({ label: `אנקודר ${base}`, value, min, max, show: v => { if (has && typed == null) out.textContent = v; }, commit: v => has ? run(cmd(v)) : none(), tap, live: has ? live : undefined }),
-      key100(press)));
+      key100(press, full)));
 }
 
 /* ---------- יחידות 3–5: משלימים מילה חסרה ---------- */

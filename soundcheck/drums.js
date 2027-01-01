@@ -44,7 +44,7 @@
       const live=ids.filter(r=>step.play.includes(r)), on=live.length? live : ids, text=label(on);
       const key=el("button",{class:"knk dkey"+(live.length? "" : " off"),"aria-label":on.map(r=>role(r).name).join(" ו")+", "+FINGERS()[i]}, drawings(on), text? el("b",{},text) : null);
       const marks=Array.from({length:notes? NOTES : RINGS},()=>el("div",{class:notes? "note" : "ring"}));
-      const lane=el("div",{class:"lane","data-f":(Kit.hand()==="both"? ["Index","Index","Middle","Middle"] : ["Index","Middle","Ring","Pinky"])[i]}, ...(notes? marks : [])), slot=el("div",{class:"slot"}, ...(notes? [] : marks), key);
+      const lane=el("div",{class:"lane","data-f":(Kit.hand()==="both"? ["Index","Index","Middle","Middle"] : ["Index","Middle","Ring","Pinky"])[i]+" finger"}, ...(notes? marks : [])), slot=el("div",{class:"slot"}, ...(notes? [] : marks), key);
       key.addEventListener("pointerdown", e=>{ e.preventDefault(); press(e,i); });
       key.addEventListener("click", e=>{ if(e.detail===0) press(e,i); }); // מקלדת וקורא מסך
       lanes.append(lane); box.append(slot); return {key, marks, on, i:0};
@@ -70,27 +70,27 @@
   let run=null, timer=0, raf=0, wake=null;
   // only = תרגול של תפקיד אחד מתוך השלב ("רק ההייהט"): לוחצים רק אותו, ושומעים את כל השלב, כי הייהט לבד נשמע כמו מטרונום
   function start(only){
-    audio(); fit(); const go=()=>begin(only);
-    if(opt.mode!==0 && !lat.ok) return Frame.calibrate(go);
-    go();
+    audio(); fit(); begin(only); // בלי כיול לפני המשחק (31.12): הוא מוצע בסיכום, ונמצא בבית ובהגדרות
   }
   // כמה זמן מראש רואים את המכה. תווים: לפי הגובה, כדי שהמהירות על המסך תהיה נוחה. טבעות: פעמה וחצי, ופחות כשהמכות צפופות
   const lead = (p,g) => { if(opt.guide==="notes") return Math.min(1.4, Math.max(.85, fallH/330)); const sec=Lines.secAt(run,g.b); return Math.min(1.5*sec, Math.max(.75*sec, 2.5*p.gapB*sec)); };
+  // במהירות איטית סיבוב של 32 פעמות נמשך כמעט דקה. בשלבי הקורס מעל 50 שניות = חצי קטע, וההרמוניה חוזרת על עצמה כל 16 פעמות
+  const cut = ({piece,id},sec) => Lines.COURSE.includes(id) && piece.beats===32 && piece.beats*sec>50? {...piece, beats:16, events:piece.events.filter(e=>e.t<16)} : piece;
   function begin(only){
     if(run) return; audio();
-    const {piece,step,id}=now(), bpm=Kit.tempo(), sec=60/bpm, reps=Math.max(1,Math.ceil(20/(piece.beats*sec))), play=only? [only] : step.play;
+    const {step,id}=now(), bpm=Kit.tempo(), sec=60/bpm, piece=cut(now(),sec), reps=Math.max(1,Math.ceil(20/(piece.beats*sec))), play=only? [only] : step.play;
     run=Lines.makeRun(piece, play, keysNow(), sec, reps);
-    run.id=id; run.bpm=bpm; run.only=only||null; run.cue=cueOf(); run.mode=opt.mode; run.t0=ctx.currentTime+.5+4*sec;
-    run.reps=reps; run.from=0; run.first=0; run.frozen=null; score(0); mark(); wire(0);
+    run.id=id; run.piece=piece; run.bpm=bpm; run.only=only||null; run.cue=cueOf(); run.mode=opt.mode; run.t0=ctx.currentTime+.5+4*sec;
+    run.reps=reps; run.hand=Kit.hand(); run.from=0; run.first=0; run.frozen=null; score(0); mark(); wire(0);
     roll();
     navigator.wakeLock && navigator.wakeLock.request("screen").then(w=>{ if(run) wake=w; else w.release(); }).catch(()=>{});
   }
   const roll = () => { schedule(); timer=setInterval(schedule,25); raf=requestAnimationFrame(draw); };
   // מה שהמשחק מנגן, מפעמה b והלאה: ספירה של תיבה, ואחריה הקטע
   function score(b){
-    const {piece,step}=now(), at=Lines.timeAt(run,b), sec=Lines.secAt(run,b); run.sound=[]; run.next=0;
+    const {step}=now(), piece=run.piece, at=Lines.timeAt(run,b), sec=Lines.secAt(run,b); run.sound=[]; run.next=0;
     for(let i=0;i<4;i++) run.sound.push({b:b+i-4, t:at+(i-4)*sec, count:true, first:i===0});
-    for(let l=0;l<run.reps;l++) for(const e of piece.events){ const x=l*piece.beats+e.t; if(x>=b-1e-9 && (opt.backing || step.play.includes(e.r))) run.sound.push({b:x, t:Lines.timeAt(run,x), e, r:role(e.r)}); }
+    for(let l=0;l<run.reps;l++) for(const e of piece.events){ const x=l*piece.beats+e.t; if(x>=b-1e-9 && (opt.backing || step.play.includes(e.r) || (step.hear||[]).includes(e.r))) run.sound.push({b:x, t:Lines.timeAt(run,x), e, r:role(e.r)}); }
   }
   function wire(b){ pads.forEach((p,k)=>{ p.list=run.targets.filter(g=>g.key===k); p.i=p.list.findIndex(g=>g.b>=b-1e-9); if(p.i<0) p.i=p.list.length; p.gapB=run.gapB[k]; }); measure(); }
 
@@ -100,13 +100,13 @@
   function freeze(why){
     if(!run) return;
     if(!run.frozen){ run.at=heard()-run.t0; clearInterval(timer); cancelAnimationFrame(raf); hush(); }
-    run.frozen=why; $("pause").hidden=why!=="menu"; $("ins").textContent = why==="type"? "עצרנו. ממשיכים כשגומרים לכתוב" : $("ins").textContent;
+    run.frozen=why; $("pause").hidden=why!=="menu"; $("ins").textContent = why==="type"? "Paused while you type" : $("ins").textContent;
     if(why==="menu") $("pause").querySelector("button").focus({preventScroll:true});
   }
   function resume(){
     if(!run || !run.frozen) return; $("pause").hidden=true;
     if(run.stale){ if(run.mode!==opt.mode || JSON.stringify(run.keys)!==JSON.stringify(keysNow())) return again0(); build(); } // הוחלפו המקשים: אי אפשר להמשיך את אותו סיבוב
-    audio(); const b=Lines.rewind(run, run.at, run.first); Lines.retimeAt(run, b, 60/Kit.tempo()); run.bpm=Kit.tempo(); run.cue=cueOf(); run.first=b; run.from=Lines.timeAt(run,b); run.frozen=null; run.stale=false;
+    audio(); const b=Lines.rewind(run, run.at, run.first); Lines.retimeAt(run, b, 60/Kit.tempo()); run.bpm=Kit.tempo(); run.cue=Math.max(cueOf(), b+8); run.first=b; run.from=Lines.timeAt(run,b); run.frozen=null; run.stale=false;
     run.t0=ctx.currentTime+.5+4*Lines.secAt(run,b)-run.from; score(b); mark(); wire(b); roll();
   }
   const cueOf = () => opt.mode===1 && now().step.cue || Infinity;
@@ -124,6 +124,8 @@
   }
   function draw(){
     const t=heard()-run.t0;
+    { const n=Math.ceil((run.from-t)/Lines.secAt(run,run.first)), c=$("cnt"), w=n>=1 && n<=4? String(n) : ""; if(c.textContent!==w) c.textContent=w; } // ספירה לאחור גדולה, כדי שיהיה ברור שזה עומד להתחיל
+    if(t>(run.look||0)){ run.look=t+Lines.secAt(run,Lines.beatAt(run,t))/2; Lines.recue(run,t); } // פעמיים בפעמה: אם הלכנו לאיבוד, הסימון חוזר
     pads.forEach(p=>{
       while(p.i<p.list.length && p.list[p.i].t<=t){ if(opt.mode===0) flash(p.key); p.i++; }
       p.marks.forEach((m,n)=>{ const g=opt.mode!==2 && p.list[p.i+n], d=g? (g.t-t)/lead(p,g) : 2, a=g? Math.min(1,(run.cue-g.b)/4) : 0; // a: בשלבים מתקדמים הסימון דוהה, ונשארת האוזן
@@ -143,9 +145,9 @@
   function record(r, until){
     const s=Lines.summary(r,until), acc=Math.round(s.acc*100), whole=until===Infinity; // שיא רק לסיבוב שרץ כולו במהירות אחת
     if(whole && !r.only && r.segs.length===1) Kit.record(r.id, r.bpm, acc);
-    log({k:whole? "g" : "q", id:r.id, ...(r.only? {only:r.only} : {}), bpm:r.bpm, ...(r.segs.length>1? {tc:r.segs.length-1} : {}), sp:Math.round(r.bpm/find(r.id).piece.bpm*100), mode:opt.mode, acc, n:s.n, hit:s.hit, ex:s.extras, mean:Math.round(s.mean*1000), sd:Math.round(s.sd*1000), lat:lat.ms, weak:s.weak||"",
+    log({k:whole? "g" : "q", id:r.id, ...(r.recued? {cue:r.recued} : {}), ...(r.only? {only:r.only} : {}), bpm:r.bpm, ...(r.segs.length>1? {tc:r.segs.length-1} : {}), sp:Math.round(r.bpm/find(r.id).piece.bpm*100), mode:opt.mode, acc, n:s.n, hit:s.hit, ex:s.extras, mean:Math.round(s.mean*1000), sd:Math.round(s.sd*1000), lat:lat.ms, weak:s.weak||"",
       roles:s.roles.map(x=>`${x.r}:${x.hit}/${x.n}/${x.early}/${x.late}`).join(" ")});
-    Runs.save(r, {until, id:r.id, only:r.only, whole, mode:opt.mode, guide:opt.guide, backing:opt.backing, acc, bpm:r.bpm, hand:Kit.hand(), orient:opt.orient, lat:lat.ms}).catch(()=>{}); // אין מקום בטלפון: ממשיכים לנגן
+    Runs.save(r, {until, id:r.id, only:r.only, whole, mode:opt.mode, guide:opt.guide, backing:opt.backing, ...(r.recued? {cue:r.recued} : {}), acc, bpm:r.bpm, hand:Kit.hand(), orient:opt.orient, lat:lat.ms}).catch(()=>{}); // אין מקום בטלפון: ממשיכים לנגן
     return [s, acc];
   }
   // X באמצע: חוזרים לבית. מה שנוגן נרשם ביומן, בלי שיא ובלי סיכום
@@ -158,24 +160,31 @@
   $("bar").prepend(bpmKnob);
   function mark(){
     const {step}=now(), on=!!run; document.body.classList.toggle("ex",on);
-    if(on) $("title").textContent = run.only? "רק "+(role(run.only).the||role(run.only).name) : SCHome.name(now().id, step.name); // הסיכום משתמש באותו שם
-    $("ins").textContent = !on? "" : opt.mode===0? "מנגן לבד. מקשיבים ומסתכלים" : step.desc || step.play.map(r=>role(r).name).join(", ");
+    if(on) $("title").textContent = run.only? label([run.only],"en")+" only" : SCHome.name(now().id, step.name); // הסיכום משתמש באותו שם
+    $("ins").textContent = !on? "" : todo(run.play);
     bpmKnob.draw(); if(on && !run.first){ $("segs")._n=-1; segs(0); }
+  }
+  // מה עושים, במשפט אחד. ההסבר על השלב עצמו בעברית מאחורי ⓘ בבית
+  function todo(play){
+    if(opt.mode===0) return "Just watch and listen"; if(opt.mode===2) return "Play it by ear";
+    const one=pads.filter(p=>p.on.some(r=>play.includes(r))).length===1, bar=opt.guide==="notes";
+    return one? `${label([play[0]],"en")}: tap when the ${bar? "bar lands on the key" : "ring closes"}` : `Tap each key when its ${bar? "bar lands" : "ring closes"}`;
   }
   // הבית: פרק ראשון = השלבים, ואחריו פרק לכל קטע מהטלפון. השלב הנבחר הוא זה ששמור
   function home(){
     const units=[{id:"course", name:"טראנס", levels:Lines.COURSE.map(id=>({...find(id).step, id}))}, ...Kit.mine.map(p=>({id:p.id, name:p.name, levels:p.steps.map(s=>({...s, id:p.id+"."+s.id}))}))], levels=units.flatMap(u=>u.levels);
     const id=now().id, u=units.find(x=>x.levels.some(l=>l.id===id)), next=u.levels.find(l=>!Kit.passed(l.id));
-    SCHome.render({units, levels, next:next? levels.indexOf(next) : -1, passed:l=>Kit.passed(l.id), unlocked:()=>true, about:l=>l.desc||l.play.map(r=>find(l.id).piece.roles.find(x=>x.id===r).name).join(", "),
-      best:l=>{ const t=Kit.top(l.id); return t? `שיא ${t.pct}% ב-${t.bpm} BPM` : ""; }, pick:l=>{ opt.step=l.id; Kit.save(); build(); }, open:i=>{ if(levels[i].id!==opt.step) Kit.pick(levels[i].id); turn(); }});
+    SCHome.render({units, levels, next:next? levels.indexOf(next) : -1, passed:l=>Kit.passed(l.id), stars:l=>{ const t=Kit.top(l.id), p=t? t.pct : 0; return p>=92? 3 : p>=80? 2 : p>=60? 1 : 0; }, unlocked:()=>true, about:l=>l.desc||l.play.map(r=>find(l.id).piece.roles.find(x=>x.id===r).name).join(", "),
+      best:l=>{ const t=Kit.top(l.id); return t? `שיא ${t.pct}% ב-${t.bpm} BPM` : ""; }, pick:l=>{ opt.step=l.id; Kit.save(); build(); }, open:i=>{ if(levels[i].id!==opt.step) Kit.pick(levels[i].id); turn(); },
+      start:l=>{ $("end").hidden=true; Kit.pick(l.id); start(); }}); // מהסיכום: אותו כיוון, בלי לשאול
   }
   const showStep = () => { const id=now().id; SCHome.at(id.startsWith("t")&&Lines.COURSE.includes(id)? "course" : id.split(".")[0], id); };
   // ▶ בבית שואל איך מחזיקים את הטלפון (אוריה, 30.12). הבחירה הקודמת מודגשת. "שוב" ו"הבא" לא שואלים
   const PHONE = {landscape:'<svg viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><rect x="8" y="30" width="104" height="60" rx="8"/><path d="M27 40v22M49 40v22M71 40v22M95 40v22" opacity=".5"/><g fill="currentColor" stroke="none"><circle cx="27" cy="74" r="8"/><circle cx="49" cy="74" r="8"/><circle cx="71" cy="74" r="8"/><circle cx="95" cy="74" r="8"/></g></svg>',
     portrait:'<svg viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><rect x="30" y="8" width="60" height="104" rx="8"/><path d="M43 20v52M60 20v52M77 20v52" opacity=".5"/><g fill="currentColor" stroke="none"><circle cx="43" cy="88" r="7"/><circle cx="60" cy="88" r="7"/><circle cx="77" cy="88" r="7"/></g></svg>'};
   function turn(){
-    const one=(o,t)=>{ const b=el("button",{class:"raised big way2","aria-label":t,"aria-pressed":String(opt.orient===o),onclick:()=>{ $("turn").hidden=true; if(opt.orient!==o) Kit.change(()=>{ opt.orient=o; }); start(); }}); b.innerHTML=PHONE[o]; return b; };
-    $("turn").replaceChildren(Frame.head(el("span",{class:"sr"},"איך מחזיקים את הטלפון?"),"x","לבית",()=>{ $("turn").hidden=true; }), el("div",{class:"ways"}, one("landscape","לרוחב"), one("portrait","לאורך"))); $("turn").hidden=false;
+    const one=(o,t)=>{ const b=el("button",{class:"raised big way2","aria-label":t,"aria-pressed":String(opt.orient===o),onclick:()=>{ $("turn").hidden=true; if(opt.orient!==o) Kit.change(()=>{ opt.orient=o; }); start(); }}); b.innerHTML=PHONE[o]+"<span></span>"; b.lastChild.textContent=o==="portrait"? "Upright · 3 keys" : "Sideways · 4 keys"; return b; };
+    $("turn").replaceChildren(Frame.head(el("span",{dir:"ltr",lang:"en"},"Hold it like this"),"x","לבית",()=>{ $("turn").hidden=true; }), el("div",{class:"ways"}, one("landscape","לרוחב"), one("portrait","לאורך"))); $("turn").hidden=false;
   }
   Frame.over.push({open:()=>!$("turn").hidden, close(){ $("turn").hidden=true; }});
   // נעילה לרוחב או לאורך עובדת רק במסך מלא ומתוך לחיצה. במחשב אין נעילה
@@ -206,7 +215,7 @@
     if(s.extras>2) return `${s.extras} extra hits`;
     return s.hit<s.n? "Almost all in" : "All in";
   }
-  // הכפתור האמצעי: מתחת ל-70 לאט יותר, מעל 90 מהר יותר (עד המהירות המקורית של הקטע), וביניהם שוב. צעד של 10%
+  // המהירות של הסיבוב הבא: מתחת ל-70 לאט יותר, מעל 90 מהר יותר (עד המהירות המקורית של הקטע), וביניהם שוב. צעד של 10%
   function again(r, acc, go){
     const bpm=Kit.tempo(), full=now().piece.bpm, v=acc<70? Math.max(Kit.range()[0],Math.round(bpm*.9)) : acc>90 && bpm<full? Math.min(full,Math.round(bpm*1.1)) : bpm;
     if(v===bpm) return {go:go(()=>start(r.only))};
@@ -215,14 +224,23 @@
   }
   // יוצאים לבית: מי שעבר את השלב מוצא שם את הבא
   function leave(r){ if(!r.only && Kit.passed(r.id)){ const u=r.id.split(".")[0], list=Lines.COURSE.includes(r.id)? Lines.COURSE : Kit.find(r.id).piece.steps.map(s=>u+"."+s.id), n=list.find(x=>!Kit.passed(x)); if(n) opt.step=n; Kit.save(); } showStep(); build(); home(); }
+  // שורה קטנה לכל אצבע, בסדר של היד על המסך (אוריה, 31.12). אצבע אחת: השורה שלמעלה כבר אומרת הכול
+  function fingers(r, s){
+    if(s.keys.length<2) return null;
+    const both=r.hand==="both", low=Math.min(...s.keys.map(k=>k.acc));
+    const word=k=>k.n-k.hit>k.n/10? `missed ${k.n-k.hit}` : k.extras>2? `${k.extras} extra` : {early:"early",late:"late",loose:"uneven","":"on time"}[lean(k)];
+    const cell=k=>{ const w=word(k); return el("div",{class:"fg"+(k.acc===low && low<.9? " wk" : "")}, el("span",{},(both? ["L index","R index","R middle","L middle"] : ["Index","Middle","Ring","Pinky"])[k.key]), drawings(r.keys[k.key].filter(x=>r.play.includes(x))), el("b",{},Math.round(k.acc*100)+"%"), el("em",{},w)); };
+    return el("div",{class:"fgs",role:"group","aria-label":"לפי אצבעות"}, ...Kit.side(r.keys.map((_,i)=>s.keys.find(k=>k.key===i))).filter(Boolean).map(cell));
+  }
   function showEnd(r,s,acc){
     const nx=after(r), go=fn=>()=>{ $("end").hidden=true; fn(); };
     const by=new Map(s.keys.map(k=>[k.key,k])), keys=Kit.side(r.keys.map((ids,i)=>{ const k=by.get(i), j=r.keys.findIndex(x=>x.join()===ids.join()); if(!k || j<i) return null; const two=r.keys.map((x,n)=>x.join()===ids.join() && by.get(n)).filter(Boolean), s=f=>two.reduce((a,x)=>a+x[f],0); return two.length>1? {...k, acc:s("hit")/(s("n")+s("extras"))} : k; })).filter(Boolean); // שתי אצבעות על אותו צליל = טבעת אחת. // אותו סדר כמו המקשים על המסך
-    const step=!r.only && Kit.after(r.id), tempo=!r.only && again(r,acc,go), [word,bpm]=tempo&&tempo.text? [tempo.text.firstChild.textContent, tempo.text.querySelector("small").textContent] : [];
-    SCHome.summary($("end"), {id:r.id, pct:acc, passed:!r.only && acc>=60, line:short(r,s), say:advice(r,s),
+    const step=!r.only && Kit.after(r.id), adv=!r.only && acc>=60 && step, tempo=!r.only && again(r,acc,go), [word,bpm]=tempo&&tempo.text? [tempo.text.firstChild.textContent, tempo.text.querySelector("small").textContent] : [];
+    SCHome.summary($("end"), {late:r.mode!==0 && (acc<60 || Math.abs(s.mean)>.04 && s.sd<.06), id:r.id, pct:acc, passed:!r.only && acc>=60, line:short(r,s)+(!r.only && acc<60? " · 60% to pass" : ""), say:advice(r,s),
       parts:keys.map(k=>{ const ids=r.keys[k.key].filter(x=>r.play.includes(x)), weak=!!s.weak && ids.includes(s.weak);
         return {name:label(ids,"en"), pct:k.acc*100, weak, drill:weak && !r.only? go(()=>start(s.weak)) : null}; }),
-      home:go(()=>leave(r)), retry:go(()=>start(r.only)),
+      detail:fingers(r,s), home:go(()=>leave(r)), retry:go(()=>start(r.only)),
+      ...(adv && word? {sub:bpm, again:tempo.go} : {}), // יש Next: השינוי במהירות עובר ל-Again
       alt:r.only? {text:nx.text, label:nx.label, go:go(nx.go)} : word? {text:word, sub:bpm, label:tempo.label, go:tempo.go} : null,
       next:step? {id:step.id, go:go(nx.go)} : null});
     $("end").hidden=false; $("live").textContent=`${acc} אחוז`;

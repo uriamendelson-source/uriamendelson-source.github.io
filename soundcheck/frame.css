@@ -5,13 +5,14 @@
 /* ---------- הצבעים: המקום היחיד (אוריה, סבב 3, 30.12: "משטח צבע גדול", עמוק). ----------
    --top  המשטח הצבעוני של הבית ושל הסיכום.  --acc  מה שלוחצים.  --acc-lit  מה שקורה עכשיו (סימון, לא כפתור).  --tx  גם ההישג: טבעות וחריצים.
    כל כלי = גוון אחד (--h) ורוויה (--c). כל השאר מחושב, באותה בהירות לשלושתם. אדום לא מסמן חולשה או טעות */
-:root,[data-app]{--h:308;--c:.12;--lc:.095}
-[data-app="beat"]{--h:18}
-[data-app="ear"]{--h:222;--c:.082;--lc:.075}
+:root,[data-app]{--h:308;--c:.12;--lc:.095;--dn:oklch(.78 .1 308)}
+[data-app="beat"]{--h:18;--dn:oklch(.76 .1 18)}
+[data-app="ear"]{--h:222;--c:.082;--lc:.075;--dn:#D98D30}
 :root,[data-app]{
   --bg:#161413; --dock:#0D0C0B; --tx:#EADBC8; --on-acc:#EADBC8;
   --top:oklch(.275 calc(var(--c)*.62) var(--h)); --sf:oklch(.25 .02 var(--h)); --sf2:oklch(.37 .065 var(--h)); --line:var(--sf2); --t2:oklch(.8 .045 var(--h));
   --acc:oklch(.4 var(--c) var(--h)); --acc-lit:oklch(.76 var(--lc) var(--h));
+  --done:var(--dn); --on-done:#051215; /* פרק שהושלם כולו: לילך בתופים, ורוד בביט, חרדל באוזן (אוריה, 31.12 ערב) */
   --acc-deep:color-mix(in srgb,var(--acc) 62%,var(--dock)); --press:color-mix(in srgb,var(--tx) 16%,var(--sf2)); --kn:color-mix(in srgb,var(--acc) 18%,var(--sf)); --fill:var(--tx);
   --vinyl:radial-gradient(circle,#1D1A18 0 30%,#100E0D 70%,#0B0A09); --shade:0 14px 30px rgba(0,0,0,.6);
   --shine:conic-gradient(from 20deg,transparent 0 8%,rgba(255,240,220,.09) 14%,transparent 21% 57%,rgba(255,240,220,.07) 64%,transparent 72%);
@@ -66,7 +67,7 @@ button,[role=button],select,label,input{touch-action:manipulation}
 .st{flex:none;height:56px;display:flex;align-items:center;gap:16px;padding:0 max(16px,var(--sr)) 0 max(16px,var(--sl))}
 .bpm{flex:none;font-size:20px;font-weight:700}
 .bpm small{font-size:15px;font-weight:400;color:var(--t2)}
-.seg8{flex:1;min-width:0;display:flex;gap:4px}
+.seg8{flex:1;min-width:0;display:flex;gap:4px;direction:ltr}
 .seg8 i{flex:1;height:6px;border-radius:var(--r-pill);background:var(--sf2)}
 .seg8 .on{background:var(--tx)}
 .ins{flex:none;height:56px;display:grid;place-content:center;padding:0 24px;font-size:20px;line-height:1.2;text-align:center;text-wrap:balance}

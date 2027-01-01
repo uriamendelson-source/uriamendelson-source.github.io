@@ -65,7 +65,7 @@ const HYDRA_DOMAIN = {
     });
     if(!free){
       const off=["rot","kal","tint","mod"].filter(k=>open.includes(k) && !F.some(f=>f[3]===k));
-      if(off.length) h+=`<p class="muted">פתוח לשינוי, אבל כרגע כבוי ולכן לא בקוד: <b>${off.map(shortName).join(", ")}</b>. בחר ערך, והפונקציה תופיע.</p>`;
+      if(off.length) h+=`<p class="muted">אפשר לשנות גם את אלה. כרגע הם כבויים ולכן לא בקוד, וכשבוחרים ערך הם מופיעים:</p>`+off.map(k=>`<p class="muted">${PARAMS[k].he}</p>`).join("");
       if(open.includes("src")) h+=`<p class="muted">גם <b>המקור</b> פתוח: osc, shape או noise.</p>`;
     }
     return h;

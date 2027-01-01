@@ -1,5 +1,5 @@
 // טקסט בעברית ממורכז, ומה שיוצא יותר משלוש שורות מיושר לימין (אוריה, 30.12). נמדד על המסך, כי זה תלוי ברוחב
-const TEXT = ".task p, .page .text p, dialog p, .hint:not(.menu) span, .sheet .card p, .tip";
+const TEXT = ".task p, .page .text p, dialog p, .hint:not(.menu) span, .sheet .card p, .tip, .g-ask, .g-msg";
 let waiting = false;
 function align() {
   waiting = false;

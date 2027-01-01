@@ -11,9 +11,10 @@ const near = (a, b) => Math.abs(a - b) <= 0.5;
 /** מצב המופע: ‎selected · active · dmx · cue · written · או "רשימה תכונה ערכים" */
 export function checkShow(s, line, t = 0) {
   const w = words(line);
+  if (w[0] === "default") return must(s.defaultObject === w[1], `ברירת המחדל היא [${s.defaultObject}], וצריך [${w[1]}]`);
   if (w[0] === "selected") { const want = w.slice(1).map(Number); return must(JSON.stringify(s.programmer.selection) === JSON.stringify(want), `נבחרו: ${s.programmer.selection.join(" ") || "אף אחד"}${want.length ? `, ורצינו ${want.join(" ")}` : ""}`); }
   if (w[0] === "active") { const n = Object.values(s.programmer.active()).reduce((a, x) => a + Object.keys(x).length, 0); return must(n === +w[1], `ערכים פעילים: ${n}, ורצינו ${w[1]}`); }
-  if (w[0] === "dmx") { const [u, a] = w[1].split(".").map(Number), v = s.dmx(t).get(u)?.[a - 1]; return must(v === +w[2], `בערוץ ${w[1]} יש ${v ?? 0}, ורצינו ${w[2]}`); }
+  if (w[0] === "dmx") { const [u, a] = w[1].split(".").map(Number), v = s.dmx(t).get(u)?.[a - 1]; const pct = Math.round(w[2] / 2.55); return must(v === +w[2], `בערוץ ${w[1]} יש ${v ?? 0}, ורצינו ${w[2]}` + (pct && pct % 5 === 0 ? ` (שזה אותו ${pct}%)` : "")); }
   if (w[0] === "fade") { const c = s.sequences.get(s.selectedSequence).cue(+w[1]); must(c, `עוד אין Cue ${w[1]}`); return must((c.fade || 0) === +w[2], `ל-Cue ${w[1]} יש מעבר של ${c.fade || 0} שניות, וצריך ${w[2]}`); }
   if (w[0] === "ref") { // = ref 3 501 4.1: בקיו 3 הצבע של 501 הוא הפניה ל-Preset, ולא מספרים
     const c = s.sequences.get(s.selectedSequence).cue(+w[1]), row = Object.values(c?.data[w[2]] || {});

@@ -25,10 +25,10 @@ function valueBox(name,get,put,show,rule){
 // מה שכתוב -> {v} או {error}
 function readBox(b){
   const t=b.value.trim().replace(",",".");
-  if(!/^(\d+\.?\d*|\.\d+)$/.test(t)) return {error:"צריך מספר."};
-  const v=round3(Number(t)); return b.rule.ok(v)? {v} : {error:`${v} לא אפשרי כאן.`};
+  if(!/^(\d+\.?\d*|\.\d+)$/.test(t)) return {error:"✗ Number only."};
+  const v=round3(Number(t)); return b.rule.ok(v)? {v} : {error:`✗ ${v} not here.`};
 }
-function padText(error){ const p=$("padMsg"); p.innerHTML=`${error? `<b>${error}</b> ` : ""}אפשר: <bdi dir="ltr">${openBox.rule.text}</bdi>${openBox.rule.whole? " (מספר שלם)" : ""}`; p.classList.toggle("bad",!!error); }
+function padText(error){ const p=$("padMsg"); p.dir="ltr"; p.innerHTML=`${error? `<b>${error}</b> ` : ""}Allowed: <bdi dir="ltr">${openBox.rule.text}</bdi>${openBox.rule.whole? " (whole)" : ""}`; p.classList.toggle("bad",!!error); }
 function startTyping(b){
   if(openBox===b) return;
   openBox=b; b.value=String(b.get()); buildPad(); padText(""); $("pad").hidden=false; $("play").classList.add("typing");

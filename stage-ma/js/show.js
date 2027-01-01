@@ -16,7 +16,7 @@ const stop = (code, message) => { throw new CommandError(code, message); };
 
 export class Show {
   constructor(library, { dialect = "ma3" } = {}) {
-    this.lib = library; this.dialect = dialect; this.patch = new Patch(library); this.programmer = new Programmer();
+    this.lib = library; this.dialect = dialect; this.defaultObject = LANG[dialect].defaultObject; this.patch = new Patch(library); this.programmer = new Programmer();
     this.groups = new Map(); this.presets = new Map(); this.sequences = new Map(); this.players = new Map(); this.executors = new Map();
     this.env = { num: (val, fid, attr) => this.num(val, fid, attr), home: (fid, attr) => this.home(fid, attr) };
     this.addSequence(1, "Main"); this.selectedSequence = 1; this.assign(LANG[dialect].mainExecutor, 1);
@@ -96,7 +96,7 @@ export class Show {
       מחזיר { ok: true, command, did } או { ok: false, ask } או { ok: false, error }. כשזה לא ok, שום דבר לא השתנה. */
   exec(line, { t = 0, choice = null } = {}) {
     try {
-      const ast = typeof line === "string" ? parse(line, this.dialect) : line, command = format(ast, this.dialect);
+      const ast = typeof line === "string" ? parse(line, this.dialect, this.defaultObject) : line, command = format(ast, this.dialect);
       const did = this[ast.type](ast, t, choice);
       return did.ask ? { ok: false, ast, command, ask: did.ask } : { ok: true, ast, command, did };
     } catch (e) {
@@ -122,12 +122,13 @@ export class Show {
   idsOfFixtures({ obj, name, from, to }) {
     const key = obj === "Channel" ? "cid" : "fid", lo = from ?? -Infinity, hi = to ?? Infinity;
     const hit = [...this.patch.fixtures.values()].filter(f => f[key] != null && (name != null ? f.name === name : f[key] >= Math.min(lo, hi) && f[key] <= Math.max(lo, hi))).sort((a, b) => a[key] - b[key]);
-    if (!hit.length) stop("no-fixture", obj === "Channel" ? "אין פנס עם Channel ID כזה. כותבים Fixture לפני המספר" : `אין ב-Patch פנס ${name ?? from}`);
+    if (!hit.length) stop("no-fixture", obj === "Channel" ? (this.defaultObject === "Channel" ? "אין פנס עם Channel ID כזה: ברירת המחדל היא [Channel]. כותבים Fixture לפני המספר" : "אין פנס עם Channel ID כזה. כותבים Fixture לפני המספר") : `אין ב-Patch פנס ${name ?? from}`);
     if (hi < lo) hit.reverse(); // Fixture 106 Thru 101: אותם פנסים, בסדר הפוך
     return hit.map(f => f.fid);
   }
   selected() { const s = this.programmer.selection; if (!s.length) stop("no-selection", "לא נבחרו פנסים. קודם בוחרים Fixture או Group"); return s; }
   selection() { return { selection: [...this.programmer.selection] }; }
+  default(a) { this.defaultObject = a.obj; return { obj: a.obj }; }
 
   select(a) { this.programmer.select(this.fixturesOf(a), { lead: a.lead }); return this.selection(); }
   at(a, t) {

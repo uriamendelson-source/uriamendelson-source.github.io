@@ -4,7 +4,7 @@
 .left{direction:rtl}
 .right,.both{direction:ltr}
 .lane{position:relative;overflow:hidden;border-bottom:6px solid var(--sf2);background:linear-gradient(var(--sf2),var(--sf2)) center/2px 100% no-repeat}
-.ln.who .lane::after{content:attr(data-f);position:absolute;inset:auto 0 12px;direction:ltr;text-align:center;font-size:16px;font-weight:700;color:var(--tx)}
+.ln.who .lane::after{content:attr(data-f);position:absolute;inset:auto 0 12px;width:min-content;margin-inline:auto;line-height:1.15;background:var(--bg);direction:ltr;text-align:center;font-size:16px;font-weight:700;color:var(--tx)}
 .note{position:absolute;inset:auto 18% 0;height:18px;border-radius:var(--r-pill);background:var(--tx);opacity:0;will-change:transform}
 .lane:nth-child(even) .note{background:var(--acc-lit)}
 .slot{position:relative;width:var(--k);aspect-ratio:1}

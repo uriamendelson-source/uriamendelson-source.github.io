@@ -19,6 +19,7 @@ export function format(a, dialect = "ma3") {
   const L = LANG[dialect];
   switch (a.type) {
     case "select": return list(a);
+    case "default": return a.obj;
     case "at": {
       const head = [a.list && list(a.list), a.attribute && `Attribute "${a.attribute}"`].filter(Boolean).join(" "), v = a.value;
       const only = v.values?.length === 1 && typeof v.values[0] === "string" && !a.attribute;

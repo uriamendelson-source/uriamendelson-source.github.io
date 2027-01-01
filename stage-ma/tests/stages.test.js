@@ -137,6 +137,17 @@ export function runStageTests({ fixtures, rigs, units }, only = null) {
     must(s.done, s.diff().join(" · "));
   });
   test("הציור הוא של הפנס שהשאלה עליו (0.6, 0.7, 1.3, 1.6)", () => { for (const [id, type] of [["0.6", "martin-mac-aura"], ["0.7", "chauvet-dj-colorband-pix"], ["1.3", "martin-mac-aura"], ["1.6", "martin-mac-aura"]]) must(find(id).types[0] === type, `${id}: ${find(id).types[0]}`); });
+  test("2.9: ברירת המחדל. מספר לבד הוא Fixture, ו-Channel ואז Please משנה", () => {
+    const s = find("2.9"); must(s.show.defaultObject === "Fixture", "לא Fixture בהתחלה"); s.exec("101 At 50"); must(s.cp === 1, s.diff().join()); s.exec("Channel"); must(s.show.defaultObject === "Channel" && s.cp === 2, "לא עבר ל-Channel");
+    const r = s.exec("101 At 20"); must(!r.ok && /\[Channel\]/.test(r.message), "אין הסבר: " + r.message); s.exec("Fixture"); must(s.done, s.diff().join());
+  });
+  test("1.7: כתובת שונה מדף הציוד לא נכנסת, ואומרת למה. כתובת שהיא \"?\" לא מתגלה", () => {
+    const s = find("1.7"), add = (fid, count, type, mode, address, step) => s.act({ k: "add", fid, count, type, mode, universe: 1, address, ...(step && { step }) });
+    let r = add(101, 6, "farm-bambi-300", "20ch", 2); must(!r.ok && r.message.includes("Bambi 300 101 עצמו מכוון ל-1.001") && !s.show.patch.ids().length, r.message);
+    must(add(101, 6, "farm-bambi-300", "20ch", 1).ok, "כתובת נכונה נדחתה");
+    r = add(201, 6, "farm-wash", "16ch", 121); must(!r.ok && r.message.includes("202 עצמו מכוון ל-1.141") && r.message.includes("Address step 20"), r.message);
+    r = add(301, 8, "farm-cl54", "8ch", 217); must(!r.ok && !r.message.includes("1.241"), "התשובה התגלתה: " + r.message);
+  });
   test("הרמז של ריג שלם נותן כתובות (0.7, 1.7)", () => { for (const id of ["0.7", "1.7"]) must(find(id).hint().filter(x => /\d\.\d{3}/.test(x)).length >= 6, find(id).hint().join(" · ")); });
   test("שורה בטופס ה-Patch נכנסת כולה או בכלל לא", () => {
     const s = find("1.2"), r = s.act({ k: "add", fid: 101, count: 6, type: "clay-paky-sharpy", mode: "Vector", universe: 1, address: 440 });

@@ -71,12 +71,12 @@
     const total = getLog? getLog().length : 0;
     if(!P || P.bad){
       if(P && P.bad && !msg) msg = "מילת ההזמנה השתנתה. צריך להצטרף מחדש עם המילה החדשה.";
-      host.innerHTML = `<div class="scs"><b>שיתוף הנתונים</b>
+      host.innerHTML = `<details class="scs"${msg? " open" : ""}><summary>שיתוף הנתונים (לא חובה)</summary>
         <p>אם אוריה הזמין אותך: התשובות שלך יישלחו לגיליון שלו, כדי להשוות בין כמה שחקנים ולשפר את המשחק. נשלחים רק השם שתבחר והתוצאות במשחק. בלי מייל ובלי חשבון.</p>
         ${msg? `<p class="scs-msg">${esc(msg)}</p>` : ""}
         <label>שם או כינוי<input id="scsName" maxlength="24" autocomplete="nickname" value="${esc(P? P.name : "")}"></label>
         <label>מילת הזמנה<input id="scsInv" maxlength="40" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
-        <button class="btn primary" id="scsJoin">להצטרף</button></div>`;
+        <button class="btn primary" id="scsJoin">להצטרף</button></details>`;
       host.querySelector("#scsJoin").onclick = async () => {
         const btn = host.querySelector("#scsJoin"); btn.disabled = true; btn.textContent = "מתחבר…";
         const err = await join(host.querySelector("#scsName").value, host.querySelector("#scsInv").value);

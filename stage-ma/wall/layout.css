@@ -4,7 +4,8 @@
 }
 
 /* ---------- בית ---------- */
-#home{display:flex;flex-direction:column;height:100dvh;max-width:560px;margin-inline:auto;overflow:hidden}
+/* צמוד לארבעת הקצוות של המסך הנראה ולא 100dvh: בטלפון הכפתורים התחתונים נחתכו (31.12) */
+#home{position:fixed;inset:0;display:flex;flex-direction:column;max-width:560px;margin-inline:auto;overflow:hidden}
 .tabs{display:grid;grid-template-columns:1fr 1fr;flex:none;padding-top:env(safe-area-inset-top)}
 .tabs a{position:relative;display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px}
 /* המידות כמו בבית של במה MA. משמאל לשורת הפרקים יושב כפתור ההשתקה */
@@ -63,7 +64,8 @@ body:not(.playing) .mutebtn{top:calc(54px + env(safe-area-inset-top));right:auto
   #play.codemode .a-panel{overflow:visible;padding-bottom:4px}
   #play.codemode .a-actions{align-self:end}
 }
-#play.codemode .tip,#play.codemode .hint{display:none}
+#play.codemode .hint{display:none}
+#play.codemode .tip{margin:0;font-size:15px} /* במצב קוד: שורה אחת, מה עושים עכשיו */
 .keys{display:grid;grid-template-columns:repeat(20,1fr);gap:4px 4px;max-width:420px;margin:8px auto 0}
 .keys .key{grid-column:span 4;min-height:44px;justify-self:stretch}
 .keys .key.fn{grid-column:span 5}
@@ -87,7 +89,7 @@ body:not(.playing) .mutebtn{top:calc(54px + env(safe-area-inset-top));right:auto
 #wall,#react{position:absolute;inset:0;width:100%;height:100%;display:block}
 .walldown{position:absolute;left:12px;right:12px;top:50%;transform:translateY(-50%);z-index:3;direction:rtl}
 .target-frame{position:absolute;inset:0;z-index:2;pointer-events:none;display:flex;justify-content:center;align-items:flex-start;direction:rtl}
-.beats{position:absolute;bottom:10px;left:50%;transform:translateX(-50%);display:flex;gap:8px;z-index:1}
+.beats{position:absolute;top:10px;left:10px;display:flex;gap:8px;z-index:1} /* בפינה, כדי שלא ייראו כחלק מהתמונה */
 
 /* ---------- משחק: לרוחב. בצד אחד כותרת, תמונה וקוד; בצד השני הפקדים לכל הגובה, כדי שהמקלדת תיכנס שלמה ---------- */
 @media (orientation:landscape){
@@ -117,3 +119,5 @@ body:not(.playing) .mutebtn{top:calc(54px + env(safe-area-inset-top));right:auto
 .sheet{position:fixed;inset:0;z-index:25;display:flex;align-items:flex-end;justify-content:center}
 .sheet .card{width:100%;max-width:560px;max-height:85dvh;overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding:16px 16px calc(16px + env(safe-area-inset-bottom))}
 .sheet-head{display:flex;justify-content:space-between;align-items:center}
+.ends{display:grid;grid-template-columns:64px 1fr 1.6fr;gap:8px}
+.ends:has(#btnNext[hidden]){grid-template-columns:64px 1fr}

@@ -83,7 +83,7 @@ async function openMic(){
     const stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
     if(!micWanted){ stream.getTracks().forEach(t=>t.stop()); return; } // יצאו בינתיים
     MUS.stream=stream; MUS.mic=ctx.createMediaStreamSource(stream); MUS.mic.connect(analyser); // לא לרמקול
-  }catch(e){ if(micWanted){ setMsg("אין גישה למיקרופון. חוזרים ללופ.", true); MUS.source="loop"; startMusic(MUS.bpm, true); renderTools(); } }
+  }catch(e){ if(micWanted){ setMsg("✗ No mic. Back to loop.", true); MUS.source="loop"; startMusic(MUS.bpm, true); renderTools(); } }
 }
 function closeMic(){ micWanted=false; if(MUS.stream){ MUS.stream.getTracks().forEach(t=>t.stop()); MUS.mic.disconnect(); MUS.stream=MUS.mic=null; } }
 function beatPos(){ return (performance.now()/1000-MUS.t0)*MUS.bpm/60; }

@@ -72,6 +72,7 @@ function renderBoard(){
 function fixedLine(box){
   const t=G.target, skip=k=> !D.relevant(k,t) || (D.id==="hydra" && ((["ang","inv","nspd","soft"].includes(k)&&t[k]===D.def[k]) || (["rot","kal","mod"].includes(k)&&!t[k]) || (k==="tint"&&t.tint==="none")));
   const fixed=D.keys.filter(k=>!G.L.open.includes(k)&&!skip(k)).map(k=>{ const P=D.params[k], o=P.opts.find(x=>x.v===t[k]);
-    return `<bdi dir="ltr">${D.shortName(k)}: ${P.swatch&&S.colorView==="val"&&o? P.values[t[k]].join(", ") : o? o.n : t[k]}</bdi>`; });
-  if(fixed.length){ const d=document.createElement("p"); d.className="fixed"; d.dir="ltr"; d.innerHTML="Fixed: "+fixed.join(" · "); box.appendChild(d); }
+    return `<bdi>${D.shortName(k)} = ${P.swatch&&S.colorView==="val"&&o? P.values[t[k]].join(", ") : o? o.n : t[k]}</bdi>`; });
+  // כל ערך בתיבה משלו: בשורה רצופה "circle · gain: 1" נקרא כאילו העיגול עצמו קבוע
+  if(fixed.length){ const d=document.createElement("div"); d.className="fixed"; d.dir="ltr"; d.innerHTML="<b>Fixed values</b>"+fixed.join(""); box.appendChild(d); }
 }

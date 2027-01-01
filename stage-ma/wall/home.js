@@ -38,7 +38,7 @@ function renderHome(){
   const chs=$("chapters"); chs.textContent="";
   D.chapters.forEach(([cn,len],i)=>{ const a=chapterStart(D,i), done=D.levels.slice(a,a+len).filter(l=>S.stars[l.key]).length;
     const b=make("button","",`<b>${i+1}</b><i></i>`); b.type="button"; b.setAttribute("aria-pressed",i===chap); b.setAttribute("aria-label",`פרק ${i+1}, ${cn}, עברת ${done} מתוך ${len}`);
-    b.style.setProperty("--v",Math.round(100*done/len)+"%");
+    b.style.setProperty("--v",Math.round(100*done/len)+"%"); b.classList.toggle("full",done===len);
     b.onclick=()=>{ buzz(6); chap=i; came=null; renderHome(); chs.querySelector('[aria-pressed="true"]').focus({preventScroll:true}); }; chs.appendChild(b); });
   $("chName").textContent=name; $("chCount").textContent=`${passed()} / ${n}`;
 
@@ -53,7 +53,7 @@ function renderHome(){
   const spin=make("div","stages"); spin.setAttribute("role","group"); spin.setAttribute("aria-label","שלבים");
   const number=make("b"); number.dir="ltr";
   const go=make("button","block"); go.type="button";
-  const inner=make("span","in"), no=make("span","no",svg('<path d="M7 4v16l13-8z"/>')); no.dir="ltr"; no.appendChild(number); inner.appendChild(no); go.appendChild(inner);
+  const inner=make("span","in"), no=make("span","no",svg('<path d="M7 4v16l13-8z"/>')); no.dir="ltr"; no.appendChild(number); inner.append(no,make("small","play","Play")); go.appendChild(inner);
   let grab=null, dragged=false, R=300;
   const nodes=list.map((L,i)=>{
     const stars=S.stars[L.key]||0, b=make("button","nw"+(stars?" ok":""),`<span><b>${i+1}</b>${stars?`<i>${"★".repeat(stars)}</i>`:""}</span>`); b.type="button";

@@ -109,6 +109,15 @@ pre{margin:0;white-space:pre-wrap;font-family:var(--font)}
 .dockb{flex:none;display:flex;gap:8px;padding:8px 16px calc(16px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:var(--bg)}
 .dockb>*{flex:1}
 .text>.wide{min-height:44px;color:var(--t2)}
+/* סוף שלב: בית, Again, Next בשורה אחת */
+.ends{display:grid;grid-template-columns:64px 1fr 1.6fr;gap:8px}
+.ends:not(:has(a)){grid-template-columns:64px 1fr}
+.ends>*{min-height:52px;display:flex;align-items:center;justify-content:center;gap:8px;text-align:center;text-decoration:none;font-weight:700;font-size:18px;border-radius:var(--r)}
+.ends>a:not(.primary){box-shadow:inset 0 0 0 2px var(--edge);color:var(--tx)}
+.ends svg{width:24px;height:24px}
+/* תדריך מצומצם: החלון בגובה התוכן, והבמה מקבלת את השאר */
+.window.slim{flex:0 0 auto;min-height:0}
+.do:has(>.window.slim)>.stagebox{flex:1 1 auto}
 .brief>p{font-size:17px;line-height:1.35}
 .brief>h2+p{font-size:24px;font-weight:700;line-height:1.25}
 .brief.long>h2+p{font-size:20px}
@@ -261,6 +270,14 @@ figcaption{padding:2px 8px;font-size:13px;color:var(--t2)}
 .count{margin-left:8px;unicode-bidi:isolate}
 .tools button{height:48px;min-width:0;font-size:15px;padding-inline:2px;white-space:nowrap}
 .tools .fxcell{background:none;box-shadow:none;padding:0}
+.tools button.go{background:var(--flat),var(--acc);color:var(--on-acc);font-weight:700}
+.unithead .q{margin-inline:0 auto}
+.lid .icon{width:18px;height:18px}
+.home,.home>*{transition:opacity .15s}
+.leave.home>:not(.apps){opacity:0}
+@view-transition{navigation:auto} /* הקיר כבר מצהיר על זה: המעבר ביניהם נמוג במקום להבהב */
+#app:not([class]){animation:late .01s .6s both} /* "טוען..." רק אם באמת מחכים, כדי שלא יהבהב בכל מעבר */
+@keyframes late{from{opacity:0}to{opacity:1}}
 .hint.menu .fxname{margin:0;text-align:center;font-weight:700}
 /* צף מעל החלון, כדי לא לדחוף את המקשים מהמסך */
 .hint{position:absolute;top:100%;inset-inline:6px;z-index:3;display:flex;flex-direction:column;gap:2px;font-size:14px;text-align:start;background:var(--sf2);border:1px solid var(--acc);padding:8px;max-height:180px;overflow-y:auto}
@@ -341,7 +358,7 @@ input[type="range"]{accent-color:var(--acc);height:32px}
 .dmx small{font-size:9px;color:var(--t2);font-weight:400}
 
 .patch section{margin-top:8px;display:flex;flex-direction:column;gap:2px}
-.patch header{display:flex;align-items:center;gap:8px}
+.patch header{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
 .patch header b{flex:1;font-size:14px}
 .patch header button,.patch header select{min-height:34px;font-size:13px}
 .patch .row{display:grid;grid-template-columns:16px 2.4em 6.5em 1fr auto;align-items:center;gap:6px;text-align:start;background:var(--sf);min-height:34px;font-size:14px}
@@ -351,7 +368,7 @@ input[type="range"]{accent-color:var(--acc);height:32px}
 .fold b{flex:1;min-width:0}
 .fold span{color:var(--t2)}
 .fold.bad{outline:2px dashed var(--active);outline-offset:-2px}
-.patch header .fold{flex:1;width:auto}
+.patch header .fold{flex:1;width:auto;min-width:min(100%,180px)}
 .patch h3{font-size:15px;margin-top:16px}
 .rowedit{display:flex;flex-wrap:wrap;gap:8px;align-items:end;padding:8px;background:var(--sf)}
 .patchform{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
@@ -363,6 +380,36 @@ input[type="text"],select{background:var(--sf2);border:1px solid var(--line);bor
 .patch header select{width:auto}
 ::placeholder{color:var(--t2);opacity:1}
 .patchform .ck.go,.patchform .error{grid-column:1/-1}
+.patchform .error{direction:rtl}
+.do.patching:has(>.stagebox.line) .patch .empty{display:none}
+/* מקלדת ה-Patch פתוחה במסך גבוה: מקשים גדולים, והבמה נראית. כשעוד אין פנסים, ההוראה ממלאת את המקום */
+@media (orientation:portrait) and (min-height:760px){
+  .play.kbd .do.patching>.window{flex:1 1 0;min-height:0}
+  .play.kbd .do.patching>.stagebox:not(.line){flex:0 0 150px;height:150px}
+  .play.kbd.no-task .do.patching:has(>.stagebox.line)>.task{display:flex}
+  .play.kbd .do.patching .numgrid .key{min-height:64px;height:64px}
+}
+/* פתיחה של שלב עם דף ציוד: הכול במסך אחד */
+@media (orientation:portrait){
+  .page.fit .fxstrip{flex-wrap:nowrap;gap:2px;padding:4px}
+  .page.fit .fxstrip>*{flex:1 1 0;min-width:0;padding:0;gap:0}
+  .page.fit .fxstrip :is(strong,small,b,span,bdi){display:none}
+  .page.fit .fxstrip svg{width:100%;height:30px}
+  .page.fit .text{gap:8px;padding:6px 12px 8px}
+  .page.fit .text h2{margin:0;font-size:13px}
+  .page.fit .text .brief>h2{display:none}
+  .page.fit .text p{font-size:16px;line-height:1.3}
+  .page.fit .text .kit th{height:18px}
+  .page.fit .text .kit td{height:23px}
+  .page.fit .kit .lid,.page.fit .kit .bang{min-height:0;height:20px}
+  .page.fit .kitbox{gap:2px}
+  .page.fit .guess{padding:8px;gap:6px}
+  .page.fit .guess .fxbadge{display:none}
+  .page.fit .options{gap:6px}
+  .page.fit .options.short{flex-direction:row}
+  .page.fit .options.short button{flex:1}
+  .page.fit .options button{min-height:40px;padding:4px 8px}
+}
 .patchform .error button{margin-inline-start:8px}
 
 /* ---------- שורת פקודה ומקשים ---------- */
@@ -371,7 +418,12 @@ input[type="text"],select{background:var(--sf2);border:1px solid var(--line);bor
 .cmdrow .key{min-width:52px}
 .cmdrow .please{min-width:80px;background:var(--acc);color:var(--on-acc)}
 .cmdrow .please small{color:var(--on-acc)}
-.cmd{position:relative;flex:1;min-width:0;height:50px;display:flex;flex-direction:column;justify-content:center;padding:4px 30px 4px 8px;overflow:hidden;background:var(--scr);border-radius:var(--r);box-shadow:var(--deep)}
+.dkw{position:absolute;left:0;top:0;bottom:0;width:66px;min-height:0;padding:0 2px 0 6px;background:none;color:var(--t2);font-size:12px;text-align:left}
+.dkwrow{display:flex;flex-direction:column;gap:6px;background:var(--sf2);border:1px solid var(--line);border-radius:var(--r);padding:8px;font-size:14px}
+.dkwrow>div{display:flex;gap:8px}
+.dkwrow .key{flex:1;min-height:40px}
+.dkwrow .shut{min-height:40px;padding:0 12px}
+.cmd{position:relative;flex:1;min-width:0;height:50px;display:flex;flex-direction:column;justify-content:center;padding:4px 30px 4px 68px;overflow:hidden;background:var(--scr);border-radius:var(--r);box-shadow:var(--deep)}
 .cmd .q{position:absolute;right:6px;top:calc(50% - 11px)}
 .cmd output{font-size:14px;line-height:1.2;overflow:hidden}
 .cmd .done{color:var(--t2)}
@@ -755,6 +807,11 @@ dialog.book[open]{display:flex;flex-direction:column}
 .dots i{position:absolute;left:10px;right:10px;bottom:4px;height:4px;border-radius:2px;background:linear-gradient(to left,var(--tx) var(--v),var(--line) 0)}
 .dots button[aria-pressed="true"]{color:var(--tx);background:none}
 .dots button[aria-pressed="true"]::before{content:"";position:absolute;inset:4px 4px 12px;border-radius:var(--r);box-shadow:inset 0 0 0 2px var(--tx)}
+/* פרק שהושלם כולו: כל הקובייה בחרדל של הכפתור הראשי, ובלי פס, כדי שלא ייראה כמו פרק שנשאר בו שלב (אוריה, 31.12) */
+.dots button.full,.dots button.full[aria-pressed="true"]{color:var(--on-acc);isolation:isolate}
+.dots button.full::before{content:"";position:absolute;z-index:-1;inset:4px 4px 12px;border-radius:var(--r);background:var(--acc)}
+.dots button.full[aria-pressed="true"]::before{box-shadow:0 0 0 2px var(--tx)}
+.dots button.full i{display:none}
 .unithead{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:2px 16px 4px;color:var(--t2)}
 .unithead h2{font-size:22px;line-height:1.15;color:var(--tx)}
 .unithead small{font-size:13px;font-weight:400;color:var(--t2)}
@@ -812,7 +869,7 @@ dialog.book[open]{display:flex;flex-direction:column}
 :root{--he:"Heebo","Arimo",Arial,sans-serif}
 .task p,.page .text,.hint,dialog.tip,dialog.book,dialog.ask{font-family:var(--he)}
 .page .text :is(button,table,pre,code),.hint :is(button,code),dialog.tip :is(button,table,pre,code),dialog.book :is(button,table,pre,code),dialog.ask button{font-family:var(--font)}
-.play .do.do .task p{font-size:20px;line-height:1.3}
+.play .do.do .task p{font-size:20px;line-height:1.3;padding-inline:6px}
 .page .text p,dialog.tip p,dialog.book p,dialog.ask p{font-size:22px;line-height:1.4;text-align:center}
 .page .text :is(h2,h3),dialog.tip :is(h2,h3),dialog.book :is(h2,h3){text-align:center}
 dialog.tip h2,dialog.book h2{font-size:34px;line-height:1.15}
@@ -825,3 +882,28 @@ dialog.tip h2,dialog.book h2{font-size:34px;line-height:1.15}
 @media (orientation:landscape) and (max-height:520px) and (min-width:560px){.play .do.do .task p{font-size:19px;line-height:1.25}}
 /* יותר משלוש שורות: מיושר לימין (align.js) */
 html body :is(p,span,div).long.long{text-align:start;text-wrap:wrap}
+
+/* 0.1: רק הצעד הבא מודגש. עמעום בלבד, הכול נשאר לחיץ */
+.play .do.guide :is(.window,.tabs,.cmdrow,.encoder,.keypad,.words,.tools button,.fxcell){opacity:.3}
+.play .do.guide .step{display:block;font-size:26px;font-weight:700;color:var(--acc)}
+.play .do.guide .why{display:inline-block;min-width:32px;min-height:32px;background:none;border:0;color:inherit;font-size:18px;vertical-align:middle}
+.play .do.guide[data-step=lamp] .lamp:not([data-fid="501"]){opacity:.25}
+.play .do.guide[data-step=lamp] .lamp[data-fid="501"]{filter:drop-shadow(0 0 4px var(--acc)) drop-shadow(0 0 8px var(--acc));animation:nudge 1s ease-in-out infinite alternate}
+.play .do.guide[data-step=dim] .encoder{opacity:1}
+.play .do.guide[data-step=dim] .encoder>.chips{opacity:.3}
+.play .do.guide[data-step=dim] .fader{outline:3px solid var(--acc);border-radius:10px}
+.play .do.guide[data-step=check] .tools button.go{opacity:1;outline:3px solid var(--tx);outline-offset:2px}
+@keyframes nudge{to{opacity:.45}}
+@media (prefers-reduced-motion:reduce){.play .do.guide .lamp{animation:none!important}}
+.home>.usub{margin:0;padding:0 16px;font-size:15px;color:var(--t2);text-align:left;flex:none}
+@media (orientation:landscape) and (max-height:520px){.home>.usub{display:none}}
+.below>.key:only-child{grid-column:1/-1;flex:1}
+.page .recall{display:flex;flex-wrap:wrap;direction:ltr;justify-content:center;align-items:center;gap:2px 14px;padding:2px 8px;font-size:14px;font-weight:700;flex:none}
+.page .recall .why{min-width:36px;min-height:30px;background:none;border:0;color:inherit;font-size:18px}
+.page .recall p{margin:0;flex:1 0 100%;direction:rtl;font-size:17px;font-weight:400;text-align:center;font-family:var(--he)}
+dialog.tip button.onpc{margin-inline-end:8px}
+.usub .icon,.recall .icon,.step .icon{width:1.1em;height:1.1em;vertical-align:-.15em;stroke:currentColor;stroke-width:2;fill:none}
+.home>.usub .icon{margin-inline-end:6px}
+.page .recall .icon{margin-inline-end:4px}
+.page .score{flex-wrap:wrap}
+.page .score>*{white-space:nowrap;flex:none}

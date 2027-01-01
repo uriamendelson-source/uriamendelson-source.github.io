@@ -24,6 +24,7 @@ body{position:relative;height:100dvh;display:flex;flex-direction:column;padding-
 #bar{height:88px}
 #bar .tm{--kz:64px;gap:14px}
 #fall{position:relative;gap:0}
+#cnt{position:absolute;inset:0;display:grid;place-content:center;font-size:min(120px,60cqh,30dvh);line-height:1;pointer-events:none;text-shadow:0 0 12px var(--bg),0 0 12px var(--bg)}
 .ln{position:absolute;inset:0 max(16px,var(--sr)) 0 max(16px,var(--sl));display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:8px}
 .keys{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:8px;align-items:center;justify-items:center}
 body:not(.ex)>:is(.hd,.st,.ins,.pic,.tch),body.ex>#home{display:none}
@@ -69,7 +70,7 @@ body:not(.ex)>:is(.hd,.st,.ins,.pic,.tch),body.ex>#home{display:none}
 .pmenu .big{min-height:64px}
 #ptm{--kz:72px;justify-content:center;gap:16px;padding:8px}
 .ways{flex:1;min-height:0;display:grid;gap:16px;width:100%;max-width:480px;margin:auto;padding:16px max(16px,var(--sr)) calc(24px + var(--sb)) max(16px,var(--sl))}
-.way2{flex-direction:column;gap:4px}
+.way2{flex-direction:column;gap:4px;direction:ltr}
 .way2 svg{width:auto;height:min(240px,30dvh)}
 .way2[aria-pressed=true]{--tile:var(--btn-main);color:var(--btn-main-on)}
 @media (orientation:landscape) and (max-height:560px){.pmenu{grid-template-columns:1fr 1fr;max-width:520px}.pmenu>.n{grid-column:1/-1}.pmenu .big{min-height:52px}.ways{grid-template-columns:1fr 1fr;max-width:720px}.way2 svg{height:50dvh}}
@@ -92,7 +93,7 @@ body:not(.ex)>:is(.hd,.st,.ins,.pic,.tch),body.ex>#home{display:none}
 <header class="hd"><i></i><h2 id="title"></h2><button id="quit" aria-label="עצירה ותפריט" data-icon="pause"></button></header>
 <div class="st" id="bar"><div class="seg8" id="segs" role="img" aria-label="התקדמות"></div></div>
 <p class="ins" id="ins"></p>
-<div class="pic" id="fall"><div class="ln" id="lanes" aria-hidden="true"></div></div>
+<div class="pic" id="fall"><div class="ln" id="lanes" aria-hidden="true"></div><b id="cnt" aria-hidden="true"></b></div>
 <div class="tch keys" id="keys"></div>
 <p class="sr" id="live" aria-live="polite"></p>
 
